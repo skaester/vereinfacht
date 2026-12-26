@@ -1,0 +1,592 @@
+#!/usr/bin/env bash
+# Verwaltung von vereinfacht im Container:
+#   vereinfacht install | update | backup | restore | bank | mail | version | status | logs | url ADMIN_URL WEB_URL
+set -euo pipefail
+export LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive HOME="${HOME:-/root}"
+
+DIR=/opt/vereinfacht
+SRC="$DIR/src"
+CONF="$DIR/install.conf"
+CRED="$DIR/zugangsdaten.txt"
+
+info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+ok()   { printf '\033[1;32m OK\033[0m %s\n' "$*"; }
+die()  { printf '\033[1;31mFEHLER:\033[0m %s\n' "$*" >&2; exit 1; }
+warn() { printf '\033[1;33mHINWEIS:\033[0m %s\n' "$*"; }
+
+[[ $EUID -eq 0 ]] || die "Bitte als root ausführen."
+# shellcheck disable=SC1090
+[[ -f "$CONF" ]] && . "$CONF"
+REPO_URL="${REPO_URL:-https://github.com/skaester/vereinfacht.git}"; IMAGE="${IMAGE:-ghcr.io/skaester/vereinfacht}"
+API_PORT="${API_PORT:-3001}"; WEB_PORT="${WEB_PORT:-3003}"
+ADMIN_EMAIL="${ADMIN_EMAIL:-admin@example.org}"; DEMO_DATA="${DEMO_DATA:-no}"
+CLUB_NAME="${CLUB_NAME:-Mein Verein}"
+
+BANK_YML=docker-compose.bank.yml
+PROG=/usr/local/bin/vereinfacht # Verknüpfung auf diese Datei in $SRC
+version() { git -C "$SRC" describe --tags --exact-match --match 'v*' HEAD 2>/dev/null || true; }
+dc() {
+  local files=(-f "$DIR/docker-compose.yml")
+  [[ -f "$DIR/$BANK_YML" ]] && files+=(-f "$DIR/$BANK_YML")
+  docker compose --project-directory "$DIR" "${files[@]}" "$@"
+}
+artisan() { dc exec -T -u verein api php artisan "$@"; }
+secret() { openssl rand -hex "$1"; }
+
+# APP_ENV=production erzwingt in vereinfacht HTTPS-Links. Ohne HTTPS wäre das
+# Admin-Panel damit unbenutzbar, deshalb hängt der Wert von der URL ab.
+app_env_for() { case "$1" in https://*) echo production ;; *) echo selfhosted ;; esac; }
+
+set_env() { # set_env DATEI NAME WERT
+  local tmp; tmp=$(mktemp)
+  K="$2" V="$3" awk 'index($0, ENVIRON["K"] "=") == 1 { print ENVIRON["K"] "=" ENVIRON["V"]; d=1; next }
+    { print } END { if (!d) print ENVIRON["K"] "=" ENVIRON["V"] }' "$1" > "$tmp"
+  cat "$tmp" > "$1"; rm -f "$tmp"
+}
+
+install_docker() {
+  info "Installiere Basispakete und Docker ..."
+  apt-get update -qq
+  apt-get install -y -qq ca-certificates curl git openssl >/dev/null
+  if ! docker compose version >/dev/null 2>&1; then
+    curl -fsSL https://get.docker.com -o /tmp/get-docker.sh
+    sh /tmp/get-docker.sh >/dev/null
+    rm -f /tmp/get-docker.sh
+  fi
+  systemctl enable --now docker >/dev/null 2>&1 || true
+  docker info >/dev/null 2>&1 || die "Docker startet nicht. Details: journalctl -u docker"
+  local out
+  if ! out=$(docker run --rm hello-world 2>&1); then
+    echo "$out" >&2
+    if [[ "$out" == *"permission denied"* ]]; then
+      die "Docker darf in diesem LXC keine Container starten. Meist ist lxc-pve auf dem Proxmox-Host veraltet: Host aktualisieren (apt update && apt full-upgrade), Container neu starten, Installation wiederholen."
+    fi
+    die "Docker kann keinen Test-Container starten (siehe Meldung oben)."
+  fi
+  ok "Docker läuft."
+}
+
+pull_images() { # pull_images VERSION
+  local i n
+  for i in api web; do
+    for n in 1 2 3; do
+      if docker pull -q "$IMAGE-$i:$1"; then continue 2; fi
+      [[ $n == 3 ]] || sleep 10
+    done
+    die "Das fertige Programm ($i, $1) konnte nicht geladen werden. Internet und Speicherplatz prüfen."
+  done
+}
+
+# Nach dem Start: Ist wirklich jede IBAN verschlüsselt?
+check_iban() {
+  local left
+  curl -s -m 20 -o /dev/null "http://127.0.0.1:$WEB_PORT/api/tools/data" || true # verschlüsselt ältere Daten von "Werkzeuge"
+  left=$(dc exec -T database sh -c 'exec mariadb -N -B -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" -e "
+    SELECT (SELECT COUNT(*) FROM memberships WHERE bank_iban <> \"\" AND bank_iban NOT LIKE \"enc:%\")
+         + (SELECT COUNT(*) FROM transactions WHERE bank_iban <> \"\" AND bank_iban NOT LIKE \"enc:%\")
+         + (SELECT COUNT(*) FROM finance_accounts WHERE iban <> \"\" AND iban NOT LIKE \"enc:%\")"' </dev/null) || left="?"
+  if [[ "$left" == 0 ]]; then ok "Alle IBANs sind verschlüsselt gespeichert."
+  else warn "IBANs noch unverschlüsselt: $left. Protokoll ansehen mit: vereinfacht logs"; fi
+}
+
+# vereinfacht startet auch dann, wenn ein Umbau der Datenbank mittendrin abbricht
+check_database() {
+  local open
+  open=$(artisan migrate:status --pending --no-ansi </dev/null) || die "Der Zustand der Datenbank ist nicht lesbar."
+  ! grep -q 'Pending' <<<"$open" || die "Der Umbau der Datenbank für die neue Version ist gescheitert."
+}
+
+write_config() {
+  local v; v=$(version); [[ -n "$v" ]] || die "Die installierte Version ist nicht erkennbar."
+  [[ -n "${SERVER_ADDR:-}" ]] || SERVER_ADDR=$(hostname -I | awk '{print $1}')
+  API_URL="${API_URL:-http://$SERVER_ADDR:$API_PORT}"
+  WEB_URL="${WEB_URL:-http://$SERVER_ADDR:$WEB_PORT}"
+  umask 077
+
+  # Vorhandene Dateien bleiben unangetastet (Passwörter, Schlüssel, Mailserver)
+  if [[ ! -f "$DIR/db.env" ]]; then
+    cat > "$DIR/db.env" <<EOF
+MARIADB_RANDOM_ROOT_PASSWORD=true
+MARIADB_DATABASE=verein
+MARIADB_USER=verein
+MARIADB_PASSWORD=$(secret 24)
+EOF
+  fi
+  [[ -f "$DIR/public-api.key" ]] || secret 32 > "$DIR/public-api.key"
+
+  if [[ ! -f "$DIR/api.env" ]]; then
+    cat > "$DIR/api.env" <<EOF
+APP_NAME=vereinfacht
+APP_ENV=$(app_env_for "$API_URL")
+APP_KEY=base64:$(openssl rand -base64 32)
+APP_DEBUG=false
+APP_URL=$API_URL
+WEB_APPLICATION_URL=$WEB_URL
+CLUB_ADMIN_LOGIN_PATH=/admin/login
+PUBLIC_API_KEY=$(cat "$DIR/public-api.key")
+LOG_CHANNEL=stack
+LOG_LEVEL=warning
+DB_CONNECTION=mysql
+DB_HOST=database
+DB_PORT=3306
+DB_DATABASE=verein
+DB_USERNAME=verein
+DB_PASSWORD=$(sed -n 's/^MARIADB_PASSWORD=//p' "$DIR/db.env")
+BROADCAST_DRIVER=log
+CACHE_DRIVER=file
+FILESYSTEM_DISK=local
+FILAMENT_FILESYSTEM_DISK=local
+QUEUE_CONNECTION=sync
+SESSION_DRIVER=file
+SESSION_LIFETIME=120
+# E-Mail: "log" verschickt nichts. Einrichten mit: vereinfacht mail
+MAIL_MAILER=log
+MAIL_HOST=smtp.example.org
+MAIL_PORT=587
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=noreply@example.org
+MAIL_FROM_NAME=vereinfacht
+EOF
+  fi
+
+  if [[ ! -f "$DIR/web.env" ]]; then
+    cat > "$DIR/web.env" <<EOF
+WEB_APPLICATION_URL=$WEB_URL
+WEBSITE_URL=https://vereinfacht.digital
+API_DOMAIN=http://api
+API_PATH=/api/v1
+PUBLIC_API_KEY=$(cat "$DIR/public-api.key")
+NEXTAUTH_SECRET=$(secret 32)
+NEXTAUTH_URL=$WEB_URL
+ADMIN_LOGIN_PATHNAME=/admin/auth/login
+SUPPORT_EMAIL_ADDRESS=$ADMIN_EMAIL
+EOF
+  fi
+
+  grep -q '^TOOLS_DATA_KEY=' "$DIR/web.env" || set_env "$DIR/web.env" TOOLS_DATA_KEY "$(secret 32)"
+
+  # Austausch mit dem Sicherungsdienst: Aufträge schreibt nur die Web-Anwendung (Benutzer 1001)
+  mkdir -p "$DIR/steuerung/auftrag" "$DIR/steuerung/status"
+  chown 1001 "$DIR/steuerung/auftrag"; chmod 700 "$DIR/steuerung/auftrag"
+  chmod 755 "$DIR/steuerung" "$DIR/steuerung/status"
+
+  cat > "$DIR/docker-compose.yml" <<EOF
+name: vereinfacht
+services:
+  database:
+    image: mariadb:11.8
+    restart: unless-stopped
+    env_file: ./db.env
+    volumes:
+      - mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  api:
+    image: $IMAGE-api:$v
+    restart: unless-stopped
+    env_file: ./api.env
+    depends_on:
+      database:
+        condition: service_healthy
+    # Original-Start (Caches, Migrationen), danach Dateirechte korrigieren
+    entrypoint:
+      - bash
+      - -c
+      - >-
+        bash /var/www/docker/entrypoint.sh true &&
+        chown -R verein:verein /var/www/html/storage /var/www/html/bootstrap/cache &&
+        exec bash /var/www/docker/startup.sh
+    volumes:
+      - api_storage:/var/www/html/storage
+    ports:
+      - "$API_PORT:80"
+
+  web_application:
+    image: $IMAGE-web:$v
+    restart: unless-stopped
+    env_file: ./web.env
+    environment:
+      TOOLS_DATA_DIR: /data
+    volumes:
+      - tools_data:/data
+      - ./steuerung/auftrag:/steuerung/auftrag
+      - ./steuerung/status:/steuerung/status:ro
+    depends_on:
+      - api
+    ports:
+      - "$WEB_PORT:3000"
+
+volumes:
+  mariadb:
+  api_storage:
+  tools_data:
+EOF
+  umask 022
+}
+
+wait_http() { # wait_http NAME DIENST URL
+  info "Warte auf $1 ..."
+  local i
+  for i in $(seq 1 100); do
+    if curl -fsS -m 10 -o /dev/null "$3" 2>/dev/null; then ok "$1 antwortet."; return 0; fi
+    sleep 3
+  done
+  dc logs --tail 60 "$2" >&2
+  die "$1 antwortet nicht (Protokoll siehe oben)."
+}
+
+start() {
+  dc up -d
+  wait_http "Admin-Panel" api "http://127.0.0.1:$API_PORT/admin/login"
+  wait_http "Web-Anwendung" web_application "http://127.0.0.1:$WEB_PORT/admin/auth/login"
+}
+
+first_setup() {
+  [[ -f "$DIR/.eingerichtet" ]] && return 0
+  local users pw
+  users=$(artisan tinker --execute='echo "ANZAHL=".App\Models\User::withoutGlobalScopes()->count();' | sed -n 's/.*ANZAHL=\([0-9]*\).*/\1/p')
+  [[ -n "$users" ]] || die "Die Datenbank ist nicht lesbar."
+  if [[ "$users" == 0 ]]; then
+    info "Richte die Datenbank ein ..."
+    if [[ "${DEMO_DATA,,}" == y* || "${DEMO_DATA,,}" == j* ]]; then
+      artisan db:seed --class=FakeDatabaseSeeder --force
+    else
+      artisan db:seed --force
+    fi
+  fi
+
+  # Das Projekt legt den Super-Admin mit dem Passwort "password" an: ersetzen.
+  # Ohne Verein zeigt das Admin-Panel nur eine 404-Seite und die Web-Anwendung
+  # lehnt den Login ab. Deshalb gleich den ersten Verein anlegen und zuordnen.
+  info "Richte Admin-Zugang und ersten Verein ein ..."
+  pw=$(secret 8)
+  dc exec -T -u verein -e A_MAIL="$ADMIN_EMAIL" -e A_PW="$pw" -e A_CLUB="$CLUB_NAME" api php artisan tinker --execute='
+    $u = App\Models\User::withoutGlobalScopes()->where("is_super_admin", true)->orderBy("id")->firstOrFail();
+    $u->forceFill(["name" => "Administrator", "preferred_locale" => "de", "email" => getenv("A_MAIL"),
+      "password" => Illuminate\Support\Facades\Hash::make(getenv("A_PW"))])->save();
+    $c = App\Models\Club::orderBy("id")->first();
+    if (!$c) {
+      $c = App\Models\Club::create(["title" => getenv("A_CLUB"), "extended_title" => getenv("A_CLUB"),
+        "email" => getenv("A_MAIL"), "address" => "Bitte ergänzen", "zip_code" => "00000", "city" => "Bitte ergänzen",
+        "country" => "Deutschland", "preferred_locale" => "de", "primary_color" => "#2563eb",
+        "membership_start_cycle_type" => "monthly", "allow_voluntary_contribution" => false]);
+      $c->paymentPeriods()->sync(App\Models\PaymentPeriod::pluck("id"));
+    }
+    setPermissionsTeamId($c);
+    $u->assignRole("club admin");
+    echo "ADMIN_GESETZT";' | grep ADMIN_GESETZT >/dev/null || die "Der Super-Admin konnte nicht angelegt werden."
+
+  ( umask 077
+    { echo "Admin-Panel:    $API_URL"
+      echo "  E-Mail:       $ADMIN_EMAIL"
+      echo "  Passwort:     $pw"
+      echo "Web-Anwendung:  $WEB_URL"
+      if [[ "${DEMO_DATA,,}" == y* || "${DEMO_DATA,,}" == j* ]]; then
+        echo "  Demo-Login:   club-admin-1@example.org / password"
+      fi
+    } > "$CRED" )
+  touch "$DIR/.eingerichtet"
+}
+
+make_pieces() { # make_pieces ORDNER ZUSATZ: alle Daten in einzelne Dateien sichern
+  local out="$1" x="$2"
+  # shellcheck disable=SC2016
+  dc exec -T database sh -c 'exec mariadb-dump -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --single-transaction "$MARIADB_DATABASE"' </dev/null | gzip > "$out/db$x.sql.gz"
+  dc exec -T api tar -C /var/www/html -czf - storage/app </dev/null > "$out/dateien$x.tar.gz"
+  tar -C "$DIR" -czf "$out/config$x.tar.gz" db.env api.env web.env public-api.key docker-compose.yml
+  if dc exec -T web_application test -d /data </dev/null 2>/dev/null; then
+    dc exec -T web_application tar -C /data -czf - . </dev/null > "$out/werkzeuge$x.tar.gz"
+  fi
+  if [[ -f "$DIR/$BANK_YML" ]]; then
+    # Hibiscus kurz anhalten, damit seine Datenbank vollständig gesichert wird
+    tar -C "$DIR" -czf "$out/bankconfig$x.tar.gz" hibiscus.env hibiscus.pw "$BANK_YML"
+    dc stop hibiscus >/dev/null 2>&1
+    dc run --rm --no-deps -T --entrypoint tar hibiscus -C /daten -czf - . </dev/null > "$out/bankdaten$x.tar.gz" || { warn "Hibiscus konnte nicht gesichert werden."; rm -f "$out/bankdaten$x.tar.gz"; }
+    dc start hibiscus >/dev/null 2>&1
+  fi
+}
+
+backup() {
+  local out="$DIR/backups" p
+  mkdir -p "$out"; chmod 700 "$out"
+  info "Sichere Datenbank, Dateien und Konfiguration ..."
+  make_pieces "$out" "-$(TZ=Europe/Berlin date +%Y%m%d-%H%M%S)"
+  for p in db dateien config werkzeuge bankconfig bankdaten; do
+    find "$out" -maxdepth 1 -name "$p-*" | sort -r | tail -n +15 | xargs -r rm -f
+  done
+  # Liste in der Web-Anwendung auffrischen
+  status_set '.' || true
+  ok "Backup liegt in $out"
+}
+
+# Bankanbindung: Hibiscus läuft in einem eigenen Netz ohne offenen Port.
+# Nur die Web-Anwendung erreicht ihn, Datenbank und Admin-Panel nicht.
+write_bank_config() {
+  local club clubs
+  umask 077
+  if [[ ! -f "$DIR/hibiscus.env" ]]; then
+    clubs=$(dc exec -T database sh -c 'exec mariadb -N -B -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" -e "SELECT id, title FROM clubs ORDER BY id"' </dev/null)
+    club=$(awk 'NR==1 {print $1}' <<<"$clubs")
+    if [[ $(wc -l <<<"$clubs") -gt 1 ]]; then
+      echo "Zu welchem Verein gehört das Bankkonto?"; echo "$clubs" | sed 's/^/  /'
+      read -rp "Nummer [$club]: " REPLY; club=${REPLY:-$club}
+      grep -qE "^${club}[[:space:]]" <<<"$clubs" || die "Diesen Verein gibt es nicht."
+    fi
+    [[ "$club" =~ ^[0-9]+$ ]] || die "Kein Verein gefunden."
+    [[ -s "$DIR/hibiscus.pw" ]] || secret 24 | tr -d '\n' > "$DIR/hibiscus.pw"
+    cat > "$DIR/hibiscus.env" <<EOF
+HIBISCUS_URL=http://hibiscus:8080
+HIBISCUS_PASSWORD=$(cat "$DIR/hibiscus.pw")
+HIBISCUS_TAN_SECRET=$(secret 24)
+HIBISCUS_CLUB_ID=$club
+EOF
+  fi
+  chown 1500 "$DIR/hibiscus.pw"; chmod 400 "$DIR/hibiscus.pw"
+  cat > "$DIR/$BANK_YML" <<EOF
+services:
+  hibiscus:
+    image: vereinfacht-hibiscus:local
+    build:
+      context: ./src/proxmox/hibiscus/image
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Berlin
+      HIBISCUS_PASSWORT_DATEI: /run/hibiscus.pw
+    volumes:
+      - hibiscus:/daten
+      - ./hibiscus.pw:/run/hibiscus.pw:ro
+    networks: [bank]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 1g
+
+  web_application:
+    env_file: [./web.env, ./hibiscus.env]
+    volumes:
+      - ./src/proxmox/hibiscus/bank-einrichten.mjs:/bank-einrichten.mjs:ro
+    networks: [default, bank]
+
+networks:
+  bank:
+
+volumes:
+  hibiscus:
+EOF
+  umask 022
+}
+
+wait_bank() {
+  local i
+  info "Warte auf Hibiscus ..."
+  for i in $(seq 1 60); do
+    if dc exec -T web_application node -e "fetch(process.env.HIBISCUS_URL+'/webadmin/rest/hibiscus/konto/list',{headers:{Authorization:'Basic '+Buffer.from('admin:'+process.env.HIBISCUS_PASSWORD).toString('base64')}}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))" </dev/null; then
+      ok "Hibiscus läuft."; return
+    fi
+    sleep 2
+  done
+  dc logs --tail 20 hibiscus
+  die "Hibiscus ist nicht gestartet."
+}
+
+bank() {
+  [[ -f "$DIR/.eingerichtet" ]] || die "vereinfacht ist noch nicht fertig installiert."
+  if [[ "${1:-}" == aus ]]; then
+    [[ -f "$DIR/$BANK_YML" ]] || die "Die Bankanbindung ist nicht aktiv."
+    dc rm -sf hibiscus; rm -f "$DIR/$BANK_YML"; dc up -d
+    ok "Bankanbindung ausgeschaltet. Der gespeicherte Zugang bleibt verschlüsselt erhalten; 'vereinfacht bank' schaltet sie wieder ein."
+    return
+  fi
+  if [[ ! -f "$DIR/$BANK_YML" ]]; then
+    write_bank_config
+    info "Baue Hibiscus aus dem Quellcode (einige Minuten) ..."
+    dc build hibiscus || { rm -f "$DIR/$BANK_YML"; die "Hibiscus konnte nicht gebaut werden (Meldung siehe oben)."; }
+  fi
+  dc up -d
+  wait_http "Web-Anwendung" web_application "http://127.0.0.1:$WEB_PORT/admin/auth/login"
+  wait_bank
+  if [[ -t 0 ]]; then dc exec web_application node /bank-einrichten.mjs; else dc exec -T web_application node /bank-einrichten.mjs; fi
+}
+
+# Werte mit Sonderzeichen ($, #, Leerzeichen ...) unverändert in eine env-Datei schreiben
+env_quote() { local v="${1//\\/\\\\}"; v="${v//\"/\\\"}"; printf '"%s"' "${v//\$/\\\$}"; }
+
+# E-Mail-Versand: erst testen, dann speichern. Angaben kommen über die
+# Standardeingabe, damit das Passwort nicht in der Prozessliste steht.
+send_test_mail() { # HOST PORT NUTZER PASSWORT ABSENDER NAME EMPFÄNGER
+  # shellcheck disable=SC2016
+  printf '%s\n' "$@" | dc exec -T -u verein api php -r '
+    require "/var/www/html/vendor/autoload.php";
+    [$host, $port, $user, $pass, $from, $name, $to] = array_map(fn ($l) => rtrim($l, "\n"), file("php://stdin"));
+    try {
+        $t = new Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport($host, (int) $port, $port == 465 ? true : null);
+        $t->getStream()->setTimeout(15);
+        if ($user !== "") { $t->setUsername($user)->setPassword($pass)->setRequireTls(true); }
+        $t->send((new Symfony\Component\Mime\Email())->from(new Symfony\Component\Mime\Address($from, $name))->to($to)
+            ->subject("Test von vereinfacht")->text("Der E-Mail-Versand von vereinfacht funktioniert.\n"));
+        echo "GESENDET\n";
+    } catch (Throwable $e) {
+        $m = $e->getMessage();
+        if (preg_match_all("/with message \"([^\"]+)\"/", $m, $x)) { $m = end($x[1]); }
+        echo mb_substr(trim(preg_replace("/\s+/", " ", $m)), 0, 300), "\n";
+    }' || echo "Der API-Container antwortet nicht. Läuft vereinfacht? (vereinfacht status)"
+}
+
+setup_mail() {
+  local from="" host="" port="" user="" pass="" name="$CLUB_NAME" to="$ADMIN_EMAIL" hint="" result v dhost dport
+  [[ -f "$DIR/.eingerichtet" ]] || die "vereinfacht ist noch nicht fertig installiert."
+  if [[ "${1:-}" == aus ]]; then
+    set_env "$DIR/api.env" MAIL_MAILER log
+    start; ok "E-Mail-Versand ist ausgeschaltet. 'vereinfacht mail' richtet ihn wieder ein."
+    return
+  fi
+  [[ -z "${1:-}" ]] || die "Aufruf: vereinfacht mail   oder: vereinfacht mail aus"
+
+  echo; echo "E-Mail-Versand einrichten. Du brauchst die Zugangsdaten des Postfachs, über das"
+  echo "der Verein E-Mails verschickt. Gespeichert wird erst, wenn der Test klappt."; echo
+  while true; do
+    while true; do
+      read -rp "E-Mail-Adresse des Vereins (Absender)${from:+ [$from]}: " v || die "Abgebrochen, nichts geändert."
+      v="${v:-$from}"
+      if [[ "$v" =~ ^[^[:space:]@\<\>\",]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]]; then
+        [[ "$v" == "$from" ]] || { host=""; port=""; user=""; }
+        from="$v"; break
+      fi
+      echo "  Das ist keine gültige E-Mail-Adresse."
+    done
+    hint=""; dport=587
+    case "${from##*@}" in
+      gmx.*)                      dhost=mail.gmx.net;           hint="Bei GMX muss in den Einstellungen des Postfachs der Zugriff über POP3/IMAP erlaubt sein. Mit Zwei-Faktor-Anmeldung brauchst du ein anwendungsspezifisches Passwort." ;;
+      web.de)                     dhost=smtp.web.de;            hint="Bei WEB.DE muss in den Einstellungen des Postfachs der Zugriff über POP3/IMAP erlaubt sein. Mit Zwei-Faktor-Anmeldung brauchst du ein anwendungsspezifisches Passwort." ;;
+      gmail.com|googlemail.com)   dhost=smtp.gmail.com;         hint="Bei Gmail brauchst du ein App-Passwort (Google-Konto, Sicherheit). Das normale Passwort geht nicht." ;;
+      t-online.de|magenta.de)     dhost=securesmtp.t-online.de; hint="Bei der Telekom brauchst du das eigene Passwort für E-Mail-Programme, nicht das Login-Passwort." ;;
+      posteo.*)                   dhost=posteo.de ;;
+      mailbox.org)                dhost=smtp.mailbox.org ;;
+      freenet.de)                 dhost=mx.freenet.de ;;
+      outlook.*|hotmail.*|live.*) dhost=smtp-mail.outlook.com;  hint="Microsoft lässt bei Outlook.com und Hotmail keine Anmeldung nur mit Passwort mehr zu. Das wird voraussichtlich nicht klappen, nimm besser ein anderes Postfach." ;;
+      *)                          dhost="smtp.${from##*@}"
+                                  echo "  Den Servernamen (Postausgang/SMTP) nennt dir dein Anbieter, z. B. smtp.ionos.de oder smtp.strato.de." ;;
+    esac
+    [[ -z "$hint" ]] || echo "  $hint"
+    dhost="${host:-$dhost}"; dport="${port:-$dport}"
+    while true; do
+      read -rp "Mailserver (SMTP) [$dhost]: " v || die "Abgebrochen, nichts geändert."
+      host="${v:-$dhost}"; [[ "$host" =~ ^[A-Za-z0-9.-]+$ ]] && break
+      echo "  Bitte nur den Servernamen eingeben, ohne https:// und ohne Port."
+    done
+    while true; do
+      read -rp "Port (587 oder 465) [$dport]: " v || die "Abgebrochen, nichts geändert."
+      port="${v:-$dport}"; [[ "$port" =~ ^[0-9]{1,5}$ ]] && break
+      echo "  Bitte eine Zahl eingeben."
+    done
+    read -rp "Benutzername [${user:-$from}]: " v || die "Abgebrochen, nichts geändert."
+    user="${v:-${user:-$from}}"
+    pass=""
+    while [[ -z "$pass" ]]; do
+      IFS= read -rsp "Passwort (wird nicht angezeigt): " pass || die "Abgebrochen, nichts geändert."
+      echo
+    done
+    [[ "$host" != smtp.gmail.com ]] || pass="${pass// /}" # Google zeigt App-Passwörter mit Leerzeichen an
+    read -rp "Name des Absenders [$name]: " v || die "Abgebrochen, nichts geändert."
+    name="${v:-$name}"
+    read -rp "Test-E-Mail senden an [$to]: " v || die "Abgebrochen, nichts geändert."
+    to="${v:-$to}"
+
+    echo; info "Sende Test-E-Mail ..."
+    result=$(send_test_mail "$host" "$port" "$user" "$pass" "$from" "$name" "$to")
+    [[ "$result" == GESENDET ]] && break
+
+    echo; printf '\033[1;31mDas hat nicht geklappt:\033[0m %s\n' "$result"
+    case "$result" in
+      *authenticat*|*535*|*534*) echo "  Benutzername oder Passwort stimmt nicht.${hint:+ $hint}" ;;
+      *TLS*|*tls*|*SSL*|*certificate*) echo "  Es kam keine sichere Verbindung zustande. Prüfe Servername und Port; es wurde kein Passwort unverschlüsselt gesendet." ;;
+      *"could not be established"*|*"imed out"*) echo "  Der Server ist nicht erreichbar. Prüfe Servername und Port (587 oder 465)." ;;
+      *550*|*553*|*554*) echo "  Der Mailserver hat Absender oder Empfänger abgelehnt. Die Absenderadresse muss zum Postfach gehören." ;;
+    esac
+    read -rp "Noch einmal versuchen? (ja/nein) [ja]: " v || v=nein
+    [[ ! "$v" =~ ^[Nn] ]] || die "Abgebrochen, nichts geändert."
+    echo
+  done
+
+  ok "Der Mailserver hat die Test-E-Mail angenommen."
+  set_env "$DIR/api.env" MAIL_MAILER smtp
+  set_env "$DIR/api.env" MAIL_HOST "$host"
+  set_env "$DIR/api.env" MAIL_PORT "$port"
+  set_env "$DIR/api.env" MAIL_USERNAME "$(env_quote "$user")"
+  set_env "$DIR/api.env" MAIL_PASSWORD "$(env_quote "$pass")"
+  set_env "$DIR/api.env" MAIL_FROM_ADDRESS "$(env_quote "$from")"
+  set_env "$DIR/api.env" MAIL_FROM_NAME "$(env_quote "$name")"
+  chmod 600 "$DIR/api.env"
+  start
+  echo; ok "E-Mail-Versand ist eingerichtet."
+  echo "  Sieh im Postfach von $to nach, ob die Test-E-Mail angekommen ist (auch im Spam-Ordner)."
+}
+
+# Backup & Wiederherstellung (gehört zu den Werkzeugen)
+# shellcheck disable=SC1091
+. "$SRC/proxmox/server/sicherung.sh"
+# shellcheck disable=SC1091
+. "$SRC/proxmox/server/aktualisierung.sh"
+
+# Nie zwei Vorgänge gleichzeitig, z. B. geplante Sicherung während eines Updates
+lock() {
+  mkdir -p "$DIR"; exec 9>"$DIR/.sperre"
+  flock -n 9 && return 0
+  [[ "${1:-}" != sofort ]] || exit "${2:-0}"
+  info "Es läuft gerade ein anderer Vorgang (z. B. eine Sicherung). Bitte warten ..."; flock 9
+}
+
+case "${1:-}" in
+  agent)      agent; exit ;;
+  agent-tick) lock sofort; agent_tick; exit ;;
+  _save)      save_config; exit ;;
+  _backup)    job_backup; exit ;;
+  _remind)    lock sofort 75; artisan tools:remind; exit ;;
+  _list)      net_refresh || die "$(smb_reason)"; ok "Netzlaufwerk eingelesen."; exit ;;
+  _restore)   job_restore "$2" "$3"; exit ;;
+  _check)     job_check; exit ;;
+  _check-daily) lock sofort 75; job_check; exit ;;
+  _update)    job_update "$2"; exit ;;
+  _update-run) update_run "$2"; exit ;;
+  _switch)    update_switch; exit ;;
+  _finish)    setup_agent; exit ;;
+  _agent-neu) setup_agent ohne-neustart; agent; exit ;;
+  _apply)     job_apply "$2"; exit ;;
+  install|update|backup|restore|bank|mail|url) lock ;;
+esac
+
+case "${1:-}" in
+  restore) restore_dialog ;;
+  bank) bank "${2:-}" ;;
+  mail) setup_mail "${2:-}" ;;
+  install)
+    install_docker; info "Lade die fertigen Programme ($(version)) ..."; pull_images "$(version)"; write_config; setup_agent
+    start; first_setup; check_database; check_iban
+    cleanup_images
+    echo; ok "vereinfacht $(version) ist installiert."; echo; cat "$CRED" ;;
+  update)
+    [[ -f "$DIR/.eingerichtet" ]] || die "vereinfacht ist noch nicht fertig installiert."
+    setup_agent
+    new=$(latest_version) && [[ -n "$new" ]] || die "GitHub ist gerade nicht erreichbar. Es wurde nichts geändert."
+    if uses_images && ! newer "$new" "$(version)"; then ok "Version $(version) ist schon die neueste."; exit; fi
+    "$PROG" _update "$new"
+    exec "$PROG" _finish ;;
+  backup) backup ;;
+  version) version ;;
+  status) dc ps ;;
+  logs)   dc logs --tail 200 -f ;;
+  url)
+    [[ "${2:-}" =~ ^https?:// && "${3:-}" =~ ^https?:// ]] || die "Aufruf: vereinfacht url https://admin.verein.de https://app.verein.de"
+    set_env "$DIR/api.env" APP_URL "${2%/}"
+    set_env "$DIR/api.env" APP_ENV "$(app_env_for "$2")"
+    set_env "$DIR/api.env" WEB_APPLICATION_URL "${3%/}"
+    set_env "$DIR/web.env" WEB_APPLICATION_URL "${3%/}"
+    set_env "$DIR/web.env" NEXTAUTH_URL "${3%/}"
+    start; ok "Neue Adressen sind aktiv." ;;
+  *) echo "Aufruf: vereinfacht install|update|backup|restore|bank|mail|version|status|logs|url"; exit 1 ;;
+esac

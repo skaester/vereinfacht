@@ -10,7 +10,7 @@ SET_RE='^set-[0-9]{8}-[0-9]{6}$'; FILE_RE='^vereinfacht-[0-9a-f]{6}-[0-9]{8}-[0-
 KEEP_LOCAL=5; export BKTZ=Europe/Berlin
 
 # ---------- Einrichten ----------
-setup_agent() {
+setup_agent() { # setup_agent [ohne-neustart]
   local p missing=()
   for p in jq:jq gpg:gnupg smbclient:smbclient; do command -v "${p%%:*}" >/dev/null || missing+=("${p##*:}"); done
   [[ -e /usr/share/zoneinfo/$BKTZ ]] || missing+=(tzdata)
@@ -31,6 +31,7 @@ RestartSec=10
 [Install]
 WantedBy=multi-user.target
 EOF
+  if [[ "${1:-}" == ohne-neustart ]]; then systemctl daemon-reload 2>/dev/null || true; return 0; fi
   if systemctl daemon-reload 2>/dev/null && systemctl enable vereinfacht-sicherung >/dev/null 2>&1 && systemctl restart vereinfacht-sicherung; then
     ok "Dienst für Backup & Wiederherstellung läuft."
   else
@@ -67,9 +68,9 @@ status_set() { # status_set JQ-AUSDRUCK [jq-Argumente]
   [[ -f "$BKCONF" ]] && pub=$(conf_read | jq 'del(.password, .oldPasswords, .net.password)')
   [[ -n "$pub" ]] || pub=null
   next=$(cat "$NEXTFILE" 2>/dev/null || true)
-  ver=$(git -C "$SRC" log -1 --format='%H %cs' "$(installed)" 2>/dev/null || true)
+  ver="$(version) $(git -C "$SRC" log -1 --format=%cs)"
   jq --arg ver "$ver" --argjson conf "$pub" --argjson loc "$(local_list)" --arg next "$next" "$@" \
-    '.config = $conf | .local = $loc | .next = ($next | tonumber? // null) | .version = ($ver | if . == "" then null else split(" ") | {commit: .[0], date: .[1]} end) | '"$expr" <<<"$old" > "$tmp"
+    '.config = $conf | .local = $loc | .next = ($next | tonumber? // null) | .version = ($ver | split(" ") | {name: .[0], date: .[1]}) | '"$expr" <<<"$old" > "$tmp"
   chmod 644 "$tmp"; mv "$tmp" "$STATUS"
 }
 step() { info "$1"; status_set '.step = $s' --arg s "$1"; }
@@ -237,7 +238,6 @@ job_apply() { # job_apply ORDNER: Teile einspielen
     dc run --rm --no-deps -T --entrypoint sh hibiscus -c 'find /daten -mindepth 1 -delete; tar -C /daten -xzf -' < "$d/bankdaten.tar.gz"
   fi
   step "vereinfacht wird gestartet ..."
-  if [[ -f "$DIR/.iban-verschluesselt" ]]; then IBAN_ACTIVE=1; fi
   start; check_iban
 }
 
@@ -369,7 +369,7 @@ agent_tick() {
         backup)  run_job "$id" backup _backup </dev/null || true ;;
         list)    run_job "$id" list _list </dev/null || true ;;
         check)   run_job "$id" check _check </dev/null || true ;;
-        update)  run_job "$id" update _update "$(jq -r '.commit | strings' <<<"$req")" </dev/null || true ;;
+        update)  run_job "$id" update _update "$(jq -r '.version | strings' <<<"$req")" </dev/null || true ;;
         restore) place=$(jq -r '.place | strings' <<<"$req"); rid=$(jq -r '.backup | strings' <<<"$req")
                  RESTORE_PW=$(jq -r '.password | strings' <<<"$req") run_job "$id" restore _restore "$place" "$rid" </dev/null || true ;;
       esac
@@ -384,13 +384,17 @@ agent_tick() {
 }
 
 agent() {
-  local next now reminded="" retry=0 checked="" again=0
+  local next now reminded="" retry=0 checked="" again=0 own
+  own=$(git -C "$SRC" rev-parse HEAD)
   # Nach einem Absturz mitten in der Arbeit nicht für immer "beschäftigt" zeigen
   status_set 'if .busy then .result = {job: .job, kind: .busy, ok: false, message: "Der Vorgang wurde unterbrochen (Neustart des Servers?). Bitte prüfen und gegebenenfalls wiederholen.", time: now} | .busy = null else . end'
   while true; do
     touch "$CTL/status/leben"
     next=""; [[ -f "$NEXTFILE" ]] && read -r next < "$NEXTFILE" || true
-    if [[ -f "$REQUEST" ]] || [[ "$next" =~ ^[0-9]+$ && $(printf '%(%s)T' -1) -ge "$next" ]]; then "$PROG" agent-tick || true; fi
+    if [[ -f "$REQUEST" ]] || [[ "$next" =~ ^[0-9]+$ && $(printf '%(%s)T' -1) -ge "$next" ]]; then "$PROG" agent-tick || true
+      # Nach einem Update aus der Oberfläche mit dem neuen Programm weiterlaufen
+      [[ "$(git -C "$SRC" rev-parse HEAD)" == "$own" ]] || exec "$PROG" _agent-neu
+    fi
     # Einmal am Tag ab 7 Uhr: Erinnerung an Geburtstage und Jubiläen
     TZ=$BKTZ printf -v now '%(%F %H)T' -1
     if [[ "${now% *}" != "$reminded" && "${now#* }" > 06 ]]; then
@@ -427,6 +431,3 @@ restore_dialog() {
   [[ "$line" == WIEDERHERSTELLEN ]] || die "Abgebrochen, nichts geändert."
   export RESTORE_PW; job_restore "$place" "$id"; status_set '.'
 }
-
-# shellcheck disable=SC1091
-. "$DIR/addon/aktualisierung.sh"

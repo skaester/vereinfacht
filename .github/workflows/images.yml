@@ -22,28 +22,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: PHP-Pakete und Admin-Panel
-        run: |
-          docker build -q -t tooling -f docker/tooling/tooling.Dockerfile .
-          docker run --rm -e COMPOSER_ALLOW_SUPERUSER=1 -v "$PWD/api:/var/www/html" -w /var/www/html tooling bash -ec '
-            composer install --no-dev --optimize-autoloader --no-interaction --no-progress
-            php artisan filament:assets
-            npm ci --no-audit --no-fund
-            npm run build
-            rm -rf node_modules'
-
       - name: Images bauen
         env:
           PREFIX: ghcr.io/${{ github.repository_owner }}/vereinfacht
           VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'vorschau' }}
-        run: |
-          for part in api web_application; do
-            docker build -t "$PREFIX-${part%_application}:$VERSION" \
-              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
-              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-              --label "org.opencontainers.image.licenses=MIT" \
-              -f "docker/$part/$part.Dockerfile" .
-          done
+        run: bash proxmox/images-bauen.sh "$PREFIX" "$VERSION"
 
       - name: Images veröffentlichen
         env:

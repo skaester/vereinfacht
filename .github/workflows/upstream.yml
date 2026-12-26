@@ -1,0 +1,52 @@
+# Sucht einmal in der Woche nach Neuerungen im offiziellen vereinfacht, führt sie mit
+# unseren Erweiterungen zusammen und baut die Images zur Probe. Veröffentlicht wird nichts:
+# Das Ergebnis liegt im Zweig "neues-von-vereinfacht". Schlägt der Lauf fehl, passt etwas
+# nicht mehr zusammen; GitHub schickt dann eine E-Mail.
+name: Neues von vereinfacht
+
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  zusammenfuehren:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: proxmox
+          fetch-depth: 0
+
+      - name: Zusammenführen
+        id: merge
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch -q --no-tags https://github.com/vereinfacht/vereinfacht.git main
+          COUNT=$(git rev-list --count --no-merges HEAD..FETCH_HEAD)
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "$COUNT neue Änderungen" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$COUNT" != 0 ]; then
+            git log --no-merges --format='- %cs %s' HEAD..FETCH_HEAD | tee "$RUNNER_TEMP/liste.md" >> "$GITHUB_STEP_SUMMARY"
+            git merge --no-edit -m "chore: merge upstream vereinfacht" FETCH_HEAD
+          fi
+
+      - name: Probebau
+        if: steps.merge.outputs.count != '0'
+        run: bash proxmox/images-bauen.sh probe pruefung
+
+      - name: Zweig bereitstellen
+        if: steps.merge.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git push -f origin HEAD:refs/heads/neues-von-vereinfacht
+          gh pr create --repo "$GITHUB_REPOSITORY" --base proxmox --head neues-von-vereinfacht \
+            --title "Neues von vereinfacht" --body-file "$RUNNER_TEMP/liste.md" \
+            || echo "Kein neuer Pull Request (es gibt schon einen, oder GitHub erlaubt ihn hier nicht)."
