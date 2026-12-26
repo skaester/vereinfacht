@@ -29,6 +29,7 @@ class Transaction extends Model
     public function casts()
     {
         return [
+            'bank_iban' => \App\Casts\EncryptedIban::class,
             'valued_at' => 'datetime',
             'booked_at' => 'datetime',
             'created_at' => 'datetime',

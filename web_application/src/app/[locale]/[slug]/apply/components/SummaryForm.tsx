@@ -10,7 +10,6 @@ import ErrorComponent from '@/app/[locale]/error';
 import { useApplication } from '@/hooks/application/useApplication';
 import { useTabs } from '@/hooks/tabs/useTabs';
 import { Club } from '@/types/models';
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
 import BackButton from './Buttons/BackButton';
@@ -249,13 +248,7 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                                 'application.summary.checkbox.vereinfacht_terms',
                                 {
                                     privacyLink: (chunks) => (
-                                        <Link
-                                            href="https://vereinfacht.digital/datenschutz"
-                                            target="_blank"
-                                            className="hover:text-primary-500 underline"
-                                        >
-                                            {chunks}
-                                        </Link>
+                                        <TextLink href={club.privacyStatementUrl} target="_blank">{chunks}</TextLink>
                                     ),
                                 },
                             )}

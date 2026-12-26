@@ -28,7 +28,10 @@
         "users": "Users",
         "visit_apply_form": "Visit member application form",
         "visit_club_website": "Visit website",
-        "welcome": "Welcome, {name}."
+        "welcome": "Welcome, {name}.",
+        "tools": "Tools",
+        "backup": "Backup & restore",
+        "update": "Update"
     },
     "application": {
         "add_person": "Add person",
@@ -58,7 +61,7 @@
         "summary": {
             "checkbox": {
                 "club_terms": "I agree to the <constitutionLink>club constitution</constitutionLink>, <contributionLink>contribution terms</contributionLink>, <privacyLink>privacy policy</privacyLink> and the debit of the provided bank account to the stated cycle.",
-                "vereinfacht_terms": "I agree to the data processing by vereinfacht and have read and agree to their <privacyLink>privacy policy and terms</privacyLink>."
+                "vereinfacht_terms": "I have read the club’s <privacyLink>privacy policy</privacyLink>. The club processes my data to handle this application and to manage the membership."
             },
             "label": {
                 "billing": "Billing",
@@ -844,5 +847,14 @@
         },
         "create": "Create user",
         "edit": "Edit user"
+    },
+    "tool": {
+        "letters": "Serial letters",
+        "emails": "Serial emails",
+        "debit": "Direct debit",
+        "open": "Open fees",
+        "jubilee": "Birthdays & jubilees",
+        "donation": "Donations",
+        "export": "Excel export"
     }
 }

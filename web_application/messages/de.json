@@ -28,7 +28,10 @@
         "users": "Benutzer*innen",
         "visit_apply_form": "Formular für Mitgliedsanträge besuchen",
         "visit_club_website": "Website besuchen",
-        "welcome": "Willkommen, {name}."
+        "welcome": "Willkommen, {name}.",
+        "tools": "Werkzeuge",
+        "backup": "Backup & Wiederherstellung",
+        "update": "Update"
     },
     "application": {
         "add_person": "Person hinzufügen",
@@ -58,7 +61,7 @@
         "summary": {
             "checkbox": {
                 "club_terms": "Ich stimme der <constitutionLink>Vereinssatzung</constitutionLink>, der <contributionLink>Beitragsordnung</contributionLink>, der <privacyLink>Datenschutzordnung</privacyLink> und der Abbuchung vom angegebenen Konto zu den entsprechenden Zyklen zu.",
-                "vereinfacht_terms": "Ich stimme der Verarbeitung der personenbezogenen Daten durch vereinfacht zu, habe die zugehörige <privacyLink>Datenschutzerklärung</privacyLink> gelesen und stimme diesen zu."
+                "vereinfacht_terms": "Ich habe die <privacyLink>Datenschutzerklärung</privacyLink> des Vereins zur Kenntnis genommen. Der Verein verarbeitet meine Angaben, um den Antrag zu bearbeiten und die Mitgliedschaft zu verwalten."
             },
             "label": {
                 "billing": "Zahlung",
@@ -844,5 +847,14 @@
         },
         "create": "Benutzer*in erstellen",
         "edit": "Benutzer*in bearbeiten"
+    },
+    "tool": {
+        "letters": "Serienbriefe",
+        "emails": "Serien-E-Mails",
+        "debit": "Lastschrift",
+        "open": "Offene Beiträge",
+        "jubilee": "Geburtstage & Jubiläen",
+        "donation": "Spenden",
+        "export": "Excel-Export"
     }
 }

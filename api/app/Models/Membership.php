@@ -31,6 +31,7 @@ class Membership extends Model
     protected function casts(): array
     {
         return [
+            'bank_iban' => \App\Casts\EncryptedIban::class,
             'started_at' => 'datetime',
             'ended_at' => 'datetime',
             'voluntary_contribution' => MoneyCast::class,

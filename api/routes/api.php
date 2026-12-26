@@ -130,3 +130,17 @@ JsonApiRoute::server('v1')
         $server->resource('division-membership-types', JsonApiController::class)
             ->only('store', 'destroy', 'update');
     });
+
+Route::middleware(['auth:sanctum'])
+    ->prefix('v1')
+    ->group(function () {
+        Route::get('tools/mail', [\App\Http\Controllers\ToolsMailController::class, 'show']);
+        Route::get('tools/backup', [\App\Http\Controllers\ToolsBackupController::class, 'show']);
+        Route::post('tools/mail', [\App\Http\Controllers\ToolsMailController::class, 'send']);
+        Route::post('tools/mail-file', [\App\Http\Controllers\ToolsMailController::class, 'upload']);
+        Route::get('tools/transactions', [\App\Http\Controllers\ToolsController::class, 'transactions']);
+        Route::get('tools/divisions', [\App\Http\Controllers\ToolsController::class, 'divisions']);
+        Route::post('tools/paper', [\App\Http\Controllers\ToolsController::class, 'paper']);
+        Route::get('tools/reminder', [\App\Http\Controllers\ToolsController::class, 'reminder']);
+        Route::post('tools/reminder', [\App\Http\Controllers\ToolsController::class, 'saveReminder']);
+    });

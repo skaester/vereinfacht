@@ -27,6 +27,7 @@ class FinanceAccount extends Model
     public function casts()
     {
         return [
+            'iban' => \App\Casts\EncryptedIban::class,
             'initial_balance' => MoneyCast::class,
             'current_balance' => MoneyCast::class,
             'starts_at' => 'datetime',

@@ -81,6 +81,65 @@ export default async function Navigation() {
             ],
         },
         {
+            title: t('admin.tools'),
+            items: [
+                {
+                    href: '/admin/tools/letters',
+                    title: t('tool.letters'),
+                    icon: <StatementsIcon />,
+                    activeIcon: <StatementsFilledIcon />,
+                },
+                {
+                    href: '/admin/tools/emails',
+                    title: t('tool.emails'),
+                    icon: <ContactsIcon />,
+                    activeIcon: <ContactsFilledIcon />,
+                },
+                {
+                    href: '/admin/tools/debit',
+                    title: t('tool.debit'),
+                    icon: <ReceiptesIcon />,
+                    activeIcon: <ReceiptesFilledIcon />,
+                },
+                {
+                    href: '/admin/tools/open',
+                    title: t('tool.open'),
+                    icon: <TaxAccountsIcon />,
+                    activeIcon: <TaxAccountsFilledIcon />,
+                },
+                {
+                    href: '/admin/tools/jubilee',
+                    title: t('tool.jubilee'),
+                    icon: <MembershipsIcon />,
+                    activeIcon: <MembershipsFilledIcon />,
+                },
+                {
+                    href: '/admin/tools/donation',
+                    title: t('tool.donation'),
+                    icon: <MembershipTypeIcon />,
+                    activeIcon: <MembershipTypeFilledIcon />,
+                },
+                {
+                    href: '/admin/tools/export',
+                    title: t('tool.export'),
+                    icon: <MembersIcon />,
+                    activeIcon: <MembersFilledIcon />,
+                },
+                {
+                    href: '/admin/backup',
+                    title: t('admin.backup'),
+                    icon: <DivisionsIcon />,
+                    activeIcon: <DivisionsFilledIcon />,
+                },
+                {
+                    href: '/admin/update',
+                    title: t('admin.update'),
+                    icon: <StatementsIcon />,
+                    activeIcon: <StatementsFilledIcon />,
+                },
+            ],
+        },
+        {
             title: t('admin.settings'),
             items: [
                 {
