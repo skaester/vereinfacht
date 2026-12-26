@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Update</title>
+<style></style></head><body>
+<p id="msg" role="status">Wird geladen …</p>
+<div id="app" hidden>
+<section><h2>Version</h2>
+<dl><dt>Installiert</dt><dd id="uNow"></dd><dt>Verfügbar</dt><dd id="uNew"></dd><dt>Zuletzt gesucht</dt><dd id="uTime"></dd></dl>
+<div class="row"><button id="bCheck">Jetzt nach Updates suchen</button></div>
+<p class="soft" style="margin-top:12px">Gesucht wird automatisch einmal am Tag. Installiert wird nur, wenn du es hier startest. Neue Fassungen der Werkzeuge selbst kommen weiterhin über das Skript auf dem Proxmox-Host.</p></section>
+<section id="sNew" hidden><h2 id="uTitle"></h2>
+<p id="uFits"></p>
+<div class="scroll" id="uList"><table><thead><tr><th>Datum</th><th>Änderung (Text der Entwickler)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="uGo" style="margin-top:16px"><ul><li>Vorher werden alle Daten automatisch gesichert.</li><li>Der Umbau dauert etwa 10 bis 20 Minuten. In den letzten Minuten ist vereinfacht nicht erreichbar.</li><li>Klappt etwas nicht, kommt die bisherige Version automatisch zurück. <strong>Eingaben während des Updates können dann verloren gehen</strong>, also bitte niemand anderes arbeiten lassen und keine Lastschrift senden.</li></ul>
+<label class="check"><input type="checkbox" id="sure">Gerade arbeitet niemand in vereinfacht</label>
+<button id="bUpdate" class="main" disabled>Update jetzt installieren</button></div></section></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const KIND = { save: 'Speichern der Backup-Einstellungen', backup: 'Sicherung', list: 'Einlesen der Sicherungen', restore: 'Wiederherstellung', check: 'Suche nach Updates', update: 'Update' };
+let st = null, waiting = null, timer = 0, updating = false, sending = false;
+const say = (t, c = '') => { $('msg').className = c; $('msg').textContent = t; };
+const day = s => s ? s.split('-').reverse().join('.') : '';
+const when = s => new Date(s * 1000).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }) + ' Uhr';
+function draw() {
+  const u = st.update, v = st.version, busy = !!st.busy || st.pending || sending, fresh = u && u.commit !== v?.commit;
+  $('uNow').textContent = v ? 'Stand vom ' + day(v.date) + ' (' + v.commit.slice(0, 7) + ')' : 'unbekannt';
+  $('uNew').className = !u ? '' : fresh ? 'warn' : 'good'; $('uNew').textContent = !u ? 'Noch nicht gesucht' : fresh ? 'Stand vom ' + day(u.date) + ' (' + u.commit.slice(0, 7) + ')' : 'Du hast den neuesten Stand';
+  $('uTime').textContent = u ? when(u.time) : '–';
+  $('sNew').hidden = !fresh;
+  if (fresh) {
+    $('uTitle').textContent = !u.known ? 'Neue Version' : u.count === 1 ? 'Eine Änderung' : u.count + ' Änderungen';
+    $('uFits').className = u.fits ? 'good' : 'err'; $('uFits').textContent = u.fits ? 'Vorprüfung bestanden: Unsere Werkzeuge und die IBAN-Verschlüsselung lassen sich in diese Version einbauen.' : 'Unsere Werkzeuge oder die IBAN-Verschlüsselung passen noch nicht zu dieser Version. Das Update ist deshalb gesperrt, deine jetzige Version läuft normal weiter. Die Erweiterungen müssen zuerst angepasst werden.';
+    $('uList').hidden = !u.changes.length; $('rows').replaceChildren(...u.changes.map(c => el('tr', {}, el('td', {}, day(c.date)), el('td', {}, c.title)))); $('uGo').hidden = !u.fits;
+  }
+  $('bCheck').disabled = busy || !st.running; $('bUpdate').disabled = busy || !st.running || !fresh || !u.fits || !$('sure').checked;
+  if (!st.running) say('Der Dienst für Updates und Sicherungen läuft nicht. Starte den Proxmox-Container neu oder führe das Skript noch einmal aus.', 'err');
+  else if (st.busy) say((KIND[st.busy] || 'Vorgang') + ' läuft: ' + (st.step || 'wird gestartet …'));
+  else if (st.pending) say('Auftrag wird angenommen …');
+  else if ((waiting && st.result?.job === waiting) || (st.result?.kind === 'update' && Date.now() / 1000 - st.result.time < 86400)) {
+    say(st.result.message, st.result.ok ? 'good' : 'err');
+    if (updating) { updating = false; $('sure').checked = false; $('bUpdate').disabled = true; if (st.result.ok) $('msg').append(' ', el('button', { type: 'button', onclick: () => parent.location.reload() }, 'Seite neu laden')); }
+    waiting = null;
+  } else if (!waiting && !sending && !$('msg').className) say('');
+}
+async function load() {
+  clearTimeout(timer);
+  try {
+    const r = await fetch('/api/tools/backup', { cache: 'no-store' });
+    if (r.status === 401) { say('Du bist abgemeldet. Bitte neu anmelden.', 'warn'); $('app').hidden = true; return; }
+    if (r.status === 403) { say('Ein Update betrifft alle Vereine auf dem Server. Nur der Super-Administrator darf es starten.', 'err'); $('app').hidden = true; return; }
+    if (!r.ok) throw 0;
+    const first = !st; st = await r.json(); if (first) say(''); $('app').hidden = false; if (st.busy === 'update') updating = true; draw();
+  } catch { say(updating ? 'Die neue Version wird gestartet. vereinfacht ist gerade nicht erreichbar, bitte dieses Fenster offen lassen …' : 'Der Server antwortet gerade nicht. Neuer Versuch …', updating ? '' : 'warn'); }
+  timer = setTimeout(load, !st || st.busy || st.pending || waiting ? 3000 : 20000);
+}
+async function order(body) {
+  if (sending) return; sending = true; draw(); say('Auftrag wird gesendet …');
+  try {
+    const r = await fetch('/api/tools/backup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw Error(r.status === 409 ? 'Es läuft gerade schon ein Vorgang.' : r.status === 401 ? 'Du bist abgemeldet. Bitte neu anmelden.' : r.status === 403 ? 'Dir fehlt die Berechtigung.' : 'Der Server hat den Auftrag nicht angenommen (Fehler ' + r.status + ').');
+    waiting = (await r.json()).id; if (body.action === 'update') updating = true; sending = false; st.pending = true; draw(); clearTimeout(timer); timer = setTimeout(load, 1500);
+  } catch (e) { sending = false; draw(); say(e instanceof TypeError ? 'Der Server ist nicht erreichbar.' : e.message, 'err'); }
+}
+$('sure').onchange = draw;
+$('bCheck').onclick = () => order({ action: 'check' });
+$('bUpdate').onclick = () => order({ action: 'update', commit: st.update.commit });
+load();
+</script></body></html>

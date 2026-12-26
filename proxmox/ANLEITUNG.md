@@ -1,0 +1,219 @@
+# vereinfacht auf Proxmox installieren
+
+Du brauchst nur eine Datei: `vereinfacht-proxmox.sh`. Sie läuft in der Shell des Proxmox-Hosts und erledigt alles: Debian-Container (LXC) anlegen, Docker installieren, [vereinfacht](https://github.com/vereinfacht/vereinfacht) bauen und einrichten.
+
+**Voraussetzungen:** aktuelles Proxmox VE (amd64) mit Internet, 4 GB freier RAM, 25 GB freier Speicher.
+
+## Installation
+
+1. Proxmox-Weboberfläche öffnen, links den Node anklicken, dann **Shell**.
+2. Datei anlegen:
+
+   ```bash
+   nano /root/vereinfacht-proxmox.sh
+   ```
+
+   Den kompletten Inhalt des Skripts einfügen, dann mit `Strg+O`, `Enter`, `Strg+X` speichern.
+
+   Alternativ vom eigenen PC kopieren:
+
+   ```bash
+   scp vereinfacht-proxmox.sh root@PROXMOX-IP:/root/
+   ```
+
+3. Starten:
+
+   ```bash
+   bash /root/vereinfacht-proxmox.sh
+   ```
+
+4. Fragen beantworten. Enter übernimmt den Vorschlag. Empfehlung: statt `dhcp` eine feste IP angeben, z. B. `192.168.1.50/24`, damit sich die Adresse nicht ändert.
+
+Am Ende stehen Adressen, E-Mail und Passwort auf dem Bildschirm. Danach fragt das Skript, ob du gleich den E-Mail-Versand und die Bankanbindung (Hibiscus) einrichten willst. Mit Enter lässt du beides weg, nachholen geht jederzeit.
+
+## Vorhandene Installation aktualisieren
+
+Das neue Skript auf den Proxmox-Host kopieren und genauso starten wie bei der Installation:
+
+```bash
+bash /root/vereinfacht-proxmox.sh
+```
+
+Es zeigt, in welchem Container vereinfacht schon läuft, und fragt nach der **Container-ID**. Gib diese ID ein (oder drücke Enter) und bestätige. Der Container muss dafür laufen. Vorher wird automatisch ein Backup erstellt, Daten und Passwörter bleiben erhalten.
+
+Eine freie ID eingeben installiert vereinfacht stattdessen neu in einem weiteren Container. Ohne Rückfrage geht es mit `bash /root/vereinfacht-proxmox.sh update 105`.
+
+### Update aus der Oberfläche
+
+Unter **Werkzeuge → Update** (nur für den Super-Administrator). Einmal am Tag wird nachgesehen, ob es eine neue vereinfacht-Version gibt. Die Seite zeigt die Änderungen und ob die Werkzeuge und die IBAN-Verschlüsselung dazu passen. Installiert wird erst, wenn du auf **Update jetzt installieren** klickst.
+
+- Vorher werden alle Daten gesichert. Nötig sind 5 GB freier Speicherplatz.
+- Passen die Erweiterungen nicht, ist der Knopf gesperrt, und die jetzige Version läuft weiter.
+- Scheitert das Update, kommt die bisherige Version automatisch zurück, falls nötig mit den Daten von direkt vor dem Update. Lass währenddessen niemanden in vereinfacht arbeiten.
+- Neue Fassungen der Werkzeuge selbst, von Debian, Docker oder Proxmox kommen nicht über diesen Knopf. Für die Werkzeuge startest du das neue `vereinfacht-proxmox.sh` auf dem Proxmox-Host.
+- Protokoll: `/opt/vereinfacht/sicherung.log`
+
+## Danach
+
+| Was | Adresse |
+|---|---|
+| Admin-Panel: Vereine und Benutzer anlegen | `http://IP:3001` |
+| Web-Anwendung: Arbeit im Verein | `http://IP:3003` |
+
+Für beide gelten dieselben Zugangsdaten. Erledige zuerst:
+
+1. Im Admin-Panel unter **Vereine** Anschrift, Logo und Links (Datenschutz, Satzung, Beiträge) deines Vereins ergänzen. Das Skript trägt dort nur Platzhalter ein.
+2. Passwort ändern.
+
+Die Beispielvereine enthalten Benutzer mit dem bekannten Passwort `password`. Nutze sie nur zum Ausprobieren im eigenen Netz und installiere für den Echtbetrieb neu ohne Beispieldaten.
+
+Im Folgenden `105` durch deine Container-ID ersetzen. Alle Befehle laufen in der Proxmox-Shell.
+
+| Aufgabe | Befehl |
+|---|---|
+| Zugangsdaten anzeigen | `pct exec 105 -- cat /opt/vereinfacht/zugangsdaten.txt` |
+| Update (vorher automatisches Backup) | `pct exec 105 -- /usr/local/bin/vereinfacht update` |
+| Backup (die letzten 14 bleiben) | `pct exec 105 -- /usr/local/bin/vereinfacht backup` |
+| Sicherung zurückspielen | `pct enter 105`, dann `vereinfacht restore` |
+| Status | `pct exec 105 -- /usr/local/bin/vereinfacht status` |
+| Protokolle | `pct exec 105 -- /usr/local/bin/vereinfacht logs` |
+
+Die Backups dieser Befehle liegen im Container unter `/opt/vereinfacht/backups`. Regelmäßige, verschlüsselte Sicherungen auf ein Netzlaufwerk richtest du in der Web-Anwendung ein, siehe [Backup & Wiederherstellung](#backup--wiederherstellung). Sichere zusätzlich den ganzen Container über Proxmox (**Rechenzentrum → Backup**), sonst gehen sie mit dem Container verloren.
+
+## Werkzeuge
+
+In der Web-Anwendung links im Menü unter **Werkzeuge** stehen **Serienbriefe**, **Serien-E-Mails**, **Lastschrift**, **Offene Beiträge**, **Geburtstage & Jubiläen**, **Spenden** und **Excel-Export**, für Super-Administratoren außerdem nutzbar: **Backup & Wiederherstellung**. Mitglieder und Mitgliedschaften werden direkt geladen, ein Export ist nicht nötig. Alle Eingaben werden automatisch auf dem Server gespeichert, getrennt je Verein, und sind im Backup enthalten. Wer die Mitgliedschaften des Vereins sehen darf, kann diesen Bereich benutzen und ändern.
+
+- **Serienbriefe und Serien-E-Mails:** Text, Vorlagen und Empfängerauswahl gelten für beide, du schreibst also nur einmal. Unter **Serien-E-Mails** stehen alle mit E-Mail-Adresse, unter **Serienbriefe** alle übrigen. Einzelne Personen kannst du in der Liste umstellen. Sollen alle einen Brief bekommen, wähle das unter **Serienbriefe → Wer bekommt einen Brief?**
+  - Vorher muss der [E-Mail-Versand](#e-mail-versand) eingerichtet sein. Prüfe ihn mit **Test-E-Mail an mich**.
+  - Antworten gehen an die E-Mail-Adresse, die in den Vereinseinstellungen steht.
+  - Dieselbe E-Mail geht am selben Tag nur einmal an ein Mitglied, auch wenn jemand noch einmal klickt.
+  - „Gesendet“ heißt: Der Mailserver hat die E-Mail angenommen. Stimmt eine Adresse nicht, kommt oft erst später eine Fehlermeldung ins Postfach des Absenders.
+  - Prüfe bei Einladungen zur Mitgliederversammlung, ob eure Satzung E-Mails erlaubt.
+  - **Anhänge und Logo:** Unter **Serien-E-Mails** kannst du bis zu 10 Dateien mit zusammen 8 MB anhängen. Das Logo aus dem Briefkopf setzt du dort mit einem Haken in die E-Mail.
+- **Eigene Vorlage für Briefe (freiwillig):** Unter **Serienbriefe → Eigene Vorlage** gibt es zwei Möglichkeiten:
+  - **Briefpapier:** Lade ein A4-Blatt als PDF, PNG oder JPG. Es erscheint auf der ersten Seite jedes Briefs hinter dem Text.
+  - **Word-Vorlage (.docx):** Schreibe Felder wie `{anschrift}`, `{anrede}` oder `{nachname}` in dein Word-Dokument. Seriendruckfelder wie «Nachname» gehen auch. Du bekommst eine Word-Datei mit allen Briefen. Felder in Kopf- und Fußzeile werden nicht ausgefüllt.
+- **Offene Beiträge:** Rücklastschriften und passende Zahlungen werden aus den importierten Kontoauszügen vorgeschlagen, du bestätigst jeden Vorschlag. Beiträge von Mitgliedern ohne SEPA-Mandat trägst du gesammelt ein, alles andere einzeln. Die Zahlungserinnerung geht per E-Mail oder Brief raus, das Datum wird vermerkt. Neue Umsätze erscheinen erst, wenn du den Kontoauszug in vereinfacht importiert hast.
+- **Geburtstage & Jubiläen:** Listen für jedes Jahr, mit Glückwunsch per E-Mail oder Brief. Auf Wunsch erinnert der Server den Verein vorher per E-Mail. Dafür muss der [E-Mail-Versand](#e-mail-versand) eingerichtet sein und der Dienst `vereinfacht-sicherung` laufen. Geprüft wird täglich ab 7 Uhr. War der Server aus, wird es nachgeholt, solange der Tag noch nicht vorbei ist.
+- **Spenden:** Bescheinigungen für Geldspenden, einzeln oder als Sammelbestätigung, nach dem [amtlichen Muster](https://www.lfst.bayern.de/formulare/weitere-themen-a-bis-z/spenden). Trage zuerst die Angaben aus dem Bescheid des Finanzamts ein. Eine eigene Word-Vorlage ist möglich, muss aber den amtlichen Wortlaut enthalten. Jede Bescheinigung von Hand unterschreiben und ein Doppel aufheben. Sachspenden und Mitgliedsbeiträge sind nicht vorgesehen.
+- **Excel-Export:** Alle Mitglieder und Mitgliedschaften in einer Excel-Datei, auf Wunsch mit Bankdaten und Mandaten. Die Datei ist nicht verschlüsselt.
+- Hast du schon mit der Einzeldatei gearbeitet, lade deine `sepa-daten.json` einmal unter **Sicherungsdatei laden oder herunterladen**.
+- Der Zusatz gehört nicht zum offiziellen vereinfacht und wird bei jedem Update neu eingebaut. Passt er nicht mehr zu einer neuen Version, läuft vereinfacht ohne ihn weiter und das Skript meldet es. Die gespeicherten Daten bleiben erhalten.
+
+## Backup & Wiederherstellung
+
+Unter **Werkzeuge → Backup & Wiederherstellung**. Nur der Super-Administrator darf den Bereich benutzen, denn eine Sicherung enthält die Daten aller Vereine auf dem Server: Datenbank, hochgeladene Dateien, Mandate, Vorlagen, Schlüssel und die Bankanbindung.
+
+### Einrichten
+
+1. **Netzlaufwerk:** Lege auf dem NAS (z. B. Synology, QNAP, Fritz!Box, Windows-Freigabe) einen eigenen Benutzer an, der nur in den Backup-Ordner schreiben darf. Trage Server, Freigabe, Ordner, Benutzer und Passwort ein. Es muss eine Windows-Freigabe (SMB, mindestens Version 2) sein; NFS geht nicht. Kennt der Container den Namen des NAS nicht, nimm die IP-Adresse.
+2. **Zeitplan:** täglich, an bestimmten Wochentagen oder einmal im Monat, dazu die Uhrzeit (deutsche Zeit) und wie viele Sicherungen bleiben sollen. War der Server zum Termin aus, wird die Sicherung nach dem Start nachgeholt.
+3. **Backup-Passwort:** Damit wird jede Sicherung verschlüsselt (AES-256). **Schreib es auf und bewahre es außerhalb des Servers auf.** Ohne das Passwort sind die Sicherungen nach einem Serverausfall wertlos, niemand kann sie dann noch öffnen.
+
+Beim Speichern wird die Verbindung getestet. Klicke danach einmal auf **Jetzt sichern**. Das Augen-Symbol zeigt ein Passwort nur beim Eintippen; gespeicherte Passwörter zeigt die Seite nie an.
+
+Jede Sicherung wird nach dem Erstellen geprüft. Schlägt eine geplante Sicherung fehl, steht das in der Übersicht. Ist der E-Mail-Versand eingerichtet, bekommt der Admin eine E-Mail.
+
+### Wiederherstellen
+
+Stand auswählen, `WIEDERHERSTELLEN` eintippen und bestätigen. Der jetzige Stand wird vorher gesichert. Klappt etwas nicht, wird er automatisch zurückgeholt. Danach meldest du dich neu an, mit dem Passwort von damals.
+
+**Achtung bei Lastschriften:** Einzüge, die nach der Sicherung gemacht wurden, sind danach nicht mehr vermerkt. Prüfe im Online-Banking, was schon eingezogen ist, sonst wird doppelt abgebucht.
+
+### Server kaputt: auf einem neuen Server wiederherstellen
+
+1. vereinfacht mit `vereinfacht-proxmox.sh` neu installieren.
+2. Unter **Backup & Wiederherstellung** dasselbe Netzlaufwerk eintragen und speichern.
+3. Den gewünschten Stand auswählen und dabei das **alte** Backup-Passwort eingeben.
+
+Ohne Netzlaufwerk: die Datei `vereinfacht-….tar.gpg` in den Container nach `/opt/vereinfacht/backups` kopieren und im Container `vereinfacht restore` ausführen. Adressen und Datenbank-Passwort des neuen Servers bleiben erhalten; Mailserver-Daten werden übernommen, falls dort noch keine eingetragen sind.
+
+### Gut zu wissen
+
+- Die Passwörter für Netzlaufwerk und Backup liegen verschlüsselt im Container (`sicherung.enc`). Der Schlüssel dazu (`sicherung.key`, nur für root) liegt daneben, sonst könnte nachts niemand automatisch sichern. Wer den ganzen Container in der Hand hat, kommt also daran.
+- Auf dem Netzlaufwerk werden nur alte Sicherungen dieser Installation gelöscht, sonst nichts.
+- Protokoll: `/opt/vereinfacht/sicherung.log`
+
+## Datenschutz
+
+- **Link eintragen:** Im Mitgliedsantrag bestätigt man, die Datenschutzerklärung des Vereins gelesen zu haben. Trage dafür in den Vereinseinstellungen den **Link zur Datenschutzerklärung** ein, sonst führt der Text nirgendwohin.
+- **IBANs sind verschlüsselt gespeichert**, in der Datenbank von vereinfacht (Mitgliedschaften, Umsätze, Finanzkonten) und in den Daten der Werkzeuge. Das schützt, wenn jemand nur an die Datenbank oder deren Backup kommt. Wer Zugriff auf den ganzen Container hat, findet dort auch den Schlüssel.
+- **Schlüssel gut aufheben:** Er steht in `/opt/vereinfacht/api.env` (`APP_KEY`) und `web.env` (`TOOLS_DATA_KEY`) und ist im Backup `config-…` enthalten. Ändere ihn nie: Ohne ihn sind alle IBANs verloren. Zum Wiederherstellen gehören deshalb `db-…` und `config-…` zusammen. Willst du Backups weitergeben oder auslagern, bewahre `config-…` getrennt auf.
+- **Alte Backups:** Backups von vor dieser Umstellung enthalten die IBANs noch im Klartext. Sie verschwinden nach 14 neuen Backups oder wenn du sie löschst.
+- **Weiterhin lesbar** sind IBANs in Export-Dateien, SEPA-Dateien und manchmal im Verwendungszweck von Umsätzen. In E-Mails zu Mitgliedsanträgen stehen nur die letzten vier Stellen.
+- **Update gestoppt?** Passt die Verschlüsselung einmal nicht zu einer neuen vereinfacht-Version, bricht das Update ab und die bisherige Version läuft weiter.
+- **Alte Mandate löschen:** Unter **Werkzeuge → Lastschrift** ganz unten stehen Mandate, deren Mitgliedschaft beendet oder gelöscht ist. Vorausgewählt sind nur solche, deren letzter Einzug über 14 Monate her ist oder die nie genutzt wurden. Am besten einmal im Jahr durchsehen.
+- **Was dabei nicht gelöscht wird:** Backups (die letzten 14 bleiben), das unterschriebene Mandat auf Papier, heruntergeladene Dateien und bei aktiver Bankanbindung die in Hibiscus gespeicherten Einzüge.
+
+## An die Bank senden (Hibiscus)
+
+Freiwillig. Damit schickst du Lastschriften direkt aus **Werkzeuge → Lastschrift** an die Bank, statt die SEPA-Datei selbst hochzuladen. Hibiscus läuft dafür in einem eigenen Docker-Container neben vereinfacht.
+
+**Du brauchst:** die Bankleitzahl, deinen Anmeldenamen und die PIN fürs Online-Banking, einen Zugang mit FinTS/HBCI (im Zweifel die Bank fragen) und die Freischaltung für Lastschriften. Der Container braucht dafür etwa 1 GB RAM zusätzlich.
+
+**Einrichten:** Am einfachsten mit „ja“ auf die Frage am Ende der Installation, dann wird auch der Arbeitsspeicher erhöht. Zum Nachholen gibst du dem Container zuerst in Proxmox mehr RAM und führst dann auf dem Proxmox-Host aus (hier mit Container-ID 105):
+
+```bash
+pct enter 105
+```
+
+```bash
+vereinfacht bank
+```
+
+Beim ersten Mal wird Hibiscus gebaut, das dauert einige Minuten. Danach fragt das Skript nach Bankleitzahl, Anmeldename, PIN und TAN-Verfahren. Die PIN gibst du nur dort ein, nirgends sonst.
+
+**Senden:** Mitglieder auswählen, **An die Bank senden** klicken und den Auftrag wie gewohnt freigeben. Bei einer Banking-App erst dann auf **Ich habe freigegeben** klicken, wenn die App die Freigabe bestätigt hat: Die Bank wird nur einmal gefragt.
+
+- **Fang klein an**, am besten mit ein oder zwei Mitgliedern, und vergleiche Anzahl und Summe im Online-Banking.
+- **„Die Bank hat den Einzug nicht bestätigt“:** Erst im Online-Banking nachsehen. Nur wenn der Einzug dort fehlt, auf **Einzug zurücknehmen** klicken und neu senden. Sonst wird doppelt abgebucht.
+- **Neue IBAN bei einem Mitglied:** Das kann Hibiscus der Bank nicht melden. Ziehe diese Mitglieder getrennt per SEPA-Datei ein.
+- **chipTAN:** Die animierte Grafik wird nicht angezeigt, die Daten müssen von Hand in den TAN-Generator.
+- **Wer darf senden?** Jeder Benutzer des Vereins, der die Finanzkonten in vereinfacht sehen darf. Zur Bank kommt trotzdem nichts ohne deine Freigabe.
+- **Sicherheit:** Hibiscus speichert die PIN verschlüsselt, der Schlüssel liegt aber auf demselben Server. Dasselbe gilt für die Backups. Halte beides unter Verschluss und nutze HTTPS.
+- **Kontoumsätze** werden nicht automatisch übernommen, der Kontoauszug-Import bleibt wie bisher.
+
+PIN oder TAN-Verfahren geändert? `vereinfacht bank` noch einmal ausführen. Abschalten:
+
+```bash
+vereinfacht bank aus
+```
+
+## Eigene Domain mit HTTPS
+
+Bevor echte Mitgliederdaten übers Internet laufen, gehört ein Reverse-Proxy mit HTTPS davor, z. B. Nginx Proxy Manager:
+
+- `https://admin.meinverein.de` → `http://IP:3001`
+- `https://app.meinverein.de` → `http://IP:3003`
+
+Dann die neuen Adressen eintragen:
+
+```bash
+pct exec 105 -- /usr/local/bin/vereinfacht url https://admin.meinverein.de https://app.meinverein.de
+```
+
+Trage `APP_ENV` nicht von Hand auf `production` um, solange du kein HTTPS hast: vereinfacht erzeugt dann nur noch HTTPS-Links und das Admin-Panel funktioniert nicht mehr.
+
+## E-Mail-Versand
+
+Anfangs werden keine E-Mails verschickt, auch keine Serien-E-Mails und keine zum Zurücksetzen von Passwörtern. Am einfachsten antwortest du mit „ja“ auf die Frage am Ende der Installation. Zum Nachholen auf dem Proxmox-Host ausführen (hier mit Container-ID 105):
+
+```bash
+pct exec 105 -- /usr/local/bin/vereinfacht mail
+```
+
+Der Befehl fragt nach E-Mail-Adresse, Mailserver, Benutzername und Passwort und schickt eine Test-E-Mail. Gespeichert wird erst, wenn der Test klappt. Bei bekannten Anbietern ist der Mailserver schon eingetragen.
+
+- **Eigenes Passwort nötig:** Gmail verlangt ein App-Passwort, die Telekom ein eigenes E-Mail-Passwort. GMX und WEB.DE verlangen, dass du den Zugriff über POP3/IMAP erlaubst.
+- **Das Passwort** steht lesbar in `/opt/vereinfacht/api.env` und im Backup `config-…`. Nimm am besten ein eigenes Postfach für den Verein.
+- **Ändern:** Befehl noch einmal ausführen. **Ausschalten:** `pct exec 105 -- /usr/local/bin/vereinfacht mail aus`
+
+## Wenn etwas schiefgeht
+
+| Problem | Lösung |
+|---|---|
+| Installation bricht ab | Ursache beheben, dann fortsetzen: `pct exec 105 -- /usr/local/bin/vereinfacht install` |
+| „permission denied“ beim Docker-Test | Proxmox-Host aktualisieren (`apt update && apt full-upgrade`), Container neu starten, Installation fortsetzen |
+| Build endet mit `Killed` oder Code 137 | Mehr RAM: `pct set 105 --memory 6144`, dann fortsetzen |
+| Alles entfernen (löscht alle Daten!) | `pct stop 105 && pct destroy 105` |

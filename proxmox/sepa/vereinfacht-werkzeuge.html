@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Die Seite darf keinerlei Verbindungen aufbauen: Bankdaten bleiben auf diesem Rechner. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Werkzeuge für vereinfacht</title>
+<style>
+:root{--ink:#1b2733;--soft:#5b6875;--line:#d5dce3;--bg:#f3f5f7;--main:#1f5fa8;--bad:#b3261e;--warn:#8a5a00;--good:#1e6b3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:1280px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.7rem;margin:0 0 4px}h2{font-size:1.15rem;margin:0 0 12px}
+p{margin:0 0 10px;max-width:75ch}.soft{color:var(--soft);font-size:.92rem}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+label{display:block;font-weight:600;font-size:.92rem}
+input,select{font:inherit;color:inherit;width:100%;padding:8px;border:1px solid #9aa7b4;border-radius:5px;background:#fff}
+input[type=checkbox]{width:18px;height:18px;margin:0}
+input[type=file]{border-style:dashed}
+:focus-visible{outline:3px solid #7fb0e6;outline-offset:1px}
+button{font:inherit;font-weight:600;padding:9px 16px;border-radius:5px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer}
+button.main{background:var(--main);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.err{color:var(--bad)}.warn{color:var(--warn)}.good{color:var(--good)}
+.hint{font-weight:400;font-size:.87rem;min-height:1.3em;display:block}
+.period{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0}.period label{display:flex;gap:8px;align-items:center;min-width:240px}
+.period input[type=number]{width:75px}
+.wrap{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:1080px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{white-space:nowrap;color:var(--soft)}td input:not([type=checkbox]){padding:5px 6px;min-width:125px}
+td input.amount{min-width:85px;width:90px;text-align:right}
+td.iban{white-space:nowrap;font-variant-numeric:tabular-nums}tr.off td{color:var(--soft)}tr[hidden]{display:none}
+nav{display:flex;gap:8px;margin-top:20px;border-bottom:2px solid var(--main)}
+nav button{border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;font-size:1.05rem;padding:12px 22px}
+nav button[aria-current=page]{background:var(--main);color:#fff;border-color:var(--main)}
+[hidden]{display:none!important}
+textarea{font:inherit;color:inherit;font-weight:400;width:100%;padding:8px;border:1px solid #9aa7b4;border-radius:5px;resize:vertical}
+.grid input,.grid select{font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{padding:4px 9px;font-size:.87rem;font-weight:400}
+.inline{display:flex;gap:8px;align-items:center;font-weight:400}
+#mRows td{padding:6px 8px}.scroll{max-height:420px;overflow:auto;margin-top:12px}.scroll table{min-width:760px}
+.scroll th{position:sticky;top:0;background:#fff}
+.stage{background:#dfe4e9;padding:16px;overflow:auto;border-radius:6px;margin-top:12px}
+.sheet{zoom:.75;background:#fff;width:210mm;min-height:297mm;margin:0 auto;padding:20mm 20mm 20mm 25mm;box-shadow:0 1px 6px #0004}
+/* Brief nach DIN 5008 Form B: Anschrift sitzt im Sichtfenster eines DIN-lang-Umschlags */
+.letter{font:11pt/1.4 Arial,Helvetica,sans-serif;color:#000;width:165mm}
+.letter .head{position:relative;height:83mm}
+.letter .logo{position:absolute;right:0;top:0;max-width:75mm;max-height:24mm}
+.letter .addr{position:absolute;left:0;top:25mm;width:80mm;height:45mm}
+.letter .back{position:absolute;left:0;top:12.7mm;width:80mm;transform:translateY(-100%);font-size:7.5pt;line-height:1.2;border-bottom:.2mm solid #000}
+.letter .to{position:absolute;left:0;top:17.7mm;white-space:pre-line;line-height:1.3;width:80mm}
+.letter .info{position:absolute;left:100mm;top:30mm;width:65mm;font-size:9pt;line-height:1.35;white-space:pre-line}
+.letter .subject{font-weight:700;margin:0 0 8mm;max-width:none}
+.letter p{margin:0 0 4mm;max-width:none;overflow-wrap:anywhere;orphans:2;widows:2}.letter ul{margin:0 0 4mm;padding-left:6mm}
+.mail{font:12pt/1.5 Arial,Helvetica,sans-serif;color:#000}.mail .top{border-bottom:1px solid var(--line);padding-bottom:4mm;margin-bottom:6mm}.mail p{margin:0 0 4mm;max-width:none;overflow-wrap:anywhere}
+#mRows select{width:auto;padding:3px 6px}
+.letter .sign{white-space:pre-line;break-inside:avoid;margin-top:2mm}
+#print{display:none}
+@page{size:A4;margin:20mm 20mm 20mm 25mm}
+@media print{body{background:#fff}main{display:none}#print{display:block}#print .letter+.letter{break-before:page}}
+#print .paper{position:relative;width:210mm}#print .paper+.paper{break-before:page}.paper>img{position:absolute;left:0;top:0;width:210mm;height:297mm;z-index:-1}
+.paper table{width:210mm;min-width:0;font-size:inherit;border-collapse:collapse}.paper td{border:0;vertical-align:top}
+.cert{position:relative;font:9.5pt/1.35 Arial,Helvetica,sans-serif;color:#000;width:165mm}#print .cert+.cert{break-before:page}.cert p{max-width:none;margin:0 0 2.5mm}.cert h3{font-size:12pt;margin:4mm 0 1mm}.cert .box{border:.2mm solid #000;padding:1.5mm 2mm;margin:0 0 2.5mm}.cert .cap{font-size:7.5pt;line-height:1.3}.cert .pre{white-space:pre-line;min-height:12mm;overflow-wrap:anywhere}.cert .cols{display:grid;grid-template-columns:1fr 1.6fr 1fr}.cert .tick{display:flex;gap:2mm}.cert .signline{margin:14mm 0 3mm}.cert .signline .cap{border-top:.2mm solid #000;padding-top:1mm}.cert .note{font-size:7.5pt;line-height:1.3}.cert .note p{margin:0 0 1mm}.cert .logo{position:absolute;right:2mm;top:2mm;max-width:45mm;max-height:15mm}.cert table{font-size:9pt;width:100%;min-width:0}.cert th{white-space:normal;color:#000}.cert th,.cert td{border:.2mm solid #000}.cert .num{text-align:right;white-space:nowrap}
+/* Eingebunden in vereinfacht: Daten kommen vom Server, Dateifelder entfallen */
+#tan{border:2px solid var(--main,#1d5fa8);border-radius:8px;padding:16px;margin-top:12px}#tan img{display:block;margin:12px 0;max-width:260px;image-rendering:pixelated}#tan p{white-space:pre-wrap}
+[data-view=mail] .onlyLetter,[data-view=letter] .onlyMail{display:none!important}
+.srv{display:none}[data-server] .srv{display:revert}[data-server] .file{display:none!important}
+[data-server] #fCsv,[data-server] #fMem{display:none}[data-server] main{padding:0 0 40px;max-width:none}[data-server] body{background:#fff}
+summary{cursor:pointer;font-weight:600}
+.total{font-size:1.25rem;font-weight:700}
+ul{margin:6px 0;padding-left:20px}
+</style>
+<style id="pageStyle"></style>
+</head>
+<body><main>
+<h1 class="file">Werkzeuge für vereinfacht</h1>
+<p class="soft srv">Alle Angaben werden automatisch auf eurem vereinfacht-Server gespeichert. <span id="sState" role="status"></span></p>
+<p class="soft file">Alles läuft nur in diesem Browserfenster, es werden keine Daten übertragen.</p>
+
+<section id="fileBox"><div class="grid" style="align-items:center">
+ <label>Deine Datendatei laden (sepa-daten.json)<input type="file" id="fJson" accept=".json"><span class="hint" id="hJson">Beim ersten Mal leer lassen. Sie enthält Vereinsdaten, Briefkopf, Vorlagen, Mandate und frühere Einzüge.</span></label>
+ <div><button id="bSave">Datendatei speichern</button> <span class="hint warn" id="hDirty" role="status"></span></div>
+</div></section>
+
+<nav class="file" aria-label="Werkzeug auswählen"><button id="tabSepa" aria-current="page">Lastschrift</button><button id="tabLetter">Serienbriefe</button></nav>
+
+<div id="viewSepa">
+<section><h2 id="tCsv">1. Export laden</h2>
+<div class="grid">
+ <label><span class="file">Export der Mitgliedschaften (CSV)</span><input type="file" id="fCsv" accept=".csv,text/csv"><span class="hint" id="hCsv">In vereinfacht: Mitgliedschaften → exportieren</span></label>
+</div><button class="srv" id="bReload1">Neu laden</button></section>
+
+<section><h2>2. Verein</h2>
+<div class="grid" id="club">
+ <label>Name des Vereins (Kontoinhaber)<input id="cName" maxlength="70"><span class="hint err" id="eName"></span></label>
+ <label>IBAN des Vereins<input id="cIban" autocomplete="off"><span class="hint err" id="eIban"></span></label>
+ <label>Gläubiger-ID<input id="cId" autocomplete="off"><span class="hint err" id="eId"></span></label>
+</div></section>
+
+<section><h2>3. Einzug</h2>
+<div class="grid">
+ <label>Einzugsdatum (Fälligkeit)<input type="date" id="due"><span class="hint" id="eDue"></span></label>
+ <label>Verwendungszweck<input id="purpose" maxlength="140"><span class="hint soft">Platzhalter: {jahr}, {monat}, {name}, {nr}, {mandat}</span></label>
+</div>
+<h2 style="margin-top:14px">Welche Zahler sind dran?</h2>
+<p class="soft">Der Betrag ist der Monatsbeitrag mal Anzahl der Monate. Vorgeschlagen wird monatlich immer, vierteljährlich im Januar, April, Juli und Oktober, jährlich im Januar.</p>
+<div id="periods" class="soft">Zuerst den Export laden.</div></section>
+
+<section><h2>4. Mandate und Beträge prüfen</h2>
+<p class="soft">Referenz und Unterschriftsdatum müssen genau so auf dem unterschriebenen SEPA-Mandat stehen. Ohne beides wird nicht eingezogen.</p>
+<div class="row">
+ <button id="bTpl" disabled>Mandatsliste für Excel speichern</button>
+ <button id="bImp" disabled>Ausgefüllte Mandatsliste einlesen</button><input type="file" id="fMand" accept=".csv" hidden>
+ <label style="display:flex;gap:8px;align-items:center;font-weight:400">Anzeigen<select id="view" style="width:auto"><option value="due">Alle, die dran sind</option><option value="sel">Nur ausgewählte</option><option value="err">Nur mit fehlenden Angaben</option><option value="all">Alle Mitgliedschaften</option></select></label>
+</div>
+<p id="mMsg" role="status" style="margin-top:8px"></p>
+<div class="wrap"><table><thead><tr><th>Einziehen</th><th>Mitglied</th><th>Kontoinhaber</th><th>IBAN</th><th>Turnus</th><th>Betrag €</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+
+<section><h2>5. Erstellen</h2>
+<p class="total" id="total" role="status">Noch nichts ausgewählt</p>
+<div id="open"></div>
+<p id="bankInfo" class="soft srv"></p>
+<div class="row">
+ <button id="bNote" disabled>Ankündigungsliste speichern (CSV)</button>
+ <button id="bBank" class="main" hidden disabled>An die Bank senden</button>
+ <button id="bXml" class="main" disabled>SEPA-Datei erstellen</button>
+ <button id="bAnnounceMail" class="srv" disabled>Ankündigung per E-Mail</button>
+ <button id="bAnnounce" disabled>Ankündigungsbriefe schreiben</button>
+ <button id="bUndo" hidden>Letzten Einzug zurücknehmen</button>
+</div>
+<p id="done" role="status" style="margin-top:12px"></p>
+<div id="tan" role="alertdialog" aria-label="Freigabe" hidden></div>
+</section>
+
+<section class="srv" id="oldBox"><h2>6. Alte Mandatsdaten löschen</h2>
+<p class="soft">Hier stehen Mandate, deren Mitgliedschaft beendet oder in vereinfacht gelöscht ist. Ein Mandat muss bis 14 Monate nach dem letzten Einzug nachweisbar bleiben, deshalb sind jüngere nicht vorausgewählt.</p>
+<div class="wrap" id="oldWrap" hidden><table><thead><tr><th>Löschen</th><th>Mitglied</th><th>Mandatsreferenz</th><th>Grund</th><th>Letzter Einzug</th><th>Aufbewahren bis</th></tr></thead><tbody id="oldRows"></tbody></table></div>
+<div class="row"><button id="bOld" disabled>Ausgewählte löschen</button></div>
+<p id="oldMsg" role="status" style="margin-top:8px"></p>
+</section>
+</div>
+
+<div id="viewLetter" data-view="letter" hidden>
+<section><h2>1. Empfänger</h2>
+<div class="grid">
+ <label><span class="file">Export der Mitglieder (CSV)</span><span class="srv">Mitglieder</span><input type="file" id="fMem" accept=".csv,text/csv"><span class="hint" id="hMem">In vereinfacht: Mitglieder → exportieren</span><button class="srv" id="bReload2" type="button">Neu laden</button></label>
+ <label>An wen?<select id="lSource"><option value="members">Mitglieder</option><option value="sepa">Ankündigung: alle, die unter „Lastschrift“ ausgewählt sind</option></select><span class="hint" id="hSource"></span></label>
+ <label class="srv onlyLetter">Wer bekommt einen Brief?<select id="l_mode" data-l="mode"><option value="auto">Nur wer keine E-Mail bekommt</option><option value="letter">Alle, auch mit E-Mail-Adresse</option></select></label>
+ <div class="srv onlyMail"><strong style="font-size:.92rem">Absender</strong><span class="hint" id="hMail"></span></div>
+</div>
+<div class="grid" id="filters">
+ <label>Status<select id="lStatus"><option value="notinactive">Alle außer inaktiv</option><option value="active">Nur aktiv</option><option value="inactive">Nur inaktiv</option><option value="">Alle</option></select></label>
+ <label>Mitgliedschaftsart<select id="lType"><option value="">Alle</option></select></label>
+ <label>Suchen<input id="lSearch" type="search" placeholder="Name oder Ort"></label>
+</div>
+<p id="lCount" class="total" role="status" style="margin-top:12px">Zuerst den Export der Mitglieder laden</p>
+<p class="srv" id="hOther" role="status"></p>
+<div class="row" id="lPick" hidden><button id="bAll">Alle anhaken</button><button id="bNone">Alle abhaken</button></div>
+<div class="scroll" id="lTable" hidden><table><thead><tr><th>Auswahl</th><th>Name</th><th class="srv">Versand</th><th>Anschrift</th><th>Mitgliedschaft</th><th>Prüfung</th></tr></thead><tbody id="mRows"></tbody></table></div>
+</section>
+
+<section><h2>2. <span class="onlyLetter">Briefkopf</span><span class="onlyMail">Absender und Schluss</span></h2>
+<div class="grid">
+ <label><span class="onlyLetter">Absenderzeile im Sichtfenster</span><span class="onlyMail">Absenderzeile (ganz unten)</span><input id="l_sender" data-l="sender" maxlength="90" placeholder="TSV Muster e. V., Am Sportplatz 1, 12345 Musterstadt"></label>
+ <label class="onlyLetter">Ort<input id="l_place" data-l="place" maxlength="60"></label>
+ <label class="onlyLetter">Datum<input type="date" id="lDate"></label>
+ <label class="onlyLetter">Logo (PNG oder JPG, höchstens 1 MB)<input type="file" id="fLogo" accept="image/png,image/jpeg"><span class="hint" id="hLogo"></span></label>
+ <label>Angaben <span class="onlyLetter">rechts </span>(Ansprechpartner, Telefon, E-Mail …)<textarea id="l_info" data-l="info" rows="4"></textarea></label>
+ <label>Schluss (Grußformel und Name)<textarea id="l_sign" data-l="sign" rows="4"></textarea></label>
+</div><button id="bNoLogo" class="onlyLetter" hidden>Logo entfernen</button>
+<label class="inline srv onlyMail" style="margin-top:10px"><input type="checkbox" id="l_mailLogo" disabled>Logo oben in die E-Mail setzen <span class="soft" id="hMailLogo"></span></label>
+<div class="srv onlyMail" style="margin-top:12px"><label>Anhänge (zusammen höchstens 8 MB)<input type="file" id="fAttach" multiple></label><ul id="aList"></ul><p id="aMsg" role="status"></p><p class="soft">Alle Empfänger bekommen dieselben Anhänge. Hänge nichts mit persönlichen Daten anderer an.</p></div></section>
+
+<section class="srv onlyLetter"><h2>Eigene Vorlage (freiwillig)</h2>
+<div class="grid"><label>Womit schreibst du?<select data-l="kind"><option value="text">Text von dieser Seite</option><option value="word">Eigene Word-Vorlage</option></select></label></div>
+<div id="paperBox" style="margin-top:12px"><label>Briefpapier als Hintergrund (PDF, PNG oder JPG, A4)<input type="file" id="fPaper" accept=".pdf,image/png,image/jpeg"></label><p id="paperMsg" role="status"></p>
+<label style="max-width:280px">Rand unten in mm (Platz für die Fußzeile)<input type="number" min="10" max="80" data-l="lower"></label><p class="soft">Das Briefpapier erscheint auf der ersten Seite jedes Briefs und ersetzt dort das Logo.</p><button id="bPaperDel" hidden>Briefpapier entfernen</button></div>
+<div id="wordBox" style="margin-top:12px" hidden><label>Word-Vorlage (.docx)<input type="file" id="fWord" accept=".docx,.dotx"></label><p id="wordMsg" role="status"></p>
+<p class="soft">Schreibe in Word an die passenden Stellen Felder in geschweiften Klammern, zum Beispiel <code>{anschrift}</code>, <code>{anrede}</code>, <code>{vorname}</code>, <code>{nachname}</code> oder <code>{heute}</code>. Alle weiteren stehen unten beim Text. Vorhandene Word-Seriendruckfelder wie «Vorname» gehen auch. Betreff und Text dieser Seite gelten dann nur für E-Mails.</p>
+<div class="row"><button id="bWordGet" hidden>Vorlage herunterladen</button><button id="bWordDel" hidden>Vorlage entfernen</button></div></div></section>
+
+<section><h2>3. Text</h2>
+<p class="soft srv">Der Text gilt für Serienbriefe und Serien-E-Mails gemeinsam. Du schreibst ihn also nur einmal.</p>
+<div class="row" style="margin:0 0 12px">
+ <label class="inline">Vorlage<select id="lTpl" style="width:auto"></select></label>
+ <button id="bTplSave">Als eigene Vorlage speichern</button><button id="bTplDel" hidden>Vorlage löschen</button>
+</div>
+<div class="grid">
+ <label>Betreff<input id="l_subject" data-l="subject" maxlength="150"></label>
+ <label>Anrede<select id="l_salute" data-l="salute"><option value="formal">Förmlich: Sehr geehrte Frau Muster</option><option value="personal">Persönlich: Liebe Anna, Lieber Max</option><option value="hello">Neutral: Hallo Anna</option></select></label>
+</div>
+<label style="margin-top:12px">Text (die Anrede kommt automatisch davor)<textarea id="l_body" data-l="body" rows="13"></textarea></label>
+<p class="soft">Leerzeile = neuer Absatz, <code>**fett**</code> = fett, Zeilen mit „- “ am Anfang = Aufzählung. Ein Klick fügt ein Feld ein:</p>
+<div class="chips" id="chips"></div>
+<p id="lWarn" class="err" role="status"></p></section>
+
+<section><h2>4. Vorschau und <span class="onlyMail">Versand</span><span class="onlyLetter">Druck</span></h2>
+<div class="row"><button id="bPrev" aria-label="Vorheriger Empfänger">‹ Zurück</button><span id="lPos" role="status"></span><button id="bNext" aria-label="Nächster Empfänger">Weiter ›</button></div>
+<div class="stage"><div class="sheet" id="preview"></div></div>
+<div class="row"><button id="bMail" class="main onlyMail" disabled>E-Mails senden</button><button id="bPrint" class="main onlyLetter" disabled>Briefe drucken</button><button id="bTest" class="onlyMail">Test-E-Mail an mich</button></div>
+<p id="mailMsg" role="status" style="margin-top:10px"></p>
+<p class="soft onlyLetter" style="margin-top:10px">Für eine PDF im Druckfenster „Als PDF speichern“ wählen. Dort Papierformat A4, Skalierung 100 % und „Kopf- und Fußzeilen“ aus, sonst passt die Anschrift nicht ins Sichtfenster.</p>
+<p class="warn onlyLetter"><strong>Einseitig drucken.</strong> Beim beidseitigen Druck steht sonst der nächste Brief auf der Rückseite.</p>
+</section>
+</div>
+
+<div id="viewOpen" hidden>
+<section><h2>1. Aus den Kontoumsätzen</h2>
+<p class="soft">Grundlage sind die Kontoauszüge, die du in vereinfacht importiert hast. Es wird nichts automatisch gebucht: Du bestätigst jeden Vorschlag.</p>
+<div class="row"><button id="oLoad">Umsätze neu laden</button><span id="oTx" class="soft" role="status"></span></div>
+<div id="oFound"></div></section>
+<section><h2>2. Beiträge als offen eintragen</h2>
+<div class="grid">
+ <div><strong>Mitglieder ohne SEPA-Mandat</strong><label style="margin-top:8px">Fällig am<input type="date" id="oDue"></label><div id="oPeriods" style="margin:8px 0"></div><button id="oMake" disabled>Eintragen</button><p class="soft" id="oMakeMsg" role="status" style="margin-top:8px"></p></div>
+ <div><strong>Einzeln</strong><label style="margin-top:8px">Mitgliedschaft<select id="oWho"></select></label><label>Betrag €<input id="oAmount" inputmode="decimal"></label><label>Grund<input id="oWhy" maxlength="120" placeholder="Mitgliedsbeitrag 2027"></label><button id="oAdd" style="margin-top:8px">Eintragen</button><p class="err" id="oAddMsg" role="status"></p></div>
+</div></section>
+<section><h2>3. Offene Beträge</h2>
+<p class="total" id="oTotal" role="status"></p>
+<div class="row"><label class="inline">Anzeigen<select id="oView" style="width:auto"><option value="open">Offen</option><option value="paid">Bezahlt</option><option value="waived">Erlassen</option></select></label><button id="oAll">Alle an- oder abhaken</button><button id="oXlsx">Als Excel speichern</button></div>
+<div class="wrap"><table><thead><tr><th>Erinnern</th><th>Mitglied</th><th>Grund</th><th>Fällig</th><th>Betrag €</th><th>Bankkosten €</th><th>Erinnert am</th><th></th></tr></thead><tbody id="oRows"></tbody></table></div>
+<p class="soft">Als Bankkosten nur eintragen, was die Bank dem Verein für die Rücklastschrift wirklich berechnet hat.</p>
+<div class="grid"><label>Zahlen bis<input type="date" id="oLimit"></label></div>
+<div class="row"><button class="main" id="oMail">Erinnerung per E-Mail</button><button class="main" id="oLetter">Erinnerung per Brief</button></div>
+<p class="soft" style="margin-top:8px">Nutze beide Knöpfe: Wer keine E-Mail-Adresse hat, bekommt einen Brief.</p></section>
+</div>
+
+<div id="viewJubilee" hidden>
+<section><h2>1. Wer hat Geburtstag oder Jubiläum?</h2>
+<div class="grid"><label>Jahr<input type="number" id="jYear" min="2000" max="2100"></label><label>Monat<select id="jMonth"></select></label><label>Anzeigen<select id="jKind"><option value="birthday">Geburtstage</option><option value="years">Vereinsjubiläen</option></select></label></div>
+<p class="total" id="jCount" role="status" style="margin-top:12px"></p>
+<div class="scroll"><table><thead><tr><th>Auswahl</th><th>Datum</th><th>Name</th><th>Anlass</th><th>Eintritt</th></tr></thead><tbody id="jRows"></tbody></table></div>
+<div class="row"><button class="main" id="jMail">Glückwunsch per E-Mail</button><button class="main" id="jLetter">Glückwunsch per Brief</button><button id="jXlsx">Als Excel speichern</button></div>
+<p class="soft" style="margin-top:8px">Das Jubiläum zählt ab dem Beginn der Mitgliedschaft in vereinfacht. Wer später in eine Familienmitgliedschaft kam, hat dort kein eigenes Eintrittsdatum.</p></section>
+<section><h2>2. Einstellungen und Erinnerung per E-Mail</h2>
+<div class="grid">
+ <label>Runde Geburtstage<input id="jBirth"></label><label>Vereinsjubiläen (Jahre)<input id="jYears"></label>
+ <label>Erinnerung an diese E-Mail-Adresse<input id="jTo" type="email" maxlength="200"></label><label>Tage vorher<input id="jDays" type="number" min="0" max="60"></label>
+</div>
+<div class="row" style="margin-top:12px"><label class="inline"><input type="checkbox" id="jEvery">Alle Geburtstage, nicht nur runde</label><label class="inline"><input type="checkbox" id="jOn">Täglich prüfen und per E-Mail erinnern</label></div>
+<div class="row"><button class="main" id="jSave">Einstellungen speichern</button><button id="jTest">Probe-E-Mail senden</button></div>
+<p id="jMsg" role="status" style="margin-top:8px"></p>
+<p class="soft">Die Erinnerung geht an den Verein, nicht an die Mitglieder. Es kommt nur dann eine E-Mail, wenn etwas ansteht.</p></section>
+</div>
+
+<div id="viewDonation" hidden>
+<section><h2>1. Angaben vom Finanzamt</h2>
+<p class="soft">Sie stehen im letzten Freistellungsbescheid, in der Anlage zum Körperschaftsteuerbescheid oder im Bescheid nach § 60a AO.</p>
+<div class="grid">
+ <label>Name und Anschrift des Vereins<textarea data-t="issuer" rows="3"></textarea></label>
+ <label>Art des Bescheids<select data-t="kind"><option value="frei">Freistellungsbescheid oder Anlage zum Körperschaftsteuerbescheid</option><option value="60a">Bescheid nach § 60a AO (neue Vereine)</option></select></label>
+ <label>Finanzamt (Ort)<input data-t="office" maxlength="80"></label><label>Steuernummer<input data-t="number" maxlength="40"></label>
+ <label>Datum des Bescheids<input type="date" data-t="date"></label><label id="tPeriod">Letzter Veranlagungszeitraum<input data-t="period" maxlength="30" placeholder="2023 bis 2025"></label>
+ <label>Förderung …<input data-t="purpose" maxlength="200" placeholder="des Sports"></label><label>Ort der Ausstellung<input data-t="place" maxlength="60"></label>
+</div>
+<label class="inline" style="margin-top:10px"><input type="checkbox" id="tFee">Mitgliedsbeiträge sind bei uns steuerlich nicht abziehbar (zum Beispiel bei Sportvereinen)</label>
+<p id="tMsg" role="status" style="margin-top:8px"></p></section>
+<section><h2>2. Spenden erfassen</h2>
+<p class="soft">Nur Geldspenden, keine Mitgliedsbeiträge und keine Sachspenden.</p>
+<div id="dFound"></div>
+<div class="grid">
+ <label>Mitglied (oder leer lassen)<select id="dWho"></select></label><label>Name<input data-d="name" maxlength="120"></label><label>Straße<input data-d="street" maxlength="120"></label><label>PLZ<input data-d="zip" maxlength="12"></label><label>Ort<input data-d="city" maxlength="80"></label><label>Datum der Spende<input type="date" data-d="date"></label><label>Betrag €<input data-d="amount" inputmode="decimal"></label>
+</div>
+<label class="inline" style="margin-top:10px"><input type="checkbox" id="dWaiver">Verzicht auf Erstattung von Aufwendungen</label>
+<div class="row"><button id="dAdd">Spende eintragen</button><button id="dCancel" hidden>Abbrechen</button></div><p id="dMsg" class="err" role="status"></p></section>
+<section><h2>3. Bescheinigungen</h2>
+<div class="row"><label class="inline">Jahr<select id="dYear" style="width:auto"></select></label><label class="inline">Form<select id="dForm" style="width:auto"><option value="single">Je Spende eine Bestätigung</option><option value="multi">Je Person eine Sammelbestätigung</option></select></label><label class="inline">Vorlage<select id="dTpl" style="width:auto"><option value="">Amtliches Muster</option><option value="word">Eigene Word-Vorlage</option></select></label></div>
+<div id="dWord" hidden><label>Word-Vorlage (.docx) für die gewählte Form<input type="file" id="fDon" accept=".docx,.dotx"></label><p id="dWordMsg" role="status"></p><div class="row"><button id="dWordGet" hidden>Vorlage herunterladen</button><button id="dWordDel" hidden>Vorlage entfernen</button></div>
+<p class="warn">Der Wortlaut des amtlichen Musters ist verbindlich. Deine Vorlage muss ihn enthalten, sonst erkennt das Finanzamt die Bestätigung nicht an.</p><p class="soft">Felder: <code id="dFields"></code></p></div>
+<p class="total" id="dTotal" role="status"></p>
+<div class="wrap"><table><thead><tr><th>Auswahl</th><th>Datum</th><th>Name</th><th>Anschrift</th><th>Betrag</th><th>Bescheinigt</th><th></th></tr></thead><tbody id="dRows"></tbody></table></div>
+<div class="row"><button class="main" id="dPrint" disabled>Bescheinigungen erstellen</button><button id="dXlsx">Als Excel speichern</button></div>
+<p class="soft" style="margin-top:8px">Jede Bescheinigung muss von Hand unterschrieben werden. Hebt ein Doppel auf, zum Beispiel als PDF. Bei Unsicherheit hilft euer Finanzamt oder Steuerberater.</p></section>
+</div>
+
+<div id="viewExport" hidden>
+<section><h2>Alle Mitgliederdaten als Excel-Datei</h2>
+<div class="grid"><label>Welche Mitglieder?<select id="xWho"><option value="">Alle, auch inaktive</option><option value="notinactive">Alle außer inaktiv</option><option value="active">Nur aktive</option></select></label></div>
+<label class="inline" style="margin-top:12px"><input type="checkbox" id="xBank">Bankdaten und SEPA-Mandate mit ausgeben</label>
+<p id="xInfo" class="soft" role="status" style="margin-top:12px"></p>
+<div class="row"><button class="main" id="xGo" disabled>Excel-Datei erstellen</button><button id="xReload">Daten neu laden</button></div>
+<p class="warn" style="margin-top:12px">Die Datei ist nicht verschlüsselt. Speichere sie nur dort, wo Unbefugte nicht herankommen, und lösche sie, wenn du sie nicht mehr brauchst.</p></section>
+</div>
+</main>
+<div id="print"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let data = { version: 1, club: { name: '', iban: '', id: '' }, purpose: 'Mitgliedsbeitrag {jahr} {name}', mandates: {}, runs: [], templates: [], claims: [], txDone: [], donations: [],
+  tax: { issuer: '', kind: 'frei', office: '', number: '', date: '', period: '', purpose: '', place: '', fee: 'yes' },
+  letter: { sender: '', place: '', info: '', sign: 'Mit freundlichen Grüßen\n\n\n', logo: '', subject: '', body: '', salute: 'formal', mode: 'auto', kind: 'text', lower: '30', mailLogo: '' } };
+let rows = [], periods = [], dirty = false, busy = false;
+const SERVER = document.documentElement.hasAttribute('data-server');
+
+/* ---------- Prüfungen ---------- */
+const mod97 = s => { let r = 0; for (const c of s) { const v = parseInt(c, 36); r = (v > 9 ? r * 100 + v : r * 10 + v) % 97; } return r; };
+const IBAN_LEN = { AT:20,BE:16,BG:22,HR:21,CY:28,CZ:24,DK:18,EE:20,FI:18,FR:27,DE:22,GR:27,HU:28,IS:26,IE:22,IT:27,LV:21,LI:21,LT:20,LU:20,MT:31,NL:18,NO:15,PL:28,PT:25,RO:24,SK:24,SI:19,ES:24,SE:24 };
+const clean = s => String(s || '').replace(/\s+/g, '').toUpperCase();
+function ibanError(v) {
+  const s = clean(v);
+  if (!s) return 'IBAN fehlt';
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s)) return 'IBAN ungültig';
+  const len = IBAN_LEN[s.slice(0, 2)];
+  if (len && s.length !== len) return 'IBAN hat falsche Länge';
+  if (mod97(s.slice(4) + s.slice(0, 4)) !== 1) return 'IBAN ungültig (Prüfziffer)';
+  if (!len) return 'Konto außerhalb des EWR: bitte direkt im Online-Banking erfassen';
+  return '';
+}
+function creditorError(v) {
+  const s = clean(v);
+  if (!s) return 'Gläubiger-ID fehlt';
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{4,31}$/.test(s) || (s.startsWith('DE') && s.length !== 18)) return 'Format ungültig (z. B. DE98ZZZ09999999999)';
+  return mod97(s.slice(7) + s.slice(0, 4)) === 1 ? '' : 'Prüfziffer stimmt nicht';
+}
+// SEPA erlaubt nur einen kleinen Zeichensatz
+function sepa(s, max) {
+  const map = { 'ä':'ae','ö':'oe','ü':'ue','Ä':'Ae','Ö':'Oe','Ü':'Ue','ß':'ss','&':'+','ø':'o','Ø':'O','æ':'ae','Æ':'Ae','ł':'l','Ł':'L','đ':'d','Đ':'D' };
+  return String(s || '').replace(/[äöüÄÖÜß&øØæÆłŁđĐ]/g, c => map[c]).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Za-z0-9\/\-?:().,'+ ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+}
+
+/* ---------- Datum (immer als Text JJJJ-MM-TT) ---------- */
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => iso(new Date());
+const utc = s => new Date(s + 'T00:00:00Z');
+const addDays = (s, n) => { const d = utc(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const addMonths = (s, n) => { const [y, m, d] = s.split('-').map(Number); const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)); return new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth(), Math.min(d, last.getUTCDate()))).toISOString().slice(0, 10); };
+const de = s => s ? s.split('-').reverse().join('.') : '';
+const fromExport = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? '' : iso(d); };
+function parseDate(v) {
+  v = String(v || '').trim(); let m, y, mo, d;
+  if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) [, y, mo, d] = m;
+  else if ((m = v.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/))) [, d, mo, y] = m;
+  else return '';
+  const s = y + '-' + pad(+mo) + '-' + pad(+d), t = utc(s);
+  return !isNaN(t) && t.toISOString().slice(0, 10) === s ? s : '';
+}
+function bankDay(s) {
+  const d = utc(s), w = d.getUTCDay(), md = s.slice(5), y = d.getUTCFullYear();
+  if (!w || w === 6 || ['01-01', '05-01', '12-25', '12-26'].includes(md)) return false;
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - (b >> 2) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * (c >> 2) - h - (c % 4)) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+  const easter = y + '-' + pad(Math.floor(n / 31)) + '-' + pad(n % 31 + 1);
+  return s !== addDays(easter, -2) && s !== addDays(easter, 1);
+}
+const nextBankDay = s => { while (!bankDay(s)) s = addDays(s, 1); return s; };
+
+/* ---------- CSV ---------- */
+function parseCsv(text) {
+  text = text.replace(/^\uFEFF/, '');
+  const first = text.split(/\r?\n/, 1)[0], sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : ',';
+  const out = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell.replace(/\r$/, '')); out.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); out.push(row); }
+  const head = (out.shift() || []).map(h => h.trim());
+  return { head, list: out.filter(r => r.some(Boolean)).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()]))) };
+}
+async function readText(file) {
+  const buf = await file.arrayBuffer();
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return new TextDecoder('windows-1252').decode(buf); }
+}
+// Zellen, die Excel als Formel ausführen würde, werden mit ' entschärft
+const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+const toCsv = list => '\uFEFF' + list.map(r => r.map(cell).join(';')).join('\r\n') + '\r\n';
+function download(name, content, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+/* ---------- Beträge ---------- */
+const euro = c => (c / 100).toLocaleString('de-DE', { minimumFractionDigits: 2 });
+function parseCents(v) {
+  v = String(v).replace(/[€\s]/g, '');
+  if (v.includes(',')) v = v.replace(/\.(?=\d{3})/g, '').replace(',', '.');
+  return /^\d{1,7}(\.\d{1,2})?$/.test(v) ? Math.round(parseFloat(v) * 100) : NaN;
+}
+function monthsOf(title) {
+  const t = title.toLowerCase(); let m;
+  if ((m = t.match(/(?:alle|every) (\d+) (?:monat|month)/))) return +m[1];
+  if ((m = t.match(/(?:alle|every) (\d+) (?:jahr|year)/))) return 12 * m[1];
+  if (/halbjähr/.test(t)) return 6;
+  if (/viertelj|quartal/.test(t)) return 3;
+  if (/^(monatlich|monthly|every month)/.test(t)) return 1;
+  if (/^(jährlich|yearly|annually|every year)/.test(t)) return 12;
+  return 0;
+}
+
+/* ---------- Mitgliedschaften ---------- */
+const mandate = id => data.mandates[id] || (data.mandates[id] = { ref: '', signed: '', last: '', lastIban: '' });
+function loadMemberships(text) {
+  const { head, list } = parseCsv(text);
+  const need = ['ID', 'Owner Member ID', 'Owner Name', 'Payment Period', 'Status', 'Started At', 'Ended At', 'Bank Account Holder', 'Bank IBAN', 'Monthly Fee'];
+  const missing = need.filter(h => !head.includes(h));
+  if (missing.length) throw Error(head.includes('First Name') ? 'Das ist der Export der Mitglieder. Bitte unter „Mitgliedschaften“ exportieren.' : 'Das ist kein Export der Mitgliedschaften (es fehlt: ' + missing.join(', ') + ').');
+  rows = list.map(r => ({ id: r['ID'], owner: r['Owner Member ID'], name: r['Owner Name'], holder: r['Bank Account Holder'], iban: clean(r['Bank IBAN']), period: r['Payment Period'] || '(kein Turnus)', status: r['Status'].toLowerCase(),
+    start: fromExport(r['Started At']), end: fromExport(r['Ended At']), fee: Math.round(parseFloat(r['Monthly Fee']) * 100), pick: null, amount: null, raw: r }));
+  periods = [...new Set(rows.map(r => r.period))].map(title => ({ title, months: monthsOf(title), on: null, count: rows.filter(r => r.period === title).length }));
+  periods.sort((a, b) => a.months - b.months);
+  drawPeriods(); drawRows(); refresh();
+}
+function periodOn(p) {
+  if (p.on !== null) return p.on;
+  if (!p.months || !$('due').value) return false;
+  return (+$('due').value.slice(5, 7) - 1) % p.months === 0 && p.months <= 12;
+}
+// Ergebnis: skip = nicht dran, err = Angaben fehlen, warn = bitte ansehen
+function check(r, dupRefs) {
+  const p = periods.find(x => x.title === r.period), due = $('due').value, m = data.mandates[r.id] || {}, err = [], warn = [];
+  const cents = r.amount ?? (r.fee * p.months);
+  let skip = '';
+  if (!periodOn(p)) skip = 'Turnus nicht dran';
+  else if (r.status !== 'active' && !(r.status === 'cancelled' && r.end)) skip = { applied: 'Antrag noch offen', cancelled: 'Gekündigt' }[r.status] || 'Nicht aktiv';
+  else if (r.start && r.start > due) skip = 'Beginnt erst am ' + de(r.start);
+  else if (r.end && r.end < due) skip = 'Beendet am ' + de(r.end);
+  if (!(p.months >= 1)) err.push('Monate für diesen Turnus angeben');
+  if (!r.holder || !sepa(r.holder, 70)) err.push('Kontoinhaber fehlt');
+  const ie = ibanError(r.iban); if (ie) err.push(ie);
+  if (!(cents > 0)) err.push('Betrag fehlt oder ist 0');
+  if (!m.ref) err.push('Mandatsreferenz fehlt');
+  else if (m.ref.length > 35 || sepa(m.ref, 99) !== m.ref) err.push('Mandatsreferenz enthält unerlaubte Zeichen oder ist länger als 35');
+  else if (dupRefs.has(m.ref.toUpperCase())) err.push('Mandatsreferenz doppelt vergeben');
+  if (!m.signed) err.push('Unterschriftsdatum fehlt'); else if (m.signed > today()) err.push('Unterschrift liegt in der Zukunft');
+  let dup = false;
+  if (m.last && due && m.last > addDays(addMonths(due, -(p.months || 1)), 10)) { dup = true; warn.push('Schon eingezogen zum ' + de(m.last)); }
+  if (due && (m.last || m.signed) && (m.last || m.signed) < addMonths(due, -36)) warn.push('Mandat seit über 36 Monaten ungenutzt: vermutlich verfallen, neu unterschreiben lassen');
+  if (r.start && due && r.start > addMonths(due, -p.months)) warn.push('Neu seit ' + de(r.start) + ': Betrag anteilig?');
+  if (r.end && due && r.end < addMonths(due, p.months)) warn.push('Endet am ' + de(r.end) + ': Betrag anteilig?');
+  if (m.lastIban && m.lastIban !== r.iban) warn.push('Neue IBAN, wird der Bank als Kontowechsel gemeldet');
+  const debt = data.claims.filter(x => x.status === 'open' && x.mid === r.id).reduce((a, x) => a + x.cents + x.fee, 0);
+  if (debt) warn.push('Noch offen: ' + euro(debt) + ' €');
+  return { p, cents, skip, err, warn, sel: !skip && !err.length && (r.pick ?? !dup) };
+}
+
+/* ---------- Anzeige ---------- */
+function el(tag, props, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
+function drawPeriods() {
+  $('periods').replaceChildren(...periods.map(p => {
+    p.box = el('input', { type: 'checkbox', onchange: e => { p.on = e.target.checked; refresh(); } });
+    const num = el('input', { type: 'number', min: 1, max: 60, value: p.months || '', ariaLabel: 'Monate für ' + p.title, onchange: e => { p.months = Math.max(0, Math.floor(+e.target.value || 0)); rows.filter(r => r.period === p.title).forEach(r => r.amount = null); refresh(); } });
+    return el('div', { className: 'period' }, el('label', {}, p.box, p.title + ' (' + p.count + ')'), num, 'Monatsbeiträge');
+  }));
+}
+function drawRows() {
+  $('rows').replaceChildren(...rows.map(r => {
+    const m = data.mandates[r.id] || {}, set = (k, v) => { mandate(r.id)[k] = v; dirty = true; refresh(); };
+    r.ui = {
+      pick: el('input', { type: 'checkbox', ariaLabel: r.name + ' einziehen', onchange: e => { r.pick = e.target.checked; refresh(); } }),
+      amount: el('input', { className: 'amount', inputMode: 'decimal', ariaLabel: 'Betrag ' + r.name, onchange: e => { const c = parseCents(e.target.value); r.amount = isNaN(c) ? 0 : c; refresh(); } }),
+      ref: el('input', { value: m.ref || '', maxLength: 35, ariaLabel: 'Mandatsreferenz ' + r.name, onchange: e => set('ref', e.target.value.trim()) }),
+      signed: el('input', { type: 'date', value: m.signed || '', ariaLabel: 'Unterschrieben am ' + r.name, onchange: e => set('signed', e.target.value) }),
+      note: el('td', {}),
+    };
+    const u = r.ui;
+    return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, r.name + ' (Nr. ' + r.id + ')'), el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), el('td', {}, r.period), el('td', {}, u.amount), el('td', {}, u.ref), el('td', {}, u.signed), u.note);
+  }));
+}
+let current = [];
+function general() {
+  const c = data.club, due = $('due').value, e = {};
+  e.eName = sepa(c.name, 70) ? '' : 'Name fehlt'; e.eIban = ibanError(c.iban); e.eId = creditorError(c.id);
+  const min = nextBankDay(addDays(today(), 1));
+  let dueErr = !due ? 'Datum fehlt' : due < min ? 'Frühestens ' + de(min) : !bankDay(due) ? 'Kein Bankarbeitstag, nächster: ' + de(nextBankDay(due)) : due > addDays(today(), 364) ? 'Zu weit in der Zukunft' : '';
+  for (const k in e) $(k).textContent = e[k];
+  $('eDue').className = 'hint ' + (dueErr ? 'err' : due < addDays(today(), 14) ? 'warn' : 'soft');
+  $('eDue').textContent = dueErr || (due < addDays(today(), 14) ? 'Weniger als 14 Tage: nur zulässig, wenn mit den Mitgliedern eine kürzere Ankündigungsfrist vereinbart ist.' : 'Mitglieder rechtzeitig vorher informieren (normalerweise 14 Tage).');
+  return [e.eName && 'Vereinsname', e.eIban && 'IBAN des Vereins', e.eId && 'Gläubiger-ID', dueErr && 'Einzugsdatum'].filter(Boolean);
+}
+function refresh() {
+  const bad = general(), seen = new Set(), dup = new Set(), view = $('view').value;
+  for (const id in data.mandates) { const x = (data.mandates[id].ref || '').toUpperCase(); if (x) { if (seen.has(x)) dup.add(x); seen.add(x); } }
+  periods.forEach(p => p.box.checked = periodOn(p));
+  current = []; let sum = 0, missing = 0;
+  for (const r of rows) {
+    const c = check(r, dup), u = r.ui;
+    u.pick.checked = c.sel; u.pick.disabled = !!c.skip || c.err.length > 0;
+    if (document.activeElement !== u.amount) u.amount.value = isNaN(c.cents) ? '' : euro(c.cents);
+    u.tr.className = c.skip ? 'off' : '';
+    const line = (cls, t) => el('div', { className: cls }, t);
+    u.note.replaceChildren(...(c.skip ? [line('', c.skip)] : [...c.err.map(t => line('err', t)), ...c.warn.map(t => line('warn', t)), ...(!c.err.length && !c.warn.length ? [line('good', 'In Ordnung')] : [])]));
+    u.tr.hidden = view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'err' ? !!c.skip || !c.err.length : false;
+    if (c.sel) { current.push({ r, c, m: data.mandates[r.id] }); sum += c.cents; }
+    if (!c.skip && c.err.length) missing++;
+  }
+  $('total').textContent = current.length ? current.length + (current.length === 1 ? ' Lastschrift, ' : ' Lastschriften, ') + euro(sum) + ' €' : 'Noch nichts ausgewählt';
+  $('open').replaceChildren(...[bad.length && el('p', { className: 'err' }, 'Noch offen: ' + bad.join(', ')), missing && el('p', { className: 'warn' }, missing + ' Mitgliedschaft(en) wären dran, werden wegen fehlender Angaben aber nicht eingezogen.')].filter(Boolean));
+  $('bXml').disabled = $('bNote').disabled = $('bAnnounce').disabled = $('bAnnounceMail').disabled = !current.length || bad.length > 0;
+  if (busy || blocked) $('bXml').disabled = true;
+  drawBank();
+  $('bTpl').disabled = $('bImp').disabled = !rows.length;
+  drawOld();
+  const last = data.runs.at(-1); $('bUndo').hidden = !last || last.bank?.status === 'laeuft'; $('bUndo').disabled = busy;
+  if (last) $('bUndo').textContent = 'Einzug zum ' + de(last.due) + ' (' + euro(last.sum) + ' €) zurücknehmen';
+  drawExtra(); drawLetters();
+}
+function showData() { $('cName').value = data.club.name; $('cIban').value = data.club.iban; $('cId').value = data.club.id; $('purpose').value = data.purpose; }
+
+/* ---------- SEPA-Datei (pain.008.001.08, Basislastschrift CORE) ---------- */
+function purposeFor(x) {
+  const d = $('due').value, v = { jahr: d.slice(0, 4), monat: d.slice(5, 7) + '/' + d.slice(0, 4), name: x.r.name, nr: x.r.id, mandat: x.m.ref };
+  return sepa(data.purpose.replace(/\{(\w+)\}/g, (a, k) => v[k] ?? a), 140);
+}
+function buildXml(list, stamp) {
+  const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), amt = c => (c / 100).toFixed(2);
+  const sum = amt(list.reduce((a, i) => a + i.c.cents, 0)), club = x(sepa(data.club.name, 70)), id = 'VF' + stamp, noBank = '<FinInstnId><Othr><Id>NOTPROVIDED</Id></Othr></FinInstnId>';
+  const tx = list.map((i, n) => {
+    const moved = i.m.lastIban && i.m.lastIban !== i.r.iban, text = purposeFor(i);
+    return `<DrctDbtTxInf><PmtId><EndToEndId>${id}-${n + 1}</EndToEndId></PmtId><InstdAmt Ccy="EUR">${amt(i.c.cents)}</InstdAmt>` +
+      `<DrctDbtTx><MndtRltdInf><MndtId>${x(i.m.ref)}</MndtId><DtOfSgntr>${i.m.signed}</DtOfSgntr><AmdmntInd>${moved ? 'true' : 'false'}</AmdmntInd>` +
+      (moved ? '<AmdmntInfDtls><OrgnlDbtrAcct><Id><Othr><Id>SMNDA</Id></Othr></Id></OrgnlDbtrAcct></AmdmntInfDtls>' : '') +
+      `</MndtRltdInf></DrctDbtTx><DbtrAgt>${noBank}</DbtrAgt><Dbtr><Nm>${x(sepa(i.r.holder, 70))}</Nm></Dbtr><DbtrAcct><Id><IBAN>${i.r.iban}</IBAN></Id></DbtrAcct>` +
+      (text ? `<RmtInf><Ustrd>${x(text)}</Ustrd></RmtInf>` : '') + '</DrctDbtTxInf>';
+  }).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.008.001.08"><CstmrDrctDbtInitn>
+<GrpHdr><MsgId>${id}</MsgId><CreDtTm>${new Date().toISOString().slice(0, 19)}Z</CreDtTm><NbOfTxs>${list.length}</NbOfTxs><CtrlSum>${sum}</CtrlSum><InitgPty><Nm>${club}</Nm></InitgPty></GrpHdr>
+<PmtInf><PmtInfId>${id}-P1</PmtInfId><PmtMtd>DD</PmtMtd><BtchBookg>true</BtchBookg><NbOfTxs>${list.length}</NbOfTxs><CtrlSum>${sum}</CtrlSum><PmtTpInf><SvcLvl><Cd>SEPA</Cd></SvcLvl><LclInstrm><Cd>CORE</Cd></LclInstrm><SeqTp>RCUR</SeqTp></PmtTpInf><ReqdColltnDt>${$('due').value}</ReqdColltnDt>
+<Cdtr><Nm>${club}</Nm></Cdtr><CdtrAcct><Id><IBAN>${clean(data.club.iban)}</IBAN></Id></CdtrAcct><CdtrAgt>${noBank}</CdtrAgt><ChrgBr>SLEV</ChrgBr><CdtrSchmeId><Id><PrvtId><Othr><Id>${clean(data.club.id)}</Id><SchmeNm><Prtry>SEPA</Prtry></SchmeNm></Othr></PrvtId></Id></CdtrSchmeId>
+${tx}
+</PmtInf></CstmrDrctDbtInitn></Document>
+`;
+}
+function saveData() { if (SERVER) return download('sepa-daten.json', JSON.stringify(data, null, 1), 'application/json');
+  download('sepa-daten.json', JSON.stringify(data, null, 1), 'application/json'); dirty = false; markDirty(); }
+const markDirty = () => { if (SERVER) { if (dirty) autosave(); return; } $('hDirty').textContent = dirty ? 'Nicht gespeicherte Änderungen' : ''; };
+
+/* ---------- Bedienung ---------- */
+function onFile(input, hint, fn) {
+  $(input).onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const msg = await fn(await readText(f)); $(hint).className = 'hint good'; $(hint).textContent = msg; }
+    catch (x) { $(hint).className = 'hint err'; $(hint).textContent = x instanceof SyntaxError ? 'Die Datei ist beschädigt oder keine Datendatei.' : x.message; }
+    if (input === 'fMand') e.target.value = ''; // gleiche Datei erneut wählbar
+  };
+}
+onFile('fCsv', 'hCsv', t => { loadMemberships(t); return rows.length + ' Mitgliedschaften geladen'; });
+onFile('fJson', 'hJson', t => {
+  const d = JSON.parse(t);
+  if (SERVER && rev > 0 && !confirm('Alle auf dem Server gespeicherten Mandate, Einzüge und Vorlagen werden durch diese Datei ersetzt. Fortfahren?')) throw Error('Nicht geladen.');
+  const msg = applyData(d); if (SERVER) { dirty = true; markDirty(); }
+  return msg;
+});
+function applyData(d) {
+  if (d?.version !== 1 || typeof d.club !== 'object' || typeof d.mandates !== 'object' || !Array.isArray(d.runs)) throw Error('Das ist keine Datendatei dieses Programms.');
+  if (!SERVER && dirty && !confirm('Deine ungespeicherten Eingaben werden durch die Datei ersetzt. Fortfahren?')) throw Error('Nicht geladen.');
+  // Ältere Datendateien kennen noch keine Briefe; nur bekannte Textfelder übernehmen
+  const l = { ...data.letter };
+  for (const k in l) if (typeof d.letter?.[k] === 'string') l[k] = d.letter[k];
+  if (!LOGO.test(l.logo)) l.logo = '';
+  if (l.mode !== 'letter') l.mode = 'auto';
+  if (l.kind !== 'word') l.kind = 'text';
+  d.letter = l;
+  for (const k of ['claims', 'txDone', 'donations']) if (!Array.isArray(d[k])) d[k] = [];
+  const t = { issuer: '', kind: 'frei', office: '', number: '', date: '', period: '', purpose: '', place: '', fee: 'yes' }; for (const k in t) if (typeof d.tax?.[k] === 'string') t[k] = d.tax[k]; d.tax = t;
+  d.templates = (Array.isArray(d.templates) ? d.templates : []).filter(t => ['name', 'subject', 'body'].every(k => typeof t?.[k] === 'string'));
+  data = d; dirty = false; showData(); showLetter(); drawRows(); refresh();
+  return Object.keys(d.mandates).length + ' Mandate und ' + d.runs.length + ' frühere Einzüge geladen';
+}
+onFile('fMand', 'mMsg', t => {
+  const { head, list } = parseCsv(t);
+  if (!['Nr', 'Mandatsreferenz', 'Unterschrieben am'].every(h => head.includes(h))) throw Error('Spalten fehlen. Bitte die gespeicherte Mandatsliste verwenden.');
+  const known = new Set(rows.map(r => r.id)); let n = 0; const bad = [];
+  for (const l of list) {
+    const ref = l['Mandatsreferenz'].replace(/^'/, ''), raw = l['Unterschrieben am'], signed = parseDate(raw);
+    if (!known.has(l['Nr']) || (raw && !signed)) { bad.push(l['Nr'] || '?'); continue; }
+    if (!ref && !signed) continue;
+    Object.assign(mandate(l['Nr']), ref && { ref }, signed && { signed }); n++;
+  }
+  dirty = true; drawRows(); refresh();
+  return n + ' Mandate übernommen' + (bad.length ? '. Nicht übernommen (unbekannte Nummer oder ungültiges Datum): Nr. ' + bad.join(', ') : '');
+});
+$('bImp').onclick = () => $('fMand').click();
+$('bTpl').onclick = () => download('mandatsliste.csv', toCsv([['Nr', 'Mitglied', 'Kontoinhaber', 'Mandatsreferenz', 'Unterschrieben am'], ...rows.map(r => { const m = data.mandates[r.id] || {}; return [r.id, r.name, r.holder, m.ref, de(m.signed)]; })]), 'text/csv');
+$('bNote').onclick = () => download('ankuendigung-' + $('due').value + '.csv', toCsv([['Nr', 'Mitglied', 'Kontoinhaber', 'IBAN (Ende)', 'Betrag', 'Einzugsdatum', 'Mandatsreferenz', 'Gläubiger-ID', 'Verwendungszweck'], ...current.map(i => [i.r.id, i.r.name, i.r.holder, i.r.iban.slice(-4), euro(i.c.cents) + ' EUR', de($('due').value), i.m.ref, clean(data.club.id), purposeFor(i)])]), 'text/csv');
+$('bSave').onclick = saveData;
+// Hält den Einzug fest, bevor irgendetwas das Haus verlässt
+async function book(list, due, sum, bank) {
+  const run = { due, sum, created: today(), before: {}, items: {}, ...(bank && { bank }) };
+  for (const { r, m, c } of list) { run.items[r.id] = c.cents; run.before[r.id] = { last: m.last, lastIban: m.lastIban }; m.last = due; m.lastIban = r.iban; r.pick = null; }
+  data.runs.push(run); dirty = true;
+  if (!SERVER) return run;
+  // Erst auf dem Server festhalten, dann ausgeben: sonst ginge der Schutz vor Doppeleinzug verloren
+  busy = true; refresh();
+  const ok = await flush();
+  busy = false;
+  if (ok) return run;
+  unbook(run); refresh();
+  $('done').className = 'err'; $('done').textContent = 'Nichts erstellt, weil der Einzug nicht gespeichert werden konnte. ' + blocked;
+  return null;
+}
+function unbook(run) {
+  for (const id in run.before) Object.assign(mandate(id), run.before[id]);
+  data.runs.splice(data.runs.indexOf(run), 1); dirty = true;
+}
+$('bXml').onclick = async () => {
+  refresh(); if ($('bXml').disabled) return;
+  const due = $('due').value, list = current, sum = list.reduce((a, i) => a + i.c.cents, 0);
+  if (!confirm(list.length + ' Lastschriften über zusammen ' + euro(sum) + ' € zum ' + de(due) + ' erstellen?')) return;
+  const n = new Date(), stamp = iso(n).replace(/-/g, '') + pad(n.getHours()) + pad(n.getMinutes()) + pad(n.getSeconds());
+  const xml = buildXml(list, stamp);
+  if (!await book(list, due, sum)) return;
+  download('sepa-lastschrift-' + due + '.xml', xml, 'application/xml');
+  if (!SERVER) setTimeout(saveData, 400);
+  refresh();
+  $('done').className = 'good';
+  $('done').textContent = 'Fertig: ' + list.length + ' Lastschriften, ' + euro(sum) + ' €. Lade die XML-Datei im Online-Banking hoch und vergleiche dort Anzahl und Summe.' + (SERVER ? '' : ' Bewahre sepa-daten.json gut auf, du brauchst sie beim nächsten Einzug.');
+};
+/* ---------- Alte Mandatsdaten löschen ---------- */
+// Nur mit der vollständigen Liste vom Server: Bei einem gefilterten Export sähen aktive Mitglieder wie gelöscht aus
+let oldPick = {}, oldKey = '';
+function oldMandates() {
+  if (!SERVER || !rows.length) return [];
+  const known = new Map(rows.map(r => [r.id, r])), out = [];
+  for (const id in data.mandates) {
+    const r = known.get(id), m = data.mandates[id];
+    if (r && !(r.end && r.end < today())) continue;
+    const keep = m.last ? addMonths(m.last, 14) : '';
+    out.push({ id, m, keep, name: r ? r.name + ' (Nr. ' + id + ')' : 'Nr. ' + id, why: r ? 'Beendet am ' + de(r.end) : 'In vereinfacht gelöscht', free: !keep || keep < today() });
+  }
+  return out;
+}
+const oldChosen = () => oldMandates().filter(o => oldPick[o.id] ?? o.free);
+function drawOld() {
+  if (!SERVER) return;
+  const list = oldMandates(), n = oldChosen().length, key = JSON.stringify([rows.length, list, oldPick]);
+  $('bOld').disabled = !n || busy || !!blocked || data.runs.some(r => r.bank?.status === 'laeuft');
+  $('bOld').textContent = n ? n + (n === 1 ? ' Mandat' : ' Mandate') + ' löschen' : 'Ausgewählte löschen';
+  if (key === oldKey) return;
+  oldKey = key; $('oldWrap').hidden = !list.length;
+  if (!list.length) { $('oldMsg').className = 'soft'; $('oldMsg').textContent = rows.length ? 'Keine alten Mandatsdaten vorhanden.' : 'Zuerst müssen die Mitgliedschaften geladen sein.'; }
+  else if ($('oldMsg').className === 'soft') $('oldMsg').textContent = '';
+  $('oldRows').replaceChildren(...list.map(o => el('tr', {},
+    el('td', {}, el('input', { type: 'checkbox', checked: oldPick[o.id] ?? o.free, ariaLabel: 'Mandat ' + o.name + ' löschen', onchange: e => { oldPick[o.id] = e.target.checked; drawOld(); } })),
+    el('td', {}, o.name), el('td', {}, o.m.ref || '–'), el('td', {}, o.why), el('td', {}, o.m.last ? de(o.m.last) : 'nie'),
+    el('td', { className: o.free ? '' : 'warn' }, o.keep ? de(o.keep) : '–'))));
+}
+$('bOld').onclick = async () => {
+  drawOld(); if ($('bOld').disabled) return;
+  const list = oldChosen(), early = list.filter(o => !o.free).length;
+  if (!confirm(list.length + (list.length === 1 ? ' Mandat' : ' Mandate') + ' endgültig löschen? Das lässt sich nicht rückgängig machen.' + (early ? '\n\nAchtung: Bei ' + early + ' davon läuft die Aufbewahrungsfrist von 14 Monaten noch. Ohne Nachweis kann ein Mitglied die Lastschrift zurückholen.' : ''))) return;
+  // Auch aus den früheren Einzügen entfernen, sonst käme das Mandat beim Zurücknehmen wieder
+  for (const { id } of list) { delete data.mandates[id]; for (const run of data.runs) { delete run.before?.[id]; delete run.items?.[id]; } }
+  oldPick = {}; dirty = true; busy = true; refresh();
+  const ok = await flush();
+  busy = false; refresh();
+  $('oldMsg').className = ok ? 'good' : 'err';
+  $('oldMsg').textContent = ok ? list.length + (list.length === 1 ? ' Mandat' : ' Mandate') + ' gelöscht.' : 'Nicht gelöscht, weil nicht gespeichert werden konnte. Bitte die Seite neu laden.';
+};
+$('bUndo').onclick = () => {
+  const run = data.runs.at(-1);
+  if (!confirm('Einzug zum ' + de(run.due) + ' zurücknehmen? Nur sinnvoll, wenn ' + (run.bank ? 'der Einzug im Online-Banking NICHT zu sehen ist' : 'du die Datei NICHT bei der Bank eingereicht hast') + '.')) return;
+  for (const id in run.before) Object.assign(mandate(id), run.before[id]);
+  data.runs.pop(); dirty = true; refresh(); $('done').className = 'warn'; $('done').textContent = run.bank ? 'Zurückgenommen.' : 'Zurückgenommen. Lösche die alte XML-Datei' + (SERVER ? '.' : ' und speichere die Datendatei.');
+};
+for (const [id, k] of [['cName', 'name'], ['cIban', 'iban'], ['cId', 'id']]) $(id).oninput = e => { data.club[k] = e.target.value; dirty = true; refresh(); };
+$('purpose').oninput = e => { data.purpose = e.target.value; dirty = true; };
+addEventListener('input', () => setTimeout(markDirty)); addEventListener('change', () => setTimeout(markDirty)); addEventListener('click', () => setTimeout(markDirty));
+$('due').onchange = refresh; $('view').onchange = refresh;
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+
+/* ==================== Serienbriefe ==================== */
+const LOGO = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;
+const BUILTIN = [
+  { name: 'Freier Brief', subject: '', body: '' },
+  { name: 'Einladung zur Mitgliederversammlung', subject: 'Einladung zur Mitgliederversammlung', body: 'hiermit laden wir herzlich zu unserer Mitgliederversammlung ein:\n\n**Datum:** \n**Uhrzeit:** \n**Ort:** \n\n**Tagesordnung**\n- Begrüßung und Feststellung der Beschlussfähigkeit\n- Bericht des Vorstands\n- Kassenbericht und Bericht der Kassenprüfung\n- Entlastung des Vorstands\n- Wahlen\n- Anträge\n- Verschiedenes\n\nWir freuen uns auf eine rege Teilnahme.' },
+  { name: 'Ankündigung der Lastschrift', subject: 'Ankündigung: Einzug des Mitgliedsbeitrags', body: 'wir ziehen den Mitgliedsbeitrag per SEPA-Lastschrift ein:\n\n**Betrag:** {betrag}\n**Datum:** {einzugsdatum}\n**Konto:** {kontoinhaber}, IBAN endet auf {iban_ende}\n**Mandatsreferenz:** {mandat}\n**Gläubiger-ID:** {gläubiger_id}\n\nWir bitten darum, zu diesem Termin für ausreichende Deckung des Kontos zu sorgen und uns eine geänderte Bankverbindung rechtzeitig mitzuteilen.' },
+  ...(SERVER ? [
+    { name: 'Zahlungserinnerung', subject: 'Zahlungserinnerung: {grund}', body: 'sicher ist es nur untergegangen: Bei uns ist noch ein Betrag offen.\n\n**Wofür:** {grund}\n**Offener Betrag:** {offen}\n\nWir bitten um Überweisung bis zum {frist} auf unser Konto:\n\n**Empfänger:** {verein}\n**IBAN:** {vereins_iban}\n**Verwendungszweck:** {nachname}, {grund}\n\nHat sich die Zahlung mit diesem Schreiben überschnitten, ist die Erinnerung natürlich erledigt.' },
+    { name: 'Rücklastschrift', subject: 'Lastschrift nicht eingelöst', body: 'wir konnten den Beitrag nicht einziehen, die Bank hat die Lastschrift zurückgegeben.\n\n**Wofür:** {grund}\n**Offener Betrag:** {offen}\n**Davon Kosten der Bank:** {bankkosten}\n\nWir bitten um Überweisung bis zum {frist} auf unser Konto:\n\n**Empfänger:** {verein}\n**IBAN:** {vereins_iban}\n**Verwendungszweck:** {nachname}, {grund}\n\nFalls sich die Bankverbindung geändert hat, bitten wir um eine kurze Mitteilung.' },
+    { name: 'Geburtstagsglückwunsch', subject: 'Herzlichen Glückwunsch zum {alter}. Geburtstag', body: 'zum {alter}. Geburtstag gratulieren wir ganz herzlich!\n\nWir wünschen alles Gute, vor allem Gesundheit, und freuen uns auf viele weitere gemeinsame Stunden im Verein.' },
+    { name: 'Ehrung zum Vereinsjubiläum', subject: '{jahre} Jahre Mitglied: herzlichen Dank', body: 'die Mitgliedschaft in unserem Verein besteht seit dem {eintritt}, das sind {jahre} Jahre. Für diese langjährige Treue danken wir ganz herzlich!\n\nWir möchten das gern mit einer Ehrung würdigen. Über Ort und Termin informieren wir rechtzeitig.' },
+  ] : []),
+];
+const FIELDS = { vorname: p => p.first, nachname: p => p.last, mitgliedsnummer: p => p.id, mitgliedschaft: p => p.type, geburtstag: p => de(p.birthday), email: p => p.email, telefon: p => p.phone };
+const SEPA_FIELDS = { betrag: x => euro(x.c.cents) + ' €', einzugsdatum: () => de($('due').value), kontoinhaber: x => x.r.holder, iban_ende: x => x.r.iban.slice(-4), mandat: x => x.m.ref, gläubiger_id: () => clean(data.club.id) };
+// Felder je Empfängerliste; ä und ae, Groß- und Kleinschreibung spielen keine Rolle
+const MORE = { claims: ['offen', 'grund', 'faellig', 'bankkosten', 'frist', 'vereins_iban', 'verein'], jubilee: ['alter', 'jahre', 'eintritt', 'jubilaeumstag', 'verein'] };
+const EXTRA = { anrede: p => salutation(p), anschrift: p => address(p), strasse: p => p.street, plz: p => p.zip, ort: p => p.city, land: p => p.country, heute: () => de($('lDate').value) };
+const byKey = o => new Map(Object.entries(o).map(([k, f]) => [plainKey(k), f]));
+let F1, F2;
+function lookup(k, L) {
+  F1 ??= byKey({ ...FIELDS, ...EXTRA }); F2 ??= byKey(SEPA_FIELDS); k = plainKey(k);
+  if (!F1.has(k) && !F2.has(k) && !(L.v && Object.hasOwn(L.v, k))) k = ALIAS[k] || k;
+  return L.v && Object.hasOwn(L.v, k) ? L.v[k] : L.x && F2.has(k) ? F2.get(k)(L.x) : F1.has(k) && L.p ? F1.get(k)(L.p) : null;
+}
+let members = [], picked = [], letters = [], mails = [], page = 0, mailing = false;
+
+function loadMembers(text) {
+  const { head, list } = parseCsv(text);
+  const need = ['ID', 'First Name', 'Last Name', 'Membership Type', 'Status', 'Gender', 'Address', 'Zip Code', 'City', 'Country'];
+  const missing = need.filter(h => !head.includes(h));
+  if (missing.length) throw Error(head.includes('Bank IBAN') ? 'Das ist der Export der Mitgliedschaften. Bitte unter „Mitglieder“ exportieren.' : 'Das ist kein Export der Mitglieder (es fehlt: ' + missing.join(', ') + ').');
+  members = list.map(m => ({ id: m['ID'], first: m['First Name'], last: m['Last Name'], type: m['Membership Type'], status: m['Status'].toLowerCase(), gender: m['Gender'].toLowerCase(), birthday: (m['Birthday'] || '').slice(0, 10), street: m['Address'], zip: m['Zip Code'], city: m['City'], country: m['Country'], email: m['Email'] || '', phone: m['Phone Number'] || '', mship: m['Membership ID'] || '', raw: m, off: false }));
+  members.sort((a, b) => a.last.localeCompare(b.last, 'de') || a.first.localeCompare(b.first, 'de'));
+  $('lType').replaceChildren(el('option', { value: '' }, 'Alle'), ...[...new Set(members.map(m => m.type).filter(Boolean))].sort().map(t => el('option', { value: t }, t)));
+  drawLetters();
+}
+function salutation(p) {
+  const f = p.gender === 'female', m = p.gender === 'male', k = data.letter.salute;
+  if (k === 'formal') return f ? 'Sehr geehrte Frau ' + p.last : m ? 'Sehr geehrter Herr ' + p.last : 'Guten Tag ' + p.first + ' ' + p.last;
+  if (k === 'personal' && (f || m)) return (f ? 'Liebe ' : 'Lieber ') + p.first;
+  return 'Hallo ' + p.first;
+}
+function address(p) {
+  const home = ['', 'de', 'deu', 'deutschland', 'germany'].includes(p.country.toLowerCase());
+  return [p.first + ' ' + p.last, p.street, p.zip + ' ' + p.city, home ? '' : p.country.toUpperCase()].filter(Boolean).join('\n');
+}
+const usedFields = () => wordMode() ? new Set(word.word?.fields || []) : new Set([...(data.letter.subject + '\n' + data.letter.body).matchAll(/\{([^{}\n]*)\}/g)].map(m => m[1].trim().toLowerCase()));
+const mailLogo = () => SERVER && data.letter.mailLogo ? data.letter.logo : '';
+const longDate = s => s ? utc(s).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+
+// Text -> Absätze. Felder werden erst im fertigen Textknoten ersetzt, Namen können also keine Formatierung auslösen.
+function fill(text, L) {
+  return text.replace(/\{([^{}\n]*)\}/g, (all, k) => { return lookup(k, L) ?? all; });
+}
+function inline(line, L) { return line.split(/\*\*(.+?)\*\*/g).map((t, i) => i % 2 ? el('b', {}, fill(t, L)) : fill(t, L)); }
+function bodyNodes(L) {
+  const out = [];
+  for (const block of data.letter.body.replace(/\r/g, '').split(/\n\s*\n/)) {
+    let para = null, ul = null;
+    for (const line of block.split('\n')) {
+      if (!line.trim()) continue;
+      const li = line.match(/^\s*-\s+(.*)$/);
+      if (li) { para = null; if (!ul) out.push(ul = el('ul', {})); ul.append(el('li', {}, ...inline(li[1], L))); }
+      else { ul = null; if (!para) out.push(para = el('p', {})); else para.append(el('br', {})); para.append(...inline(line, L)); }
+    }
+  }
+  return out;
+}
+function letterNode(L) {
+  const l = data.letter, date = longDate($('lDate').value);
+  const head = el('div', { className: 'head' },
+    el('div', { className: 'addr' }, ...(l.sender ? [el('div', { className: 'back' }, l.sender)] : []), el('div', { className: 'to' }, address(L.p))),
+    el('div', { className: 'info' }, (l.info.trim() ? l.info.trim() + '\n\n' : '') + (l.place && date ? l.place + ', ' : '') + date));
+  if (l.logo && !files.paper) head.prepend(el('img', { className: 'logo', src: l.logo, alt: '' }));
+  return el('div', { className: 'letter' }, head, ...(l.subject ? [el('p', { className: 'subject' }, fill(l.subject, L))] : []), el('p', {}, salutation(L.p) + ','), ...bodyNodes(L), el('p', { className: 'sign' }, l.sign.trimEnd()));
+}
+/* E-Mail statt Brief: nur eingebunden in vereinfacht, dort verschickt sie der Server */
+const MAIL = /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+// E-Mails und Briefe haben eigene Menüpunkte, teilen sich aber Text und Auswahl
+let view = 'letter';
+const hasMail = p => SERVER && MAIL.test(p.email), allPaper = () => view === 'letter' && data.letter.mode === 'letter';
+const byMail = p => hasMail(p) && !p.paper && !allPaper();
+const inView = L => (!!L.p && byMail(L.p)) === (view === 'mail');
+const recipientError = p => !p ? 'Nicht im Export der Mitglieder' : !p.first && !p.last ? 'Name fehlt' : !byMail(p) && (!p.street || !p.zip || !p.city) ? 'Anschrift unvollständig' : '';
+const offExtra = new WeakSet();
+const chosen = L => !recipientError(L.p) && !(L.k ? offExtra.has(L.k) : L.x ? L.x.r.noLetter : L.p.off);
+const setOff = (L, off) => { if (L.k) off ? offExtra.add(L.k) : offExtra.delete(L.k); else if (L.x) L.x.r.noLetter = off; else L.p.off = off; };
+function mailOf(L) {
+  const lines = t => t.trim().replace(/\n{2,}/g, '\n').split('\n').flatMap((x, i) => i ? [el('br', {}), x] : [x]), l = data.letter;
+  const nodes = [el('p', {}, salutation(L.p) + ','), ...bodyNodes(L)];
+  if (l.sign.trim()) nodes.push(el('p', {}, ...lines(l.sign)));
+  const foot = [l.info, l.sender].filter(t => t.trim()).join('\n'); if (foot) nodes.push(el('p', {}, ...lines(foot)));
+  return { subject: fill(l.subject, L).trim(), html: nodes.map(n => n.outerHTML).join(''), nodes };
+}
+const mailKey = L => { const m = mailOf(L); return m.subject + '\n' + m.html + (mailLogo() || attached.length ? '\n' + mailLogo() + attached.map(f => f.name + f.size + '-' + f.lastModified).join() : ''); };
+const wasSent = L => !!L.p.sent && L.p.sent.has(mailKey(L));
+function mailNode(L) {
+  const m = mailOf(L);
+  return el('div', { className: 'mail' }, el('div', { className: 'top' }, el('b', {}, 'E-Mail an: '), L.p.email, el('br', {}), el('b', {}, 'Betreff: '), m.subject, ...(attached.length ? [el('br', {}), el('b', {}, 'Anhänge: '), attached.map(f => f.name).join(', ')] : [])), ...(mailLogo() ? [el('p', {}, el('img', { src: mailLogo(), alt: '', style: 'max-height:90px;max-width:300px' }))] : []), ...m.nodes);
+}
+// alle Empfänger, die zur Auswahl stehen (Filter bzw. ausgewählte Lastschriften)
+function candidates() {
+  if ($('lSource').value === 'sepa') return current.map(x => ({ x, p: members.find(m => m.id === x.r.owner), name: x.r.name }));
+  if ($('lSource').value === 'claims') return claimLetters();
+  if ($('lSource').value === 'jubilee') return jubLetters();
+  const st = $('lStatus').value, ty = $('lType').value, q = $('lSearch').value.trim().toLowerCase();
+  return members.filter(m => (!st || (st === 'notinactive' ? m.status !== 'inactive' : m.status === st)) && (!ty || m.type === ty) && (!q || (m.first + ' ' + m.last + ' ' + m.city).toLowerCase().includes(q))).map(p => ({ p }));
+}
+function drawLetters() {
+  mailMsg('');
+  const src = $('lSource').value, sepaMode = src === 'sepa', used = usedFields(), everyone = candidates(), list = everyone.filter(inView), other = everyone.length - list.length;
+  $('mRows').replaceChildren(...list.map(L => {
+    const p = L.p, err = recipientError(p), mail = !err && byMail(p);
+    const empty = p && !err ? [...used].filter(k => lookup(k, L) === '') : [];
+    const who = p ? p.first + ' ' + p.last : L.name, sent = mail && wasSent(L), failed = mail && !sent && p.mailErr;
+    const bad = SERVER && p && !err && p.email && !MAIL.test(p.email) ? 'E-Mail-Adresse ungültig, bekommt einen Brief' : '';
+    const way = p && hasMail(p) && !allPaper() ? el('select', { ariaLabel: 'Versand für ' + who, onchange: e => { p.paper = e.target.value === 'letter'; drawLetters(); } }, el('option', { value: 'mail', selected: !p.paper }, 'E-Mail'), el('option', { value: 'letter', selected: !!p.paper }, 'Brief')) : 'Brief';
+    return el('tr', { className: err ? 'off' : '' }, el('td', {}, el('input', { type: 'checkbox', checked: chosen(L), disabled: !!err, ariaLabel: 'Auswahl ' + who, onchange: e => { setOff(L, !e.target.checked); pick(list); } })),
+      el('td', {}, who), el('td', { className: 'srv' }, way), el('td', {}, !p ? '' : mail ? p.email : [p.street, p.zip + ' ' + p.city].filter(s => s.trim()).join(', ')), el('td', {}, sepaMode ? euro(L.x.c.cents) + ' €' : L.info || p?.type || ''),
+      el('td', { className: err || failed ? 'err' : empty.length || bad ? 'warn' : 'good' }, err || failed || (sent ? 'E-Mail gesendet' : bad || (empty.length ? 'Leeres Feld: ' + empty.join(', ') : 'In Ordnung'))));
+  }));
+  $('filters').hidden = src !== 'members'; $('lTable').hidden = $('lPick').hidden = !list.length;
+  $('hSource').className = 'hint warn';
+  $('hSource').textContent = sepaMode ? (!current.length ? 'Unter „Lastschrift“ ist nichts ausgewählt.' : !members.length ? 'Bitte zusätzlich den Export der Mitglieder laden, dort stehen die Anschriften.' : '') : src !== 'members' && !everyone.length ? (src === 'claims' ? 'Unter „Offene Beiträge“ ist nichts ausgewählt.' : 'Unter „Geburtstage & Jubiläen“ ist niemand ausgewählt.') : '';
+  const more = MORE[src] || []; if ($('chips').dataset.for !== src) drawChips(src, more);
+  $('hOther').replaceChildren();
+  const both = allPaper() ? everyone.filter(L => L.p && hasMail(L.p)).length : 0;
+  if (other) $('hOther').append((view === 'mail' ? other + (other === 1 ? ' weitere Person bekommt' : ' weitere Personen bekommen') + ' keine E-Mail, sondern einen Brief. ' : other + (other === 1 ? ' weitere Person bekommt' : ' weitere Personen bekommen') + ' keinen Brief, sondern eine E-Mail. '), el('button', { type: 'button', onclick: () => go(view === 'mail' ? 'letter' : 'mail') }, view === 'mail' ? 'Zu den Serienbriefen' : 'Zu den Serien-E-Mails'));
+  $('hOther').className = 'srv' + (both ? ' warn' : '');
+  if (both) $('hOther').textContent = both + (both === 1 ? ' Person hat' : ' Personen haben') + ' auch eine E-Mail-Adresse und könnten beides bekommen, wenn du zusätzlich Serien-E-Mails sendest.';
+  pick(list);
+}
+function pick(list) {
+  picked = list.filter(chosen); mails = picked.filter(L => byMail(L.p)); letters = picked.filter(L => !byMail(L.p));
+  drawPreview(list.length);
+}
+function problems() {
+  const used = usedFields(), l = data.letter, out = [];
+  const src = $('lSource').value, all = new Set([...Object.keys(FIELDS), ...Object.keys(EXTRA), ...Object.keys(ALIAS).filter(k => ALIAS[k] in EXTRA || ALIAS[k] in FIELDS)].map(plainKey)), sepaKeys = Object.keys(SEPA_FIELDS).map(plainKey), more = (MORE[src] || []).map(plainKey), other = Object.values(MORE).flat().map(plainKey);
+  const unknown = [...used].filter(k => { k = plainKey(k); return !all.has(k) && !sepaKeys.includes(k) && !other.includes(k); });
+  if (unknown.length) out.push('Unbekanntes Feld: ' + unknown.map(k => '{' + k + '}').join(', '));
+  if ([...used].some(k => { k = plainKey(k); return other.includes(k) && !more.includes(k) && !all.has(k); })) out.push('Der Text enthält Felder, die zu dieser Empfängerliste nicht passen. Bitte die Vorlage oder die Auswahl bei „An wen?“ ändern.');
+  if (src === 'claims' && ['vereinsiban', 'verein'].some(k => [...used].map(plainKey).includes(k)) && (ibanError(data.club.iban) || !data.club.name.trim())) out.push('Bitte unter „Lastschrift“ Name und IBAN des Vereins eintragen.');
+  if (src !== 'sepa' && [...used].some(k => sepaKeys.includes(plainKey(k)))) out.push('Felder zur Lastschrift gehen nur, wenn du oben bei „An wen?“ die Ankündigung wählst.');
+  if ($('lSource').value === 'sepa' && (general().length)) out.push('Bitte unter „Lastschrift“ zuerst ergänzen: ' + general().join(', '));
+  if (wordMode()) { if (!word.word) out.push('Bitte zuerst eine Word-Vorlage laden.'); }
+  else if (!l.body.trim()) out.push('Der Text ist noch leer.');
+  return out;
+}
+function drawPreview(total = picked.length) {
+  const bad = problems(), n = picked.length, open = mails.filter(L => !wasSent(L)).length, count = (k, one, many) => k + ' ' + (k === 1 ? one : many);
+  if (open && !data.letter.subject.trim()) bad.push('Für E-Mails fehlt noch der Betreff.');
+  $('bTest').disabled = mailing || !mailer.ready || bad.length > 0;
+  $('bMail').disabled = mailing || !mailer.ready || !open || bad.length > 0;
+  $('bMail').textContent = mails.length && !open ? 'Alle E-Mails gesendet' : count(open, 'E-Mail senden', 'E-Mails senden');
+  $('lWarn').textContent = bad.join(' ');
+  $('lCount').textContent = n ? [mails.length && count(mails.length, 'E-Mail', 'E-Mails'), letters.length && count(letters.length, 'Brief', 'Briefe')].filter(Boolean).join(' und ') + (total > n ? ' (von ' + total + ' in der Liste)' : '') : !members.length ? (SERVER ? 'Keine Mitglieder geladen' : 'Zuerst den Export der Mitglieder laden') : 'Kein Empfänger ausgewählt';
+  page = Math.min(Math.max(page, 0), Math.max(n - 1, 0));
+  const L = picked[page] || { p: { id: '1', first: 'Erika', last: 'Mustermann', gender: 'female', type: 'Mitgliedschaft', birthday: '1980-01-31', street: 'Musterstraße 1', zip: '12345', city: 'Musterstadt', country: '', email: 'erika@example.org', phone: '01234 5678' } };
+  const asMail = n && byMail(L.p), asWord = !asMail && wordMode(), paper = !asMail && !asWord && files.paper;
+  $('preview').style.background = paper ? '#fff url(' + paper.data + ') 0 0/210mm 297mm no-repeat' : '';
+  $('preview').replaceChildren(asMail ? mailNode(L) : asWord ? el('div', { className: 'mail' }, el('p', {}, el('b', {}, 'Die fertigen Briefe siehst du in Word. Eingesetzt wird hier:')), ...[...usedFields()].map(k => el('p', {}, el('b', {}, k + ': '), lookup(k, L) ?? '(unbekannt)'))) : letterNode(L));
+  $('lPos').textContent = n ? (page + 1) + ' von ' + n + ' (' + (byMail(L.p) ? 'E-Mail' : 'Brief') + '): ' + L.p.first + ' ' + L.p.last : 'Beispiel';
+  $('bPrev').disabled = page < 1; $('bNext').disabled = page >= n - 1;
+  $('bPrint').disabled = !letters.length || bad.filter(t => !t.startsWith('Für E-Mails')).length > 0; $('bPrint').textContent = wordMode() ? 'Word-Datei mit ' + count(letters.length, 'Brief', 'Briefen') + ' erstellen' : count(letters.length, 'Brief drucken', 'Briefe drucken');
+  $('l_mailLogo').checked = !!data.letter.mailLogo; $('l_mailLogo').disabled = !data.letter.logo; $('hMailLogo').textContent = data.letter.logo ? '' : '(zuerst unter Serienbriefe ein Logo laden)';
+}
+function drawTemplates(sel = 0) {
+  const all = [...BUILTIN, ...data.templates];
+  $('lTpl').replaceChildren(...all.map((t, i) => el('option', { value: i, selected: i === sel }, t.name)));
+  $('bTplDel').hidden = sel < BUILTIN.length; $('lTpl').dataset.last = sel;
+}
+function applyTemplate(i) {
+  const all = [...BUILTIN, ...data.templates], t = all[i], l = data.letter;
+  const changed = (l.body.trim() || l.subject.trim()) && !all.some(x => x.body === l.body && x.subject === l.subject);
+  if (changed && !confirm('Der jetzige Text ist nicht als Vorlage gespeichert und wird ersetzt. Fortfahren?')) { drawTemplates(+$('lTpl').dataset.last); return; }
+  l.subject = t.subject; l.body = t.body; dirty = true; showLetter(i);
+}
+function showLetter(tpl) {
+  const l = data.letter, all = [...BUILTIN, ...data.templates];
+  document.querySelectorAll('[data-l]').forEach(e => e.value = l[e.dataset.l]); drawFiles();
+  $('bNoLogo').hidden = !l.logo; drawTemplates(tpl ?? Math.max(0, all.findIndex(t => t.subject === l.subject && t.body === l.body))); drawLetters();
+}
+const VIEWS = { open: 'viewOpen', jubilee: 'viewJubilee', donation: 'viewDonation', export: 'viewExport' };
+let now = 'sepa';
+function show(to) {
+  const text = to === 'letter' || to === 'mail'; now = to;
+  if (text && to !== view) { view = to; page = 0; }
+  $('viewSepa').hidden = to !== 'sepa'; $('viewLetter').hidden = !text; $('viewLetter').dataset.view = view;
+  for (const k in VIEWS) $(VIEWS[k]).hidden = to !== k;
+  if (SERVER && (to === 'open' || to === 'donation')) loadTx();
+  for (const [tab, on] of [['tabSepa', to === 'sepa'], ['tabLetter', text]]) if (on) $(tab).setAttribute('aria-current', 'page'); else $(tab).removeAttribute('aria-current');
+  if (text) drawLetters();
+}
+$('tabSepa').onclick = () => show('sepa'); $('tabLetter').onclick = () => show('letter');
+// In vereinfacht wählt das Menü links das Werkzeug; der Rahmen bleibt dabei geladen, damit Auswahl und Text erhalten bleiben
+const TOOLS = { debit: 'sepa', letters: 'letter', emails: 'mail', open: 'open', jubilee: 'jubilee', donation: 'donation', export: 'export' };
+function go(to) {
+  show(to); scrollTo(0, 0);
+  if (SERVER && parent !== window) parent.postMessage({ tool: Object.keys(TOOLS).find(k => TOOLS[k] === to) }, location.origin);
+}
+const shown = () => now;
+if (SERVER) {
+  addEventListener('message', e => { if (e.origin === location.origin && e.source === parent && Object.hasOwn(TOOLS, e.data?.tool) && TOOLS[e.data.tool] !== shown()) show(TOOLS[e.data.tool]); });
+}
+function announce(to) {
+  $('lSource').value = 'sepa';
+  // Beim Wechsel zwischen Brief und E-Mail den schon angepassten Text behalten
+  if (![...usedFields()].some(k => Object.hasOwn(SEPA_FIELDS, k))) applyTemplate(BUILTIN.findIndex(t => t.name === 'Ankündigung der Lastschrift'));
+  go(to);
+}
+$('bAnnounce').onclick = () => announce('letter'); $('bAnnounceMail').onclick = () => announce('mail');
+onFile('fMem', 'hMem', t => { loadMembers(t); return members.length + ' Mitglieder geladen'; });
+document.querySelectorAll('[data-l]').forEach(e => e.oninput = () => { data.letter[e.dataset.l] = e.value; dirty = true; drawLetters(); });
+for (const id of ['lSource', 'lStatus', 'lType', 'lDate']) $(id).onchange = () => drawLetters();
+$('lSearch').oninput = () => drawLetters();
+const pickAll = off => { for (const L of candidates().filter(inView)) setOff(L, off); drawLetters(); };
+$('bAll').onclick = () => pickAll(false); $('bNone').onclick = () => pickAll(true);
+$('bPrev').onclick = () => { page--; drawPreview(); }; $('bNext').onclick = () => { page++; drawPreview(); };
+$('lTpl').onchange = e => applyTemplate(+e.target.value);
+$('bTplSave').onclick = () => {
+  const name = (prompt('Name der Vorlage:', '') || '').trim(); if (!name) return;
+  if (BUILTIN.some(t => t.name === name)) return alert('Dieser Name gehört zu einer mitgelieferten Vorlage.');
+  const old = data.templates.findIndex(t => t.name === name); if (old >= 0 && !confirm('Vorlage „' + name + '“ ersetzen?')) return;
+  const t = { name, subject: data.letter.subject, body: data.letter.body };
+  if (old >= 0) data.templates[old] = t; else data.templates.push(t);
+  dirty = true; drawTemplates(BUILTIN.length + (old >= 0 ? old : data.templates.length - 1));
+};
+$('bTplDel').onclick = () => { const i = +$('lTpl').value - BUILTIN.length; if (i < 0 || !confirm('Vorlage „' + data.templates[i].name + '“ löschen? Der Text im Fenster bleibt stehen.')) return; data.templates.splice(i, 1); dirty = true; drawTemplates(); };
+$('fLogo').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; let msg = '';
+  if (!['image/png', 'image/jpeg'].includes(f.type)) msg = 'Bitte eine PNG- oder JPG-Datei wählen.';
+  else if (f.size > 1e6) msg = 'Das Bild ist größer als 1 MB.';
+  else { data.letter.logo = await new Promise(ok => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.readAsDataURL(f); }); dirty = true; $('bNoLogo').hidden = false; drawPreview(); markDirty(); }
+  $('hLogo').className = 'hint err'; $('hLogo').textContent = msg; e.target.value = '';
+};
+$('bNoLogo').onclick = () => { data.letter.logo = ''; dirty = true; $('bNoLogo').hidden = true; drawPreview(); };
+let lastField = $('l_body'); $('l_body').onfocus = $('l_subject').onfocus = e => lastField = e.target;
+function drawChips(src, more) { $('chips').dataset.for = src; $('chips').replaceChildren(...[...Object.keys(FIELDS), ...(SERVER ? Object.keys(EXTRA) : []), ...(!SERVER || src === 'sepa' ? Object.keys(SEPA_FIELDS) : []), ...more].map(k => el('button', { type: 'button', onclick: () => { lastField.setRangeText('{' + k + '}', lastField.selectionStart, lastField.selectionEnd, 'end'); lastField.focus(); lastField.dispatchEvent(new Event('input', { bubbles: true })); } }, '{' + k + '}'))); }
+drawChips('members', []);
+$('bPrint').onclick = async () => {
+  const list = [...letters];
+  if (wordMode()) {
+    $('bPrint').disabled = true;
+    try { download('serienbriefe-' + today() + '.docx', await buildWord(files.word, list.map(L => k => lookup(k, L))), DOCX); } catch (e) { alert('Nicht erstellt: ' + e.message); drawPreview(); return; }
+    drawPreview();
+  } else await printNodes(list.map(letterNode), files.paper);
+  if (list[0].claims && confirm((list.length === 1 ? 'Bei dieser Person' : 'Bei diesen ' + list.length + ' Personen') + ' vermerken, dass heute erinnert wurde?')) reminded(list);
+};
+
+/* ==================== Word- und Excel-Dateien (ZIP) ==================== */
+const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
+const crc32 = b => { let c = 0xFFFFFFFF; for (const x of b) c = CRC[(c ^ x) & 255] ^ c >>> 8; return (c ^ 0xFFFFFFFF) >>> 0; };
+const through = async (b, stream) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(stream)).arrayBuffer());
+const toBytes = s => new TextEncoder().encode(s), fromBytes = b => new TextDecoder().decode(b);
+const b64bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function bytesB64(b) { let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); }
+async function unzip(bytes) {
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), files = new Map(); let e = bytes.length - 22, total = 0;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw Error('Das ist keine Word-Datei im Format .docx.');
+  let p = v.getUint32(e + 16, true);
+  for (let n = v.getUint16(e + 10, true); n > 0; n--) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw Error('Die Datei ist beschädigt.');
+    const how = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true);
+    const name = fromBytes(bytes.subarray(p + 46, p + 46 + nl)), from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), raw = bytes.subarray(from, from + size);
+    if ((total += v.getUint32(p + 24, true)) > 60e6) throw Error('Die Datei ist zu groß.');
+    if (!name.endsWith('/')) files.set(name, how ? await through(raw, new DecompressionStream('deflate-raw')) : raw);
+    p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return files;
+}
+async function zip(files) {
+  const parts = [], dir = []; let at = 0, n = 0;
+  for (const [name, body] of files) {
+    const data = typeof body === 'string' ? toBytes(body) : body, nb = toBytes(name), c = await through(data, new CompressionStream('deflate-raw')), h = new DataView(new ArrayBuffer(30)), d = new DataView(new ArrayBuffer(46));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x800, 2], [8, 8, 2], [12, 0x21, 2], [14, crc32(data), 4], [18, c.length, 4], [22, data.length, 4], [26, nb.length, 2]].forEach(([o, x, s]) => s === 4 ? h.setUint32(o, x, true) : h.setUint16(o, x, true));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x800, 2], [10, 8, 2], [14, 0x21, 2], [16, crc32(data), 4], [20, c.length, 4], [24, data.length, 4], [28, nb.length, 2], [42, at, 4]].forEach(([o, x, s]) => s === 4 ? d.setUint32(o, x, true) : d.setUint16(o, x, true));
+    parts.push(h, nb, c); dir.push(d, nb); at += 30 + nb.length + c.length; n++;
+  }
+  const size = dir.reduce((a, x) => a + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [8, n, 2], [10, n, 2], [12, size, 4], [16, at, 4]].forEach(([o, x, s]) => s === 4 ? e.setUint32(o, x, true) : e.setUint16(o, x, true));
+  return new Blob([...parts, ...dir, e]);
+}
+
+/* Word-Vorlage: Felder {vorname}, «Vorname» und Word-Seriendruckfelder werden ersetzt, alles andere bleibt, wie es ist */
+const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const wEl = (doc, tag, at = {}) => { const e = doc.createElementNS(W, 'w:' + tag); for (const k in at) e.setAttributeNS(W, 'w:' + k, at[k]); return e; };
+const wAll = (n, tag) => [...n.getElementsByTagNameNS(W, tag)];
+const wKids = (n, tag) => [...n.childNodes].filter(c => c.localName === tag && c.namespaceURI === W);
+const plainKey = k => k.trim().toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
+const ALIAS = { firstname: 'vorname', lastname: 'nachname', address: 'strasse', zipcode: 'plz', postleitzahl: 'plz', city: 'ort', stadt: 'ort', country: 'land', birthday: 'geburtstag', phonenumber: 'telefon', membershiptype: 'mitgliedschaft', id: 'mitgliedsnummer', adresse: 'anschrift', datum: 'heute', briefanrede: 'anrede' };
+const FIELD = /\{([^{}\n]{1,60})\}|«([^«»\n]{1,60})»/g;
+function parseXml(bytes) {
+  const doc = new DOMParser().parseFromString(fromBytes(bytes), 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw Error('Die Word-Datei ist beschädigt.');
+  return doc;
+}
+// Seriendruckfelder von Word auflösen, damit nur noch «Name» als Text übrig bleibt
+function flatten(doc) {
+  for (const f of wAll(doc, 'fldSimple')) {
+    const m = (f.getAttributeNS(W, 'instr') || '').match(/^\s*MERGEFIELD\s+(?:"([^"]+)"|(\S+))/i);
+    if (!m) continue;
+    const r = wKids(f, 'r')[0]?.cloneNode(false) || wEl(doc, 'r'), t = wEl(doc, 't'), pr = wKids(f, 'r')[0] && wKids(wKids(f, 'r')[0], 'rPr')[0]; t.textContent = '«' + (m[1] || m[2]) + '»'; if (pr) r.append(pr.cloneNode(true)); r.append(t); f.replaceWith(r);
+  }
+  for (const p of wAll(doc, 'p')) {
+    let open = null;
+    for (const r of wAll(p, 'r')) {
+      const c = wKids(r, 'fldChar')[0]?.getAttributeNS(W, 'fldCharType');
+      if (c === 'begin' && !open) { open = { runs: [r], code: '', pr: null }; continue; }
+      if (!open) continue;
+      open.runs.push(r); open.code += wKids(r, 'instrText').map(x => x.textContent).join('');
+      if (c === 'begin') open.bad = true;
+      if (!open.pr && wKids(r, 't').length) open.pr = wKids(r, 'rPr')[0];
+      if (c !== 'end') continue;
+      const m = open.code.match(/^\s*MERGEFIELD\s+(?:"([^"]+)"|(\S+))/i);
+      if (m && !open.bad) {
+        const n = wEl(doc, 'r'), t = wEl(doc, 't'); if (open.pr) n.append(open.pr.cloneNode(true)); t.textContent = '«' + (m[1] || m[2]) + '»'; n.append(t);
+        open.runs[0].before(n); open.runs.forEach(x => x.remove());
+      }
+      open = null;
+    }
+  }
+}
+// Nur die Textstücke des Absatzes selbst: Absätze in Textfeldern kommen getrennt an die Reihe
+const ownTexts = p => wAll(p, 't').filter(t => { let n = t.parentNode; while (n && !(n.localName === 'p' && n.namespaceURI === W)) n = n.parentNode; return n === p; });
+function fieldsOf(root) { const out = new Set(); for (const p of wAll(root, 'p')) for (const m of ownTexts(p).map(t => t.textContent).join('').matchAll(FIELD)) out.add((m[1] || m[2]).trim()); return out; }
+function fillWord(root, value) {
+  for (const p of wAll(root, 'p')) {
+    const ts = ownTexts(p), all = ts.map(t => t.textContent).join('');
+    const hits = [...all.matchAll(FIELD)].map(m => ({ from: m.index, to: m.index + m[0].length, v: value(m[1] || m[2]) })).filter(h => h.v != null).reverse();
+    if (!hits.length) continue;
+    // Ein Feld kann über mehrere Textstücke verteilt sein: Ergebnis ins erste, Rest entfernen
+    const starts = []; let n = 0; for (const t of ts) { starts.push(n); n += t.textContent.length; }
+    for (const h of hits) for (let i = ts.length - 1; i >= 0; i--) {
+      const s = starts[i], x = ts[i].textContent, len = i + 1 < ts.length ? starts[i + 1] - s : all.length - s;
+      if (s >= h.to || s + len <= h.from) continue;
+      const a = Math.max(0, h.from - s), b = Math.min(len, h.to - s);
+      ts[i].textContent = x.slice(0, a) + (s <= h.from ? h.v : '') + x.slice(b);
+    }
+    for (const t of ts) {
+      t.setAttribute('xml:space', 'preserve');
+      const lines = t.textContent.split('\n'); if (lines.length < 2) continue;
+      t.textContent = lines[0]; let after = t;
+      for (const l of lines.slice(1)) { const br = wEl(t.ownerDocument, 'br'), nt = wEl(t.ownerDocument, 't'); nt.setAttribute('xml:space', 'preserve'); nt.textContent = l; after.after(br, nt); after = nt; }
+    }
+  }
+}
+async function readWord(file) {
+  const files = await unzip(b64bytes(file.data)); if (!files.has('word/document.xml')) throw Error('Das ist keine Word-Datei im Format .docx.');
+  const doc = parseXml(files.get('word/document.xml')); flatten(doc);
+  const extra = [...files.keys()].filter(k => /^word\/(header|footer)\d*\.xml$/.test(k)).some(k => { const d = parseXml(files.get(k)); flatten(d); return fieldsOf(d).size; });
+  return { files, doc, fields: fieldsOf(doc), extra };
+}
+// Je Empfänger ein eigener Abschnitt: So beginnt jeder Brief auf einer neuen Seite mit der ersten Kopfzeile und Seite 1
+async function buildWord(file, values) {
+  const { files, doc } = await readWord(file), body = wKids(doc.documentElement, 'body')[0]; let sect = wKids(body, 'sectPr')[0];
+  if (!sect) body.append(sect = wEl(doc, 'sectPr'));
+  if (values.length > 1) {
+    const put = (e, before) => { wKids(sect, e.localName).forEach(x => x.remove()); const next = [...sect.childNodes].find(c => before.includes(c.localName)); next ? next.before(e) : sect.append(e); };
+    const rest = ['cols', 'formProt', 'vAlign', 'noEndnote', 'titlePg', 'textDirection', 'bidi', 'rtlGutter', 'docGrid', 'printerSettings', 'sectPrChange'];
+    put(wEl(doc, 'type', { val: 'nextPage' }), ['pgSz', 'pgMar', 'paperSrc', 'pgBorders', 'lnNumType', 'pgNumType', ...rest]);
+    put(wEl(doc, 'pgNumType', { start: 1 }), rest);
+  }
+  const model = [...body.childNodes].filter(c => c !== sect); model.forEach(c => c.remove());
+  values.forEach((value, i) => {
+    const copy = model.map(c => c.cloneNode(true)); copy.forEach(c => sect.before(c));
+    const box = wEl(doc, 'body'); box.append(...copy); fillWord(box, value); const kids = [...box.childNodes]; kids.forEach(c => sect.before(c));
+    if (i === values.length - 1) return;
+    let last = kids.at(-1); if (last?.localName !== 'p') sect.before(last = wEl(doc, 'p'));
+    let pr = wKids(last, 'pPr')[0]; if (!pr) last.prepend(pr = wEl(doc, 'pPr'));
+    const change = wKids(pr, 'pPrChange')[0], own = sect.cloneNode(true); wKids(pr, 'sectPr').forEach(x => x.remove()); change ? change.before(own) : pr.append(own);
+  });
+  // Eindeutige Nummern, sonst meldet Word bei kopierten Textmarken und Bildern Fehler
+  wAll(doc, 'bookmarkStart').forEach(b => b.remove()); wAll(doc, 'bookmarkEnd').forEach(b => b.remove());
+  [...doc.getElementsByTagName('wp:docPr')].forEach((d, i) => d.setAttribute('id', i + 1));
+  for (const p of wAll(doc, 'p')) for (const a of ['paraId', 'textId']) p.removeAttributeNS('http://schemas.microsoft.com/office/word/2010/wordml', a);
+  files.set('word/document.xml', new XMLSerializer().serializeToString(doc));
+  // Aus einer Vorlage (.dotx) ein Dokument machen; die Verbindung zu einer alten Seriendruck-Datenquelle entfällt
+  const types = '[Content_Types].xml'; files.set(types, fromBytes(files.get(types)).replace('wordprocessingml.template.main+xml', 'wordprocessingml.document.main+xml'));
+  if (files.has('word/settings.xml')) { const set = parseXml(files.get('word/settings.xml')), mm = wAll(set, 'mailMerge'), rel = 'word/_rels/settings.xml.rels';
+    if (mm.length) { mm.forEach(x => x.remove()); files.set('word/settings.xml', new XMLSerializer().serializeToString(set)); if (files.has(rel)) files.set(rel, fromBytes(files.get(rel)).replace(/<Relationship\s[^>]*mailMerge[^>]*\/>/g, '')); } }
+  return zip(files);
+}
+
+/* Excel: sheets = [{ name, head: [[Titel, Art]], rows }], Art: '' Text, d Datum, n Zahl, e Euro */
+function xlsx(sheets) {
+  const x = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const col = n => (n > 25 ? String.fromCharCode(64 + Math.floor(n / 26)) : '') + String.fromCharCode(65 + n % 26), head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', ct = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const text = (v, at, s) => `<c r="${at}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  const cellX = (v, kind, at) => {
+    if (v === '' || v == null) return '';
+    if (kind === 'd') { const t = /^\d{4}-\d\d-\d\d$/.test(v) && Math.round((Date.parse(v) - Date.UTC(1899, 11, 30)) / 864e5); return t > 60 ? `<c r="${at}" s="2"><v>${t}</v></c>` : text(v, at, 0); }
+    if ((kind === 'n' || kind === 'e') && isFinite(v)) return `<c r="${at}" s="${kind === 'e' ? 3 : 0}"><v>${+v}</v></c>`;
+    return text(v, at, 0);
+  };
+  const files = new Map([
+    ['[Content_Types].xml', head + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${ct}worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', head + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', head + `<workbook xmlns="${main}" xmlns:r="${rel}"><sheets>${sheets.map((s, i) => `<sheet name="${x(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><definedNames>${sheets.map((s, i) => `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${x(s.name)}'!$A$1:$${col(s.head.length - 1)}$${s.rows.length + 1}</definedName>`).join('')}</definedNames></workbook>`],
+    ['xl/_rels/workbook.xml.rels', head + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${rel}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', head + `<styleSheet xmlns="${main}"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F1"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+  ]);
+  sheets.forEach((s, i) => {
+    const wide = s.head.map(([t, k], c) => Math.min(45, Math.max(t.length + 4, k === 'd' ? 12 : 0, ...s.rows.map(r => String(r[c] ?? '').length + 2)))), last = col(s.head.length - 1) + (s.rows.length + 1);
+    files.set(`xl/worksheets/sheet${i + 1}.xml`, head + `<worksheet xmlns="${main}"><dimension ref="A1:${last}"/><sheetViews><sheetView workbookViewId="0"${i ? '' : ' tabSelected="1"'}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${wide.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${s.head.map(([t], c) => text(t, col(c) + 1, 1)).join('')}</row>${s.rows.map((r, n) => `<row r="${n + 2}">${r.map((v, c) => cellX(v, s.head[c][1], col(c) + (n + 2))).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`);
+  });
+  return zip(files);
+}
+
+/* ==================== Nur in vereinfacht: Vorlagen, offene Beiträge, Jubiläen, Spenden, Excel ==================== */
+const api = async (name, method = 'GET', body) => {
+  const r = await fetch('/api/tools/' + name, { method, cache: 'no-store', ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) }), j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Error(r.status === 401 ? 'Du bist abgemeldet. Bitte neu anmelden.' : r.status === 403 ? 'Dir fehlt die Berechtigung.' : r.status === 413 ? 'Die Datei ist zu groß.' : r.status === 429 ? 'Zu viele Anfragen. Bitte eine Minute warten.' : r.status === 422 ? (/[äöüß. ]/.test(j.message || '') && !/^The /.test(j.message) ? j.message : 'Die Eingabe wurde nicht angenommen.') : 'Der Server hat nicht geantwortet (Fehler ' + r.status + ').');
+  return j;
+};
+const say = (id, text, cls = '') => { $(id).className = cls; $(id).textContent = text; };
+const readUrl = f => new Promise((ok, bad) => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.onerror = () => bad(Error('Die Datei konnte nicht gelesen werden.')); rd.readAsDataURL(f); });
+const saveXlsx = async (name, sheets) => download(name, await xlsx(sheets), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const option = (value, text) => el('option', { value }, text);
+const act = (text, fn) => el('button', { type: 'button', onclick: fn }, text);
+const touch = () => { dirty = true; markDirty(); };
+
+/* ---------- Briefpapier und Word-Vorlagen ---------- */
+let files = { paper: null, word: null, single: null, multi: null }, word = {};
+async function storeFile(slot, file) { await api('templates', 'PUT', { slot, file }); files[slot] = file; delete word[slot]; if (file && slot !== 'paper') word[slot] = await readWord(file); }
+async function loadFiles() {
+  try { files = await api('templates'); for (const s of ['word', 'single', 'multi']) if (files[s]) word[s] = await readWord(files[s]).catch(() => null); } catch (e) { say('paperMsg', 'Vorlagen nicht geladen: ' + e.message, 'err'); }
+  drawFiles(); drawPreview(); drawDonations();
+}
+async function toWord(f) {
+  if (!/\.(docx|dotx)$/i.test(f.name)) throw Error('Bitte eine Word-Datei im Format .docx wählen. Ältere .doc-Dateien in Word neu als .docx speichern.');
+  if (f.size > 4e6) throw Error('Die Word-Datei ist größer als 4 MB.');
+  const file = { name: f.name, data: bytesB64(new Uint8Array(await f.arrayBuffer())) }; await readWord(file); return file;
+}
+async function toPaper(f) {
+  if (f.size > 8e6) throw Error('Die Datei ist größer als 8 MB.');
+  const pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name); let url = await readUrl(f);
+  if (pdf) url = (await api('paper', 'POST', { pdf: url.split(',')[1] })).image;
+  else if (!['image/png', 'image/jpeg'].includes(f.type)) throw Error('Bitte eine PDF-, PNG- oder JPG-Datei wählen.');
+  const img = new Image(); img.src = url; await img.decode().catch(() => { throw Error('Das Bild konnte nicht gelesen werden.'); });
+  const ratio = img.naturalHeight / img.naturalWidth; if (ratio < 1.38 || ratio > 1.45) throw Error('Das Bild hat nicht das Format DIN A4 (Hochformat).');
+  const c = el('canvas', { width: 1654, height: 2339 }), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 1654, 2339); g.drawImage(img, 0, 0, 1654, 2339);
+  return { name: f.name, data: c.toDataURL('image/jpeg', .88) };
+}
+const wordMode = () => SERVER && view === 'letter' && data.letter.kind === 'word';
+function drawFiles() {
+  const l = data.letter; $('paperBox').hidden = l.kind === 'word'; $('wordBox').hidden = l.kind !== 'word';
+  $('bPaperDel').hidden = !files.paper; $('bWordGet').hidden = $('bWordDel').hidden = !files.word;
+  if (!$('paperMsg').className) say('paperMsg', files.paper ? 'Geladen: ' + files.paper.name : 'Noch kein Briefpapier geladen.');
+  if ($('wordMsg').className !== 'err') say('wordMsg', !files.word ? 'Noch keine Word-Vorlage geladen.' : 'Geladen: ' + files.word.name + (word.word?.extra ? '. Achtung: Felder in Kopf- und Fußzeile werden nicht ausgefüllt.' : ''), word.word?.extra ? 'warn' : '');
+}
+function upload(input, msg, fn) {
+  $(input).onchange = async e => {
+    const f = e.target.files[0]; if (!f) return; say(msg, 'Wird geladen …', 'soft');
+    try { await fn(f); say(msg, ''); } catch (x) { say(msg, x.message, 'err'); }
+    e.target.value = ''; drawFiles(); drawPreview(); drawDonations();
+  };
+}
+upload('fPaper', 'paperMsg', async f => storeFile('paper', await toPaper(f)));
+upload('fWord', 'wordMsg', async f => storeFile('word', await toWord(f)));
+const dropFile = async (slot, msg) => { if (!confirm('Vorlage „' + files[slot].name + '“ entfernen?')) return; try { await storeFile(slot, null); say(msg, ''); } catch (e) { say(msg, e.message, 'err'); } drawFiles(); drawPreview(); drawDonations(); };
+$('bPaperDel').onclick = () => dropFile('paper', 'paperMsg'); $('bWordDel').onclick = () => dropFile('word', 'wordMsg');
+const getFile = slot => download(files[slot].name, b64bytes(files[slot].data), DOCX); $('bWordGet').onclick = () => getFile('word');
+// Mit Briefpapier druckt der Browser ohne eigenen Rand; Kopf und Fuß der Tabelle halten den Rand auf jeder Folgeseite frei
+function onPaper(node) {
+  const gap = mm => el('td', { style: 'height:' + mm + 'mm;padding:0' }), low = Math.min(80, Math.max(10, +data.letter.lower || 30));
+  return el('div', { className: 'paper' }, el('img', { src: files.paper.data, alt: '' }), el('table', {}, el('thead', {}, el('tr', {}, gap(20))), el('tfoot', {}, el('tr', {}, gap(low))), el('tbody', {}, el('tr', {}, el('td', { style: 'padding:0 20mm 0 25mm' }, node)))));
+}
+async function printNodes(nodes, paper) {
+  $('pageStyle').textContent = paper ? '@page{size:A4;margin:0}' : '';
+  $('print').replaceChildren(...(paper ? nodes.map(onPaper) : nodes));
+  await Promise.all([...$('print').querySelectorAll('img')].map(i => i.decode().catch(() => {}))); window.print();
+}
+
+/* ---------- Anhänge ---------- */
+let attached = [];
+const KINDS = /\.(pdf|docx?|xlsx?|pptx?|odt|ods|png|jpe?g|txt|csv|ics)$/i;
+function drawAttached() {
+  $('aList').replaceChildren(...attached.map(f => el('li', {}, f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' KB) ', act('Entfernen', () => { attached = attached.filter(x => x !== f); drawAttached(); drawLetters(); }))));
+}
+$('fAttach').onchange = e => {
+  const add = [...e.target.files], bad = add.find(f => !KINDS.test(f.name) || /["\\/]/.test(f.name) || f.name.length > 150); e.target.value = '';
+  if (bad) return say('aMsg', '„' + bad.name + '“ kann nicht angehängt werden. Erlaubt sind PDF, Office-Dateien, Bilder, Text und Kalendertermine.', 'err');
+  if (attached.length + add.length > 10 || [...attached, ...add].reduce((a, f) => a + f.size, 0) > 8e6) return say('aMsg', 'Zusammen höchstens 10 Dateien und 8 MB.', 'err');
+  if (add.some(f => !f.size)) return say('aMsg', 'Leere Dateien lassen sich nicht anhängen.', 'err');
+  say('aMsg', ''); attached.push(...add); drawAttached(); drawLetters();
+};
+// Ein kleineres Logo reicht für E-Mails und hält sie klein
+async function mailExtras() {
+  const out = [];
+  for (const f of attached) out.push({ name: f.name, id: (await api('mail-file', 'POST', { data: (await readUrl(f)).split(',')[1] })).id });
+  return { ...(out.length && { files: out }), ...(mailLogo() && { logo: mailLogo() }) };
+}
+$('l_mailLogo').onchange = e => { data.letter.mailLogo = e.target.checked ? '1' : ''; touch(); drawLetters(); };
+
+/* ---------- Kontoumsätze ---------- */
+let tx = null, txBusy = false;
+async function loadTx(force) {
+  if (txBusy || (tx && !force)) return; txBusy = true; say('oTx', 'Wird geladen …', 'soft');
+  try { tx = await api('transactions'); say('oTx', tx.length ? tx.length + ' Umsätze der letzten 14 Monate, neuester vom ' + de(tx[0].date) : 'Noch keine Kontoauszüge importiert.', 'soft'); } catch (e) { say('oTx', e.message, 'err'); }
+  txBusy = false; drawOpen(); drawDonations();
+}
+const words = s => sepa(s, 200).toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2);
+const sameName = (a, b) => { const x = words(a), y = new Set(words(b)); return x.length > 1 && x.every(w => y.has(w)); };
+const isReturn = t => [108, 109].includes(t.gvc) || /r(ü|ue|u)ck(last|belast|gabe)|retoure|return(ed)? (debit|direct)/i.test(t.title + ' ' + t.text);
+const seen = id => data.txDone.includes(id);
+function markTx(id) { const known = tx && new Set(tx.map(t => t.id)); data.txDone = [...(known?.size ? data.txDone.filter(i => known.has(i)) : data.txDone), id]; }
+function rowOf(t) {
+  const iban = clean(t.iban), text = ' ' + sepa(t.title + ' ' + t.text, 999).toUpperCase() + ' ';
+  return rows.find(r => { const ref = (data.mandates[r.id]?.ref || '').toUpperCase(); return ref.length > 3 && text.includes(ref) && !/[A-Z0-9]/.test(text[text.indexOf(ref) + ref.length]) && !/[A-Z0-9]/.test(text[text.indexOf(ref) - 1]); })
+    || (iban && rows.filter(r => r.iban === iban).length === 1 && rows.find(r => r.iban === iban)) || (n => n.length === 1 ? n[0] : null)(rows.filter(r => sameName(r.name, t.name) || sameName(r.holder, t.name)));
+}
+
+/* ---------- Offene Beiträge ---------- */
+const due14 = () => addDays(today(), 14), total = c => c.cents + c.fee, openClaims = () => data.claims.filter(c => c.status === 'open'), offClaims = new WeakSet();
+const nameOf = c => { const r = rows.find(r => r.id === c.mid); return r ? r.name : c.name; };
+function addClaim(r, cents, why, due, fee = 0, from = '') { data.claims.push({ id: uuid(), mid: r.id, name: r.name, cents, fee, why, due, from, status: 'open', reminders: [], created: today() }); }
+function returnOf(t, r) {
+  const run = r && [...data.runs].reverse().find(x => x.before?.[r.id] && x.due <= t.date && x.due > addMonths(t.date, -14)), p = r && periods.find(p => p.title === r.period);
+  const cents = run?.items?.[r.id] ?? (r ? r.fee * (p?.months || 1) : 0), rest = Math.abs(t.cents) - cents;
+  return { run, cents, fee: cents && rest > 0 && rest <= 2500 ? rest : 0 };
+}
+function payers(t) { // offene Beträge, die zu einem Zahlungseingang passen
+  const open = openClaims().filter(c => c.due <= t.date || c.created <= t.date), r = rowOf(t), mine = open.filter(c => r && c.mid === r.id);
+  if (!mine.length) return [];
+  const one = mine.find(c => total(c) === t.cents) || mine.find(c => c.cents === t.cents); if (one) return [one];
+  return mine.reduce((a, c) => a + total(c), 0) === t.cents ? mine : [];
+}
+function drawFound() {
+  if (!tx) return;
+  const back = tx.filter(t => !seen(t.id) && isReturn(t)), paid = tx.filter(t => !seen(t.id) && t.cents > 0 && !isReturn(t)).map(t => ({ t, c: payers(t) })).filter(x => x.c.length);
+  const skip = t => act('Ausblenden', () => { markTx(t.id); touch(); drawOpen(); });
+  const table = (title, head, list) => list.length ? [el('h2', { style: 'margin-top:14px' }, title), el('div', { className: 'wrap' }, el('table', {}, el('thead', {}, el('tr', {}, ...head.map(h => el('th', {}, h)))), el('tbody', {}, ...list)))] : [];
+  $('oFound').replaceChildren(
+    ...table('Rücklastschriften (' + back.length + ')', ['Datum', 'Umsatz', 'Abgebucht', 'Mitglied', ''], back.map(t => {
+      const pick = el('select', { ariaLabel: 'Mitglied zur Rücklastschrift' }, option('', 'Bitte wählen'), ...rows.map(r => option(r.id, r.name + ' (Nr. ' + r.id + ')'))), found = rowOf(t); if (found) pick.value = found.id;
+      return el('tr', {}, el('td', {}, de(t.date)), el('td', {}, [t.name, t.title, t.text].filter(Boolean).join(' · ').slice(0, 160)), el('td', {}, euro(Math.abs(t.cents)) + ' €'), el('td', {}, pick), el('td', {}, act('Als offen eintragen', () => {
+        const r = rows.find(r => r.id === pick.value); if (!r) return alert('Bitte zuerst das Mitglied wählen.');
+        const x = returnOf(t, r), cents = x.cents && x.cents <= Math.abs(t.cents) ? x.cents : Math.abs(t.cents);
+        addClaim(r, cents, 'Rücklastschrift' + (x.run ? ' zum Einzug vom ' + de(x.run.due) : ''), t.date, cents === x.cents ? x.fee : 0, 'return'); markTx(t.id); touch(); refresh();
+      }), ' ', skip(t)));
+    })),
+    ...table('Zahlungen zu offenen Beträgen (' + paid.length + ')', ['Datum', 'Von', 'Betrag', 'Passt zu', ''], paid.map(({ t, c }) => el('tr', {}, el('td', {}, de(t.date)), el('td', {}, t.name + ' · ' + (t.text || t.title).slice(0, 120)), el('td', {}, euro(t.cents) + ' €'), el('td', {}, nameOf(c[0]) + ': ' + c.map(x => x.why).join(', ')), el('td', {}, act('Als bezahlt eintragen', () => { c.forEach(x => { x.status = 'paid'; x.closed = t.date; }); markTx(t.id); touch(); refresh(); }), ' ', skip(t))))),
+    ...(tx.length && !back.length && !paid.length ? [el('p', { className: 'good' }, 'Keine neuen Rücklastschriften oder passenden Zahlungen gefunden.')] : []));
+}
+let openOn = {};
+const isDue = (p, d) => openOn[p.title] ?? (p.months > 0 && !!d && (+d.slice(5, 7) - 1) % p.months === 0);
+function toMake() {
+  const d = $('oDue').value; if (!d) return [];
+  return rows.filter(r => { const p = periods.find(x => x.title === r.period), m = data.mandates[r.id];
+    return !(m?.ref && m.signed) && p.months > 0 && isDue(p, d) && r.fee > 0 && (r.status === 'active' || (r.status === 'cancelled' && r.end)) && !(r.start && r.start > d) && !(r.end && r.end < d)
+      && !data.claims.some(c => c.mid === r.id && c.from === 'fee' && c.due > addDays(addMonths(d, -p.months), 10) && c.due < addDays(addMonths(d, p.months), -10)); });
+}
+function drawMake() {
+  const n = toMake(); $('oMake').disabled = !n.length; $('oMake').textContent = n.length ? 'Für ' + n.length + (n.length === 1 ? ' Mitgliedschaft' : ' Mitgliedschaften') + ' eintragen' : 'Eintragen';
+  $('oPeriods').replaceChildren(...periods.map(p => el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: isDue(p, $('oDue').value), disabled: !p.months, onchange: e => { openOn[p.title] = e.target.checked; drawMake(); } }), p.title)));
+}
+$('oDue').onchange = () => { openOn = {}; drawMake(); };
+$('oMake').onclick = () => {
+  const list = toMake(), d = $('oDue').value, fee = r => r.fee * periods.find(p => p.title === r.period).months, sum = list.reduce((a, r) => a + fee(r), 0);
+  if (!list.length || !confirm('Für ' + list.length + (list.length === 1 ? ' Mitgliedschaft' : ' Mitgliedschaften') + ' ohne Mandat zusammen ' + euro(sum) + ' € als offen eintragen, fällig am ' + de(d) + '?')) return;
+  list.forEach(r => addClaim(r, fee(r), 'Mitgliedsbeitrag ' + (periods.find(p => p.title === r.period).months === 12 ? d.slice(0, 4) : d.slice(5, 7) + '/' + d.slice(0, 4)), d, 0, 'fee')); touch(); refresh(); say('oMakeMsg', list.length + ' eingetragen.', 'good');
+};
+$('oAdd').onclick = () => {
+  const r = rows.find(r => r.id === $('oWho').value), c = parseCents($('oAmount').value), why = $('oWhy').value.trim();
+  if (!r || !(c > 0) || !why) return say('oAddMsg', 'Bitte Mitgliedschaft, Betrag und Grund angeben.', 'err');
+  addClaim(r, c, why, today()); $('oAmount').value = ''; say('oAddMsg', 'Eingetragen.', 'good'); touch(); refresh();
+};
+function drawOpen() {
+  if (!SERVER) return;
+  drawFound(); drawMake();
+  const keep = $('oWho').value; $('oWho').replaceChildren(option('', 'Bitte wählen'), ...rows.map(r => option(r.id, r.name + ' (Nr. ' + r.id + ')'))); $('oWho').value = keep;
+  const open = openClaims(), list = data.claims.filter(c => c.status === $('oView').value).sort((a, b) => a.due.localeCompare(b.due)), isOpen = $('oView').value === 'open';
+  $('oTotal').textContent = open.length ? euro(open.reduce((a, c) => a + total(c), 0)) + ' € offen bei ' + new Set(open.map(c => c.mid)).size + ' Mitgliedschaft(en)' : 'Nichts offen';
+  const money = (c, k) => el('input', { className: 'amount', inputMode: 'decimal', value: euro(c[k]), disabled: !isOpen, ariaLabel: (k === 'fee' ? 'Bankkosten ' : 'Betrag ') + nameOf(c), onchange: e => { const v = parseCents(e.target.value); if (v >= 0 && (k === 'fee' || v > 0)) c[k] = v; touch(); refresh(); } });
+  const set = (c, s, extra = {}) => { Object.assign(c, { status: s, closed: s === 'open' ? '' : today() }, extra); touch(); refresh(); };
+  $('oRows').replaceChildren(...list.map(c => el('tr', {}, el('td', {}, el('input', { type: 'checkbox', checked: isOpen && !offClaims.has(c), disabled: !isOpen, ariaLabel: nameOf(c) + ' erinnern', onchange: e => { e.target.checked ? offClaims.delete(c) : offClaims.add(c); drawOpen(); drawLetters(); } })),
+    el('td', {}, nameOf(c)), el('td', {}, c.why), el('td', {}, de(c.due)), el('td', {}, money(c, 'cents')), el('td', {}, money(c, 'fee')), el('td', {}, c.reminders.map(de).join(', ') || '–'),
+    el('td', {}, ...(isOpen ? [act('Bezahlt', () => set(c, 'paid')), ' ', act('Erlassen', () => confirm('Betrag von ' + nameOf(c) + ' erlassen?') && set(c, 'waived'))] : [de(c.closed) + ' ', act('Wieder öffnen', () => set(c, 'open'))]), ' ', act('Löschen', () => { if (confirm('Eintrag von ' + nameOf(c) + ' endgültig löschen?')) { data.claims.splice(data.claims.indexOf(c), 1); touch(); refresh(); } })))));
+  $('oMail').disabled = $('oLetter').disabled = !open.some(c => !offClaims.has(c)); $('oXlsx').disabled = !list.length;
+}
+$('oView').onchange = drawOpen; $('oLoad').onclick = async () => { await pull1(); loadTx(true); };
+$('oAll').onclick = () => { const o = openClaims(), any = o.some(c => !offClaims.has(c)); o.forEach(c => any ? offClaims.add(c) : offClaims.delete(c)); drawOpen(); drawLetters(); };
+const claimSheet = list => ({ name: 'Offene Beiträge', head: [['Mitgliedschaft', 'n'], ['Mitglied', ''], ['Grund', ''], ['Fällig', 'd'], ['Betrag', 'e'], ['Bankkosten', 'e'], ['Stand', ''], ['Erledigt am', 'd'], ['Erinnert am', '']], rows: list.map(c => [c.mid, nameOf(c), c.why, c.due, c.cents / 100, c.fee / 100, { open: 'offen', paid: 'bezahlt', waived: 'erlassen' }[c.status], c.closed, c.reminders.map(de).join(', ')]) });
+$('oXlsx').onclick = () => saveXlsx('offene-beitraege-' + today() + '.xlsx', [claimSheet(data.claims.filter(c => c.status === $('oView').value))]);
+$('oMail').onclick = () => write('claims', 'mail', openClaims().some(c => !offClaims.has(c) && c.from === 'return') && openClaims().every(c => offClaims.has(c) || c.from === 'return') ? 'Rücklastschrift' : 'Zahlungserinnerung');
+$('oLetter').onclick = () => write('claims', 'letter', openClaims().some(c => !offClaims.has(c) && c.from === 'return') && openClaims().every(c => offClaims.has(c) || c.from === 'return') ? 'Rücklastschrift' : 'Zahlungserinnerung');
+$('oLimit').onchange = () => drawLetters();
+function claimLetters() {
+  const by = new Map(); for (const c of openClaims()) if (!offClaims.has(c)) by.set(c.mid, [...(by.get(c.mid) || []), c]);
+  return [...by].map(([mid, list]) => { const r = rows.find(r => r.id === mid), fee = list.reduce((a, c) => a + c.fee, 0), sum = list.reduce((a, c) => a + total(c), 0);
+    return { p: members.find(m => m.id === r?.owner), name: nameOf(list[0]), k: list[0], claims: list, info: euro(sum) + ' €', v: { offen: euro(sum) + ' €', grund: list.map(c => c.why).join(', '), faellig: de(list[0].due), bankkosten: euro(fee) + ' €', frist: de($('oLimit').value), vereinsiban: clean(data.club.iban).replace(/(.{4})(?=.)/g, '$1 '), verein: data.club.name } }; });
+}
+function reminded(list) { let n = 0; for (const L of list) for (const c of L.claims || []) if (!c.reminders.includes(today())) { c.reminders.push(today()); n++; } if (n) { touch(); drawOpen(); } }
+
+/* ---------- Geburtstage und Jubiläen ---------- */
+const JDEF = { on: false, to: '', days: 7, every: false, birthdays: [18, 30, 40, 50, 60, 65, 70, 75, 80, 85, 90, 95, 100], years: [10, 25, 40, 50, 60, 70, 75] };
+let jub = JDEF, offJub = new Set();
+const numbers = s => [...new Set((s.match(/\d+/g) || []).map(Number).filter(n => n > 0 && n <= 130))].sort((a, b) => a - b).slice(0, 60);
+const dayIn = (d, y) => { const t = y + d.slice(4); return parseDate(t) || y + '-02-28'; };
+function jubilees() {
+  const y = +$('jYear').value, mo = $('jMonth').value, kind = $('jKind').value, out = []; if (!(y > 1999 && y < 2101)) return out;
+  const wish = kind === 'years' ? numbers($('jYears').value) : $('jEvery').checked ? null : numbers($('jBirth').value);
+  for (const p of members) {
+    if (p.status === 'inactive') continue;
+    const r = rows.find(r => r.id === p.mship); let start = r && r.status !== 'applied' ? r.start : ''; if (start && p.birthday > start) start = '';
+    const day = kind === 'years' ? start : p.birthday; if (!day) continue;
+    const n = y - +day.slice(0, 4), date = dayIn(day, y);
+    if (n < 1 || (wish && !wish.includes(n)) || (mo && date.slice(5, 7) !== mo) || (r?.end && r.end < date)) continue;
+    const age = p.birthday ? y - +p.birthday.slice(0, 4) : '', since = start ? y - +start.slice(0, 4) : '';
+    out.push({ p, key: kind + p.id + '-' + y, date, start, text: kind === 'years' ? n + ' Jahre Mitglied' : 'wird ' + n, v: { alter: String(age), jahre: String(since), eintritt: de(start), jubilaeumstag: longDate(date), verein: data.club.name } });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.p.last.localeCompare(b.p.last, 'de'));
+}
+function drawJubilees() {
+  if (!SERVER) return; const list = jubilees(), on = list.filter(j => !offJub.has(j.key)).length;
+  $('jCount').textContent = list.length ? list.length + ' gefunden, ' + on + ' ausgewählt' : 'Niemand in diesem Zeitraum'; $('jMail').disabled = $('jLetter').disabled = !on; $('jXlsx').disabled = !list.length;
+  $('jRows').replaceChildren(...list.map(j => el('tr', {}, el('td', {}, el('input', { type: 'checkbox', checked: !offJub.has(j.key), ariaLabel: j.p.first + ' ' + j.p.last, onchange: e => { e.target.checked ? offJub.delete(j.key) : offJub.add(j.key); drawJubilees(); drawLetters(); } })), el('td', {}, de(j.date)), el('td', {}, j.p.first + ' ' + j.p.last), el('td', {}, j.text), el('td', {}, de(j.start) || '–'))));
+}
+const jubLetters = () => jubilees().filter(j => !offJub.has(j.key)).map(j => ({ p: j.p, k: j, info: de(j.date) + ', ' + j.text, v: j.v }));
+$('jMonth').append(option('', 'Ganzes Jahr'), ...Array.from({ length: 12 }, (_, i) => option(pad(i + 1), new Date(2000, i, 1).toLocaleDateString('de-DE', { month: 'long' }))));
+$('jYear').value = today().slice(0, 4);
+for (const id of ['jYear', 'jMonth', 'jKind', 'jBirth', 'jYears', 'jEvery']) $(id).oninput = () => { drawJubilees(); drawLetters(); };
+const congrats = to => write('jubilee', to, $('jKind').value === 'years' ? 'Ehrung zum Vereinsjubiläum' : 'Geburtstagsglückwunsch'); $('jMail').onclick = () => congrats('mail'); $('jLetter').onclick = () => congrats('letter');
+$('jXlsx').onclick = () => saveXlsx('jubilaeen-' + $('jYear').value + '.xlsx', [{ name: $('jKind').value === 'years' ? 'Vereinsjubiläen' : 'Geburtstage', head: [['Datum', 'd'], ['Vorname', ''], ['Nachname', ''], ['Anlass', ''], ['Eintritt', 'd'], ['E-Mail', ''], ['Telefon', '']], rows: jubilees().map(j => [j.date, j.p.first, j.p.last, j.text, j.start, j.p.email, j.p.phone]) }]);
+async function loadReminder() { try { jub = { ...JDEF, ...await api('reminder') }; } catch (e) { say('jMsg', e.message, 'err'); } $('jBirth').value = jub.birthdays.join(', '); $('jYears').value = jub.years.join(', '); $('jTo').value = jub.to || ''; $('jDays').value = jub.days; $('jEvery').checked = jub.every; $('jOn').checked = jub.on; drawJubilees(); }
+async function saveReminder(test) {
+  const body = { on: $('jOn').checked, to: $('jTo').value.trim(), days: Math.floor(+$('jDays').value), every: $('jEvery').checked, birthdays: numbers($('jBirth').value), years: numbers($('jYears').value), ...(test && { test }) };
+  if ((body.on || test) && !MAIL.test(body.to)) return say('jMsg', 'Bitte eine gültige E-Mail-Adresse angeben.', 'err');
+  if (!(body.days >= 0 && body.days <= 60)) return say('jMsg', 'Bitte 0 bis 60 Tage angeben.', 'err');
+  if ((body.on || test) && !mailer.ready) return say('jMsg', 'Dafür muss zuerst der E-Mail-Versand eingerichtet sein: im Container mit dem Befehl „vereinfacht mail“.', 'err');
+  $('jSave').disabled = $('jTest').disabled = true; say('jMsg', test ? 'Wird gesendet …' : 'Wird gespeichert …', 'soft');
+  try { const j = await api('reminder', 'POST', body); say('jMsg', test ? 'Probe-E-Mail mit ' + j.count + (j.count === 1 ? ' Eintrag' : ' Einträgen') + ' gesendet. Geänderte Einstellungen musst du noch speichern.' : body.on ? 'Gespeichert. Die Prüfung läuft täglich ab 7 Uhr.' : 'Gespeichert. Die Erinnerung ist ausgeschaltet.', 'good'); } catch (e) { say('jMsg', e.message, 'err'); }
+  $('jSave').disabled = $('jTest').disabled = false;
+}
+$('jSave').onclick = () => saveReminder(false); $('jTest').onclick = () => saveReminder(true);
+
+/* ---------- Spenden ---------- */
+// Wortlaut nach den verbindlichen Mustern des Bundesfinanzministeriums (Schreiben vom 7.11.2013, Anlagen 3 und 14): nicht umformulieren
+const offDon = new Set(); let editing = null, donTx = 0;
+function inWords(n) {
+  const E = ['', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'], Z = ['', '', 'zwanzig', 'dreißig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'];
+  const small = (k, end) => { const h = Math.floor(k / 100), r = k % 100; return (h ? E[h] + 'hundert' : '') + (r < 20 ? (r === 1 && end ? 'eins' : E[r]) : (r % 10 ? E[r % 10] + 'und' : '') + Z[Math.floor(r / 10)]); };
+  const t = Math.floor(n / 1000), u = n % 1000; return n ? (t ? small(t, false) + 'tausend' : '') + small(u, true) : 'null';
+}
+const centsWords = c => (w => w === 'eins' ? 'ein' : w)(inWords(Math.floor(c / 100))) + ' Euro' + (c % 100 ? ' und ' + (w => w === 'eins' ? 'ein' : w)(inWords(c % 100)) + ' Cent' : '');
+function taxProblems(day = today()) {
+  const t = data.tax, out = [], miss = [['issuer', 'Name und Anschrift des Vereins'], ['office', 'Finanzamt'], ['number', 'Steuernummer'], ['date', 'Datum des Bescheids'], ['purpose', 'Förderung'], ['place', 'Ort'], ...(t.kind === 'frei' ? [['period', 'Veranlagungszeitraum']] : [])].filter(([k]) => !t[k].trim()).map(x => x[1]);
+  if (miss.length) out.push('Noch offen: ' + miss.join(', '));
+  if (t.date && t.date > day) out.push('Das Datum des Bescheids liegt in der Zukunft.');
+  const y = t.kind === 'frei' ? 5 : 3; if (t.date && addMonths(t.date, y * 12) < day) out.push('Der Bescheid ist älter als ' + y + ' Jahre. Damit darf der Verein keine Bestätigungen mehr ausstellen, bis ein neuer Bescheid vorliegt.');
+  return out;
+}
+const donor = d => [d.name, d.street, (d.zip + ' ' + d.city).trim()].filter(Boolean).join('\n'), donorKey = d => donor(d).toLowerCase();
+const donList = () => data.donations.filter(d => d.date.startsWith($('dYear').value)).sort((a, b) => a.date.localeCompare(b.date));
+const donReady = () => donList().filter(d => !d.issued && !offDon.has(d.id) && d.street && d.zip && d.city);
+function groups(list, form) { if (form === 'single') return list.map(d => [d]); const by = new Map(); for (const d of list) by.set(donorKey(d), [...(by.get(donorKey(d)) || []), d]); return [...by.values()]; }
+const LAW = 'im Sinne des § 10b des Einkommensteuergesetzes an eine der in § 5 Abs. 1 Nr. 9 des Körperschaftsteuergesetzes bezeichneten Körperschaften, Personenvereinigungen oder Vermögensmassen';
+function donText(list, t, day) {
+  const sum = list.reduce((a, d) => a + d.cents, 0), f = t.purpose.trim(), y = list[0].date.slice(0, 4), wide = [...list].sort((a, b) => a.date.localeCompare(b.date));
+  return { sum: euro(sum) + ' €', words: 'X ' + centsWords(sum) + ' X', span: '01.01.' + y + ' bis 31.12.' + y, day: de(list[0].date), wide,
+    status: t.kind === 'frei' ? `Wir sind wegen Förderung ${f} nach dem Freistellungsbescheid bzw. nach der Anlage zum Körperschaftsteuerbescheid des Finanzamtes ${t.office} StNr. ${t.number}, vom ${de(t.date)} für den letzten Veranlagungszeitraum ${t.period} nach § 5 Abs. 1 Nr. 9 des Körperschaftsteuergesetzes von der Körperschaftsteuer und nach § 3 Nr. 6 des Gewerbesteuergesetzes von der Gewerbesteuer befreit.`
+      : `Die Einhaltung der satzungsmäßigen Voraussetzungen nach den §§ 51, 59, 60 und 61 AO wurde vom Finanzamt ${t.office}, StNr. ${t.number} mit Bescheid vom ${de(t.date)} nach § 60a AO gesondert festgestellt. Wir fördern nach unserer Satzung ${f}.`,
+    use: `Es wird bestätigt, dass die Zuwendung nur zur Förderung ${f} verwendet wird.`, sign: t.place + ', ' + de(day) };
+}
+function certNode(list, form, t, day) {
+  const x = donText(list, t, day), multi = form === 'multi', box = (cls, ...k) => el('div', { className: cls }, ...k), small = s => el('div', { className: 'cap' }, s), out = [], logo = () => data.letter.logo ? [el('img', { className: 'logo', src: data.letter.logo, alt: '' })] : [];
+  out.push(box('cert', ...logo(), box('box', small('Aussteller (Bezeichnung und Anschrift der steuerbegünstigten Einrichtung)'), box('pre', t.issuer.trim())),
+    el('h3', {}, multi ? 'Sammelbestätigung über Geldzuwendungen/Mitgliedsbeiträge' : 'Bestätigung über Geldzuwendungen/Mitgliedsbeitrag'), el('p', {}, LAW),
+    box('box', small('Name und Anschrift des Zuwendenden:'), box('pre', donor(list[0]))),
+    box('cols', box('box', small((multi ? 'Gesamtbetrag' : 'Betrag') + ' der Zuwendung - in Ziffern -'), x.sum), box('box', small('- in Buchstaben -'), x.words), box('box', small(multi ? 'Zeitraum der Sammelbestätigung:' : 'Tag der Zuwendung:'), multi ? x.span : x.day)),
+    ...(multi ? [] : [el('p', {}, 'Es handelt sich um den Verzicht auf Erstattung von Aufwendungen   Ja ' + (list[0].waiver ? '☒' : '☐') + '   Nein ' + (list[0].waiver ? '☐' : '☒'))]),
+    box('tick', el('span', {}, '☒'), el('p', {}, x.status)), el('p', { className: 'box' }, x.use),
+    ...(t.fee === 'no' ? [] : [el('p', { className: 'cap' }, 'Nur für steuerbegünstigte Einrichtungen, bei denen die Mitgliedsbeiträge steuerlich nicht abziehbar sind:'), box('tick', el('span', {}, '☒'), el('p', {}, 'Es wird bestätigt, dass es sich nicht um einen Mitgliedsbeitrag handelt, dessen Abzug nach § 10b Abs. 1 des Einkommensteuergesetzes ausgeschlossen ist.'))]),
+    ...(multi ? [el('p', {}, 'Es wird bestätigt, dass über die in der Gesamtsumme enthaltenen Zuwendungen keine weiteren Bestätigungen, weder formelle Zuwendungsbestätigungen noch Beitragsquittungen oder Ähnliches ausgestellt wurden und werden.'), el('p', {}, 'Ob es sich um den Verzicht auf Erstattung von Aufwendungen handelt, ist der Anlage zur Sammelbestätigung zu entnehmen.')] : []),
+    box('signline', x.sign, small('(Ort, Datum und Unterschrift des Zuwendungsempfängers)')),
+    box('note', el('b', {}, 'Hinweis:'), el('p', {}, 'Wer vorsätzlich oder grob fahrlässig eine unrichtige Zuwendungsbestätigung erstellt oder veranlasst, dass Zuwendungen nicht zu den in der Zuwendungsbestätigung angegebenen steuerbegünstigten Zwecken verwendet werden, haftet für die entgangene Steuer (§ 10b Abs. 4 EStG, § 9 Abs. 3 KStG, § 9 Nr. 5 GewStG).'),
+      el('p', {}, 'Diese Bestätigung wird nicht als Nachweis für die steuerliche Berücksichtigung der Zuwendung anerkannt, wenn das Datum des Freistellungsbescheides länger als 5 Jahre bzw. das Datum der Feststellung der Einhaltung der satzungsmäßigen Voraussetzungen nach § 60a Abs. 1 AO länger als 3 Jahre seit Ausstellung des Bescheides zurückliegt (§ 63 Abs. 5 AO).'))));
+  if (multi) out.push(box('cert', el('h3', {}, 'Anlage zur Sammelbestätigung'), el('p', {}, 'Name des Zuwendenden: ' + list[0].name), el('table', {}, el('thead', {}, el('tr', {}, ...['Datum der Zuwendung', 'Art der Zuwendung (Geldzuwendung/Mitgliedsbeitrag)', 'Verzicht auf die Erstattung von Aufwendungen (ja/nein)', 'Betrag'].map(h => el('th', {}, h)))),
+    el('tbody', {}, ...x.wide.map(d => el('tr', {}, el('td', {}, de(d.date)), el('td', {}, 'Geldzuwendung'), el('td', {}, d.waiver ? 'ja' : 'nein'), el('td', { className: 'num' }, euro(d.cents) + ' €'))), el('tr', {}, el('td', { colSpan: 3 }, el('b', {}, 'Gesamtsumme')), el('td', { className: 'num' }, el('b', {}, x.sum)))))));
+  return out;
+}
+const DFIELDS = ['aussteller', 'anschrift', 'name', 'strasse', 'plz', 'ort', 'betrag', 'betrag_worte', 'spendendatum', 'zeitraum', 'verzicht', 'bescheid', 'verwendung', 'finanzamt', 'steuernummer', 'bescheid_datum', 'veranlagungszeitraum', 'foerderung', 'ausstellung', 'einzelspenden'];
+function donValue(list, t, day) {
+  const x = donText(list, t, day), d = list[0], v = { aussteller: t.issuer.trim(), anschrift: donor(d), name: d.name, strasse: d.street, plz: d.zip, ort: d.city, betrag: x.sum, betragworte: x.words, spendendatum: x.day, zeitraum: x.span, verzicht: d.waiver ? 'ja' : 'nein', bescheid: x.status, verwendung: x.use, finanzamt: t.office, steuernummer: t.number, bescheiddatum: de(t.date), veranlagungszeitraum: t.period, foerderung: t.purpose, ausstellung: x.sign,
+    einzelspenden: x.wide.map(d => de(d.date) + ' – Geldzuwendung – Verzicht auf Erstattung: ' + (d.waiver ? 'ja' : 'nein') + ' – ' + euro(d.cents) + ' €').join('\n') };
+  return k => { k = plainKey(k); return v[k] ?? v[ALIAS[k]] ?? null; };
+}
+async function output(sets, form, t, day, useWord) {
+  if (useWord) return download('spendenbestaetigungen-' + day + '.docx', await buildWord(files[form], sets.map(s => donValue(s, t, day))), DOCX);
+  await printNodes(sets.flatMap(s => certNode(s, form, t, day)), false);
+}
+function drawDonations() {
+  if (!SERVER) return; const t = data.tax, form = $('dForm').value, useWord = $('dTpl').value === 'word';
+  document.querySelectorAll('[data-t]').forEach(e => { if (document.activeElement !== e) e.value = t[e.dataset.t]; }); $('tFee').checked = t.fee !== 'no'; $('tPeriod').hidden = t.kind !== 'frei';
+  const bad = taxProblems(); say('tMsg', bad.join(' ') || 'Angaben vollständig.', bad.length ? 'warn' : 'good');
+  const years = [...new Set([today().slice(0, 4), ...data.donations.map(d => d.date.slice(0, 4))])].sort().reverse(), y = $('dYear').value; $('dYear').replaceChildren(...years.map(v => option(v, v))); $('dYear').value = years.includes(y) ? y : years[0];
+  const who = $('dWho').value; $('dWho').replaceChildren(option('', 'Kein Mitglied'), ...members.map(m => option(m.id, m.last + ', ' + m.first))); $('dWho').value = who;
+  const list = donList(), ready = donReady(), sets = groups(ready, form);
+  $('dTotal').textContent = list.length ? list.length + (list.length === 1 ? ' Spende, ' : ' Spenden, ') + euro(list.reduce((a, d) => a + d.cents, 0)) + ' €' : 'Noch keine Spenden in diesem Jahr';
+  $('dRows').replaceChildren(...list.map(d => { const ok = d.street && d.zip && d.city; return el('tr', {}, el('td', {}, el('input', { type: 'checkbox', checked: !d.issued && ok && !offDon.has(d.id), disabled: !!d.issued || !ok, ariaLabel: 'Spende ' + d.name, onchange: e => { e.target.checked ? offDon.delete(d.id) : offDon.add(d.id); drawDonations(); } })), el('td', {}, de(d.date)), el('td', {}, d.name), el('td', { className: ok ? '' : 'err' }, ok ? d.street + ', ' + d.zip + ' ' + d.city : 'Anschrift fehlt'), el('td', {}, euro(d.cents) + ' €' + (d.waiver ? ' (Verzicht)' : '')), el('td', {}, d.issued ? de(d.issued.day) : '–'),
+    el('td', {}, ...(d.issued ? [act('Doppel', () => again(d)), ' ', act('Zurücknehmen', () => { if (confirm('Nur zurücknehmen, wenn die Bescheinigung nicht herausgegeben oder zurückgeholt wurde. Fortfahren?')) { const b = d.issued.batch; data.donations.forEach(x => { if (x.issued?.batch === b) delete x.issued; }); touch(); drawDonations(); } })] : [act('Bearbeiten', () => editDon(d)), ' ', act('Löschen', () => { if (confirm('Spende von ' + d.name + ' löschen?')) { data.donations.splice(data.donations.indexOf(d), 1); touch(); drawDonations(); } })]))); }));
+  $('dPrint').disabled = !sets.length || bad.length > 0 || (useWord && !word[form]); $('dPrint').textContent = sets.length ? sets.length + (sets.length === 1 ? ' Bescheinigung' : ' Bescheinigungen') + ' erstellen' : 'Bescheinigungen erstellen'; $('dXlsx').disabled = !list.length;
+  $('dWord').hidden = !useWord; $('dWordGet').hidden = $('dWordDel').hidden = !files[form]; $('dFields').textContent = DFIELDS.map(f => '{' + f + '}').join(' ');
+  if (useWord && $('dWordMsg').className !== 'err') { const probe = donValue([{ name: '', street: '', zip: '', city: '', cents: 1, date: today() }], t, today()), odd = [...(word[form]?.fields || [])].filter(k => probe(k) == null); say('dWordMsg', files[form] ? 'Geladen: ' + files[form].name + (odd.length ? '. Unbekannte Felder: ' + odd.join(', ') : '') : 'Für diese Form ist noch keine Vorlage geladen.', odd.length ? 'warn' : ''); }
+  const found = (tx || []).filter(x => !seen(x.id) && x.cents > 0 && !isReturn(x) && /spende/i.test(x.title + ' ' + x.text)); $('dFound').replaceChildren();
+  if (found.length) $('dFound').append(el('h2', {}, 'Mögliche Spenden aus den Kontoumsätzen'), el('ul', {}, ...found.slice(0, 50).map(x => el('li', { style: 'margin-bottom:6px' }, de(x.date) + ', ' + x.name + ', ' + euro(x.cents) + ' €, ' + (x.text || x.title).slice(0, 90) + ' ', act('Übernehmen', () => { const r = rowOf(x), m = r && members.find(m => m.id === r.owner && sameName(m.first + ' ' + m.last, x.name)); editDon({ name: m ? m.first + ' ' + m.last : x.name, street: m?.street || '', zip: m?.zip || '', city: m?.city || '', date: x.date, cents: x.cents, waiver: false }, true); donTx = x.id; }), ' ', act('Ausblenden', () => { markTx(x.id); touch(); drawDonations(); })))));
+}
+const dIn = k => document.querySelector('[data-d=' + k + ']');
+function editDon(d, fresh) { editing = fresh ? null : d; donTx = 0; for (const k of ['name', 'street', 'zip', 'city', 'date']) dIn(k).value = d?.[k] || ''; dIn('amount').value = d ? euro(d.cents) : ''; $('dWaiver').checked = !!d?.waiver; $('dWho').value = ''; $('dAdd').textContent = editing ? 'Änderung speichern' : 'Spende eintragen'; $('dCancel').hidden = !d; say('dMsg', ''); if (d) dIn('name').scrollIntoView({ block: 'center' }); }
+$('dCancel').onclick = () => editDon(null);
+$('dWho').onchange = e => { const m = members.find(m => m.id === e.target.value); if (m) { dIn('name').value = m.first + ' ' + m.last; dIn('street').value = m.street; dIn('zip').value = m.zip; dIn('city').value = m.city; } };
+$('dAdd').onclick = () => {
+  const d = Object.fromEntries(['name', 'street', 'zip', 'city', 'date'].map(k => [k, dIn(k).value.trim()])); d.cents = parseCents(dIn('amount').value); d.waiver = $('dWaiver').checked;
+  if (!d.name || !d.date || d.date > today() || !(d.cents > 0)) return say('dMsg', 'Bitte Name, Betrag und ein Datum angeben, das nicht in der Zukunft liegt.', 'err');
+  if (editing) Object.assign(editing, d); else data.donations.push({ id: uuid(), ...d }); if (donTx) markTx(donTx);
+  $('dYear').append(option(d.date.slice(0, 4), '')); $('dYear').value = d.date.slice(0, 4); editDon(null); touch(); drawDonations(); say('dMsg', 'Gespeichert.' + (d.street && d.zip && d.city ? '' : ' Für die Bescheinigung fehlt noch die Anschrift.'), 'good');
+};
+document.querySelectorAll('[data-t]').forEach(e => e.oninput = () => { data.tax[e.dataset.t] = e.value; dirty = true; drawDonations(); });
+$('tFee').onchange = e => { data.tax.fee = e.target.checked ? 'yes' : 'no'; touch(); };
+for (const id of ['dYear', 'dForm', 'dTpl']) $(id).onchange = () => { say('dWordMsg', ''); drawDonations(); };
+upload('fDon', 'dWordMsg', async f => storeFile($('dForm').value, await toWord(f))); $('dWordGet').onclick = () => getFile($('dForm').value); $('dWordDel').onclick = () => dropFile($('dForm').value, 'dWordMsg');
+$('dPrint').onclick = async () => {
+  drawDonations(); if ($('dPrint').disabled) return; const form = $('dForm').value, sets = groups(donReady(), form), day = today(), t = { ...data.tax }, useWord = $('dTpl').value === 'word';
+  if (form === 'multi' && !confirm('Eine Sammelbestätigung bestätigt, dass über diese Spenden keine andere Bescheinigung ausgestellt wurde und wird. Fortfahren?')) return;
+  try { await output(sets, form, t, day, useWord); } catch (e) { return alert('Nicht erstellt: ' + e.message); }
+  if (!confirm('Als bescheinigt vermerken? Klicke auf „Abbrechen“, wenn der Druck nicht geklappt hat.')) return;
+  for (const s of sets) { const batch = uuid(); s.forEach(d => d.issued = { day, form, batch, tax: t }); } touch(); drawDonations();
+};
+const again = d => output([data.donations.filter(x => x.issued?.batch === d.issued.batch)], d.issued.form, d.issued.tax, d.issued.day, false);
+const donSheet = list => ({ name: 'Spenden', head: [['Datum', 'd'], ['Name', ''], ['Straße', ''], ['PLZ', ''], ['Ort', ''], ['Betrag', 'e'], ['Verzicht auf Erstattung', ''], ['Bescheinigt am', 'd']], rows: list.map(d => [d.date, d.name, d.street, d.zip, d.city, d.cents / 100, d.waiver ? 'ja' : 'nein', d.issued?.day]) });
+$('dXlsx').onclick = () => saveXlsx('spenden-' + $('dYear').value + '.xlsx', [donSheet(donList())]);
+
+/* ---------- Excel-Export ---------- */
+const STATE = { active: 'aktiv', inactive: 'inaktiv', applied: 'beantragt', cancelled: 'gekündigt' }, SEX = { male: 'männlich', female: 'weiblich', other: 'divers' };
+const chosenX = () => { const w = $('xWho').value; return members.filter(m => !w || (w === 'active' ? m.status === 'active' : m.status !== 'inactive')); };
+function drawExport() { if (!SERVER) return; const n = chosenX().length; $('xGo').disabled = !n; say('xInfo', n ? n + ' Mitglieder und ' + rows.length + ' Mitgliedschaften' : 'Keine Mitglieder geladen', 'soft'); }
+$('xWho').onchange = drawExport; $('xReload').onclick = async () => { await Promise.all([pull1(), pull2()]); drawExport(); };
+$('xGo').onclick = async () => {
+  $('xGo').disabled = true;
+  try {
+    const divs = await api('divisions'), list = chosenX(), bank = $('xBank').checked, by = new Map(rows.map(r => [r.id, r])), ids = new Set(list.map(m => m.mship)), day = v => fromExport(v);
+    const person = { name: 'Mitglieder', head: [['Nr.', 'n'], ['Vorname', ''], ['Nachname', ''], ['Geschlecht', ''], ['Geburtstag', 'd'], ['Straße', ''], ['PLZ', ''], ['Ort', ''], ['Land', ''], ['E-Mail', ''], ['Telefon', ''], ['Status', ''], ['Sparten', ''], ['Mitgliedschaft Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Eintritt', 'd'], ['Austritt', 'd'], ['Sprache', ''], ['Foto-Einwilligung am', 'd'], ['Angelegt am', 'd'], ['Geändert am', 'd']],
+      rows: list.map(m => { const r = by.get(m.mship); return [m.id, m.first, m.last, SEX[m.gender] || m.gender, m.birthday, m.street, m.zip, m.city, m.country, m.email, m.phone, STATE[m.status] || m.status, (divs[m.id] || []).join(', '), m.mship, m.type, r?.start, r?.end, m.raw['Preferred Locale'], day(m.raw['Media Consent At']), day(m.raw['Created At']), day(m.raw['Updated At'])]; }) };
+    const mine = rows.filter(r => !$('xWho').value || ids.has(r.id)), ship = { name: 'Mitgliedschaften', head: [['Nr.', 'n'], ['Hauptmitglied', ''], ['Hauptmitglied Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Status', ''], ['Beginn', 'd'], ['Ende', 'd'], ['Zahlungsturnus', ''], ['Monatsbeitrag', 'e'], ['Freiwilliger Beitrag', 'e'], ['Anzahl Mitglieder', 'n'], ['Notizen', ''], ['Angelegt am', 'd'], ['Geändert am', 'd'], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandat unterschrieben am', 'd'], ['Letzter Einzug', 'd']] : [])],
+      rows: mine.map(r => { const m = data.mandates[r.id] || {}, w = r.raw; return [r.id, r.name, r.owner, w['Membership Type'], STATE[r.status] || r.status, r.start, r.end, r.period, r.fee / 100, w['Voluntary Contribution'], w['Members Count'], w['Notes'], day(w['Created At']), day(w['Updated At']), ...(bank ? [r.holder, r.iban, m.ref, m.signed, m.last] : [])]; }) };
+    await saveXlsx('mitglieder-' + today() + '.xlsx', [person, ship]); say('xInfo', 'Fertig: ' + list.length + ' Mitglieder und ' + mine.length + ' Mitgliedschaften.', 'good');
+  } catch (e) { say('xInfo', e.message, 'err'); }
+  $('xGo').disabled = false;
+};
+
+/* ---------- Gemeinsam ---------- */
+function write(source, to, template) {
+  const same = $('lSource').value === source, all = [...BUILTIN, ...data.templates], cur = all.find(t => t.subject === data.letter.subject && t.body === data.letter.body)?.name;
+  $('lSource').value = source; if (!(same && cur !== 'Freier Brief' && data.letter.body.trim()) || (cur && BUILTIN.some(t => t.name === cur) && cur !== template)) applyTemplate(BUILTIN.findIndex(t => t.name === template));
+  go(to);
+}
+function drawExtra() { if (!SERVER) return; drawOpen(); drawJubilees(); drawDonations(); drawExport(); }
+$('oDue').value = today(); $('oLimit').value = due14(); $('jBirth').value = JDEF.birthdays.join(', '); $('jYears').value = JDEF.years.join(', ');
+
+/* E-Mails senden: in Zehnerpaketen, der Server verschickt dieselbe E-Mail nur einmal am Tag */
+var mailer = { ready: false };
+function mailMsg(t, cls = '') { $('mailMsg').className = cls; $('mailMsg').textContent = t; }
+async function loadMailer() {
+  try { const r = await fetch('/api/tools/mail', { cache: 'no-store' }); if (r.ok) mailer = await r.json(); else mailer = { ready: false, unknown: true }; } catch { mailer = { ready: false, unknown: true }; }
+  $('hMail').className = 'hint' + (mailer.ready ? '' : ' warn');
+  $('hMail').textContent = mailer.ready ? 'Absender: ' + mailer.from : mailer.unknown ? 'Der E-Mail-Versand ist gerade nicht erreichbar.' : 'Es ist noch kein Mailserver eingerichtet, einrichten im Container mit dem Befehl „vereinfacht mail“.';
+  drawPreview();
+}
+async function postMail(body) {
+  const r = await fetch('/api/tools/mail', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.results) throw Error(r.status === 401 ? 'Du bist abgemeldet. Bitte neu anmelden.' : r.status === 403 ? 'Dir fehlt die Berechtigung.' : r.status === 410 ? 'Ein Anhang ist abgelaufen. Bitte noch einmal versuchen.' : r.status === 413 ? 'Die Anhänge sind zu groß.' : r.status === 409 ? 'Es ist kein Mailserver eingerichtet.' : r.status === 429 ? 'Zu viele Anfragen. Bitte eine Minute warten.' : r.status === 422 ? 'Der Server hat den Text nicht angenommen.' : 'Der Server hat nicht geantwortet (Fehler ' + r.status + ').');
+  return j;
+}
+const toMessage = L => { const m = mailOf(L); return { member: +L.p.id, subject: m.subject, html: m.html }; };
+$('bTest').onclick = async () => {
+  const L = picked[page] || candidates().find(L => L.p && byMail(L.p)); if (!L) return mailMsg('Dafür muss mindestens ein Mitglied mit E-Mail-Adresse in der Liste stehen.', 'err');
+  mailing = true; drawPreview(); mailMsg('Test-E-Mail wird gesendet …');
+  try { const j = await postMail({ test: true, messages: [toMessage(L)], ...await mailExtras() }), x = j.results[0]; if (x.status === 'sent') mailMsg('Test-E-Mail ist unterwegs an die Adresse, mit der du angemeldet bist.', 'good'); else mailMsg('Test-E-Mail nicht gesendet: ' + (j.error || x.message), 'err'); }
+  catch (e) { mailMsg(e.message, 'err'); }
+  mailing = false; drawPreview();
+};
+$('bMail').onclick = async () => {
+  const todo = mails.filter(L => !wasSent(L)).map(L => ({ L, key: mailKey(L), msg: toMessage(L) })), n = todo.length;
+  if (!n || !confirm((n === 1 ? '1 E-Mail' : n + ' E-Mails') + ' mit dem Betreff „' + todo[0].msg.subject + '“ jetzt senden? Das lässt sich nicht rückgängig machen.')) return;
+  mailing = true; $('viewLetter').inert = true; let ok = 0, before = 0, failed = 0, stop = '', extras = {};
+  try { if (attached.length) mailMsg('Anhänge werden übertragen …'); extras = await mailExtras(); } catch (e) { stop = e.message; }
+  for (let i = 0; i < n && !stop; i += 10) {
+    mailMsg('Sende E-Mails … ' + i + ' von ' + n + '. Bitte das Fenster offen lassen.');
+    const part = todo.slice(i, i + 10);
+    try {
+      const j = await postMail({ messages: part.map(t => t.msg), ...extras });
+      j.results.forEach((x, k) => {
+        const p = part[k].L.p; p.mailErr = '';
+        if (x.status === 'sent' || x.status === 'already') { (p.sent ??= new Set()).add(part[k].key); reminded([part[k].L]); x.status === 'sent' ? ok++ : before++; }
+        else if (x.status !== 'skipped') { failed++; p.mailErr = x.status === 'unclear' ? 'Unklar, ob die E-Mail gesendet wurde' : 'Nicht gesendet: ' + x.message; }
+      });
+      if (j.error) stop = 'Der Mailserver meldet: ' + j.error;
+    } catch (e) { stop = e instanceof TypeError ? 'Die Verbindung zum Server ist abgebrochen.' : e.message; }
+  }
+  mailing = false; $('viewLetter').inert = false; drawLetters();
+  const rest = n - ok - before - failed;
+  mailMsg(ok + ' gesendet' + (before ? ', ' + before + ' waren schon gesendet' : '') + (failed ? ', ' + failed + ' nicht gesendet (Grund steht oben in der Liste; dort kannst du die Person auf Brief umstellen)' : '') + '.'
+    + (stop ? ' Abgebrochen, ' + rest + ' noch offen. ' + stop.replace(/[.\s]*$/, '.') + ' Du kannst erneut auf Senden klicken, niemand bekommt dieselbe E-Mail doppelt.' : ''), stop || failed ? 'err' : 'good');
+};
+
+/* ==================== Eingebunden in vereinfacht ==================== */
+var rev = null, blocked = '', timer = 0, queue = Promise.resolve(true);
+const state = (t, bad) => { $('sState').className = bad ? 'err' : 'good'; $('sState').textContent = t; };
+function autosave() { clearTimeout(timer); if (!blocked) { state('Wird gespeichert …'); timer = setTimeout(flush, 700); } }
+function flush() { clearTimeout(timer); return queue = queue.then(send); }
+async function send() {
+  if (blocked || rev === null) return false;
+  if (!dirty) return true;
+  dirty = false;
+  try {
+    const body = JSON.stringify({ rev, data });
+    const r = await fetch('/api/tools/data', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 20000 });
+    if (!r.ok) {
+      if (r.status === 409) blocked = 'Die Daten wurden in einem anderen Fenster oder von jemand anderem geändert. Bitte die Seite neu laden.';
+      throw Error(blocked || (r.status === 401 ? 'Du bist abgemeldet. Bitte neu anmelden.' : 'Speichern fehlgeschlagen (Fehler ' + r.status + ').'));
+    }
+    rev = (await r.json()).rev; if (!dirty) state('Gespeichert.'); return true;
+  } catch (e) { dirty = true; state(e.message === 'Failed to fetch' ? 'Server nicht erreichbar, noch nicht gespeichert.' : e.message, true); if (blocked) refresh(); return false; }
+}
+async function pull(what, hint, load, label) {
+  $(hint).className = 'hint'; $(hint).textContent = 'Wird geladen …';
+  try {
+    const r = await fetch('/api/tools/export/' + what, { cache: 'no-store' });
+    if (r.status === 204) { $(hint).textContent = 'Noch keine ' + label + ' vorhanden.'; return; }
+    if (!r.ok) throw Error(r.status === 401 ? 'Du bist abgemeldet. Bitte neu anmelden.' : r.status === 403 ? 'Dir fehlt die Berechtigung für ' + label + '.' : 'Laden fehlgeschlagen (Fehler ' + r.status + ').');
+    load(await r.text()); $(hint).className = 'hint good';
+    $(hint).textContent = (what === 'members' ? members : rows).length + ' ' + label + ' aus vereinfacht geladen';
+  } catch (e) { $(hint).className = 'hint err'; $(hint).textContent = e.message; }
+}
+const pull1 = () => pull('memberships', 'hCsv', loadMemberships, 'Mitgliedschaften'), pull2 = () => pull('members', 'hMem', loadMembers, 'Mitglieder');
+/* ---------- An die Bank senden (Hibiscus) ---------- */
+var bank = null, bankTimer = 0, tanShown = 0, sendingNow = false;
+const missing = {};
+const bankAccount = () => bank?.accounts?.find(a => clean(a.iban) === clean(data.club.iban));
+function drawBank() {
+  if (!SERVER || !bank?.active) return;
+  const moved = current.filter(x => x.m.lastIban && x.m.lastIban !== x.r.iban).length, acc = bankAccount(), sending = data.runs.some(r => r.bank?.status === 'laeuft');
+  $('bBank').hidden = false; $('bXml').className = '';
+  $('bBank').disabled = $('bXml').disabled || !acc || moved > 0 || sending;
+  $('bankInfo').className = 'srv ' + (moved || !acc ? 'warn' : 'soft');
+  $('bankInfo').textContent = !bank.accounts ? 'Hibiscus ist gerade nicht erreichbar. Die SEPA-Datei kannst du trotzdem erstellen.'
+    : !bank.accounts.length ? 'Es ist noch kein Bankzugang eingerichtet.'
+    : !acc ? 'Die IBAN des Vereins gehört zu keinem Konto des eingerichteten Bankzugangs.'
+    : moved ? moved + ' ausgewählte Mitglieder haben eine neue IBAN. Das lässt sich nur per SEPA-Datei melden: Ziehe sie getrennt ein.'
+    : 'Bankverbindung: ' + acc.name + ' (' + acc.iban + ')';
+}
+function drawTan() {
+  const t = bank?.tan;
+  if ((t?.id || 0) === tanShown) return;
+  tanShown = t?.id || 0; $('tan').hidden = !t;
+  if (!t) return $('tan').replaceChildren();
+  const app = t.type === 'DECOUPLED', input = el('input', { autocomplete: 'off', ariaLabel: 'TAN' });
+  const answer = async value => {
+    $('tan').querySelectorAll('button').forEach(b => b.disabled = true);
+    await fetch('/api/tools/bank', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tan: { id: t.id, value } }) }).catch(() => {});
+    pollBank();
+  };
+  $('tan').replaceChildren(...[el('h2', {}, app ? 'Bitte in der Banking-App freigeben' : 'Bitte TAN eingeben'), el('p', {}, t.text),
+    /^data:image\/(png|jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(t.payload) && el('img', { src: t.payload, alt: 'Bild für das TAN-Verfahren' }),
+    t.type === 'CHIPTAN' && el('p', { className: 'warn' }, 'Der Flackercode kann hier nicht angezeigt werden. Nutze am TAN-Generator die manuelle Eingabe.'),
+    app && el('p', { className: 'warn' }, 'Klicke erst auf „Ich habe freigegeben“, wenn deine App die Freigabe bestätigt hat. Die Bank wird nur einmal gefragt.'),
+    !app && el('label', {}, 'TAN', input),
+    el('div', { className: 'row' }, el('button', { className: 'main', onclick: () => { const v = input.value.trim(); if (app || v) answer(v); } }, app ? 'Ich habe freigegeben' : 'TAN absenden'), el('button', { onclick: () => answer(null) }, 'Abbrechen'))].filter(Boolean));
+  $('tan').scrollIntoView({ block: 'center' });
+}
+async function pollBank() {
+  clearTimeout(bankTimer);
+  try { const r = await fetch('/api/tools/bank', { cache: 'no-store' }); if (r.ok) bank = await r.json(); } catch { /* nächster Versuch folgt */ }
+  if (!bank?.active) { if (!bank) bankTimer = setTimeout(pollBank, 10000); return; }
+  for (const run of data.runs) {
+    const j = run.bank?.status === 'laeuft' && !busy && bank.runs.find(x => x.id === run.bank.id);
+    if (j && j.status !== 'laeuft') { finishBank(run, j); }
+    // Der Server kennt den Auftrag nicht: Er ist unterwegs verloren gegangen. Ohne den gespeicherten Einzug nimmt der Server ihn auch verspätet nicht mehr an
+    else if (run.bank?.status === 'laeuft' && !busy && !sendingNow && !bank.runs.some(x => x.id === run.bank.id) && (missing[run.bank.id] = (missing[run.bank.id] || 0) + 1) >= 5) finishBank(run, { status: 'fehler', message: 'Der Auftrag kam beim Server nicht an. Bitte noch einmal versuchen.' });
+  }
+  drawTan(); drawBank();
+  const fast = data.runs.some(r => r.bank?.status === 'laeuft') || bank.tan;
+  bankTimer = setTimeout(pollBank, fast ? 2000 : 15000);
+}
+function finishBank(run, j) {
+  const d = $('done'); run.bank.status = j.status; dirty = true;
+  if (j.status === 'gesendet') { d.className = 'good'; d.textContent = 'Die Bank hat ' + j.count + ' Lastschriften über ' + euro(j.sum) + ' € zum ' + de(j.due) + ' angenommen. Vergleiche Anzahl und Summe im Online-Banking.'; }
+  else if (j.status === 'fehler') { unbook(run); d.className = 'err'; d.textContent = 'Nichts gesendet: ' + j.message; }
+  else { d.className = 'err'; d.textContent = 'Die Bank hat den Einzug nicht bestätigt. Sieh im Online-Banking nach: Steht er dort, ist alles in Ordnung. Steht er dort nicht, klicke auf „Einzug zurücknehmen“ und versuche es erneut.' + (j.message ? ' Meldung: ' + j.message : ''); }
+  refresh(); markDirty();
+}
+$('bBank').onclick = async () => {
+  refresh(); if ($('bBank').disabled) return;
+  const due = $('due').value, list = current, sum = list.reduce((a, i) => a + i.c.cents, 0), account = bankAccount();
+  if (!confirm(list.length + ' Lastschriften über zusammen ' + euro(sum) + ' € zum ' + de(due) + ' an die Bank senden?')) return;
+  const order = { id: uuid(), account: account.id, due, creditorId: clean(data.club.id), items: list.map(i => ({ iban: i.r.iban, name: sepa(i.r.holder, 70), cents: i.c.cents, purpose: purposeFor(i), mandate: i.m.ref, signed: i.m.signed })) };
+  const run = await book(list, due, sum, { id: order.id, status: 'laeuft' });
+  if (!run) return;
+  $('done').className = 'soft'; $('done').textContent = 'Wird an die Bank übertragen. Halte dein Gerät für die Freigabe bereit und lass diese Seite offen.'; refresh();
+  sendingNow = true;
+  try {
+    const r = await fetch('/api/tools/bank', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order }) });
+    // Klare Absage vor dem Versand: Einzug wieder freigeben. Bei allem anderen entscheidet das Protokoll des Servers
+    if ([400, 403, 409, 415, 422, 503].includes(r.status)) finishBank(run, { status: 'fehler', message: (await r.json()).message || 'keine Berechtigung' });
+  } catch { /* Verbindung abgebrochen: pollBank klärt den Stand */ }
+  sendingNow = false;
+  pollBank();
+};
+// crypto.randomUUID gibt es nur über HTTPS
+const uuid = () => { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + x.toString(16).padStart(2, '0')).join(''); };
+const ALL = ['viewSepa', 'viewLetter', ...Object.values(VIEWS)];
+async function startServer() {
+  const d = el('details', {}, el('summary', {}, 'Sicherungsdatei laden oder herunterladen')); $('fileBox').prepend(d); d.append(...[...$('fileBox').children].slice(1));
+  $('bSave').textContent = 'Sicherung herunterladen'; $('hJson').textContent = 'Zum Beispiel deine bisherige sepa-daten.json aus der Einzeldatei.';
+  $('tCsv').textContent = '1. Mitgliedschaften';
+  $('bReload1').onclick = pull1; $('bReload2').onclick = pull2;
+  // Klick ins vereinfacht-Menü: sofort speichern. Beim Schließen bleibt nur ein letzter direkter Versuch.
+  addEventListener('blur', () => { if (dirty) flush(); });
+  addEventListener('pagehide', () => { if (dirty && !blocked && rev !== null) { dirty = false; fetch('/api/tools/data', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rev, data }), keepalive: true }).catch(() => {}); } });
+  ALL.forEach(v => $(v).inert = true);
+  try {
+    const r = await fetch('/api/tools/data', { cache: 'no-store' });
+    if (!r.ok) throw Error(r.status === 401 ? 'Du bist abgemeldet. Bitte neu anmelden.' : r.status === 403 ? 'Dir fehlt die Berechtigung für diesen Bereich.' : 'Gespeicherte Daten konnten nicht geladen werden (Fehler ' + r.status + ').');
+    const j = await r.json(); if (j.data) applyData(j.data); rev = j.rev;
+  } catch (e) { blocked = e.message; state(e.message, true); refresh(); return; }
+  ALL.forEach(v => $(v).inert = false);
+  await Promise.all([pull1(), pull2(), loadMailer(), loadFiles(), loadReminder()]); drawExtra(); drawLetters();
+  pollBank();
+}
+
+if (SERVER) $('lSource').append(option('claims', 'Erinnerung: ausgewählte offene Beiträge'), option('jubilee', 'Glückwunsch: ausgewählte Geburtstage oder Jubiläen'));
+$('due').value = nextBankDay(addDays(today(), 15)); $('lDate').value = today(); showData(); showLetter(); refresh();
+if (SERVER) { show(TOOLS[location.hash.slice(1)] || 'sepa'); startServer(); }
+</script></body></html>
