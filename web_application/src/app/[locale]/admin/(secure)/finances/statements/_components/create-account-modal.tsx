@@ -21,6 +21,8 @@ import { useActionState } from 'react';
 import FormField from '../../../components/Form/FormField';
 import FormStateHandler from '../../../components/Form/FormStateHandler';
 import type { FormActionState } from '@/types/form-actions';
+import { may } from '@/utils/may';
+import { useAccess } from '../../../components/AccessProvider';
 import SubmitButton from '../../../components/Form/SubmitButton';
 import AccountTypeCard from './account-type-card';
 import { useRouter } from 'next/navigation';
@@ -36,6 +38,10 @@ export default function CreateAccountModal() {
             success: false,
         },
     );
+
+    const access = useAccess();
+
+    if (!may(access, 'create financeAccounts')) return null;
 
     function handleOpenChange(open: boolean) {
         setType(null);
@@ -64,7 +70,8 @@ export default function CreateAccountModal() {
                         ) : (
                             <Text>
                                 {t('finance_account.create_modal.edit_type', {
-                                    type: t(`finance_account.account_type.${type}`,
+                                    type: t(
+                                        `finance_account.account_type.${type}`,
                                     ),
                                 })}
                             </Text>
@@ -81,7 +88,8 @@ export default function CreateAccountModal() {
                         <AccountTypeCard
                             type="bank_account"
                             onClick={() => setType('bank_account')}
-                            title={t('finance_account.account_type.bank_account',
+                            title={t(
+                                'finance_account.account_type.bank_account',
                             )}
                         />
                     </div>
@@ -133,12 +141,14 @@ export default function CreateAccountModal() {
                                     <TextInput
                                         id="initialBalance"
                                         name="initialBalance"
-                                        label={t('finance_account.initial_balance.label',
+                                        label={t(
+                                            'finance_account.initial_balance.label',
                                         )}
                                         type="number"
                                         step={0.01}
                                         required
-                                        help={t('resource.fields.currency.help',
+                                        help={t(
+                                            'resource.fields.currency.help',
                                         )}
                                     />
                                 </FormField>

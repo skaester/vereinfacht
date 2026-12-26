@@ -17,15 +17,17 @@ export default function CardVisitClubWebsite({ url, logoUrl }: Props) {
                 target="_blank"
                 className="flex h-full flex-col items-center justify-center p-4"
             >
-                <picture>
-                    <img
-                        src={logoUrl}
-                        alt={`Club Logo`}
-                        height={48}
-                        width={48}
-                        className="mb-2"
-                    />
-                </picture>
+                {logoUrl && (
+                    <picture>
+                        <img
+                            src={logoUrl}
+                            alt={`Club Logo`}
+                            height={48}
+                            width={48}
+                            className="mb-2"
+                        />
+                    </picture>
+                )}
                 <Text preset="headline" tag="h3" className="text-headline">
                     {t('admin.visit_club_website')}
                 </Text>

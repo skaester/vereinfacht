@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import SelectInput from '@/app/components/Input/SelectInput';
 import TextInput from '@/app/components/Input/TextInput';
+import LogoField from './Fields/Form/LogoField';
 import TranslationField from './Fields/Form/TranslationField';
 import EditForm from './Form/EditForm';
 import { getEditFields } from './Form/utils';
@@ -53,6 +54,10 @@ export default function EditView({
 
                     if (field.type === 'checkbox') {
                         return <Checkbox key={field.id} {...field} />;
+                    }
+
+                    if (field.id === 'logoUrl') {
+                        return <LogoField key={field.id} {...(field as any)} />;
                     }
 
                     return <TextInput key={field.id} {...field} />;

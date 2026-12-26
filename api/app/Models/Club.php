@@ -166,6 +166,14 @@ class Club extends Authenticatable implements HasAvatar, HasLocalePreference, Ha
 
     public function getFilamentAvatarUrl(): ?string
     {
-        return $this->logo_url;
+        return $this->logoAddress();
+    }
+
+    /** Uploaded logos are stored by the web application, without its address. */
+    public function logoAddress(): ?string
+    {
+        return str_starts_with((string) $this->logo_url, '/')
+            ? config('app.web_application_url') . $this->logo_url
+            : $this->logo_url;
     }
 }

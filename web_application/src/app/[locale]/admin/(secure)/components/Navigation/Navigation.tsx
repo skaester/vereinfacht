@@ -13,6 +13,8 @@ import MembershipTypeIcon from '/public/svg/membership_type.svg';
 import TaxAccountsIcon from '/public/svg/tax_accounts.svg';
 import UsersIcon from '/public/svg/users.svg';
 import Menu from './Menu';
+import { getPermissions } from '@/tools/access';
+import { mayOpen } from '@/utils/may';
 import MembershipsFilledIcon from '/public/svg/memberships_filled.svg';
 import ClubFilledIcon from '/public/svg/club_filled.svg';
 import ContactsFilledIcon from '/public/svg/contacts_filled.svg';
@@ -176,5 +178,13 @@ export default async function Navigation() {
         },
     ];
 
-    return <Menu items={items} />;
+    const access = await getPermissions();
+    const visible = items
+        .map((group) => ({
+            ...group,
+            items: group.items.filter(({ href }) => mayOpen(access, href)),
+        }))
+        .filter((group) => group.items.length > 0);
+
+    return <Menu items={visible} />;
 }

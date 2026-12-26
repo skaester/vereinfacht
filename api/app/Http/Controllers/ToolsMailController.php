@@ -18,7 +18,7 @@ class ToolsMailController extends Controller
 {
     public function show(Request $request)
     {
-        abort_unless($request->user()->can('viewAny', Member::class), 403);
+        abort_unless($request->user()->can('view tools'), 403);
 
         return response()->json(['ready' => $this->ready(), 'from' => config('mail.from.address')]);
     }
@@ -26,7 +26,7 @@ class ToolsMailController extends Controller
     /** Keeps an attachment for a day. It is addressed by its content. */
     public function upload(Request $request)
     {
-        abort_unless($request->user()->can('viewAny', Member::class), 403);
+        abort_unless($request->user()->can('view tools'), 403);
 
         $input = $request->validate(['data' => ['required', 'string', 'max:11500000']]);
         $data = base64_decode($input['data'], true);
@@ -54,7 +54,7 @@ class ToolsMailController extends Controller
 
     public function send(Request $request)
     {
-        abort_unless($request->user()->can('viewAny', Member::class), 403);
+        abort_unless($request->user()->can('view tools'), 403);
         abort_unless($this->ready(), 409);
 
         $input = $request->validate([

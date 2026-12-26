@@ -55,7 +55,7 @@ Eine freie ID eingeben installiert vereinfacht stattdessen neu in einem weiteren
 
 Für beide gelten dieselben Zugangsdaten. Erledige zuerst:
 
-1. Im Admin-Panel unter **Vereine** Anschrift, Logo und Links (Datenschutz, Satzung, Beiträge) deines Vereins ergänzen. Das Skript trägt dort nur Platzhalter ein.
+1. In der Web-Anwendung unter **Verein → Bearbeiten** das Logo hochladen und Anschrift und Links (Datenschutz, Satzung, Beiträge) deines Vereins ergänzen. Das Skript trägt dort nur Platzhalter ein.
 2. Passwort ändern.
 
 Die Beispielvereine enthalten Benutzer mit dem bekannten Passwort `password`. Nutze sie nur zum Ausprobieren im eigenen Netz und installiere für den Echtbetrieb neu ohne Beispieldaten.
@@ -75,7 +75,7 @@ Die Backups dieser Befehle liegen im Container unter `/opt/vereinfacht/backups`.
 
 ## Werkzeuge
 
-In der Web-Anwendung links im Menü unter **Werkzeuge** stehen **Serienbriefe**, **Serien-E-Mails**, **Lastschrift**, **Offene Beiträge**, **Geburtstage & Jubiläen**, **Spenden** und **Excel-Export**, für Super-Administratoren außerdem nutzbar: **Backup & Wiederherstellung**. Mitglieder und Mitgliedschaften werden direkt geladen, ein Export ist nicht nötig. Alle Eingaben werden automatisch auf dem Server gespeichert, getrennt je Verein, und sind im Backup enthalten. Wer die Mitgliedschaften des Vereins sehen darf, kann diesen Bereich benutzen und ändern.
+In der Web-Anwendung links im Menü unter **Werkzeuge** stehen **Serienbriefe**, **Serien-E-Mails**, **Lastschrift**, **Offene Beiträge**, **Geburtstage & Jubiläen**, **Spenden** und **Excel-Export**, für Super-Administratoren außerdem nutzbar: **Backup & Wiederherstellung**. Mitglieder und Mitgliedschaften werden direkt geladen, ein Export ist nicht nötig. Alle Eingaben werden automatisch auf dem Server gespeichert, getrennt je Verein, und sind im Backup enthalten. Benutzen kann sie, wer in seiner [Rolle](#benutzer-und-rollen) den Bereich **Werkzeuge** hat, also Admins, der Kassenwart und selbst angelegte Rollen mit diesem Recht.
 
 - **Serienbriefe und Serien-E-Mails:** Text, Vorlagen und Empfängerauswahl gelten für beide, du schreibst also nur einmal. Unter **Serien-E-Mails** stehen alle mit E-Mail-Adresse, unter **Serienbriefe** alle übrigen. Einzelne Personen kannst du in der Liste umstellen. Sollen alle einen Brief bekommen, wähle das unter **Serienbriefe → Wer bekommt einen Brief?**
   - Vorher muss der [E-Mail-Versand](#e-mail-versand) eingerichtet sein. Prüfe ihn mit **Test-E-Mail an mich**.
@@ -127,6 +127,16 @@ Ohne Netzlaufwerk: die Datei `vereinfacht-….tar.gpg` in den Container nach `/o
 - Die Passwörter für Netzlaufwerk und Backup liegen verschlüsselt im Container (`sicherung.enc`). Der Schlüssel dazu (`sicherung.key`, nur für root) liegt daneben, sonst könnte nachts niemand automatisch sichern. Wer den ganzen Container in der Hand hat, kommt also daran.
 - Auf dem Netzlaufwerk werden nur alte Sicherungen dieser Installation gelöscht, sonst nichts.
 - Protokoll: `/opt/vereinfacht/sicherung.log`
+
+## Benutzer und Rollen
+
+Rollen legst du im Admin-Panel unter **Rollen** an, ändern und löschen kannst du sie dort auch. Für jeden Bereich wählst du **Kein Zugriff**, **Ansehen** oder **Bearbeiten**. Zugewiesen wird eine Rolle im Admin-Panel unter **Benutzer** oder in der Web-Anwendung unter **Benutzer**.
+
+- **Feste Rollen:** **Admin** darf alles und lässt sich nicht ändern. Beim **Kassenwart** kannst du die Rechte ändern. Löschen lassen sich beide nicht, weil vereinfacht sie bei Updates braucht.
+- **Löschen** geht erst, wenn niemand mehr die Rolle hat. Gib den Betroffenen vorher eine andere.
+- **Bankdaten** sieht, wer **Mitgliedschaften**, **Finanzen** oder **Werkzeuge** hat. Wer nur **Mitglieder** ansehen darf, sieht keine IBAN.
+- **Benutzer verwalten** ist fast so viel wie Admin: Wer das darf, kann jede Rolle vergeben, auch sich selbst.
+- Die Rollen gelten für alle Vereine auf dem Server. Ins Admin-Panel kommen nur Super-Administratoren.
 
 ## Datenschutz
 

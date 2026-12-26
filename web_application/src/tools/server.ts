@@ -1,6 +1,20 @@
+import { fetchPermissions } from '@/tools/access';
 import { auth } from '@/utils/auth';
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
-import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { may } from '@/utils/may';
+import {
+    createCipheriv,
+    createDecipheriv,
+    createHash,
+    randomBytes,
+} from 'node:crypto';
+import {
+    mkdir,
+    readdir,
+    readFile,
+    rename,
+    rm,
+    writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 
 const API = `${process.env.API_DOMAIN || ''}${process.env.API_PATH || ''}`;
@@ -28,8 +42,8 @@ const headers = (access: Access) => ({
 });
 
 /**
- * All IDs the user may see. Also serves as permission check: the API verifies
- * the token and the "view" permission on every call.
+ * All IDs the user may see. The API verifies the token and the "view"
+ * permission of the resource on every call.
  */
 async function listIds(access: Access, resource: Resource) {
     const response = await fetch(
@@ -50,7 +64,11 @@ async function listIds(access: Access, resource: Resource) {
 }
 
 export async function mayUse(access: Access) {
-    return (await listIds(access, 'memberships')).status;
+    const { status, access: permissions } = await fetchPermissions(
+        access.token,
+    );
+
+    return permissions && !may(permissions, 'view tools') ? 403 : status;
 }
 
 /** Passes a request on to the add-on's part of the API, which checks the permission. */
@@ -127,7 +145,8 @@ type Stored = { rev: number; data: unknown };
 
 // clubId only contains digits, see getAccess()
 const fileOf = (clubId: string) => path.join(DATA_DIR, `club-${clubId}.json`);
-const templateOf = (clubId: string, slot: string) => path.join(DATA_DIR, `vorlage-${clubId}-${slot}.json`);
+const templateOf = (clubId: string, slot: string) =>
+    path.join(DATA_DIR, `vorlage-${clubId}-${slot}.json`);
 
 /** Uploaded letterheads and Word templates, one per slot. */
 const slots = ['paper', 'word', 'single', 'multi'];
@@ -162,7 +181,8 @@ function open(text: string): { stored: Stored; plain: boolean } {
 
     return {
         stored: JSON.parse(
-            decipher.update(raw.subarray(28), undefined, 'utf8') + decipher.final('utf8'),
+            decipher.update(raw.subarray(28), undefined, 'utf8') +
+                decipher.final('utf8'),
         ),
         plain: false,
     };
@@ -170,7 +190,9 @@ function open(text: string): { stored: Stored; plain: boolean } {
 
 async function save(clubId: string, stored: Stored, target = fileOf(clubId)) {
     await mkdir(DATA_DIR, { recursive: true });
-    await writeFile(`${target}.tmp`, seal(JSON.stringify(stored)), { mode: 0o600 });
+    await writeFile(`${target}.tmp`, seal(JSON.stringify(stored)), {
+        mode: 0o600,
+    });
     await rename(`${target}.tmp`, target);
 }
 
@@ -205,7 +227,9 @@ let started = false;
 export function encryptOnce() {
     if (!started) {
         started = true;
-        queue = queue.then(encryptStored).catch((error) => console.error(error));
+        queue = queue
+            .then(encryptStored)
+            .catch((error) => console.error(error));
     }
     return queue;
 }
@@ -227,7 +251,9 @@ export function writeData(clubId: string, rev: number, data: unknown) {
 export async function readTemplates(clubId: string) {
     const entries = await Promise.all(
         slots.map(async (slot) => {
-            const text = await readFile(templateOf(clubId, slot), 'utf8').catch(() => null);
+            const text = await readFile(templateOf(clubId, slot), 'utf8').catch(
+                () => null,
+            );
 
             return [slot, text ? open(text).stored.data : null];
         }),
@@ -240,7 +266,9 @@ export async function readTemplates(clubId: string) {
 export function writeTemplate(clubId: string, slot: string, value: unknown) {
     const target = templateOf(clubId, slot);
     const result = queue.then(() =>
-        value ? save(clubId, { rev: 0, data: value }, target) : rm(target, { force: true }),
+        value
+            ? save(clubId, { rev: 0, data: value }, target)
+            : rm(target, { force: true }),
     );
     queue = result.catch(() => null);
 

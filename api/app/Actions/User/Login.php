@@ -41,8 +41,8 @@ class Login
 
         setPermissionsTeamId($club);
 
-        if (!$user->hasRole('club admin')) {
-            throw new AuthorizationException('Only club admins are allowed to login.');
+        if (!$user->can('view clubs')) {
+            throw new AuthorizationException('Your role does not allow to login.');
         }
 
         return new LoginActionResult(

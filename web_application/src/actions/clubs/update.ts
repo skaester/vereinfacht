@@ -1,10 +1,17 @@
 'use server';
 
-import { revalidateTag } from 'next/cache';
+import { updateTag } from 'next/cache';
 import { z } from 'zod';
 import type { ActionState } from '@/types/form-actions';
 import { update } from '../updateAdminResources';
 import { validateAndRunAction } from '../validateForm';
+
+// A new club has none of these pages yet, so they may stay empty
+const optionalUrl = z
+    .string()
+    .regex(/^(https?:\/\/\S+)?$/)
+    .max(1000)
+    .optional();
 
 const updateClubSchema = z.object({
     title: z.string().min(2).max(255),
@@ -24,36 +31,27 @@ const updateClubSchema = z.object({
         label: 'contact.country.label',
     }),
     email: z.string().email(),
-    websiteUrl: z
-        .url()
-        .meta({
-            description: 'club.website_url.help',
-        })
-        .max(1000),
+    websiteUrl: optionalUrl.meta({
+        description: 'club.website_url.help',
+    }),
+    // An address, an uploaded picture (see LogoField) or no logo at all
     logoUrl: z
-        .url()
+        .string()
+        .regex(/^(https?:\/\/\S+|\/api\/club-logo\/\d+-[0-9a-f]{16}\.png)?$/)
+        .max(1000)
+        .optional()
         .meta({
             description: 'club.logo_url.help',
-        })
-        .max(1000),
-    privacyStatementUrl: z
-        .url()
-        .meta({
-            description: 'club.privacy_statement_url.help',
-        })
-        .max(1000),
-    contributionStatementUrl: z
-        .url()
-        .meta({
-            description: 'club.contribution_statement_url.help',
-        })
-        .max(1000),
-    constitutionUrl: z
-        .url()
-        .meta({
-            description: 'club.constitution_url.help',
-        })
-        .max(1000),
+        }),
+    privacyStatementUrl: optionalUrl.meta({
+        description: 'club.privacy_statement_url.help',
+    }),
+    contributionStatementUrl: optionalUrl.meta({
+        description: 'club.contribution_statement_url.help',
+    }),
+    constitutionUrl: optionalUrl.meta({
+        description: 'club.constitution_url.help',
+    }),
     membershipStartCycleType: z.enum(['daily', 'monthly']).meta({
         description: 'club.membership_start_cycle_type.help',
     }),
@@ -89,7 +87,8 @@ export async function updateClub(
         formData,
         (data) => update('clubs', id, data),
         () => {
-            revalidateTag('clubs', 'max');
+            // At once: an outdated form would overwrite newer data
+            updateTag('clubs');
         },
     );
 }

@@ -6,6 +6,7 @@ return [
     'title' => 'Titel',
     'logo' => 'Logo',
     'website_url' => 'Website-URL',
+    'logo_url_help' => 'Am einfachsten lädst du das Logo in der Web-Anwendung hoch: Verein → Bearbeiten.',
     'logo_url' => 'Logo-URL',
     'apply_url' => 'Antrags-URL',
     'apply_title' => 'Antragstitel',

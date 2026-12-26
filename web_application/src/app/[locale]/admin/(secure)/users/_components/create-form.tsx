@@ -1,5 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { roleName } from '@/utils/role-name';
 
 import { listRoles } from '@/actions/roles/list';
 import BelongsToSelectInput, {
@@ -34,7 +35,7 @@ function RoleOption({ item }: { item: TRoleDeserialized }) {
                         item.name === 'club admin' ? 'secondary' : 'default'
                     }
                 >
-                    {t(`role.${item.name}`)}
+                    {roleName(t, item.name)}
                 </Badge>
             </div>
         </div>

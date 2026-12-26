@@ -3,6 +3,7 @@
 namespace App\JsonApi\V1\Memberships;
 
 use App\JsonApi\Filters\MembershipQueryFilter;
+use App\Models\User;
 use App\Models\Membership;
 use LaravelJsonApi\Eloquent\Contracts\Paginator;
 use LaravelJsonApi\Eloquent\Fields\DateTime;
@@ -30,11 +31,15 @@ class MembershipSchema extends Schema
      */
     public function fields(): array
     {
+        // Memberships are also included with members, which more users may see
+        $restricted = static fn($request) => $request?->user() instanceof User
+            && !$request->user()->can('view memberships');
+
         return [
             ID::make(),
-            Str::make('bankIban'),
-            Str::make('bankAccountHolder'),
-            Str::make('notes'),
+            Str::make('bankIban')->hidden($restricted),
+            Str::make('bankAccountHolder')->hidden($restricted),
+            Str::make('notes')->hidden($restricted),
             Str::make('status'),
             Str::make('monthlyFee')->extractUsing(
                 static fn($model) => $model->getMonthlyFee()

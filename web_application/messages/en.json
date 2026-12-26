@@ -131,8 +131,8 @@
             "label": "Logo"
         },
         "logo_url": {
-            "help": "Currently the logo has to be hosted on a server and be accessible via an external URL",
-            "label": "URL of the logo"
+            "help": "PNG, JPG or SVG. Shown on the application form, among others. Click save below afterwards.",
+            "label": "Logo"
         },
         "membership_start_cycle_type": {
             "daily": "daily",
@@ -167,6 +167,13 @@
         },
         "zip_code": {
             "label": "Zip code"
+        },
+        "logo_upload": {
+            "busy": "Uploading …",
+            "choose": "Choose picture",
+            "failed": "The upload did not work. Please try again.",
+            "remove": "Remove",
+            "unreadable": "This file is not a readable picture."
         }
     },
     "contact": {
@@ -667,6 +674,12 @@
                 "title": {
                     "one": "Own club",
                     "other": "Own clubs"
+                }
+            },
+            "tools": {
+                "title": {
+                    "one": "Tools",
+                    "other": "Tools"
                 }
             }
         },

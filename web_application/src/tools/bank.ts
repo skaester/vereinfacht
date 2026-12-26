@@ -1,5 +1,7 @@
 import type { Access } from '@/tools/server';
+import { fetchPermissions } from '@/tools/access';
 import { readData } from '@/tools/server';
+import { may } from '@/utils/may';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -7,7 +9,6 @@ import path from 'node:path';
  * Connection to a Hibiscus Payment-Server in the private "bank" network.
  * Hibiscus holds the bank credentials, this app never sees the PIN.
  */
-const API = `${process.env.API_DOMAIN || ''}${process.env.API_PATH || ''}`;
 const DATA_DIR = process.env.TOOLS_DATA_DIR || '/data';
 const URL_BASE = process.env.HIBISCUS_URL || '';
 const PASSWORD = process.env.HIBISCUS_PASSWORD || '';
@@ -74,20 +75,19 @@ export async function bankAllowed(access: Access): Promise<boolean | null> {
     allowed.forEach((until, token) => until < now && allowed.delete(token));
     if (allowed.has(access.token)) return true;
 
-    const response = await fetch(`${API}/finance-accounts?page[size]=1`, {
-        headers: {
-            Authorization: `Bearer ${access.token}`,
-            Accept: 'application/vnd.api+json',
-        },
-        cache: 'no-store',
-    }).catch(() => null);
+    const { status, access: permissions } = await fetchPermissions(
+        access.token,
+    );
 
-    if (response?.ok) {
-        allowed.set(access.token, now + ALLOWED_FOR);
-        return true;
+    if (permissions) {
+        const ok =
+            may(permissions, 'view tools') &&
+            may(permissions, 'view financeAccounts');
+        if (ok) allowed.set(access.token, now + ALLOWED_FOR);
+        return ok;
     }
 
-    return response && [401, 403, 404].includes(response.status) ? false : null;
+    return [401, 403, 404].includes(status) ? false : null;
 }
 
 /* ---------- Hibiscus ---------- */
@@ -102,7 +102,8 @@ async function hibiscus(pathname: string, init: RequestInit = {}) {
         signal: AbortSignal.timeout(20_000),
     });
 
-    if (!response.ok) throw new Error(`Hibiscus antwortet mit ${response.status}`);
+    if (!response.ok)
+        throw new Error(`Hibiscus antwortet mit ${response.status}`);
 
     return Buffer.from(await response.arrayBuffer()).toString('utf8');
 }
@@ -112,7 +113,9 @@ const escape = (value: string) =>
 
 const unescape = (value: string) =>
     value
-        .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+        .replace(/&#x([0-9a-f]+);/gi, (_, n) =>
+            String.fromCodePoint(parseInt(n, 16)),
+        )
         .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
         .replace(/&lt;/g, '<')
         .replace(/&gt;/g, '>')
@@ -121,13 +124,17 @@ const unescape = (value: string) =>
         .replace(/&amp;/g, '&');
 
 function encode(value: unknown): string {
-    if (typeof value === 'number') return `<value><double>${value.toFixed(2)}</double></value>`;
+    if (typeof value === 'number')
+        return `<value><double>${value.toFixed(2)}</double></value>`;
     if (Array.isArray(value)) {
         return `<value><array><data>${value.map(encode).join('')}</data></array></value>`;
     }
     if (value && typeof value === 'object') {
         const members = Object.entries(value)
-            .map(([key, entry]) => `<member><name>${key}</name>${encode(entry)}</member>`)
+            .map(
+                ([key, entry]) =>
+                    `<member><name>${key}</name>${encode(entry)}</member>`,
+            )
             .join('');
         return `<value><struct>${members}</struct></value>`;
     }
@@ -139,7 +146,8 @@ function encode(value: unknown): string {
 export function decode(xml: string): any {
     const tokens = xml.match(/<[^>]+>|[^<]+/g) ?? [];
     let at = 0;
-    const name = (token: string) => token.replace(/^<\/?|\/?>$|\s.*$/g, '').replace(/^.*:/, '');
+    const name = (token: string) =>
+        token.replace(/^<\/?|\/?>$|\s.*$/g, '').replace(/^.*:/, '');
 
     function skipTo(...tags: string[]) {
         while (at < tokens.length && !tags.includes(tokens[at])) at++;
@@ -147,7 +155,8 @@ export function decode(xml: string): any {
     function value(): any {
         at++; // <value>
         let text = '';
-        while (at < tokens.length && !tokens[at].startsWith('<')) text += tokens[at++];
+        while (at < tokens.length && !tokens[at].startsWith('<'))
+            text += tokens[at++];
         const tag = tokens[at] ?? '';
         if (tag === '</value>') {
             at++;
@@ -180,7 +189,8 @@ export function decode(xml: string): any {
             at++;
         } else {
             result = '';
-            while (at < tokens.length && !tokens[at].startsWith('</')) result += tokens[at++];
+            while (at < tokens.length && !tokens[at].startsWith('</'))
+                result += tokens[at++];
             result = unescape(result);
             if (['i4', 'int', 'double'].includes(type)) result = Number(result);
             at++;
@@ -215,13 +225,20 @@ async function rpc(method: string, ...params: unknown[]) {
     );
 }
 
-const isRunning = async () => /<b>Synchronisierung l\S*uft\.\.\.<\/b>/.test(await hibiscus('/hibiscus/index.html'));
+const isRunning = async () =>
+    /<b>Synchronisierung l\S*uft\.\.\.<\/b>/.test(
+        await hibiscus('/hibiscus/index.html'),
+    );
 
 /** Messages since the job was created, newest first in the log of Hibiscus. */
 async function bankMessages() {
     try {
-        const lines = JSON.parse(await hibiscus('/webadmin/rest/log/last/400')) as any[];
-        const start = lines.findIndex((line) => String(line.text).startsWith('created bundle transfer'));
+        const lines = JSON.parse(
+            await hibiscus('/webadmin/rest/log/last/400'),
+        ) as any[];
+        const start = lines.findIndex((line) =>
+            String(line.text).startsWith('created bundle transfer'),
+        );
         const recent = lines.slice(0, start < 0 ? 0 : start);
         if (recent.some((line) => /\b3956\b/.test(String(line.text)))) {
             return 'Die Freigabe lag der Bank noch nicht vor.';
@@ -233,7 +250,14 @@ async function bankMessages() {
             .map((text) => text.replace(/\s*\borg\.kapott\.\S+\(.*$/, ''));
         // The bank's own words help most, technical messages only without them
         const bank = texts
-            .map((text) => text.match(/(?:Meldung der Bank: *)?\b(9\d{3}: ?[^(]+)/)?.[1]?.trim() ?? '')
+            .map(
+                (text) =>
+                    text
+                        .match(
+                            /(?:Meldung der Bank: *)?\b(9\d{3}: ?[^(]+)/,
+                        )?.[1]
+                        ?.trim() ?? '',
+            )
             .filter(Boolean);
 
         return Array.from(new Set(bank.length ? bank : texts))
@@ -261,9 +285,17 @@ let writing: Promise<unknown> = Promise.resolve();
 
 function record(entry: Entry) {
     const result = writing.then(async () => {
-        const list = (await readJournal()).filter((other) => other.id !== entry.id);
+        const list = (await readJournal()).filter(
+            (other) => other.id !== entry.id,
+        );
         await mkdir(DATA_DIR, { recursive: true });
-        await writeFile(`${journalFile}.tmp`, JSON.stringify([...list, entry]), { mode: 0o600 });
+        await writeFile(
+            `${journalFile}.tmp`,
+            JSON.stringify([...list, entry]),
+            {
+                mode: 0o600,
+            },
+        );
         await rename(`${journalFile}.tmp`, journalFile);
     });
     writing = result.catch(() => null);
@@ -273,7 +305,9 @@ function record(entry: Entry) {
 
 /* ---------- Sending ---------- */
 const findJob = async (id: string) =>
-    ((await rpc('sepasammellastschrift.find', {})) as any[]).find((job) => job.name === id);
+    ((await rpc('sepasammellastschrift.find', {})) as any[]).find(
+        (job) => job.name === id,
+    );
 
 /** Decides the outcome. Unsent jobs are removed so they can never be sent later unattended. */
 async function settle(entry: Entry) {
@@ -298,7 +332,7 @@ async function run(entry: Entry) {
             body: 'action=execute',
         });
 
-        for (let idle = 0; idle < 3 && Date.now() - start < RUN_LIMIT; ) {
+        for (let idle = 0; idle < 3 && Date.now() - start < RUN_LIMIT;) {
             await sleep(2000);
             idle = (await isRunning()) ? 0 : idle + 1;
             if ((await findJob(entry.id))?.ausgefuehrt === 'true') break;
@@ -312,7 +346,10 @@ async function run(entry: Entry) {
     }
 }
 
-export async function send(access: Access, order: Order): Promise<{ status: number; message?: string }> {
+export async function send(
+    access: Access,
+    order: Order,
+): Promise<{ status: number; message?: string }> {
     const items = order.items;
     const sum = items.reduce((total, item) => total + item.cents, 0);
     const valid =
@@ -325,27 +362,44 @@ export async function send(access: Access, order: Order): Promise<{ status: numb
                 item.cents > 0 &&
                 /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(item.iban) &&
                 /^\d{4}-\d\d-\d\d$/.test(item.signed) &&
-                [item.name, item.mandate, item.purpose].every((text) => typeof text === 'string'),
+                [item.name, item.mandate, item.purpose].every(
+                    (text) => typeof text === 'string',
+                ),
         );
-    if (!valid) return { status: 400, message: 'Die Angaben sind unvollständig.' };
+    if (!valid)
+        return { status: 400, message: 'Die Angaben sind unvollständig.' };
 
     // The run must already be saved, otherwise the protection against double debits is lost
     const stored = (await readData(access.clubId)).data as any;
-    const saved = stored?.runs?.find((other: any) => other.bank?.id === order.id);
+    const saved = stored?.runs?.find(
+        (other: any) => other.bank?.id === order.id,
+    );
     if (!saved || saved.sum !== sum || saved.due !== order.due) {
-        return { status: 409, message: 'Der Einzug ist nicht gespeichert. Bitte die Seite neu laden.' };
+        return {
+            status: 409,
+            message:
+                'Der Einzug ist nicht gespeichert. Bitte die Seite neu laden.',
+        };
     }
 
-    if (state.running) return { status: 409, message: 'Es läuft bereits eine Übertragung.' };
+    if (state.running)
+        return { status: 409, message: 'Es läuft bereits eine Übertragung.' };
     state.running = order.id;
 
     let started = false;
     try {
         if ((await readJournal()).some((other) => other.id === order.id)) {
-            return { status: 409, message: 'Dieser Einzug wurde schon übergeben.' };
+            return {
+                status: 409,
+                message: 'Dieser Einzug wurde schon übergeben.',
+            };
         }
         if (await isRunning()) {
-            return { status: 409, message: 'Hibiscus ist gerade beschäftigt. Bitte in einer Minute erneut versuchen.' };
+            return {
+                status: 409,
+                message:
+                    'Hibiscus ist gerade beschäftigt. Bitte in einer Minute erneut versuchen.',
+            };
         }
 
         const entry: Entry = {
@@ -363,7 +417,10 @@ export async function send(access: Access, order: Order): Promise<{ status: numb
             await rpc('sepasammellastschrift.create', {
                 name: order.id,
                 konto: order.account,
-                termin: order.due > entry.time.slice(0, 10) ? entry.time.slice(0, 10) : order.due,
+                termin:
+                    order.due > entry.time.slice(0, 10)
+                        ? entry.time.slice(0, 10)
+                        : order.due,
                 targetdate: order.due,
                 sequencetype: 'RCUR',
                 sepatype: 'CORE',
@@ -402,7 +459,9 @@ let settling = false;
 export async function status() {
     const journal = await readJournal();
     // Left over from a restart in the middle of a transfer
-    const open = journal.find((entry) => entry.status === 'laeuft' && entry.id !== state.running);
+    const open = journal.find(
+        (entry) => entry.status === 'laeuft' && entry.id !== state.running,
+    );
     if (open && !settling && !state.running) {
         settling = true;
         try {
@@ -425,14 +484,27 @@ export async function status() {
         accounts = null;
     }
 
-    return { active: true, accounts, tan: pendingTan(), runs: (await readJournal()).slice(-20) };
+    return {
+        active: true,
+        accounts,
+        tan: pendingTan(),
+        runs: (await readJournal()).slice(-20),
+    };
 }
 
 /* ---------- Approval (TAN) ---------- */
 export function pendingTan() {
     const tan = state.tan;
 
-    return tan && { id: tan.id, text: tan.text, type: tan.type, payload: tan.payload, until: tan.until };
+    return (
+        tan && {
+            id: tan.id,
+            text: tan.text,
+            type: tan.type,
+            payload: tan.payload,
+            until: tan.until,
+        }
+    );
 }
 
 export function answerTan(id: number, tan: string | null) {
@@ -442,13 +514,20 @@ export function answerTan(id: number, tan: string | null) {
     return true;
 }
 
-export const isTanSecret = (secret: string) => TAN_SECRET.length >= 32 && secret === TAN_SECRET;
+export const isTanSecret = (secret: string) =>
+    TAN_SECRET.length >= 32 && secret === TAN_SECRET;
 
 /** Called by Hibiscus. Answers as soon as somebody approved in the browser. */
 export async function askForTan(xml: string) {
-    const params = (xml.match(/<param>[\s\S]*?<\/param>/g) ?? []).map((param) => decode(param));
+    const params = (xml.match(/<param>[\s\S]*?<\/param>/g) ?? []).map((param) =>
+        decode(param),
+    );
     // Hibiscus passes either four strings or one array of four
-    const [text = '', , type = 'NORMAL', payload = ''] = Array.isArray(params[0]) ? params[0] : params;
+    const [text = '', , type = 'NORMAL', payload = ''] = Array.isArray(
+        params[0],
+    )
+        ? params[0]
+        : params;
 
     state.tan?.answer(null);
     const answer = await new Promise<string | null>((resolve) => {

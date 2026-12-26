@@ -2,4 +2,34 @@
 
 return [
     'label' => 'Rolle|Rollen',
+    'names' => [
+        'club admin' => 'Admin',
+        'club treasurer' => 'Kassenwart',
+    ],
+    'name_help' => 'Zum Beispiel Schriftführung. Die Zeichen | . , sind nicht erlaubt.',
+    'users_count' => 'Benutzer',
+    'areas' => [
+        'members' => 'Mitglieder',
+        'memberships' => 'Mitgliedschaften',
+        'finances' => 'Finanzen',
+        'tools' => 'Werkzeuge',
+        'settings' => 'Vereinseinstellungen',
+        'users' => 'Benutzer verwalten',
+    ],
+    'areas_help' => [
+        'members' => 'Namen, Anschrift, E-Mail und Geburtstag. Bearbeiten schließt das Ansehen der Mitgliedschaften ein.',
+        'memberships' => 'Beiträge und Bankverbindung (IBAN), dazu die Mitglieder.',
+        'finances' => 'Umsätze, Buchungen, Kontakte und Konten des Vereins.',
+        'tools' => 'Serienbriefe, E-Mails, Lastschrift, Spenden und Excel-Export. Erlaubt auch das Einziehen von Beiträgen und zeigt Bankdaten.',
+        'settings' => 'Vereinsdaten, Sparten, Mitgliedschaftsarten und Steuerkonten.',
+        'users' => 'Vorsicht: Wer Benutzer verwaltet, kann jede Rolle vergeben, auch Admin.',
+    ],
+    'levels' => [
+        'none' => 'Kein Zugriff',
+        'view' => 'Ansehen',
+        'edit' => 'Bearbeiten',
+        'allowed' => 'Erlaubt',
+    ],
+    'in_use' => 'Diese Rolle wird noch verwendet',
+    'in_use_help' => 'Sie ist :count Benutzer zugewiesen. Gib zuerst unter „Benutzer“ eine andere Rolle.|Sie ist :count Benutzern zugewiesen. Gib ihnen zuerst unter „Benutzer“ eine andere Rolle.',
 ];

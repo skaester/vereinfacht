@@ -6,6 +6,7 @@ return [
     'title' => 'Title',
     'logo' => 'Logo',
     'website_url' => 'Website URL',
+    'logo_url_help' => 'The easiest way is to upload the logo in the web application: Club → Edit.',
     'logo_url' => 'Logo URL',
     'apply_url' => 'Apply URL',
     'apply_title' => 'Apply title',

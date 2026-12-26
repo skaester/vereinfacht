@@ -134,6 +134,7 @@ JsonApiRoute::server('v1')
 Route::middleware(['auth:sanctum'])
     ->prefix('v1')
     ->group(function () {
+        Route::get('tools/access', [\App\Http\Controllers\ToolsController::class, 'access']);
         Route::get('tools/mail', [\App\Http\Controllers\ToolsMailController::class, 'show']);
         Route::get('tools/backup', [\App\Http\Controllers\ToolsBackupController::class, 'show']);
         Route::post('tools/mail', [\App\Http\Controllers\ToolsMailController::class, 'send']);

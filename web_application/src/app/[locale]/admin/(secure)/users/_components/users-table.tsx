@@ -1,5 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { roleName } from '@/utils/role-name';
 
 import { DataTable } from '@/app/components/Table/DataTable';
 import HeaderSort from '@/app/components/Table/HeaderSort';
@@ -76,7 +77,7 @@ export default function UsersTable({ users }: Props) {
                                         : 'default'
                                 }
                             >
-                                {t(`role.${role.name}`)}
+                                {roleName(t, role.name)}
                             </Badge>
                         ))}
                     </div>

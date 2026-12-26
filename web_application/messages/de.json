@@ -131,8 +131,8 @@
             "label": "Logo"
         },
         "logo_url": {
-            "help": "Das Logo muss derzeit über eine externe URL eingebunden werden",
-            "label": "URL des Logos"
+            "help": "PNG, JPG oder SVG. Wird unter anderem im Antragsformular angezeigt. Danach unten auf Speichern klicken.",
+            "label": "Logo"
         },
         "membership_start_cycle_type": {
             "daily": "täglich",
@@ -167,6 +167,13 @@
         },
         "zip_code": {
             "label": "Postleitzahl"
+        },
+        "logo_upload": {
+            "busy": "Wird hochgeladen …",
+            "choose": "Bild auswählen",
+            "failed": "Das Hochladen hat nicht geklappt. Bitte versuche es noch einmal.",
+            "remove": "Entfernen",
+            "unreadable": "Diese Datei ist kein lesbares Bild."
         }
     },
     "contact": {
@@ -667,6 +674,12 @@
                 "title": {
                     "one": "Eigener Verein",
                     "other": "Eigene Vereine"
+                }
+            },
+            "tools": {
+                "title": {
+                    "one": "Werkzeuge",
+                    "other": "Werkzeuge"
                 }
             }
         },

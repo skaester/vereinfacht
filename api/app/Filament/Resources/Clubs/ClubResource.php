@@ -130,20 +130,17 @@ class ClubResource extends Resource
                 ->required(),
             TextInput::make('logo_url')
                 ->label(__('club.logo_url'))
-                ->url()
-                ->required(),
+                ->helperText(__('club.logo_url_help'))
+                ->regex('#^(https?://\S+|/api/club-logo/\d+-[0-9a-f]{16}\.png)$#D'),
             TextInput::make('privacy_statement_url')
                 ->label(__('club.privacy_statement_url'))
-                ->url()
-                ->required(),
+                ->url(),
             TextInput::make('contribution_statement_url')
                 ->label(__('club.contribution_statement_url'))
-                ->url()
-                ->required(),
+                ->url(),
             TextInput::make('constitution_url')
                 ->label(__('club.constitution_url'))
-                ->url()
-                ->required(),
+                ->url(),
             Select::make('membership_start_cycle_type')
                 ->label(__('club.membership_start_cycle'))
                 ->options(
@@ -172,7 +169,8 @@ class ClubResource extends Resource
     {
         return $table
             ->columns([
-                ImageColumn::make('logo_url'),
+                ImageColumn::make('logo_url')
+                    ->getStateUsing(fn(Club $record): ?string => $record->logoAddress()),
                 TextColumn::make('title')
                     ->label(__('club.title'))
                     ->searchable()

@@ -6,6 +6,7 @@ use App\Console\Commands\ToolsRemind;
 use App\Models\Member;
 use App\Models\Statement;
 use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 /**
@@ -13,10 +14,22 @@ use Illuminate\Http\Request;
  */
 class ToolsController extends Controller
 {
+    /** What the user may do. The web application adapts its menu to it. */
+    public function access(Request $request)
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
+
+        return response()->json([
+            'superAdmin' => $user->isSuperAdmin(),
+            'permissions' => $user->getAllPermissions()->pluck('name')->unique()->values(),
+        ]);
+    }
+
     /** Transactions of the club, newest first, amounts in cents. */
     public function transactions(Request $request)
     {
-        abort_unless($request->user()->can('viewAny', Transaction::class), 403);
+        abort_unless($request->user()->can('view tools') && $request->user()->can('viewAny', Transaction::class), 403);
 
         $statements = Statement::withoutGlobalScopes()->where('club_id', getPermissionsTeamId())->select('id');
         $list = Transaction::withoutGlobalScopes()->whereIn('statement_id', $statements)
@@ -38,7 +51,7 @@ class ToolsController extends Controller
     /** Names of the divisions per member, they are missing in the export of vereinfacht. */
     public function divisions(Request $request)
     {
-        abort_unless($request->user()->can('viewAny', Member::class), 403);
+        abort_unless($request->user()->can('view tools'), 403);
 
         $members = Member::withoutGlobalScopes()->where('club_id', getPermissionsTeamId())
             ->with(['divisions' => fn ($query) => $query->withoutGlobalScopes()])->get(['id', 'club_id']);
@@ -51,7 +64,7 @@ class ToolsController extends Controller
     /** First page of a PDF as picture, to print letters on it. */
     public function paper(Request $request)
     {
-        abort_unless($request->user()->can('viewAny', Member::class), 403);
+        abort_unless($request->user()->can('view tools'), 403);
 
         $input = $request->validate(['pdf' => ['required', 'string', 'max:11000000']]);
         $pdf = base64_decode($input['pdf'], true);
@@ -86,14 +99,14 @@ class ToolsController extends Controller
 
     public function reminder(Request $request)
     {
-        abort_unless($request->user()->can('viewAny', Member::class), 403);
+        abort_unless($request->user()->can('view tools'), 403);
 
         return response()->json(ToolsRemind::settings((int) getPermissionsTeamId()) ?: new \stdClass());
     }
 
     public function saveReminder(Request $request)
     {
-        abort_unless($request->user()->can('viewAny', Member::class), 403);
+        abort_unless($request->user()->can('view tools'), 403);
 
         $input = $request->validate([
             'on' => ['required', 'boolean'],

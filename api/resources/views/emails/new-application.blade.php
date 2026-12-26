@@ -1,6 +1,6 @@
 <x-mail::message>
 <x-slot:header>
-{{ $membership->club?->logo_url }}
+{{ $membership->club?->logoAddress() }}
 </x-slot:header>
 
 @lang('email.new_application.intro', [

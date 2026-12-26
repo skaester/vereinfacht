@@ -1,5 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { roleName } from '@/utils/role-name';
 
 import { DataTable } from '@/app/components/Table/DataTable';
 import PermissionTable from '@/app/components/Table/PermissionTable';
@@ -27,7 +28,7 @@ export default function RolesTable({ roles, defaultPermissions }: Props) {
                             : 'default'
                     }
                 >
-                    {t(`role.${row.original.name}`)}
+                    {roleName(t, row.original.name)}
                 </Badge>
             ),
         },

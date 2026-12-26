@@ -21,6 +21,8 @@ import {
     TableOptions,
     useReactTable,
 } from '@tanstack/react-table';
+import { useAccess } from '@/app/[locale]/admin/(secure)/components/AccessProvider';
+import { mayOpen } from '@/utils/may';
 import { TableAction } from './TableAction';
 import TablePagination from './TablePagination';
 import { cn } from '@/utils/shadcn';
@@ -61,10 +63,10 @@ export function DataTable<TData extends Model, TValue>({
     columns,
     resourceName,
     canView = false,
-    canEdit = false,
+    canEdit: canEditRow = false,
     onEdit,
     canDelete = false,
-    deleteAction,
+    deleteAction: deleteRow,
     className,
     header,
     totalPages,
@@ -76,6 +78,12 @@ export function DataTable<TData extends Model, TValue>({
         getCoreRowModel: getCoreRowModel(),
     });
     const t = useTranslations();
+    const access = useAccess();
+    const editPath = `/admin/${resourceName}/edit`;
+    const canEdit = mayOpen(access, editPath) && canEditRow;
+    const deleteAction = mayOpen(access, `/admin/${resourceName}/delete`)
+        ? deleteRow
+        : undefined;
     const hasActions = Boolean(canEdit || canView || deleteAction);
     const stickyActionsClass =
         'md:sticky md:right-0 md:z-20 md:whitespace-nowrap';
