@@ -177,6 +177,28 @@ offer_bank() { # offer_bank CTID
   echo "  Bankanbindung später einrichten:  pct enter $1   und dann:  vereinfacht bank"
 }
 
+# Fragt, auf welchem Proxmox-Speicher der Container liegen soll. Setzt STORAGE
+choose_storage() {
+  local list names default
+  list=$(pvesm status --content rootdir | awk 'NR>1 && $3=="active" {printf "%s %d\n", $1, $6/1048576}')
+  [[ -n "$list" ]] || die "Kein Speicher für Container gefunden (Inhaltstyp 'Container')."
+  names=$(awk '{print $1}' <<<"$list")
+  if [[ -n "${STORAGE:-}" ]]; then
+    grep -qxF -- "$STORAGE" <<<"$names" || die "Den Speicher '$STORAGE' gibt es nicht. Möglich: $(echo $names)"
+    return
+  fi
+  default=$(head -n 1 <<<"$names"); if grep -qx local-lvm <<<"$names"; then default=local-lvm; fi
+  if [[ "${AUTO:-0}" == 1 || $(wc -l <<<"$names") == 1 ]]; then STORAGE="$default"; echo "Speicherort: $STORAGE"; return; fi
+  echo "Auf welchem Proxmox-Speicher soll der Container liegen?"
+  awk '{printf "  %-20s %d GB frei\n", $1, $2}' <<<"$list"
+  while true; do
+    read -rp "Name des Speichers [$default]: " STORAGE || die "Keine Eingabe."
+    STORAGE="${STORAGE:-$default}"
+    if grep -qxF -- "$STORAGE" <<<"$names"; then return; fi
+    echo "Diesen Speicher gibt es nicht. Bitte einen Namen aus der Liste eingeben. Die Größe kommt in der nächsten Frage."
+  done
+}
+
 main() {
   command -v pct >/dev/null || die "Bitte in der Shell des Proxmox-Hosts ausführen (Befehl 'pct' fehlt)."
   [[ $EUID -eq 0 ]] || die "Bitte als root ausführen."
@@ -190,12 +212,10 @@ main() {
   choose_container "${1:-}"
   if [[ "$MODE" == update ]]; then update_existing "$CTID"; return; fi
 
-  ask STORAGE     "Speicher für den Container"                    "$(pvesm status --content rootdir | awk 'NR>1 && $3=="active" {print $1}' | { grep -x local-lvm || true; })"
-  [[ -n "$STORAGE" ]] || STORAGE=$(pvesm status --content rootdir | awk 'NR>1 && $3=="active" && !f {print $1; f=1}')
-  [[ -n "$STORAGE" ]] || die "Kein Speicher für Container gefunden (Inhaltstyp 'Container')."
+  choose_storage
   TPL_STORE="${TPL_STORE:-$(pvesm status --content vztmpl | awk 'NR>1 && $3=="active" && !f {print $1; f=1}')}"
   [[ -n "$TPL_STORE" ]] || die "Kein Speicher für Container-Templates gefunden (Inhaltstyp 'Container-Template')."
-  ask DISK_GB     "Festplatte in GB"                              "25"
+  ask DISK_GB     "Größe der Festplatte in GB (nur die Zahl)"      "25"
   ask RAM_MB      "Arbeitsspeicher in MB (mindestens 2048)"       "3072"
   ask CORES       "CPU-Kerne"                                     "2"
   ask BRIDGE      "Netzwerk-Bridge"                               "vmbr0"
