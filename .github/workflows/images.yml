@@ -1,0 +1,56 @@
+# Baut die Docker-Images der erweiterten Fassung.
+# Zweig "proxmox": Image-Tag "vorschau". Git-Tag v*: Image-Tag mit dieser Version.
+name: Docker-Images
+
+on:
+  push:
+    branches: [proxmox]
+    tags: ['v*']
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP-Pakete und Admin-Panel
+        run: |
+          docker build -q -t tooling -f docker/tooling/tooling.Dockerfile .
+          docker run --rm -e COMPOSER_ALLOW_SUPERUSER=1 -v "$PWD/api:/var/www/html" -w /var/www/html tooling bash -ec '
+            composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+            php artisan filament:assets
+            npm ci --no-audit --no-fund
+            npm run build
+            rm -rf node_modules'
+
+      - name: Images bauen
+        env:
+          PREFIX: ghcr.io/${{ github.repository_owner }}/vereinfacht
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'vorschau' }}
+        run: |
+          for part in api web_application; do
+            docker build -t "$PREFIX-${part%_application}:$VERSION" \
+              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+              --label "org.opencontainers.image.licenses=MIT" \
+              -f "docker/$part/$part.Dockerfile" .
+          done
+
+      - name: Images veröffentlichen
+        env:
+          PREFIX: ghcr.io/${{ github.repository_owner }}/vereinfacht
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'vorschau' }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$PREFIX-api:$VERSION"
+          docker push "$PREFIX-web:$VERSION"
