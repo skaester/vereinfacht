@@ -1,24 +1,16 @@
 # vereinfacht auf Proxmox installieren
 
-Du brauchst nur eine Datei: `vereinfacht-proxmox.sh`. Sie läuft in der Shell des Proxmox-Hosts und erledigt alles: Debian-Container (LXC) anlegen, Docker installieren, [vereinfacht](https://github.com/vereinfacht/vereinfacht) bauen und einrichten.
+Du brauchst nur eine Datei: `vereinfacht-proxmox.sh`. Sie läuft in der Shell des Proxmox-Hosts und erledigt alles: Debian-Container (LXC) anlegen, Docker installieren, [vereinfacht](https://github.com/vereinfacht/vereinfacht) mit unseren Erweiterungen laden und einrichten. Die fertigen Programme kommen aus [diesem Repository](https://github.com/skaester/vereinfacht), auf dem Server muss nichts gebaut werden.
 
-**Voraussetzungen:** aktuelles Proxmox VE (amd64) mit Internet, 4 GB freier RAM, 25 GB freier Speicher.
+**Voraussetzungen:** aktuelles Proxmox VE (amd64) mit Internet, 3 GB freier RAM, 25 GB freier Speicher.
 
 ## Installation
 
 1. Proxmox-Weboberfläche öffnen, links den Node anklicken, dann **Shell**.
-2. Datei anlegen:
+2. Skript laden:
 
    ```bash
-   nano /root/vereinfacht-proxmox.sh
-   ```
-
-   Den kompletten Inhalt des Skripts einfügen, dann mit `Strg+O`, `Enter`, `Strg+X` speichern.
-
-   Alternativ vom eigenen PC kopieren:
-
-   ```bash
-   scp vereinfacht-proxmox.sh root@PROXMOX-IP:/root/
+   wget -O /root/vereinfacht-proxmox.sh https://raw.githubusercontent.com/skaester/vereinfacht/proxmox/proxmox/vereinfacht-proxmox.sh
    ```
 
 3. Starten:
@@ -33,25 +25,26 @@ Am Ende stehen Adressen, E-Mail und Passwort auf dem Bildschirm. Danach fragt da
 
 ## Vorhandene Installation aktualisieren
 
-Das neue Skript auf den Proxmox-Host kopieren und genauso starten wie bei der Installation:
+### Aus der Oberfläche
+
+Unter **Werkzeuge → Update** (nur für den Super-Administrator). Einmal am Tag wird nachgesehen, ob es eine neue Version gibt. Installiert wird erst, wenn du auf **Update jetzt installieren** klickst. Das aktualisiert alles: vereinfacht, die Werkzeuge, Backup und Bankanbindung.
+
+- Vorher werden alle Daten gesichert. Nötig sind 3 GB freier Speicherplatz.
+- Scheitert das Update, kommt die bisherige Version automatisch zurück, falls nötig mit den Daten von direkt vor dem Update. Lass währenddessen niemanden in vereinfacht arbeiten.
+- Debian, Docker und Proxmox selbst aktualisierst du weiterhin getrennt.
+- Protokoll: `/opt/vereinfacht/sicherung.log`
+
+### Mit dem Skript
+
+Nötig, wenn vereinfacht mit einer älteren Fassung des Skripts installiert wurde, die noch auf dem Server gebaut hat, oder wenn die Oberfläche nicht erreichbar ist. Das Skript wie oben neu laden und starten:
 
 ```bash
 bash /root/vereinfacht-proxmox.sh
 ```
 
-Es zeigt, in welchem Container vereinfacht schon läuft, und fragt nach der **Container-ID**. Gib diese ID ein (oder drücke Enter) und bestätige. Der Container muss dafür laufen. Vorher wird automatisch ein Backup erstellt, Daten und Passwörter bleiben erhalten.
+Es zeigt, in welchem Container vereinfacht schon läuft, und fragt nach der **Container-ID**. Gib diese ID ein (oder drücke Enter) und bestätige. Der Container muss dafür laufen. Auch hier wird vorher gesichert und bei einem Fehler die bisherige Version zurückgeholt.
 
 Eine freie ID eingeben installiert vereinfacht stattdessen neu in einem weiteren Container. Ohne Rückfrage geht es mit `bash /root/vereinfacht-proxmox.sh update 105`.
-
-### Update aus der Oberfläche
-
-Unter **Werkzeuge → Update** (nur für den Super-Administrator). Einmal am Tag wird nachgesehen, ob es eine neue vereinfacht-Version gibt. Die Seite zeigt die Änderungen und ob die Werkzeuge und die IBAN-Verschlüsselung dazu passen. Installiert wird erst, wenn du auf **Update jetzt installieren** klickst.
-
-- Vorher werden alle Daten gesichert. Nötig sind 5 GB freier Speicherplatz.
-- Passen die Erweiterungen nicht, ist der Knopf gesperrt, und die jetzige Version läuft weiter.
-- Scheitert das Update, kommt die bisherige Version automatisch zurück, falls nötig mit den Daten von direkt vor dem Update. Lass währenddessen niemanden in vereinfacht arbeiten.
-- Neue Fassungen der Werkzeuge selbst, von Debian, Docker oder Proxmox kommen nicht über diesen Knopf. Für die Werkzeuge startest du das neue `vereinfacht-proxmox.sh` auf dem Proxmox-Host.
-- Protokoll: `/opt/vereinfacht/sicherung.log`
 
 ## Danach
 
@@ -99,7 +92,7 @@ In der Web-Anwendung links im Menü unter **Werkzeuge** stehen **Serienbriefe**,
 - **Spenden:** Bescheinigungen für Geldspenden, einzeln oder als Sammelbestätigung, nach dem [amtlichen Muster](https://www.lfst.bayern.de/formulare/weitere-themen-a-bis-z/spenden). Trage zuerst die Angaben aus dem Bescheid des Finanzamts ein. Eine eigene Word-Vorlage ist möglich, muss aber den amtlichen Wortlaut enthalten. Jede Bescheinigung von Hand unterschreiben und ein Doppel aufheben. Sachspenden und Mitgliedsbeiträge sind nicht vorgesehen.
 - **Excel-Export:** Alle Mitglieder und Mitgliedschaften in einer Excel-Datei, auf Wunsch mit Bankdaten und Mandaten. Die Datei ist nicht verschlüsselt.
 - Hast du schon mit der Einzeldatei gearbeitet, lade deine `sepa-daten.json` einmal unter **Sicherungsdatei laden oder herunterladen**.
-- Der Zusatz gehört nicht zum offiziellen vereinfacht und wird bei jedem Update neu eingebaut. Passt er nicht mehr zu einer neuen Version, läuft vereinfacht ohne ihn weiter und das Skript meldet es. Die gespeicherten Daten bleiben erhalten.
+- Die Werkzeuge gehören nicht zum offiziellen vereinfacht. Neuerungen von dort werden erst übernommen, wenn sie mit den Werkzeugen zusammen geprüft sind.
 
 ## Backup & Wiederherstellung
 
@@ -142,7 +135,6 @@ Ohne Netzlaufwerk: die Datei `vereinfacht-….tar.gpg` in den Container nach `/o
 - **Schlüssel gut aufheben:** Er steht in `/opt/vereinfacht/api.env` (`APP_KEY`) und `web.env` (`TOOLS_DATA_KEY`) und ist im Backup `config-…` enthalten. Ändere ihn nie: Ohne ihn sind alle IBANs verloren. Zum Wiederherstellen gehören deshalb `db-…` und `config-…` zusammen. Willst du Backups weitergeben oder auslagern, bewahre `config-…` getrennt auf.
 - **Alte Backups:** Backups von vor dieser Umstellung enthalten die IBANs noch im Klartext. Sie verschwinden nach 14 neuen Backups oder wenn du sie löschst.
 - **Weiterhin lesbar** sind IBANs in Export-Dateien, SEPA-Dateien und manchmal im Verwendungszweck von Umsätzen. In E-Mails zu Mitgliedsanträgen stehen nur die letzten vier Stellen.
-- **Update gestoppt?** Passt die Verschlüsselung einmal nicht zu einer neuen vereinfacht-Version, bricht das Update ab und die bisherige Version läuft weiter.
 - **Alte Mandate löschen:** Unter **Werkzeuge → Lastschrift** ganz unten stehen Mandate, deren Mitgliedschaft beendet oder gelöscht ist. Vorausgewählt sind nur solche, deren letzter Einzug über 14 Monate her ist oder die nie genutzt wurden. Am besten einmal im Jahr durchsehen.
 - **Was dabei nicht gelöscht wird:** Backups (die letzten 14 bleiben), das unterschriebene Mandat auf Papier, heruntergeladene Dateien und bei aktiver Bankanbindung die in Hibiscus gespeicherten Einzüge.
 
@@ -213,7 +205,7 @@ Der Befehl fragt nach E-Mail-Adresse, Mailserver, Benutzername und Passwort und 
 
 | Problem | Lösung |
 |---|---|
-| Installation bricht ab | Ursache beheben, dann fortsetzen: `pct exec 105 -- /usr/local/bin/vereinfacht install` |
+| Installation bricht ab | Ursache beheben, dann fortsetzen: `pct exec 105 -- bash /opt/vereinfacht/start.sh install` |
 | „permission denied“ beim Docker-Test | Proxmox-Host aktualisieren (`apt update && apt full-upgrade`), Container neu starten, Installation fortsetzen |
-| Build endet mit `Killed` oder Code 137 | Mehr RAM: `pct set 105 --memory 6144`, dann fortsetzen |
+| Bau von Hibiscus endet mit `Killed` oder Code 137 | Mehr RAM: `pct set 105 --memory 5120`, dann `vereinfacht bank` wiederholen |
 | Alles entfernen (löscht alle Daten!) | `pct stop 105 && pct destroy 105` |
