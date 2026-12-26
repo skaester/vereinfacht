@@ -10,12 +10,10 @@ Dieser Zweig (`proxmox`) ist [vereinfacht](https://github.com/vereinfacht/verein
 
 ## Neue Version veröffentlichen
 
-Einen kommentierten Git-Tag `v1.2.3` auf den Zweig `proxmox` setzen und hochladen. GitHub baut dann die Images. Der Text des Tags erscheint auf der Update-Seite. Installationen bieten die Version an, sobald die Images fertig sind.
+1. In [NEUES.md](NEUES.md) oben einen Abschnitt `## v1.2.3` ergänzen. Der Text erscheint auf der Update-Seite.
+2. Auf GitHub ein [neues Release](https://github.com/skaester/vereinfacht/releases/new?target=proxmox) mit dem Tag `v1.2.3` und dem Ziel `proxmox` anlegen.
 
-```bash
-git tag -a v1.2.3 -m "Was ist neu?"
-git push origin v1.2.3
-```
+GitHub baut dann die Images. Installationen bieten die Version an, sobald sie fertig sind.
 
 Neuerungen aus dem offiziellen vereinfacht führt `.github/workflows/upstream.yml` wöchentlich im Zweig `neues-von-vereinfacht` zur Probe zusammen. Übernommen werden sie erst durch einen Merge.
 

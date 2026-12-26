@@ -14,6 +14,9 @@ fetch_version() { # fetch_version VERSION: laden, aber noch nicht verwenden
 newer() { [[ "$1" != "$2" && "$(printf '%s\n' "$1" "$2" | sort -V | tail -n 1)" == "$1" ]]; } # Ist $1 neuer als $2?
 uses_images() { grep -q "image: $IMAGE-api:" "$DIR/docker-compose.yml" 2>/dev/null; } # sonst alte, selbst gebaute Fassung
 
+# Abschnitte aus NEUES.md, die neuer sind als Version $1
+news_since() { awk -v old="## $1" '$0 == old { exit } /^## v/ { show = 1 } show' | sed 's/^## v/Version /'; }
+
 job_check() {
   local cur new count=0 list="" notes="" ready=true
   cur=$(version); new=$(latest_version) || die "GitHub ist gerade nicht erreichbar. Bitte später noch einmal versuchen."
@@ -22,7 +25,7 @@ job_check() {
     fetch_version "$new" || die "GitHub ist gerade nicht erreichbar. Bitte später noch einmal versuchen."
     count=$(git -C "$SRC" rev-list --count --no-merges "HEAD..$new")
     list=$(git -C "$SRC" log --no-merges -n 100 --format='%cs %s' "HEAD..$new")
-    if [[ "$(git -C "$SRC" cat-file -t "$new")" == tag ]]; then notes=$(git -C "$SRC" for-each-ref --format='%(contents)' "refs/tags/$new"); fi
+    notes=$(git -C "$SRC" show "$new:proxmox/NEUES.md" 2>/dev/null | news_since "$cur") || true
     for i in api web; do docker buildx imagetools inspect "$IMAGE-$i:$new" >/dev/null 2>&1 || ready=false; done
   else new="$cur"; fi
   status_set '.update = {time: now, version: $n, date: $d, count: $c, ready: $r, notes: $t, changes: [$l | split("\n")[] | select(. != "") | {date: .[0:10], title: .[11:]}]}' \
