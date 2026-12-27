@@ -23,7 +23,29 @@ export type Training = {
     discipline: string;
     weapon: 'long' | 'short';
     kind: 'training' | 'competition';
+    shots: number | null;
     enteredBy: string | null;
+};
+/** "missing" are entries without a number of shots. */
+export type TrainingSum = {
+    days: number;
+    months: number;
+    shots: number;
+    missing: number;
+};
+export type DisciplineSum = TrainingSum & { name: string };
+export type TrainingYear = {
+    years: number[];
+    club: ClubAddress;
+    total: TrainingSum;
+    shooters: {
+        id: string;
+        name: string;
+        number: number | null;
+        total: TrainingSum;
+        disciplines: DisciplineSum[];
+        entries: Training[];
+    }[];
 };
 export type TrainingDay = {
     members: Name[];
@@ -36,9 +58,9 @@ export type TrainingRecord = Name & {
     from: string;
     to: string;
     entries: Training[];
-    summary: Partial<
-        Record<'all' | Training['weapon'], { days: number; months: number }>
-    >;
+    summary: Partial<Record<'all' | Training['weapon'], TrainingSum>>;
+    disciplines: DisciplineSum[];
+    years: number[];
     club: ClubAddress;
 };
 export type WeaponLicense = {
@@ -131,11 +153,23 @@ export async function getTrainingDay(date?: string) {
 }
 
 export async function addTrainings(
-    values: Pick<Training, 'date' | 'discipline' | 'weapon' | 'kind'> & {
+    values: Pick<
+        Training,
+        'date' | 'discipline' | 'weapon' | 'kind' | 'shots'
+    > & {
         members: string[];
+        memberShots: Record<string, number>;
     },
 ) {
     return request<{ added: number }>('trainings', 'POST', values);
+}
+
+export async function setTrainingShots(id: string, shots: number | null) {
+    return request<Training>(`trainings/${Number(id)}`, 'PATCH', { shots });
+}
+
+export async function getTrainingYear(year: number) {
+    return request<TrainingYear>(`trainings/years/${Number(year)}`);
 }
 
 export async function deleteTraining(id: string) {

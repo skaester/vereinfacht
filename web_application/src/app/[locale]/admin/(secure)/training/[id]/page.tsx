@@ -5,6 +5,7 @@ import Text from '@/app/components/Text/Text';
 import { formatDate } from '@/utils/dates';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
+import DisciplineTable from '../discipline-table';
 
 const button =
     'inline-flex h-10 cursor-pointer items-center rounded-lg border border-slate-500 bg-white px-4 font-medium hover:bg-slate-50';
@@ -44,6 +45,18 @@ export default async function Page({
                     message={t('no_proof')}
                 />
             )}
+            <div className="mt-4 flex flex-wrap gap-4 text-sm">
+                {record.years.map((year) => (
+                    <Link
+                        key={year}
+                        className="underline"
+                        data-cy="record-year"
+                        href={`/admin/training/${record.id}?from=${year}-01-01&to=${year}-12-31`}
+                    >
+                        {t('whole_year', { year: String(year) })}
+                    </Link>
+                ))}
+            </div>
             <form className="mt-4 flex flex-wrap items-end gap-4">
                 {(['from', 'to'] as const).map((name) => (
                     <label key={name} className="text-sm">
@@ -91,15 +104,28 @@ export default async function Page({
                         ),
                 )}
             </dl>
+            {record.entries.length > 0 && summary.all && (
+                <div className="mt-5">
+                    <DisciplineTable
+                        disciplines={record.disciplines}
+                        total={summary.all}
+                    />
+                </div>
+            )}
             <ul className="mt-4 divide-y divide-slate-200 border-t border-slate-200">
                 {record.entries.map((entry) => (
                     <li key={entry.id} className="flex gap-6 py-2">
                         <span className="w-28 tabular-nums">
                             {formatDate(entry.date, 'de')}
                         </span>
-                        <span>
+                        <span className="flex-1">
                             {entry.discipline}, {t(`weapons.${entry.weapon}`)},{' '}
                             {t(`kinds.${entry.kind}`)}
+                        </span>
+                        <span className="text-right tabular-nums">
+                            {entry.shots === null
+                                ? '–'
+                                : t('shots_count', { count: entry.shots })}
                         </span>
                     </li>
                 ))}

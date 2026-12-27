@@ -1,11 +1,9 @@
 import { getTrainingRecord } from '@/actions/club-areas';
 import { day, escapeHtml as e, printPage } from '@/tools/print';
+import { disciplineTable, entryTable, weapons } from '@/tools/training-print';
 import { today } from '@/utils/dates';
 
 export const dynamic = 'force-dynamic';
-
-const weapons = { long: 'Langwaffe', short: 'Kurzwaffe' };
-const kinds = { training: 'Training', competition: 'Wettkampf' };
 
 export async function GET(
     request: Request,
@@ -40,15 +38,8 @@ export async function GET(
             .join(
                 '',
             )}<strong>Gesamt: ${count(summary.all?.days ? summary.all : undefined)}</strong></p>
-<table><thead><tr><th>Datum</th><th>Disziplin</th><th>Waffenart</th><th>Art</th></tr></thead><tbody>${[
-            ...record.entries,
-        ]
-            .reverse()
-            .map(
-                (entry) =>
-                    `<tr><td>${day(entry.date)}</td><td>${e(entry.discipline)}</td><td>${weapons[entry.weapon]}</td><td>${kinds[entry.kind]}</td></tr>`,
-            )
-            .join('')}</tbody></table>
+${summary.all && record.entries.length ? disciplineTable(record.disciplines, summary.all) : ''}
+${entryTable(record.entries)}
 <div class="sign"><div>Ort, Datum (${day(today())})</div><div>Unterschrift des Vereins, Stempel</div></div>`,
         'Bitte vor dem Unterschreiben prüfen.',
     );

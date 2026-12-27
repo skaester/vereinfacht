@@ -100,6 +100,30 @@ class ClubAreasTest extends TestCase
         $this->getJson("/api/v1/weapon-licenses/$id")->assertOk()->assertJson(['hasLeft' => true, 'memberId' => null, 'name' => $name, 'birthday' => '1980-05-01']);
     }
 
+    public function test_shots_are_added_up_per_year_and_discipline(): void
+    {
+        $this->actingAs($this->user(['trainings' => 'edit']));
+        $id = $this->member->id;
+        $entry = ['date' => '2025-03-01', 'discipline' => 'Trap', 'weapon' => 'long', 'kind' => 'training', 'shots' => 25, 'members' => [$id]];
+        $this->postJson('/api/v1/trainings', $entry)->assertCreated();
+        $this->postJson('/api/v1/trainings', ['date' => '2025-04-01', 'memberShots' => [$id => 75]] + $entry)->assertCreated();
+        $this->postJson('/api/v1/trainings', ['date' => '2025-04-01', 'discipline' => 'Skeet', 'shots' => null] + $entry)->assertCreated();
+        $this->postJson('/api/v1/trainings', ['date' => '2024-12-31'] + $entry)->assertCreated();
+        $this->postJson('/api/v1/trainings', ['shots' => 0] + $entry)->assertUnprocessable();
+
+        $year = $this->getJson('/api/v1/trainings/years/2025')->assertOk()->assertJsonCount(1, 'shooters')
+            ->assertJsonPath('total', ['days' => 2, 'months' => 2, 'shots' => 100, 'missing' => 1])
+            ->assertJsonPath('shooters.0.disciplines.0', ['name' => 'Trap', 'days' => 2, 'months' => 2, 'shots' => 100, 'missing' => 0]);
+        $this->assertContains(2024, $year->json('years'));
+
+        $skeet = collect($year->json('shooters.0.entries'))->firstWhere('discipline', 'Skeet')['id'];
+        $this->patchJson("/api/v1/trainings/$skeet", ['shots' => 50])->assertOk()->assertJson(['shots' => 50]);
+        $this->getJson("/api/v1/trainings/members/$id?from=2025-01-01&to=2025-12-31")->assertOk()->assertJsonPath('summary.all.shots', 150)->assertJsonPath('summary.all.missing', 0);
+
+        $this->actingAs($this->user(['trainings' => 'view']));
+        $this->patchJson("/api/v1/trainings/$skeet", ['shots' => 1])->assertForbidden();
+    }
+
     public function test_a_departure_can_be_reported_by_email(): void
     {
         $this->membership(['status' => 'cancelled', 'ended_at' => now()->subDays(3)]);

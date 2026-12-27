@@ -7,6 +7,8 @@ Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 - **Zwei-Faktor-Anmeldung:** zusätzlich zum Passwort ein Code vom Handy. Jeder schaltet sie selbst ein: oben rechts auf den Namen klicken, dann „Anmeldung & Sicherheit“. Sie gilt für die Web-Anwendung und das Admin-Panel. Mit acht Ersatzcodes kommst du auch ohne Handy hinein.
 - **Verlorenes Handy:** Super-Admins setzen die Zwei-Faktor-Anmeldung anderer Benutzer im Admin-Panel zurück. Als Notlösung gibt es in der Proxmox-Shell `vereinfacht 2fa-aus`.
 - **Eigenes Profil im Admin-Panel:** Name, E-Mail-Adresse und Passwort änderst du dort jetzt selbst.
+- **Schüsse beim Training:** Du trägst die Anzahl für alle gemeinsam oder einzeln ein. Bei vorhandenen Einträgen kannst du sie nachtragen.
+- **Jahresübersicht:** Für jeden Schützen siehst du, wann er welche Disziplin mit wie vielen Schüssen geschossen hat, mit Summen und zum Ausdrucken.
 - **HTTPS mit Nginx:** Die Anleitung enthält jetzt eine fertige und geprüfte Konfiguration.
 - Der Filter „Mit Vermerk“ erklärt sich, wenn du mit der Maus darauf zeigst.
 

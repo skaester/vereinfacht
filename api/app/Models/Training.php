@@ -14,7 +14,7 @@ class Training extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['trained_on' => 'date'];
+    protected $casts = ['trained_on' => 'date', 'shots' => 'integer'];
 
     public function member(): BelongsTo
     {

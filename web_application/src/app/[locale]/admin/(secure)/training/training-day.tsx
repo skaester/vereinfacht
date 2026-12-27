@@ -3,6 +3,7 @@
 import {
     addTrainings,
     deleteTraining,
+    setTrainingShots,
     type Training,
     type TrainingDay,
 } from '@/actions/club-areas';
@@ -33,6 +34,9 @@ export default function TrainingDayForm({
     const [discipline, setDiscipline] = useState(data.disciplines[0] ?? '');
     const [weapon, setWeapon] = useState<Training['weapon']>('long');
     const [kind, setKind] = useState<Training['kind']>('training');
+    const [shots, setShots] = useState('');
+    // Only for those who shot another number than the others
+    const [memberShots, setMemberShots] = useState<Record<string, string>>({});
     const [chosen, setChosen] = useState<string[]>([]);
     const [search, setSearch] = useState('');
     const [showsHunters, setShowsHunters] = useState(false);
@@ -65,6 +69,12 @@ export default function TrainingDayForm({
                 discipline,
                 weapon,
                 kind,
+                shots: Number(shots) || null,
+                memberShots: Object.fromEntries(
+                    chosen
+                        .filter((id) => Number(memberShots[id]))
+                        .map((id) => [id, Number(memberShots[id])]),
+                ),
                 members: chosen,
             });
             if ('error' in result) {
@@ -72,8 +82,18 @@ export default function TrainingDayForm({
             } else {
                 setMessage(t('added', { count: result.added }));
                 setChosen([]);
+                setMemberShots({});
                 setSearch('');
             }
+        });
+    };
+    const changeShots = (entry: Training, value: string) => {
+        const next = Number(value) || null;
+        if (next === entry.shots) return;
+        setError('');
+        start(async () => {
+            const result = await setTrainingShots(entry.id, next);
+            if ('error' in result) setError(result.error);
         });
     };
     const remove = (entry: Training) => {
@@ -100,6 +120,13 @@ export default function TrainingDayForm({
                 <Text preset="headline" tag="h2">
                     {mayChange ? t('enter') : t('record')}
                 </Text>
+                <Link
+                    className="mt-1 inline-block text-sm underline"
+                    href={`/admin/training/year?year=${date.slice(0, 4)}`}
+                    data-cy="to-year"
+                >
+                    {t('year')}
+                </Link>
                 {error && (
                     <MessageBox
                         className="mt-3"
@@ -200,6 +227,23 @@ export default function TrainingDayForm({
                                     )}
                                 </select>
                             </label>
+                            <label className="text-sm">
+                                <span className="mb-1 block font-medium">
+                                    {t('shots_each')}
+                                </span>
+                                <input
+                                    type="number"
+                                    min={1}
+                                    max={5000}
+                                    className={field}
+                                    placeholder={t('shots_example')}
+                                    value={shots}
+                                    data-cy="shots"
+                                    onChange={(event) =>
+                                        setShots(event.target.value)
+                                    }
+                                />
+                            </label>
                         </>
                     )}
                 </div>
@@ -272,6 +316,25 @@ export default function TrainingDayForm({
                                     </span>
                                 )}
                             </label>
+                            {mayChange && chosen.includes(id) && (
+                                <input
+                                    type="number"
+                                    min={1}
+                                    max={5000}
+                                    className="h-9 w-24 rounded-lg border border-slate-500 bg-white px-2 text-right"
+                                    aria-label={`${t('shots')}: ${name}`}
+                                    title={t('shots')}
+                                    placeholder={shots || t('shots')}
+                                    value={memberShots[id] ?? ''}
+                                    data-cy="member-shots"
+                                    onChange={(event) =>
+                                        setMemberShots({
+                                            ...memberShots,
+                                            [id]: event.target.value,
+                                        })
+                                    }
+                                />
+                            )}
                             <Link
                                 className="text-sm whitespace-nowrap underline"
                                 href={`/admin/training/${id}`}
@@ -329,6 +392,39 @@ export default function TrainingDayForm({
                                     {t(`kinds.${entry.kind}`)}
                                 </span>
                             </span>
+                            {mayChange ? (
+                                <label className="flex items-center gap-2 text-sm">
+                                    <input
+                                        key={entry.shots ?? 0}
+                                        type="number"
+                                        min={1}
+                                        max={5000}
+                                        className="h-9 w-24 rounded-lg border border-slate-500 bg-white px-2 text-right text-base"
+                                        aria-label={`${t('shots')}: ${entry.name}`}
+                                        defaultValue={entry.shots ?? ''}
+                                        data-cy="entry-shots"
+                                        onBlur={(event) =>
+                                            changeShots(
+                                                entry,
+                                                event.target.value,
+                                            )
+                                        }
+                                        onKeyDown={(event) =>
+                                            event.key === 'Enter' &&
+                                            event.currentTarget.blur()
+                                        }
+                                    />
+                                    {t('shots')}
+                                </label>
+                            ) : (
+                                entry.shots !== null && (
+                                    <span className="text-sm">
+                                        {t('shots_count', {
+                                            count: entry.shots,
+                                        })}
+                                    </span>
+                                )
+                            )}
                             {mayChange && (
                                 <button
                                     type="button"

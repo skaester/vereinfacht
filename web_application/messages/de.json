@@ -1163,7 +1163,20 @@
         "summary": "{days, plural, =0 {Kein Tag} one {1 Tag} other {# Tage}} in {months, plural, one {1 Monat} other {# verschiedenen Monaten}}",
         "empty": "In diesem Zeitraum ist nichts eingetragen.",
         "all": "Gesamt",
-        "no_day": "Kein Tag"
+        "no_day": "Kein Tag",
+        "shots": "Schüsse",
+        "shots_each": "Schüsse pro Person",
+        "shots_example": "z. B. 25",
+        "shots_count": "{count, plural, =0 {Schüsse nicht eingetragen} one {1 Schuss} other {# Schüsse}}",
+        "missing": "{count, plural, one {bei 1 Eintrag fehlt die Anzahl} other {bei # Einträgen fehlt die Anzahl}}",
+        "days_head": "Tage",
+        "days_count": "{count, plural, one {1 Tag} other {# Tage}}",
+        "year": "Jahresübersicht aller Schützen",
+        "year_title": "{year}: {count, plural, =0 {noch niemand eingetragen} one {1 Person hat geschossen} other {# Personen haben geschossen}}",
+        "year_empty": "In diesem Jahr ist nichts eingetragen.",
+        "year_print": "Jahr drucken",
+        "whole_year": "Ganzes Jahr {year}",
+        "to_record": "Übersicht und Nachweis öffnen"
     },
     "weapon": {
         "title": "Waffenbesitzkarten",
