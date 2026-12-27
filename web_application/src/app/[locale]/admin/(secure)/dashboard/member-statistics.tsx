@@ -1,11 +1,12 @@
-import { getMemberStatistics } from '@/actions/members/record';
+import type { MemberStatistics } from '@/actions/members/record';
 import Text from '@/app/components/Text/Text';
 import { getTranslations } from 'next-intl/server';
 
-export default async function MemberStatistics() {
-    const statistics = await getMemberStatistics();
-    if (!statistics) return null;
-
+export default async function MemberStatisticsTable({
+    statistics,
+}: {
+    statistics: MemberStatistics;
+}) {
     const t = await getTranslations('dashboard.members');
     const { rows, types } = statistics;
     const names = (['men', 'women', 'juniors', 'other'] as const).filter(
@@ -28,7 +29,7 @@ export default async function MemberStatistics() {
 
     return (
         <section
-            className="shadow-card max-w-3xl rounded-3xl bg-white p-6"
+            className="shadow-card min-w-0 rounded-3xl bg-white p-6"
             data-cy="member-statistics"
         >
             <Text preset="headline" tag="h2">

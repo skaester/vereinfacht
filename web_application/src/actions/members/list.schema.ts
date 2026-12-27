@@ -25,6 +25,7 @@ export const listMembersSchema = z.object({
                 .array(z.enum(membershipStatusOptions))
                 .optional(),
             media: z.boolean().optional(),
+            hasNotes: z.boolean().optional(),
             membershipId: z.string().optional(),
         })
         .optional(),

@@ -107,17 +107,14 @@ class Member extends Model implements HasLocalePreference, HasMedia
         );
     }
 
-    /** Only for active members: supporting ones do not compete. */
+    /** For all current members, whatever their type of membership is. */
     protected function ageClass(): Attribute
     {
         return Attribute::make(get: function () {
-            $membership = $this->membership;
-            $type = (string) $membership?->membershipType?->title;
-            $competes = $this->status !== MemberStatusEnum::INACTIVE->value
-                && in_array($membership?->status, [null, MembershipStatusEnum::ACTIVE->value], true)
-                && !preg_match('/passiv|förder/iu', $type);
+            $isCurrent = $this->status !== MemberStatusEnum::INACTIVE->value
+                && in_array($this->membership?->status, [null, MembershipStatusEnum::ACTIVE->value], true);
 
-            return $competes ? AgeClass::for($this->birthday, $this->gender) : null;
+            return $isCurrent ? AgeClass::for($this->birthday, $this->gender) : null;
         });
     }
 

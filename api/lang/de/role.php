@@ -16,7 +16,7 @@ return [
     'areas_help' => [
         'members' => 'Namen, Anschrift, E-Mail und Geburtstag. Bearbeiten schließt das Ansehen der Mitgliedschaften ein.',
         'memberships' => 'Beiträge und Bankverbindung (IBAN), dazu die Mitglieder.',
-        'finances' => 'Umsätze, Buchungen, Kontakte und Konten des Vereins.',
+        'finances' => 'Umsätze, Buchungen, Geschäftspartner und Konten des Vereins.',
         'tools' => 'Alles unter „Kommunikation“, dazu Lastschrift, Offene Beiträge, Spenden und Import / Export Excel. Erlaubt auch das Einziehen von Beiträgen und zeigt Bankdaten.',
         'settings' => 'Vereinsdaten, Sparten, Mitgliedschaftsarten und Steuerkonten.',
         'users' => 'Vorsicht: Wer Benutzer verwaltet, kann jede Rolle vergeben, auch Admin.',

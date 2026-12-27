@@ -112,6 +112,19 @@ class MembershipTypeResource extends Resource
                     ->nullable()
                     ->gte('minimum_number_of_divisions')
                     ->rules(['nullable', 'numeric', 'min:0']),
+                TextInput::make('age_limit')
+                    ->label(__('membership-type.age_limit'))
+                    ->helperText(__('membership-type.age_limit_help'))
+                    ->integer()
+                    ->minValue(1)
+                    ->maxValue(120)
+                    ->requiredWith('next_type_id'),
+                Select::make('next_type_id')
+                    ->label(__('membership-type.next_type'))
+                    ->options(fn (?MembershipType $record): array => $record
+                        ? MembershipType::withoutGlobalScopes()->where('club_id', $record->club_id)->whereKeyNot($record->id)->orderBy('sort_order')->get()->pluck('title', 'id')->all()
+                        : [])
+                    ->requiredWith('age_limit'),
                 DateTimePicker::make('updated_at')
                     ->label(__('validation.attributes.updated_at'))
                     ->disabled(),

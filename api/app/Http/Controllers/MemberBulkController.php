@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\GenderOptionEnum;
 use App\Enums\MembershipStatusEnum;
+use App\JsonApi\Filters\MemberNotesFilter;
 use App\JsonApi\Filters\MemberSearchFilter;
 use App\JsonApi\Filters\MembershipQueryFilter;
 use App\JsonApi\Filters\MembershipStatusFilter;
@@ -31,6 +32,7 @@ class MemberBulkController extends Controller
         'startedAt' => 'started_at',
         'endedAt' => 'ended_at',
         'paymentPeriod' => 'payment_period_id',
+        'feeWaivedYear' => 'fee_waived_year',
     ];
 
     public function __invoke(Request $request)
@@ -43,6 +45,7 @@ class MemberBulkController extends Controller
             'ids.*' => ['integer'],
             'filter' => ['array'],
             'filter.query' => ['nullable', 'string', 'max:200'],
+            'filter.notes' => ['nullable', 'boolean'],
             'filter.status' => ['nullable', 'array'],
             'filter.status.*' => ['string'],
             'filter.paymentPeriod' => ['nullable', 'array'],
@@ -105,6 +108,7 @@ class MemberBulkController extends Controller
                 'endedAt' => ['nullable', ...$date],
                 'paymentPeriod' => ['nullable', Rule::exists('club_payment_period', 'payment_period_id')->where('club_id', $clubId)],
                 'waiveAdmissionFee' => ['sometimes', 'required', 'boolean'],
+                'feeWaivedYear' => ['nullable', 'integer', 'min:2000', 'max:2100'],
             ],
         ];
         $data = Validator::make($changes, $rules, [], __('member.record'))->validate();
@@ -129,6 +133,9 @@ class MemberBulkController extends Controller
         }
         if ($status = $filter['status'] ?? []) {
             $isMembers ? MembershipStatusFilter::make('status')->apply($query, $status) : $query->whereIn('status', $status);
+        }
+        if ($isMembers && ($filter['notes'] ?? false)) {
+            MemberNotesFilter::make('hasNotes')->apply($query, true);
         }
         if (!$isMembers && $periods = $filter['paymentPeriod'] ?? []) {
             PaymentPeriodFilter::make('paymentPeriod')->apply($query, $periods);

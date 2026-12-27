@@ -43,7 +43,7 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;margin:0}dt{c
 <label>Wie oft?<select id="freq"><option value="daily">Täglich</option><option value="weekly">An bestimmten Wochentagen</option><option value="monthly">Einmal im Monat</option></select></label>
 <fieldset id="fDays"><legend>Wochentage</legend><div class="days" id="days"></div></fieldset>
 <label id="fDom">Tag im Monat<select id="dom"></select></label>
-<label>Uhrzeit<input id="time" type="time" required><span class="hint">Deutsche Zeit</span></label>
+<label>Uhrzeit<input id="time" required inputmode="numeric" maxlength="5" placeholder="02:30" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Uhrzeit von 00:00 bis 23:59"><span class="hint">0 bis 24 Uhr, deutsche Zeit, zum Beispiel 18:30</span></label>
 </div>
 <label style="max-width:240px;margin-top:14px">Sicherungen aufheben<input id="keep" type="number" min="1" max="365" required><span class="hint">Auf dem Netzlaufwerk; ältere werden gelöscht. Auf dem Server bleiben die letzten 5.</span></label></section>
 
@@ -93,6 +93,8 @@ function backups() { const c = st.config; return [...(st.local || []).map(x => (
 function deletable() { const all = backups(), own = all.filter(x => x.id.startsWith('set-') || x.id.startsWith('vereinfacht-' + st.config?.id + '-')), top = (own[0] || all[0]) && key((own[0] || all[0]).id); return all.filter(x => key(x.id) !== top); }
 function askDelete(list) { if (!list.length) return; doomed = list; $('confirm').hidden = true; chosen = null; $('dTitle').textContent = list.length === 1 ? 'Diese Sicherung löschen?' : list.length + ' Sicherungen löschen?'; $('dList').replaceChildren(...list.map(x => el('li', {}, stamp(x.id) + ', ' + place(x)))); $('delBox').hidden = false; $('delBox').scrollIntoView({ block: 'center' }); $('dCancel').focus(); }
 
+// 24 Stunden, egal welche Sprache der Browser hat: 6 oder 630 oder 6.30 wird zu 06:30
+$('time').onblur = () => { const m = $('time').value.trim().match(/^(\d{1,2})(?:[:.,]?(\d{2}))?$/); if (m) $('time').value = m[1].padStart(2, '0') + ':' + (m[2] || '00'); };
 function fields() {
   $('net').hidden = !$('nOn').checked; $('plan').hidden = !$('enabled').checked;
   $('fDays').hidden = $('freq').value !== 'weekly'; $('fDom').hidden = $('freq').value !== 'monthly';

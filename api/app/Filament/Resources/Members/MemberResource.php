@@ -149,7 +149,8 @@ class MemberResource extends Resource
                     ->sortable(),
                 IconColumn::make('consented_media_publication_at')
                     ->label(__('member.has_consented_media_publication'))
-                    ->icon(fn(string $state): string => Carbon::parse($state)->isPast() ? 'heroicon-o-check' : ''),
+                    ->state(fn($record): string => $record->consented_media_publication_at?->isPast() ? 'ja' : '')
+                    ->icon(fn(string $state): string => $state ? 'heroicon-o-check' : ''),
             ])
             ->filters([
                 //

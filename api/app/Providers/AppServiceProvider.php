@@ -2,8 +2,12 @@
 
 namespace App\Providers;
 
+use App\Support\MailSettings;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
@@ -26,6 +30,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        MailSettings::apply();
+        Queue::before(static fn () => MailSettings::apply());
+
+        // Not the picker of the browser: that one follows the language of the browser
+        DateTimePicker::configureUsing(static fn (DateTimePicker $picker) => $picker
+            ->native(false)
+            ->firstDayOfWeek(1)
+            ->seconds(false)
+            ->displayFormat($picker instanceof DatePicker ? 'd.m.Y' : 'd.m.Y, H:i')
+            ->timezone($picker instanceof DatePicker ? null : 'Europe/Berlin'));
+
         // Amounts are always written the German way, e.g. 75,00 €
         Number::useLocale(config('app.locale'));
 

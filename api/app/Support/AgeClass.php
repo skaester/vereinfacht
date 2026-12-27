@@ -10,6 +10,9 @@ use Illuminate\Support\Carbon;
  */
 class AgeClass
 {
+    /** Juniors are those who do not reach this age during the year. */
+    public const ADULT = 21;
+
     /** Youngest age of each class; {} becomes "Herren" or "Damen". */
     private const CLASSES = [
         71 => '{} V',
@@ -28,13 +31,25 @@ class AgeClass
         return now('Europe/Berlin');
     }
 
+    /** The age reached during a year: only the year of birth counts. */
+    public static function ageIn(Carbon $birthday, int $year): int
+    {
+        return $year - $birthday->year;
+    }
+
+    /** @return list<string> Names of all classes for both sexes, youngest first. */
+    public static function names(): array
+    {
+        return array_reverse(array_map(fn (string $name) => strtr($name, ['{}' => 'Herren/Damen', '{en}' => 'en/Juniorinnen']), array_values(self::CLASSES)));
+    }
+
     public static function for(?Carbon $birthday, ?string $gender, ?int $year = null): ?string
     {
         if (!$birthday) {
             return null;
         }
 
-        $age = ($year ?? self::today()->year) - $birthday->year;
+        $age = self::ageIn($birthday, $year ?? self::today()->year);
         foreach (self::CLASSES as $from => $name) {
             if ($age >= $from) {
                 return match ($gender) {

@@ -29,6 +29,19 @@ export type MemberStatistics = {
         'men' | 'women' | 'juniors' | 'other' | 'total' | 'license',
         StatisticsRow
     >;
+    /** Youngest class first. An empty name: without a class. */
+    ages: ({ name: string; total: number } & Partial<
+        Record<
+            | 'active'
+            | 'passive'
+            | 'active.male'
+            | 'active.female'
+            | 'passive.male'
+            | 'passive.female',
+            number
+        >
+    >)[];
+    moved: { id: string; name: string; type: string; date: string }[];
 };
 
 export type NumberResult = {
@@ -110,6 +123,7 @@ const membershipTexts = [
     'voluntaryContribution',
     'notes',
     'admissionFeeNote',
+    'feeWaivedYear',
 ];
 
 /** Saves the member together with the membership, see MemberRecordController. */
@@ -189,7 +203,12 @@ export type BulkOrder = {
     area: 'members' | 'memberships';
     /** Either single entries or all those the filter of the list finds. */
     ids?: string[];
-    filter?: { query?: string; status?: string[]; paymentPeriod?: string[] };
+    filter?: {
+        query?: string;
+        status?: string[];
+        paymentPeriod?: string[];
+        notes?: boolean;
+    };
     changes: Record<string, string | boolean | null>;
 };
 

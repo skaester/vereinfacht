@@ -3,6 +3,7 @@
 namespace App\JsonApi\V1\Members;
 
 use App\JsonApi\Filters\MemberMembershipFilter;
+use App\JsonApi\Filters\MemberNotesFilter;
 use App\JsonApi\Filters\MemberSearchFilter;
 use App\JsonApi\Filters\MembershipStatusFilter;
 use App\JsonApi\Sorting\FullNameSort;
@@ -32,7 +33,7 @@ class MemberSchema extends Schema
     protected $defaultSort = '-startedAt';
 
     /** Needed for the age class and the years of membership. */
-    protected array $with = ['membership.membershipType'];
+    protected array $with = ['membership.membershipType', 'membership.owner'];
 
     /**
      * Get the resource fields.
@@ -102,6 +103,7 @@ class MemberSchema extends Schema
             MemberSearchFilter::make('query'),
             MembershipStatusFilter::make('membershipStatus'),
             MemberMembershipFilter::make('membershipId'),
+            MemberNotesFilter::make('hasNotes'),
         ];
     }
 

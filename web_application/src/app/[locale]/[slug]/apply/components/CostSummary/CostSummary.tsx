@@ -4,12 +4,15 @@ import { useApplication } from '@/hooks/application/useApplication';
 import { CostItemProps } from './CostItem';
 import FeeSummary from './FeeSummary';
 import { getMonthlyFeeItems, getTotalFee } from './utils';
+import { today } from '@/utils/dates';
 import TextInput from '@/app/components/Input/TextInput';
 import { ChangeEvent, useState } from 'react';
 
 interface Props {
     handleInputChange: (name: string, value: string | number) => void;
     allowVoluntaryContribution: boolean;
+    /** Whoever is younger does not pay an admission fee. */
+    juniorLimit: number;
 }
 
 const transformToFieldString = (value: number | undefined | null): string => {
@@ -20,7 +23,11 @@ const transformToFieldString = (value: number | undefined | null): string => {
     return value.toString();
 };
 
-function CostSummary({ allowVoluntaryContribution, handleInputChange }: Props) {
+function CostSummary({
+    allowVoluntaryContribution,
+    handleInputChange,
+    juniorLimit,
+}: Props) {
     const t = useTranslations();
     const { application } = useApplication();
     const { membership, members } = application;
@@ -71,7 +78,12 @@ function CostSummary({ allowVoluntaryContribution, handleInputChange }: Props) {
 
     const oneTimeFeeItems: CostItemProps[] = [];
 
-    if (membershipType.admissionFee) {
+    const joinedAsJunior =
+        Number((membership.startedAt || today()).slice(0, 4)) -
+            Number(members[0]?.birthday?.slice(0, 4)) <
+        juniorLimit;
+
+    if (membershipType.admissionFee && !joinedAsJunior) {
         oneTimeFeeItems.push({
             label: t('membership_type.admission_fee.label'),
             value: membershipType.admissionFee ?? 0,

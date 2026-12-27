@@ -90,6 +90,7 @@ export default function CreateForm({
         { success: false },
     );
 
+    const year = Number(today.slice(0, 4));
     const type = options.types.find(({ id }) => id === typeId);
     const money = (value: number) =>
         value.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
@@ -302,6 +303,29 @@ export default function CreateForm({
                         { autoComplete: 'off' },
                         membership?.bankIban,
                     )}
+                    <SelectInput
+                        id="feeWaivedYear"
+                        name="feeWaivedYear"
+                        label={t('membership.fee_waiver.label')}
+                        help={t('membership.fee_waiver.help')}
+                        defaultValue={
+                            membership?.feeWaivedYear >= year
+                                ? String(membership?.feeWaivedYear)
+                                : ''
+                        }
+                        options={[
+                            {
+                                value: '',
+                                label: t('membership.fee_waiver.collect'),
+                            },
+                            ...[year, year + 1].map((value) => ({
+                                value: String(value),
+                                label: t('membership.fee_waiver.year', {
+                                    year: String(value),
+                                }),
+                            })),
+                        ]}
+                    />
                     {input(
                         'notes',
                         t('membership.notes.label'),

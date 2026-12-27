@@ -1,8 +1,9 @@
-'use client';
-
 import { createMembershipTypeFormAction } from '@/actions/membershipTypes/create';
+import { getRecordOptions } from '@/actions/members/record';
 import CreateForm from '../_components/create-form';
 
-export default function Page() {
-    return <CreateForm action={createMembershipTypeFormAction} />;
+export default async function Page() {
+    const { types } = await getRecordOptions();
+
+    return <CreateForm action={createMembershipTypeFormAction} types={types} />;
 }

@@ -23,6 +23,9 @@ input[type=file]{border-style:dashed}
 button{font:inherit;font-weight:600;padding:9px 16px;border-radius:5px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer}
 button.main{background:var(--main);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.date{padding-right:34px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23566573' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") no-repeat right 9px center/18px}.date.bad{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}td input.date{min-width:138px}
+.calendar{position:absolute;z-index:50;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 24px #0003;padding:12px;width:304px}.calendar .bar{display:flex;gap:6px;margin-bottom:8px}.calendar .bar button{padding:4px 11px}.calendar .bar select{padding:4px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.days span{color:var(--soft);font-size:.85rem;padding:4px 0}.days button{border:1px solid transparent;color:inherit;font-weight:400;padding:6px 0}.days button:hover{background:var(--bg)}.days .other{color:#8a96a3}.days .now{border-color:var(--main)}.days .on{background:var(--main);color:#fff}
 .err{color:var(--bad)}.warn{color:var(--warn)}.good{color:var(--good)}
 .hint{font-weight:400;font-size:.87rem;min-height:1.3em;display:block}
 .period{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0}.period label{display:flex;gap:8px;align-items:center;min-width:240px}
@@ -47,6 +50,8 @@ textarea{font:inherit;color:inherit;font-weight:400;width:100%;padding:8px;borde
 .pick:has(input:checked){background:#dcebfb;border-color:var(--main);font-weight:600}.fills{display:flex;flex-wrap:wrap;gap:6px 20px;padding:8px 12px;font-size:.92rem}
 .meaning{display:grid;grid-template-columns:minmax(150px,1fr) repeat(3,minmax(170px,1fr));gap:8px 14px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.meaning>b{align-self:center;overflow-wrap:anywhere}.meaning label{font-weight:400}.meaning .inline{padding-bottom:9px}
 @media(max-width:760px){.meaning{grid-template-columns:1fr}.versus{grid-template-columns:1fr}.versus>.cap:not(.key){display:none}}
+.fix{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0}.fix label{font-weight:400}.fix select{padding:5px 6px;min-width:170px}#iFix{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:12px 14px;margin-top:12px}
+button.link{border:0;background:none;padding:0;font-weight:400;font-size:.87rem;text-decoration:underline}
 .inline{display:flex;gap:8px;align-items:center;font-weight:400}
 #mRows td{padding:6px 8px}.scroll{max-height:420px;overflow:auto;margin-top:12px}.scroll table{min-width:760px}
 .scroll th{position:sticky;top:0;background:#fff}
@@ -121,8 +126,9 @@ ul{margin:6px 0;padding-left:20px}
 <div class="row">
  <button id="bTpl" disabled>Mandatsliste für Excel speichern</button>
  <button id="bImp" disabled>Ausgefüllte Mandatsliste einlesen</button><input type="file" id="fMand" accept=".csv" hidden>
- <label style="display:flex;gap:8px;align-items:center;font-weight:400">Anzeigen<select id="view" style="width:auto"><option value="due">Alle, die dran sind</option><option value="sel">Nur ausgewählte</option><option value="err">Nur mit fehlenden Angaben</option><option value="all">Alle Mitgliedschaften</option></select></label>
+ <label style="display:flex;gap:8px;align-items:center;font-weight:400">Anzeigen<select id="view" style="width:auto"><option value="due">Alle, die dran sind</option><option value="sel">Nur ausgewählte</option><option value="err">Nur mit fehlenden Angaben</option><option value="free" id="vFree">Vom Einzug befreit</option><option value="all">Alle Mitgliedschaften</option></select></label>
 </div>
+<p class="soft srv">Unter dem Betrag schaltest du ab, was nicht eingezogen werden soll. Der Mitgliedsbeitrag ist dann nur in diesem Kalenderjahr ausgesetzt, auf die Aufnahmegebühr wird dauerhaft verzichtet.</p>
 <p id="mMsg" role="status" style="margin-top:8px"></p>
 <div class="wrap"><table><thead><tr><th>Einziehen</th><th>Mitglied</th><th>Kontoinhaber</th><th>IBAN</th><th>Turnus</th><th>Betrag €</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="newBox" hidden><h3>Neue Anträge</h3>
@@ -295,7 +301,7 @@ ul{margin:6px 0;padding-left:20px}
 <div class="row"><button class="main" id="xGo" disabled>Excel-Datei erstellen</button><button id="xReload">Daten neu laden</button></div>
 <p class="warn" style="margin-top:12px">Die Datei ist nicht verschlüsselt. Speichere sie nur dort, wo Unbefugte nicht herankommen, und lösche sie, wenn du sie nicht mehr brauchst.</p></section>
 <section id="fBox"><h2>Finanzen als Excel-Datei</h2>
-<p class="soft">Buchungen, Kontakte und Umsätze stehen in einer Datei auf je einem Blatt. Ohne Zeitraum kommt alles hinein.</p>
+<p class="soft">Buchungen, Geschäftspartner und Umsätze stehen in einer Datei auf je einem Blatt. Ohne Zeitraum kommt alles hinein.</p>
 <div class="grid"><label>Von<input type="date" id="fFrom"></label><label>Bis<input type="date" id="fTo"></label></div>
 <div class="row"><button class="main" id="fGo">Excel-Datei erstellen</button></div><p id="fMsg" role="status" style="margin-top:12px"></p></section>
 <section><h2>Mitglieder aus Excel importieren</h2>
@@ -306,13 +312,15 @@ ul{margin:6px 0;padding-left:20px}
 <div id="iBox" hidden>
 <details id="iMapBox"><summary>Spalten zuordnen</summary><p class="soft" style="margin-top:8px">Welche Spalte deiner Datei gehört wohin?</p><div class="grid" id="iMap"></div></details>
 <p class="soft" id="iRest" style="margin-top:8px"></p>
-<h3>Was die Angaben in der Datei bedeuten</h3><p class="soft">„Nicht ändern“ heißt: Wer schon in vereinfacht ist, behält seine Mitgliedschaftsart und seinen Status. Deine Auswahl wird für den nächsten Import gemerkt.</p><div id="iTypes"></div>
+<h3>Was die Angaben in der Datei bedeuten</h3><p class="soft">„Nicht ändern“ heißt: Wer schon in vereinfacht ist, behält seine Mitgliedschaftsart und seinen Status. Deine Auswahl wird für den nächsten Import gemerkt. Mit „Vermerk“ steht der Text danach beim Mitglied im Feld „Vermerk“.</p><div id="iTypes"></div>
 <h3>Wenn etwas in der Datei fehlt</h3>
 <div class="grid"><label>Mitgliedschaftsart (nur für neue Mitglieder)<select id="iType"></select></label><label>Zahlungsturnus<select id="iPeriod"></select></label><label>Eintritt (nur für neue Mitglieder)<input type="date" id="iStart"></label><label>Austritt (nur für Gekündigte ohne Datum)<input type="date" id="iEnd"></label></div>
 <label class="inline" style="margin-top:12px"><input type="checkbox" id="iTake" checked>Mitgliedsnummern aus der Datei haben Vorrang</label>
 <h3>Vorschau</h3><div id="iSum" role="status"></div>
 <div class="row"><label class="inline">Anzeigen<select id="iShow" style="width:auto"><option value="all">Neue, geänderte und Probleme</option><option value="new">Nur neue</option><option value="changed">Nur geänderte</option><option value="err">Nur Probleme</option><option value="warn">Nur mit Hinweisen</option><option value="same">Nur unveränderte</option></select></label><button id="iAll">Alle auswählen</button><button id="iNone">Keine auswählen</button></div>
-<p class="soft" style="margin-top:8px">Neue Mitglieder sind schon ausgewählt. Änderungen an vorhandenen Mitgliedern musst du selbst ankreuzen.</p>
+<p class="soft" style="margin-top:8px">Neue Mitglieder sind schon ausgewählt. Änderungen an vorhandenen Mitgliedern musst du selbst ankreuzen. Bei einem Problem trägst du die fehlende Angabe direkt in der Zeile ein.</p>
+<div id="iFix" hidden><b>Mehrere Probleme auf einmal lösen</b><p class="soft" style="margin:4px 0 8px">Kreuze die Problemzeilen in der Vorschau an und trage hier ein, was bei allen gelten soll.</p>
+<div class="grid"><label>Mitgliedschaftsart<select id="iFixType"></select></label><label>Eintritt<input type="date" id="iFixStart"></label><label>Austritt<input type="date" id="iFixEnd"></label></div><div class="row"><button id="iFixAll">Alle Problemzeilen markieren</button><button id="iFixGo" disabled>Eintragen</button></div></div>
 <div class="scroll"><table><thead><tr><th></th><th>Stand</th><th>Nr.</th><th>Name</th><th>Geboren</th><th>Einzelheiten</th></tr></thead><tbody id="iRows"></tbody></table></div><p class="soft" id="iMore"></p>
 <div class="row"><button class="main" id="iGo" disabled>Übernehmen</button></div>
 </div></section>
@@ -402,6 +410,39 @@ function bankDay(s) {
 }
 const nextBankDay = s => { while (!bankDay(s)) s = addDays(s, 1); return s; };
 
+/* ---------- Datumsfelder ---------- */
+// Immer TT.MM.JJJJ mit deutschem Kalender, egal welche Sprache der Browser hat. value liest und schreibt weiter 2027-02-01.
+const typedDate = t => { const m = t.trim().match(/^(\d{1,2})[.,\/ ]\s?(\d{1,2})[.,\/ ]\s?(\d{4})$/) || t.trim().match(/^(\d{2})(\d{2})(\d{4})$/); return parseDate(m ? m[1] + '.' + m[2] + '.' + m[3] : t); };
+const rawValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+function dateInput(i) {
+  const start = i.value, raw = { get: () => rawValue.get.call(i), set: v => rawValue.set.call(i, v) }; let old = '';
+  i.type = 'text'; i.inputMode = 'numeric'; i.maxLength = 10; i.placeholder = 'TT.MM.JJJJ'; i.autocomplete = 'off'; i.classList.add('date'); i.title = 'Datum eingeben oder rechts auf den Kalender klicken';
+  Object.defineProperty(i, 'value', { configurable: true, get: () => typedDate(raw.get()), set: v => { const d = typedDate(String(v ?? '')); raw.set(d ? de(d) : ''); old = raw.get(); i.classList.remove('bad'); } });
+  i.value = start; const onIcon = e => e.offsetX > i.clientWidth - 32;
+  i.addEventListener('input', () => { const t = raw.get(); if (t.length > old.length && /^(\d{2}|\d{1,2}\.\d{2})$/.test(t)) raw.set(t + '.'); else if (t.includes('..')) raw.set(t.replace('..', '.')); old = raw.get(); if (i.value || !old) i.classList.remove('bad'); });
+  i.addEventListener('blur', () => { const d = i.value; if (d) raw.set(old = de(d)); i.classList.toggle('bad', !d && !!raw.get().trim()); });
+  i.addEventListener('mousemove', e => { i.style.cursor = onIcon(e) ? 'pointer' : ''; });
+  i.addEventListener('click', e => { if (onIcon(e) && !i.disabled) openCalendar(i); });
+  i.addEventListener('keydown', e => { if (e.key === 'F4' || (e.altKey && e.key === 'ArrowDown')) { e.preventDefault(); openCalendar(i); } });
+}
+let calendar = null;
+const closeCalendar = () => { calendar?.remove(); calendar = null; };
+function openCalendar(i) {
+  closeCalendar(); const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'], now = today(); let [y, m] = (i.value || now).split('-').map(Number);
+  const pickDay = d => { i.value = d; closeCalendar(); i.focus(); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); };
+  calendar = el('div', { className: 'calendar', role: 'dialog', ariaLabel: 'Kalender' }); calendar.onkeydown = e => { if (e.key === 'Escape') { closeCalendar(); i.focus(); } }; document.body.append(calendar);
+  const draw = () => {
+    const first = y + '-' + pad(m) + '-01', from = addDays(first, -((utc(first).getUTCDay() + 6) % 7)), go = n => { [y, m] = addMonths(first, n).split('-').map(Number); draw(); }, last = +now.slice(0, 4) + 10;
+    const month = el('select', { ariaLabel: 'Monat', onchange: e => { m = +e.target.value; draw(); } }, ...MONTHS.map((t, k) => el('option', { value: k + 1 }, t))), year = el('select', { ariaLabel: 'Jahr', onchange: e => { y = +e.target.value; draw(); } }, ...Array.from({ length: last - 1909 }, (_, k) => el('option', { value: last - k }, last - k))); month.value = m; year.value = y;
+    calendar.replaceChildren(el('div', { className: 'bar' }, el('button', { type: 'button', ariaLabel: 'Voriger Monat', onclick: () => go(-1) }, '‹'), month, year, el('button', { type: 'button', ariaLabel: 'Nächster Monat', onclick: () => go(1) }, '›')),
+      el('div', { className: 'days' }, ...['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(t => el('span', {}, t)), ...Array.from({ length: 42 }, (_, k) => { const d = addDays(from, k); return el('button', { type: 'button', className: (d === i.value ? 'on ' : '') + (d === now ? 'now ' : '') + (+d.slice(5, 7) === m ? '' : 'other'), ariaLabel: de(d), onclick: () => pickDay(d) }, +d.slice(8)); })));
+  };
+  draw(); const b = i.getBoundingClientRect(), h = calendar.offsetHeight, w = calendar.offsetWidth;
+  calendar.style.left = Math.max(8, Math.min(b.left, innerWidth - w - 8)) + scrollX + 'px'; calendar.style.top = (b.bottom + h > innerHeight && b.top > h ? b.top - h - 4 : b.bottom + 4) + scrollY + 'px'; calendar.querySelector('.on, .now, .days button').focus({ preventScroll: true });
+}
+addEventListener('pointerdown', e => { if (calendar && !calendar.contains(e.target)) closeCalendar(); }, true);
+document.querySelectorAll('input[type=date]').forEach(dateInput);
+
 /* ---------- CSV ---------- */
 function parseCsv(text) {
   text = text.replace(/^\uFEFF/, '');
@@ -457,7 +498,7 @@ function loadMemberships(text) {
   const missing = need.filter(h => !head.includes(h));
   if (missing.length) throw Error(head.includes('First Name') ? 'Das ist der Export der Mitglieder. Bitte unter „Mitgliedschaften“ exportieren.' : 'Das ist kein Export der Mitgliedschaften (es fehlt: ' + missing.join(', ') + ').');
   rows = list.map(r => ({ id: r['ID'], owner: r['Owner Member ID'], name: r['Owner Name'], holder: r['Bank Account Holder'], iban: clean(r['Bank IBAN']), period: r['Payment Period'] || '(kein Turnus)', status: r['Status'].toLowerCase(),
-    start: fromExport(r['Started At']), end: fromExport(r['Ended At']), fee: parseFloat(r['Monthly Fee']) * 100, adm: Math.round(parseFloat(r['Admission Fee'] || 0) * 100) || 0, admState: r['Admission Fee State'] || 'done', admNote: r['Admission Fee Note'] || '', pick: null, amount: null, raw: r }));
+    start: fromExport(r['Started At']), end: fromExport(r['Ended At']), fee: parseFloat(r['Monthly Fee']) * 100, adm: Math.round(parseFloat(r['Admission Fee'] || 0) * 100) || 0, admState: r['Admission Fee State'] || 'done', admNote: r['Admission Fee Note'] || '', feeOff: +r['Fee Waived Year'] || 0, pick: null, amount: null, raw: r }));
   periods = [...new Set(rows.map(r => r.period))].map(title => ({ title, months: monthsOf(title), first: rows.find(r => r.period === title).raw['Payment Period First Date'] || '', on: null, count: rows.filter(r => r.period === title).length }));
   periods.sort((a, b) => a.months - b.months);
   suggestDue(); drawPeriods(); drawRows(); refresh();
@@ -485,29 +526,44 @@ function periodOn(p) {
 // Aufnahmegebühr: einmal mit dem ersten Beitrag, außer sie wurde erlassen, steht schon als offen da oder war Teil eines Einzugs
 const ADM = 'Aufnahmegebühr', isApplied = r => SERVER && r.status === 'applied';
 const admOf = r => SERVER && r.admState === 'open' && r.adm > 0 && !data.runs.some(x => x.admission?.[r.id]) && !data.claims.some(c => c.mid === r.id && c.from === 'admission' && c.status === 'open') ? r.adm : 0;
-const splitText = c => euro(c.base) + ' € Beitrag' + (c.adm ? ' + ' + euro(c.adm) + ' € ' + ADM : '');
-// Aufnahmegebühr und Freischaltung im Mitgliederstamm festhalten
+const splitText = c => [(c.base || !c.adm) && euro(c.base) + ' € Beitrag', c.adm && euro(c.adm) + ' € ' + ADM].filter(Boolean).join(' + ');
+// Der Mitgliedsbeitrag lässt sich für ein Kalenderjahr aussetzen, danach wird er wieder vorgeschlagen
+const yearOf = d => +(d || today()).slice(0, 4), feeOff = (r, d) => SERVER && r.feeOff === yearOf(d), feeDue = (r, d) => feeOff(r, d) ? 0 : feeFor(r, periods.find(p => p.title === r.period).months), freed = (r, d) => feeOff(r, d) || (SERVER && r.adm > 0 && r.admState === 'waived');
+// Aufnahmegebühr, Beitrag und Freischaltung im Mitgliederstamm festhalten
 async function tellShips(items) {
   if (!items.length) return;
   await api('memberships', 'POST', { items });
-  for (const i of items) { const r = rows.find(r => r.id === String(i.id)); if (r && i.admission && r.admState !== 'done') Object.assign(r, { admState: i.admission, admNote: i.note || '' }); }
+  for (const i of items) { const r = rows.find(r => r.id === String(i.id)); if (!r) continue; if (i.admission && r.admState !== 'done') Object.assign(r, { admState: i.admission, admNote: i.note || '' }); if ('fee_waived_year' in i) r.feeOff = i.fee_waived_year || 0; if (i.activate && r.status === 'applied') r.status = 'active'; }
   drawRows();
 }
-function admBox(r) {
-  if (!SERVER || !(r.adm > 0) || !['open', 'waived'].includes(r.admState)) return '';
-  const waived = r.admState === 'waived', save = async (admission, note, e) => { e.target.disabled = true; try { await tellShips([{ id: +r.id, admission, note }]); } catch (x) { alert('Nicht gespeichert: ' + x.message); } drawRows(); refresh(); };
-  return el('div', { className: 'adm' }, el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: waived, onchange: e => save(e.target.checked ? 'waived' : 'open', '', e) }), 'Auf ' + ADM + ' verzichten (' + euro(r.adm) + ' €)'),
-    ...(waived ? [el('input', { value: r.admNote, maxLength: 255, placeholder: 'Grund (freiwillig)', ariaLabel: 'Grund für den Verzicht ' + r.name, onchange: e => save('waived', e.target.value.trim(), e) })] : []));
+// Zwei Schalter: was bei diesem Mitglied eingezogen wird
+function feeBox(r, day) {
+  if (!SERVER || ['inactive', 'deceased'].includes(r.status)) return '';
+  const year = yearOf(day), off = feeOff(r, day), waived = r.admState === 'waived', full = feeFor(r, periods.find(p => p.title === r.period).months), claims = from => data.claims.filter(c => c.status === 'open' && c.mid === r.id && c.from === from && (from !== 'fee' || yearOf(c.due) === year));
+  const save = async (e, item, from) => {
+    e.target.disabled = true; const open = from ? claims(from) : [];
+    try { await tellShips([{ id: +r.id, ...item }]); if (open.length && confirm('Bei ' + r.name + ' steht dafür noch ' + euro(open.reduce((a, c) => a + total(c), 0)) + ' € unter „Offene Beiträge“. Auch dort erlassen?')) { for (const c of open) Object.assign(c, { status: 'waived', closed: today() }); touch(); } } catch (x) { alert('Nicht gespeichert: ' + x.message); }
+    drawRows(); refresh();
+  };
+  const row = (on, text, name, onchange) => el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: on, ariaLabel: name + ' einziehen: ' + r.name, onchange }), text);
+  return el('div', { className: 'adm' },
+    ...(full > 0 ? [row(!off, off ? 'Mitgliedsbeitrag: ' + year + ' befreit' : 'Mitgliedsbeitrag ' + euro(r.amount ?? full) + ' €', 'Mitgliedsbeitrag', e => save(e, { fee_waived_year: e.target.checked ? null : year }, !e.target.checked && 'fee'))] : []),
+    ...(r.adm > 0 && ['open', 'waived'].includes(r.admState) ? [row(!waived, waived ? ADM + ': verzichtet' : ADM + ' ' + euro(r.adm) + ' €', ADM, e => save(e, { admission: e.target.checked ? 'open' : 'waived', note: '' }, !e.target.checked && 'admission'))] : []),
+    ...(waived ? [el('input', { value: r.admNote, maxLength: 255, placeholder: 'Grund (freiwillig)', ariaLabel: 'Grund für den Verzicht ' + r.name, onchange: e => save(e, { admission: 'waived', note: e.target.value.trim() }) })] : []),
+    ...(r.adm > 0 && r.admState === 'exempt' ? [el('span', { className: 'soft' }, ADM + ' entfällt (Eintritt unter 21)')] : []),
+    ...(isApplied(r) && !feeDue(r, day) && !admOf(r) ? [act('Ohne Einzug aufnehmen', async e => { if (!confirm(r.name + ' ohne Zahlung aufnehmen? Der Mitgliedschaftsstatus wird sofort „Aktiv“.')) return; e.target.disabled = true; try { await tellShips([{ id: +r.id, activate: true }]); await pull1(); } catch (x) { alert('Nicht gespeichert: ' + x.message); drawRows(); refresh(); } })] : []));
 }
 // Ergebnis: skip = nicht dran, err = Angaben fehlen, warn = bitte ansehen
 function check(r, dupRefs) {
   const p = periods.find(x => x.title === r.period), due = $('due').value, m = data.mandates[r.id] || {}, err = [], warn = [];
-  const base = r.amount ?? feeFor(r, p.months), adm = admOf(r), cents = base + adm, fresh = isApplied(r);
+  const off = feeOff(r, due), base = off ? 0 : r.amount ?? feeFor(r, p.months), adm = admOf(r), cents = base + adm, fresh = isApplied(r);
   let skip = '';
   if (!periodOn(p) && !fresh) skip = 'Turnus nicht dran';
   else if (!fresh && r.status !== 'active' && !(r.status === 'cancelled' && r.end)) skip = { applied: 'Antrag noch offen', cancelled: 'Gekündigt', inactive: 'Inaktiv, kein Beitrag', deceased: 'Verstorben' }[r.status] || 'Nicht aktiv';
   else if (r.start && r.start > due) skip = 'Beginnt erst am ' + de(r.start);
   else if (r.end && r.end < due) skip = 'Beendet am ' + de(r.end);
+  else if (off && !adm) skip = yearOf(due) + ' vom Beitrag befreit';
+  else if (SERVER && r.fee === 0 && !cents) skip = 'Beitragsfrei (0 €)';
   if (!(p.months >= 1)) err.push('Monate für diesen Turnus angeben');
   if (!r.holder || !sepa(r.holder, 70)) err.push('Kontoinhaber fehlt');
   const ie = ibanError(r.iban); if (ie) err.push(ie);
@@ -520,8 +576,9 @@ function check(r, dupRefs) {
   let dup = false;
   if (m.last && due && m.last > addDays(addMonths(due, -(p.months || 1)), 10)) { dup = true; warn.push('Schon eingezogen zum ' + de(m.last)); }
   if (due && (m.last || m.signed) && (m.last || m.signed) < addMonths(due, -36)) warn.push('Mandat seit über 36 Monaten ungenutzt: vermutlich verfallen, neu unterschreiben lassen');
-  if (r.start && due && r.start > addMonths(due, -p.months)) warn.push('Neu seit ' + de(r.start) + ': Betrag anteilig?');
-  if (r.end && due && r.end < addMonths(due, p.months)) warn.push('Endet am ' + de(r.end) + ': Betrag anteilig?');
+  if (SERVER && r.feeOff === yearOf(due) - 1) warn.push(r.feeOff + ' vom Beitrag befreit, jetzt wieder dran');
+  if (off) warn.push(yearOf(due) + ' vom Beitrag befreit: nur ' + ADM);
+  if (r.end && due && r.end < addMonths(due, p.months)) warn.push('Endet am ' + de(r.end));
   if (m.lastIban && m.lastIban !== r.iban) warn.push('Neue IBAN, wird der Bank als Kontowechsel gemeldet');
   const debt = data.claims.filter(x => x.status === 'open' && x.mid === r.id).reduce((a, x) => a + x.cents + x.fee, 0);
   if (debt) warn.push('Noch offen: ' + euro(debt) + ' €');
@@ -529,7 +586,7 @@ function check(r, dupRefs) {
 }
 
 /* ---------- Anzeige ---------- */
-function el(tag, props, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
+function el(tag, props, ...kids) { const e = document.createElement(tag); if (tag === 'input' && props?.type === 'date') { const { type, ...rest } = props; props = rest; dateInput(e); } Object.assign(e, props); e.append(...kids); return e; }
 function drawPeriods() {
   $('periods').replaceChildren(...periods.map(p => {
     p.box = el('input', { type: 'checkbox', onchange: e => { p.on = e.target.checked; refresh(); } });
@@ -548,7 +605,7 @@ function drawRows() {
       note: el('td', {}),
     };
     const u = r.ui;
-    return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, r.name + ' (Nr. ' + numberOf(r) + ')'), el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), el('td', {}, r.period), el('td', {}, u.amount, u.sum = el('div', { className: 'soft' }), admBox(r)), el('td', {}, u.ref), el('td', {}, u.signed), u.note);
+    return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, r.name + ' (Nr. ' + numberOf(r) + ')'), el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), el('td', {}, r.period), el('td', {}, u.amount, u.sum = el('div', { className: 'soft' }), u.fees = el('div')), el('td', {}, u.ref), el('td', {}, u.signed), u.note);
   });
   $('rows').replaceChildren(...table.filter((_, i) => !isApplied(rows[i]))); $('newRows').replaceChildren(...table.filter((_, i) => isApplied(rows[i])));
 }
@@ -572,11 +629,12 @@ function refresh() {
   for (const r of rows) {
     const c = check(r, dup), u = r.ui;
     u.pick.checked = c.sel; u.pick.disabled = !!c.skip || c.err.length > 0;
-    if (document.activeElement !== u.amount) u.amount.value = isNaN(c.base) ? '' : euro(c.base); u.sum.textContent = c.adm ? splitText(c) : '';
+    if (document.activeElement !== u.amount) u.amount.value = isNaN(c.base) ? '' : euro(c.base); u.sum.textContent = c.adm ? SERVER && c.base ? 'Zusammen ' + euro(c.cents) + ' €' : splitText(c) : '';
+    if (!u.fees.contains(document.activeElement) || document.activeElement.type !== 'text') u.fees.replaceChildren(feeBox(r, $('due').value)); u.amount.disabled = SERVER && feeOff(r, $('due').value);
     u.tr.className = c.skip ? 'off' : '';
     const line = (cls, t) => el('div', { className: cls }, t);
     u.note.replaceChildren(...(c.skip ? [line('', c.skip)] : [...c.err.map(t => line('err', t)), ...c.warn.map(t => line('warn', t)), ...(!c.err.length && !c.warn.length ? [line('good', 'In Ordnung')] : [])]));
-    u.tr.hidden = isApplied(r) ? false : view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'err' ? !!c.skip || !c.err.length : false;
+    u.tr.hidden = isApplied(r) ? false : view === 'free' ? !freed(r, $('due').value) : view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'err' ? !!c.skip || !c.err.length : false;
     if (c.sel) { current.push({ r, c, m: data.mandates[r.id] }); sum += c.cents; }
     if (!c.skip && c.err.length && !isApplied(r)) missing++;
   }
@@ -1284,7 +1342,7 @@ async function closeClaims(list, status, closed = today()) {
   const items = new Map(), item = id => items.get(id) || items.set(id, { id: +id }).get(id); let started = false;
   for (const c of list) {
     const r = rows.find(r => r.id === c.mid); if (!r) continue;
-    if (c.from === 'admission') { item(c.mid).admission = status; if (status === 'waived') item(c.mid).note = r.admNote; }
+    if (c.from === 'admission') { item(c.mid).admission = status; if (status === 'waived') item(c.mid).note = r.admNote; if (status === 'paid' && isApplied(r) && feeOff(r)) { item(c.mid).activate_on = today(); started = true; } }
     else if (status === 'paid' && isApplied(r)) { item(c.mid).activate_on = today(); started = true; }
   }
   try { await tellShips([...items.values()]); } catch (e) { return alert('Nicht gespeichert: ' + e.message); }
@@ -1292,7 +1350,7 @@ async function closeClaims(list, status, closed = today()) {
   touch(); refresh(); if (started) await pull1();
 }
 const feeName = (r, d) => 'Mitgliedsbeitrag ' + (periods.find(p => p.title === r.period).months === 12 ? d.slice(0, 4) : d.slice(5, 7) + '/' + d.slice(0, 4));
-function addFirst(r, d) { const adm = admOf(r), fee = feeFor(r, periods.find(p => p.title === r.period).months); if (fee > 0) addClaim(r, fee, feeName(r, d), d, 0, 'fee'); if (adm) addClaim(r, adm, ADM, d, 0, 'admission'); }
+function addFirst(r, d) { const adm = admOf(r), fee = feeDue(r, d); if (fee > 0) addClaim(r, fee, feeName(r, d), d, 0, 'fee'); if (adm) addClaim(r, adm, ADM, d, 0, 'admission'); }
 function addClaim(r, cents, why, due, fee = 0, from = '') { data.claims.push({ id: uuid(), mid: r.id, name: r.name, cents, fee, why, due, from, status: 'open', reminders: [], created: today() }); }
 function returnOf(t, r) {
   const run = r && [...data.runs].reverse().find(x => x.before?.[r.id] && x.due <= t.date && x.due > addMonths(t.date, -14)), p = r && periods.find(p => p.title === r.period);
@@ -1327,15 +1385,15 @@ const isDue = (p, d) => openOn[p.title] ?? dueOn(p, d);
 function toMake() {
   const d = $('oDue').value; if (!d) return [];
   return rows.filter(r => { const p = periods.find(x => x.title === r.period), m = data.mandates[r.id];
-    return !(m?.ref && m.signed) && p.months > 0 && isDue(p, d) && r.fee > 0 && (r.status === 'active' || (r.status === 'cancelled' && r.end)) && !(r.start && r.start > d) && !(r.end && r.end < d)
+    return !(m?.ref && m.signed) && p.months > 0 && isDue(p, d) && feeDue(r, d) + admOf(r) > 0 && (r.status === 'active' || (r.status === 'cancelled' && r.end)) && !(r.start && r.start > d) && !(r.end && r.end < d)
       && !data.claims.some(c => c.mid === r.id && c.from === 'fee' && c.due > addDays(addMonths(d, -p.months), 10) && c.due < addDays(addMonths(d, p.months), -10)); });
 }
-const toStart = () => rows.filter(r => isApplied(r) && !(data.mandates[r.id]?.ref && data.mandates[r.id].signed) && !data.claims.some(c => c.mid === r.id && c.from === 'fee'));
+const toStart = () => rows.filter(r => isApplied(r) && !(data.mandates[r.id]?.ref && data.mandates[r.id].signed) && !data.claims.some(c => c.mid === r.id && (c.from === 'fee' || (c.from === 'admission' && c.status === 'open'))));
 let startOn = new Set();
 function drawStart() {
   const list = toStart(); $('oStartBox').hidden = !list.length;
-  $('oStart').replaceChildren(...list.map(r => { const p = periods.find(p => p.title === r.period); return el('div', { style: 'margin:8px 0' }, el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: startOn.has(r.id), onchange: e => { e.target.checked ? startOn.add(r.id) : startOn.delete(r.id); drawStart(); } }), r.name + ': ' + splitText({ base: feeFor(r, p.months), adm: admOf(r) })), admBox(r)); }));
-  $('oStartGo').disabled = !list.some(r => startOn.has(r.id) && (admOf(r) || feeFor(r, periods.find(p => p.title === r.period).months) > 0));
+  $('oStart').replaceChildren(...list.map(r => { return el('div', { style: 'margin:8px 0' }, el('label', { className: 'inline' }, el('input', { type: 'checkbox', disabled: !feeDue(r, due14()) && !admOf(r), checked: startOn.has(r.id), onchange: e => { e.target.checked ? startOn.add(r.id) : startOn.delete(r.id); drawStart(); } }), r.name + ': ' + splitText({ base: feeDue(r, due14()), adm: admOf(r) })), feeBox(r, due14())); }));
+  $('oStartGo').disabled = !list.some(r => startOn.has(r.id) && (admOf(r) || feeDue(r, due14()) > 0));
 }
 function drawMake() {
   drawStart();
@@ -1345,7 +1403,7 @@ function drawMake() {
 $('oStartGo').onclick = () => { const list = toStart().filter(r => startOn.has(r.id)); list.forEach(r => addFirst(r, due14())); startOn = new Set(); touch(); refresh(); say('oStartMsg', list.length + ' eingetragen.', 'good'); };
 $('oDue').onchange = () => { openOn = {}; drawMake(); };
 $('oMake').onclick = () => {
-  const list = toMake(), d = $('oDue').value, fee = r => feeFor(r, periods.find(p => p.title === r.period).months) + admOf(r), sum = list.reduce((a, r) => a + fee(r), 0);
+  const list = toMake(), d = $('oDue').value, fee = r => feeDue(r, d) + admOf(r), sum = list.reduce((a, r) => a + fee(r), 0);
   if (!list.length || !confirm('Für ' + list.length + (list.length === 1 ? ' Mitgliedschaft' : ' Mitgliedschaften') + ' ohne Mandat zusammen ' + euro(sum) + ' € als offen eintragen, fällig am ' + de(d) + '?')) return;
   list.forEach(r => addFirst(r, d)); touch(); refresh(); say('oMakeMsg', list.length + ' eingetragen.', 'good');
 };
@@ -1416,7 +1474,7 @@ async function saveReminder(test) {
   const body = { on: $('jOn').checked, to: $('jTo').value.trim(), days: Math.floor(+$('jDays').value), every: $('jEvery').checked, birthdays: numbers($('jBirth').value), years: numbers($('jYears').value), ...(test && { test }) };
   if ((body.on || test) && !MAIL.test(body.to)) return say('jMsg', 'Bitte eine gültige E-Mail-Adresse angeben.', 'err');
   if (!(body.days >= 0 && body.days <= 60)) return say('jMsg', 'Bitte 0 bis 60 Tage angeben.', 'err');
-  if ((body.on || test) && !mailer.ready) return say('jMsg', 'Dafür muss zuerst der E-Mail-Versand eingerichtet sein: im Container mit dem Befehl „vereinfacht mail“.', 'err');
+  if ((body.on || test) && !mailer.ready) return say('jMsg', 'Dafür muss zuerst der E-Mail-Versand eingerichtet sein: im Admin-Panel unter „Vereine“ beim Bearbeiten im Abschnitt „E-Mail-Versand“.', 'err');
   $('jSave').disabled = $('jTest').disabled = true; say('jMsg', test ? 'Wird gesendet …' : 'Wird gespeichert …', 'soft');
   try { const j = await api('reminder', 'POST', body); say('jMsg', test ? 'Probe-E-Mail mit ' + j.count + (j.count === 1 ? ' Eintrag' : ' Einträgen') + ' gesendet. Geänderte Einstellungen musst du noch speichern.' : body.on ? 'Gespeichert. Die Prüfung läuft täglich ab 7 Uhr.' : 'Gespeichert. Die Erinnerung ist ausgeschaltet.', 'good'); } catch (e) { say('jMsg', e.message, 'err'); }
   $('jSave').disabled = $('jTest').disabled = false;
@@ -1520,7 +1578,7 @@ const donSheet = list => ({ name: 'Spenden', head: [['Datum', 'd'], ['Name', '']
 $('dXlsx').onclick = () => saveXlsx('spenden-' + $('dYear').value + '.xlsx', [donSheet(donList())]);
 
 /* ---------- Excel-Export ---------- */
-const STATE = { applied: 'Beantragt', active: 'Aktiv', inactive: 'Inaktiv', cancelled: 'Gekündigt', deceased: 'Verstorben' }, ADM_STATE = { open: 'offen', collected: 'eingezogen', paid: 'bezahlt', waived: 'verzichtet', done: 'erledigt' }, SEX = { male: 'männlich', female: 'weiblich', other: 'divers' };
+const STATE = { applied: 'Beantragt', active: 'Aktiv', inactive: 'Inaktiv', cancelled: 'Gekündigt', deceased: 'Verstorben' }, ADM_STATE = { open: 'offen', collected: 'eingezogen', paid: 'bezahlt', waived: 'verzichtet', done: 'erledigt', exempt: 'entfällt (Eintritt unter 21)' }, SEX = { male: 'männlich', female: 'weiblich', other: 'divers' };
 const chosenX = () => { const w = $('xWho').value; return members.filter(m => !w || (w === 'active' ? (m.ms || m.status) === 'active' : m.status !== 'inactive')); };
 function drawExport() { if (!SERVER) return; const n = chosenX().length; $('xGo').disabled = !n; say('xInfo', n ? n + ' Mitglieder und ' + rows.length + ' Mitgliedschaften' : 'Keine Mitglieder geladen', 'soft'); }
 $('xWho').onchange = drawExport; $('xReload').onclick = async () => { await Promise.all([pull1(), pull2()]); drawExport(); };
@@ -1530,8 +1588,8 @@ $('xGo').onclick = async () => {
     const divs = await api('divisions'), list = chosenX(), bank = $('xBank').checked, by = new Map(rows.map(r => [r.id, r])), ids = new Set(list.map(m => m.mship)), day = v => fromExport(v);
     const person = { name: 'Mitglieder', head: [['Mitgliedsnummer', 'n'], ['Titel', ''], ['Vorname', ''], ['Nachname', ''], ['Geschlecht', ''], ['Geburtstag', 'd'], ['Alter', 'n'], ['Altersklasse', ''], ['Straße', ''], ['PLZ', ''], ['Ort', ''], ['Land', ''], ['E-Mail', ''], ['Telefon', ''], ['Mobil', ''], ['Telefon (geschäftlich)', ''], ['Fax', ''], ['Firma', ''], ['Nationalität', ''], ['Funktionen', ''], ['Jagdschein', ''], ['Mitgliedschaftsstatus', ''], ['Sparten', ''], ['Mitgliedschaft Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Eintritt', 'd'], ['Austritt', 'd'], ['Mitgliedsjahre', 'n'], ['Zahlungsturnus', ''], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandatsdatum', 'd']] : []), ['Verbandsnummer', ''], ['Ausweisnummer', ''], ['Eintritt DSB', 'd'], ['Eintritt Landesverband', 'd'], ['Foto-Einwilligung am', 'd'], ['Angelegt am', 'd'], ['Geändert am', 'd']],
       rows: list.map(m => { const r = by.get(m.mship), w = m.raw, own = r && r.owner === m.id, md = (own && data.mandates[r.id]) || {}; return [m.number || m.id, m.title, m.first, m.last, SEX[m.gender] || m.gender, m.birthday, m.age, m.klass, m.street, m.zip, m.city, m.country, m.email, m.phone, m.mobile, w['Work Phone Number'], w['Fax Number'], w['Company'], w['Nationality'], m.functions, w['Hunting License'], STATE[m.ms] || '', (divs[m.id] || []).join(', '), m.mship, m.type, r?.start, r?.end, m.years, r?.raw['Payment Period'], ...(bank ? [own ? r.holder : '', own ? r.iban : '', md.ref, md.signed] : []), m.federal, w['Association Card Number'], (w['Association Joined At'] || '').slice(0, 10), (w['State Association Joined At'] || '').slice(0, 10), day(m.raw['Media Consent At']), day(m.raw['Created At']), day(m.raw['Updated At'])]; }) };
-    const mine = rows.filter(r => !$('xWho').value || ids.has(r.id)), ship = { name: 'Mitgliedschaften', head: [['Nr.', 'n'], ['Hauptmitglied', ''], ['Hauptmitglied Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Mitgliedschaftsstatus', ''], ['Beginn', 'd'], ['Ende', 'd'], ['Zahlungsturnus', ''], ['Beitrag', 'e'], ['Beitrag gilt', ''], ['Freiwilliger Beitrag', 'e'], ['Aufnahmegebühr', 'e'], ['Stand der Aufnahmegebühr', ''], ['Grund für den Verzicht', ''], ['Anzahl Mitglieder', 'n'], ['Notizen', ''], ['Angelegt am', 'd'], ['Geändert am', 'd'], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandat unterschrieben am', 'd'], ['Letzter Einzug', 'd']] : [])],
-      rows: mine.map(r => { const m = data.mandates[r.id] || {}, w = r.raw; return [r.id, r.name, numberOf(r), w['Membership Type'], STATE[r.status] || r.status, r.start, r.end, r.period, w['Fee'] || r.fee / 100, { 1: 'pro Monat', 3: 'pro Quartal', 6: 'pro Halbjahr', 12: 'pro Jahr' }[w['Fee Months'] || 1], w['Voluntary Contribution'], r.adm / 100, r.adm || r.admState === 'waived' ? ADM_STATE[r.admState] : '', r.admNote, w['Members Count'], w['Notes'], day(w['Created At']), day(w['Updated At']), ...(bank ? [r.holder, r.iban, m.ref, m.signed, m.last] : [])]; }) };
+    const mine = rows.filter(r => !$('xWho').value || ids.has(r.id)), ship = { name: 'Mitgliedschaften', head: [['Nr.', 'n'], ['Hauptmitglied', ''], ['Hauptmitglied Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Mitgliedschaftsstatus', ''], ['Beginn', 'd'], ['Ende', 'd'], ['Zahlungsturnus', ''], ['Beitrag', 'e'], ['Beitrag gilt', ''], ['Freiwilliger Beitrag', 'e'], ['Aufnahmegebühr', 'e'], ['Stand der Aufnahmegebühr', ''], ['Grund für den Verzicht', ''], ['Vom Beitrag befreit', 'n'], ['Anzahl Mitglieder', 'n'], ['Vermerk', ''], ['Angelegt am', 'd'], ['Geändert am', 'd'], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandat unterschrieben am', 'd'], ['Letzter Einzug', 'd']] : [])],
+      rows: mine.map(r => { const m = data.mandates[r.id] || {}, w = r.raw; return [r.id, r.name, numberOf(r), w['Membership Type'], STATE[r.status] || r.status, r.start, r.end, r.period, w['Fee'] || r.fee / 100, { 1: 'pro Monat', 3: 'pro Quartal', 6: 'pro Halbjahr', 12: 'pro Jahr' }[w['Fee Months'] || 1], w['Voluntary Contribution'], r.adm / 100, r.adm || r.admState === 'waived' ? ADM_STATE[r.admState] : '', r.admNote, r.feeOff || '', w['Members Count'], w['Notes'], day(w['Created At']), day(w['Updated At']), ...(bank ? [r.holder, r.iban, m.ref, m.signed, m.last] : [])]; }) };
     await saveXlsx('mitglieder-' + today() + '.xlsx', [person, ship]); say('xInfo', 'Fertig: ' + list.length + ' Mitglieder und ' + mine.length + ' Mitgliedschaften.', 'good');
   } catch (e) { say('xInfo', e.message, 'err'); }
   $('xGo').disabled = false;
@@ -1543,8 +1601,8 @@ $('fGo').onclick = async () => {
   $('fGo').disabled = true; say('fMsg', 'Wird geladen …', 'soft');
   try {
     const q = new URLSearchParams({ ...(from && { from }), ...(to && { to }) }), f = await api('finances' + (q.size ? '?' + q : '')), sheets = [];
-    if (f.receipts) sheets.push({ name: 'Buchungen', head: [['Datum', 'd'], ['Typ', ''], ['Belegnummer', ''], ['Kontakt', ''], ['Steuerkonto', ''], ['Betrag', 'e']], rows: f.receipts.map(x => [x.date, { income: 'Einnahme', expense: 'Ausgabe' }[x.type] || x.type, x.number, x.contact, x.account, (x.type === 'expense' ? -Math.abs(x.cents) : x.cents) / 100]) });
-    if (f.contacts) sheets.push({ name: 'Kontakte', head: ['Firma', 'Vorname', 'Nachname', 'Straße', 'PLZ', 'Ort', 'Land', 'Telefon', 'E-Mail'].map(h => [h, '']), rows: f.contacts.map(x => [x.company_name, x.first_name, x.last_name, x.address, x.zip_code, x.city, x.country, x.phone_number, x.email]) });
+    if (f.receipts) sheets.push({ name: 'Buchungen', head: [['Datum', 'd'], ['Typ', ''], ['Belegnummer', ''], ['Geschäftspartner', ''], ['Steuerkonto', ''], ['Betrag', 'e']], rows: f.receipts.map(x => [x.date, { income: 'Einnahme', expense: 'Ausgabe' }[x.type] || x.type, x.number, x.contact, x.account, (x.type === 'expense' ? -Math.abs(x.cents) : x.cents) / 100]) });
+    if (f.contacts) sheets.push({ name: 'Geschäftspartner', head: ['Firma', 'Vorname', 'Nachname', 'Straße', 'PLZ', 'Ort', 'Land', 'Telefon', 'E-Mail'].map(h => [h, '']), rows: f.contacts.map(x => [x.company_name, x.first_name, x.last_name, x.address, x.zip_code, x.city, x.country, x.phone_number, x.email]) });
     if (f.transactions) sheets.push({ name: 'Umsätze', head: [['Datum', 'd'], ['Name', ''], ['IBAN', ''], ['Art', ''], ['Verwendungszweck', ''], ['Betrag', 'e'], ['Währung', '']], rows: f.transactions.map(x => [x.date, x.name, x.iban, x.title, x.text, x.cents / 100, x.currency]) });
     if (!sheets.length) throw Error('Dafür brauchst du das Recht, Finanzen zu sehen.');
     await saveXlsx('finanzen-' + (from || 'anfang') + '-bis-' + (to || today()) + '.xlsx', sheets);
@@ -1635,7 +1693,7 @@ async function afterStore() { touch(); await flush(); await Promise.all([pull1()
 const line = (cls, text) => el('div', { className: cls }, text);
 
 /* ---------- Excel-Import ---------- */
-let sheet = null, map = {}, typeMap = {}, plan = [];
+let sheet = null, map = {}, typeMap = {}, plan = [], fix = {}, marks = new Set();
 // Vermerk aus „ANSCHRIFT UNBEKANNT“ in lesbarer Schreibweise
 const noteText = v => v !== v.toUpperCase() ? v : v.split(/\s+/).map((w, i) => /^(IBAN|BIC|SEPA|PLZ)$/.test(w) ? w : i ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase()).join(' ');
 // Vorschlag, was ein Wert der Datei bedeutet: zuerst wie beim letzten Mal
@@ -1652,12 +1710,12 @@ const col = (r, k) => map[k] >= 0 ? r[map[k]] || '' : '';
 $('fImport').onchange = async e => {
   const f = e.target.files[0]; if (!f) return; $('iBox').hidden = true; say('iMsg', 'Wird gelesen …', 'soft');
   try {
-    await loadBase(); sheet = await readTable(f); const keys = sheet.head.map(plainKey); map = {}; typeMap = {};
+    await loadBase(); sheet = await readTable(f); const keys = sheet.head.map(plainKey); map = {}; typeMap = {}; fix = {}; marks = new Set();
     for (const t of TARGETS) map[t.key] = t.names.map(n => keys.indexOf(n)).find(i => i >= 0) ?? -1;
     guessStatus(keys);
     if (!base.types.length) throw Error('Lege zuerst mindestens eine Mitgliedschaftsart an.');
     $('iPeriod').replaceChildren(option('', 'keiner'), ...base.periods.map(p => option(p.id, p.title))); $('iPeriod').value = (base.periods.find(p => p.months === 12) || base.periods[0])?.id ?? '';
-    $('iType').replaceChildren(option('', '– bitte wählen –'), ...base.types.map(t => option(t.id, t.title))); if (base.types.length === 1) $('iType').value = base.types[0].id;
+    $('iType').replaceChildren(option('', '– bitte wählen –'), ...base.types.map(t => option(t.id, t.title))); if (base.types.length === 1) $('iType').value = base.types[0].id; $('iFixType').replaceChildren(option('', '– nicht ändern –'), ...base.types.map(t => option(t.id, t.title)));
     $('iBox').hidden = false; drawMap(); drawPlan(true); say('iMsg', sheet.rows.length + ' Zeilen gelesen. Es ist noch nichts gespeichert.', 'good');
   } catch (x) { say('iMsg', x.message, 'err'); }
   e.target.value = '';
@@ -1678,12 +1736,12 @@ function drawMap() {
 function drawTypes() {
   const values = [...new Set(sheet.rows.map(r => col(r, 'type')))];
   for (const v of values) typeMap[v] ??= meaning(v);
-  const changed = v => { keepMeaning(); drawPlan(true); };
+  const changed = () => { keepMeaning(); replan(); };
   $('iTypes').replaceChildren(...values.map(v => {
     const m = typeMap[v], name = v ? '„' + v + '“' : 'Ohne Angabe', type = el('select', { ariaLabel: 'Mitgliedschaftsart bei ' + name, onchange: e => { m.type = +e.target.value || ''; changed(); } }, option('', 'nicht ändern'), ...base.types.map(t => option(t.id, t.title)));
     const status = el('select', { ariaLabel: 'Mitgliedschaftsstatus bei ' + name, onchange: e => { m.status = e.target.value; changed(); } }, option('', 'nicht ändern'), ...Object.entries(STATE).map(([k, t]) => option(k, t)));
     type.value = m.type; status.value = m.status;
-    return el('div', { className: 'meaning' }, el('b', {}, name), el('label', {}, 'Mitgliedschaftsart', type), el('label', {}, 'Mitgliedschaftsstatus', status), v ? el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: m.note, onchange: e => { m.note = e.target.checked; changed(); } }), 'Als Vermerk speichern') : el('span'));
+    return el('div', { className: 'meaning' }, el('b', {}, name), el('label', {}, 'Mitgliedschaftsart', type), el('label', {}, 'Mitgliedschaftsstatus', status), v ? el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: m.note, onchange: e => { m.note = e.target.checked; changed(); } }), 'Vermerk: ' + noteText(v)) : el('span'));
   }));
 }
 // Eine Zeile der Datei als Werte; was unbrauchbar ist, wird gemeldet und weggelassen
@@ -1705,7 +1763,6 @@ function readRow(r) {
   if (!v.status && sense.status) { v.status = sense.status; v.mapped = true; }
   const months = v.period ? monthly(v.period) : 0, p = base.periods.find(p => plainKey(p.title) === plainKey(v.period)) || (months && base.periods.find(p => p.months === months));
   if (v.period && !p) warn.push('Zahlungsturnus „' + v.period + '“ gibt es im Verein nicht'); v.period_id = p ? p.id : '';
-  if (v.started_at && v.ended_at && v.ended_at < v.started_at) err.push('Austritt liegt vor dem Eintritt');
   return { v, warn, err };
 }
 function makePlan() {
@@ -1713,26 +1770,27 @@ function makePlan() {
   const seenNo = new Map(), seenId = new Set(), seenName = new Set(), refs = new Map(), take = $('iTake').checked, former = new Set(base.former || []);
   for (const id in data.mandates) if (data.mandates[id].ref) refs.set(data.mandates[id].ref.toUpperCase(), id);
   return sheet.rows.map((r, i) => {
-    const { v, warn, err } = readRow(r), x = { i, v, warn, err, diff: [], state: 'new', send: null }, no = byNo.get(v.member_number), born = m => !v.birthday || !m.birthday || m.birthday === v.birthday;
+    const { v, warn, err } = readRow(r), own1 = fix[i] || {}, need = new Set(Object.keys(own1)), x = { i, v, warn, err, need, file: col(r, 'type'), diff: [], state: 'new', send: null }, no = byNo.get(v.member_number), born = m => !v.birthday || !m.birthday || m.birthday === v.birthday;
     let m = no && ((plainKey(no.last_name) === plainKey(v.last_name) && plainKey(no.first_name) === plainKey(v.first_name)) || (v.birthday && no.birthday === v.birthday && (plainKey(no.first_name) === plainKey(v.first_name) || plainKey(no.last_name) === plainKey(v.last_name)))) ? no : null;
     if (!m) { const list = (byName.get(nameKey(v)) || []).filter(born), exact = list.filter(m => v.birthday && m.birthday === v.birthday); m = exact[0] || (list.length === 1 ? list[0] : null); if (m && !exact.length && m.birthday !== v.birthday) warn.push('Gleicher Name, aber ohne Geburtsdatum zum Vergleichen'); if (list.length > 1 && !exact.length) err.push('Mehrere Mitglieder mit diesem Namen'); }
-    x.m = m;
+    x.m = m; for (const k in own1) v[k] = own1[k];
+    if (v.started_at && v.ended_at && v.ended_at < v.started_at) { err.push('Austritt liegt vor dem Eintritt'); need.add('started_at').add('ended_at'); }
     const doubleName = nameKey(v) + v.birthday; if ((v.member_number && seenNo.has(v.member_number)) || (m && seenId.has(m.id)) || (v.birthday && seenName.has(doubleName))) err.push(v.member_number && seenNo.has(v.member_number) ? 'Mitgliedsnummer ' + v.member_number + ' steht mehrfach in der Datei' : 'Die Person steht mehrfach in der Datei');
     if (v.member_number) seenNo.set(v.member_number, i); if (m) seenId.add(m.id); if (v.birthday) seenName.add(doubleName);
     if (no && no !== m) (take ? warn : err).push('Nummer ' + v.member_number + ' hat bisher ' + who(no) + (take ? ', bekommt dann eine neue' : ''));
     if (!no && v.member_number && former.has(v.member_number)) (take ? warn : err).push('Nummer ' + v.member_number + ' gehörte einem früheren Mitglied');
     const s = m?.membership, member = {}, ship = {};
-    if (v.status === 'cancelled' && !v.ended_at && !s?.ended_at) { if ($('iEnd').value) v.ended_at = $('iEnd').value; else if (v.mapped) err.push('Austritt fehlt (oben lässt sich ein Datum für alle festlegen)'); }
-    if (v.status === 'deceased' && !v.ended_at && !s?.ended_at) { warn.push('Sterbedatum fehlt als Austritt, der Status „Verstorben“ wird nicht übernommen'); v.status = ''; }
+    if (v.status === 'cancelled' && !v.ended_at && !s?.ended_at) { if ($('iEnd').value) v.ended_at = $('iEnd').value; else if (v.mapped) { err.push('Austritt fehlt'); need.add('ended_at'); } }
+    if (v.status === 'deceased' && !v.ended_at && !s?.ended_at) { warn.push('Sterbedatum fehlt als Austritt, der Status „Verstorben“ wird nicht übernommen'); need.add('ended_at'); v.status = ''; }
     for (const k of PERSON) if (v[k] !== '' && !(m && same(k, m[k], v[k]))) { member[k] = v[k]; if (m) x.diff.push([k, m[k], v[k]]); }
     if (!m || !s) {
       const start = v.started_at || $('iStart').value, name = who(v); v.type_id ||= +$('iType').value || ''; if (v.note) ship.note = v.note;
-      if (!v.type_id) err.push('Mitgliedschaftsart wählen'); if (!start) err.push('Eintritt fehlt (oben lässt sich ein Datum für alle festlegen)');
+      if (!v.type_id) { err.push('Mitgliedschaftsart fehlt'); need.add('type_id'); } if (!start) { err.push('Eintritt fehlt'); need.add('started_at'); }
       Object.assign(ship, { type_id: v.type_id, period_id: v.period_id || +$('iPeriod').value || null, started_at: start, ...(v.ended_at && { ended_at: v.ended_at }), ...(v.status && { status: v.status }), holder: v.holder || name, iban: v.iban });
       if (m) x.diff.push(['type_id', '', v.type_id]);
     } else {
       const set = (k, a, b) => { if (b !== '' && !same(k, a, b)) { ship[k] = b; x.diff.push([k, a, b]); } };
-      if (map.type >= 0 && v.type) set('type_id', s.type_id, v.type_id); if (v.period_id) set('period_id', s.period_id, v.period_id);
+      if ((map.type >= 0 && v.type) || own1.type_id) set('type_id', s.type_id, v.type_id); if (v.period_id) set('period_id', s.period_id, v.period_id);
       set('started_at', s.started_at, v.started_at); set('ended_at', s.ended_at, v.ended_at); set('status', s.status, v.status); set('holder', s.holder, v.holder); set('iban', clean(s.iban), v.iban); if (!(s.notes || '').includes(v.note)) set('note', '', v.note);
       if (!s.owner && Object.keys(ship).length) { warn.push('Beitrag und Konto laufen über ein anderes Mitglied und bleiben unverändert'); for (const k in ship) delete ship[k]; x.diff = x.diff.filter(d => PERSON.includes(d[0])); }
     }
@@ -1744,22 +1802,40 @@ function makePlan() {
     return x;
   });
 }
+// Neu rechnen, ohne die Auswahl zu verlieren; was jetzt vollständig ist, wird gleich ausgewählt
+function replan() {
+  if (!sheet) return; const old = new Map(plan.map(x => [x.i, x])), focus = document.activeElement?.ariaLabel;
+  drawPlan(); plan.forEach(x => { const o = old.get(x.i); x.on = x.state === 'new' ? o?.state === 'new' ? o.on : true : x.state === 'changed' && o?.state === 'changed' && o.on; if (x.state !== 'err') marks.delete(x.i); }); redrawTicks(); drawFix();
+  if (focus) [...$('iRows').querySelectorAll('input,select')].find(e => e.ariaLabel === focus)?.focus({ preventScroll: true });
+}
+const setFix = (i, k, val) => { fix[i] ??= {}; if (val) fix[i][k] = k === 'type_id' ? +val : val; else delete fix[i][k]; if (!Object.keys(fix[i]).length) delete fix[i]; setTimeout(replan); };
+const jump = id => { const e = $(id); for (let p = e; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true; e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); };
+const FIXES = { type_id: ['Mitgliedschaftsart', 'iType'], started_at: ['Eintritt', 'iStart'], ended_at: ['Austritt', 'iEnd'] };
+function fixBox(x) { // Felder für das, was fehlt, direkt in der Zeile
+  if (!x.need.size) return []; const v = fix[x.i] || {};
+  return [el('div', { className: 'fix' }, ...Object.keys(FIXES).filter(k => x.need.has(k)).map(k => { const [label, all] = FIXES[k], ariaLabel = label + ' für ' + (who(x.v) || 'Zeile') + ' ' + (x.i + 2), onchange = e => setFix(x.i, k, e.target.value);
+    const input = k === 'type_id' ? el('select', { ariaLabel, onchange }, option('', '– wählen –'), ...base.types.map(t => option(t.id, t.title))) : el('input', { type: 'date', ariaLabel, onchange }); input.value = v[k] || ''; return el('div', {}, el('label', {}, label, input), v[k] ? '' : el('button', { type: 'button', className: 'link', onclick: () => jump(all) }, 'Für alle festlegen')); }))];
+}
+function drawFix() { const n = plan.filter(x => x.state === 'err').length; $('iFix').hidden = !n; $('iFixGo').disabled = !marks.size; $('iFixGo').textContent = marks.size ? 'Bei ' + marks.size + (marks.size === 1 ? ' Person' : ' Personen') + ' eintragen' : 'Eintragen'; $('iFixAll').textContent = marks.size ? 'Keine markieren' : 'Alle ' + n + ' Problemzeilen markieren'; }
 const PLAN = { new: 'Neu', changed: 'Geändert', err: 'Problem', same: 'Unverändert' };
 function drawPlan(reset) {
   if (!sheet) return; plan = makePlan(); if (reset) plan.forEach(x => x.on = x.state === 'new'); const n = k => plan.filter(x => x.state === k).length, miss = plan.filter(x => x.noDate && x.state !== 'err').length;
   $('iSum').replaceChildren(el('b', {}, n('new') + ' neu, ' + n('changed') + ' geändert, ' + n('same') + ' unverändert, ' + n('err') + ' mit Problem'), ...(miss ? [line('warn', 'Bei ' + miss + ' Mandaten fehlt das Mandatsdatum. Der Import geht trotzdem, vor dem ersten Einzug musst du es unter „Lastschrift“ nachtragen.')] : []));
   $('iShow').value ||= 'all'; const view = $('iShow').value, list = plan.filter(x => view === 'all' ? x.state !== 'same' : x.state === view || (view === 'warn' && x.warn.length)), top = list.slice(0, 500);
-  $('iRows').replaceChildren(...top.map(x => { const v = x.v; return el('tr', {}, el('td', {}, el('input', { type: 'checkbox', checked: !!x.on, disabled: x.state === 'err' || x.state === 'same', ariaLabel: who(v) + ' übernehmen', onchange: e => { x.on = e.target.checked; countPlan(); } })), el('td', {}, PLAN[x.state]), el('td', {}, String(v.member_number || (x.m ? x.m.member_number ?? '' : 'neu'))), el('td', {}, who(v) || '(ohne Namen, Zeile ' + (x.i + 2) + ')'), el('td', {}, de(v.birthday)),
-    el('td', {}, ...x.err.map(t => line('err', t)), ...x.warn.map(t => line('warn', t)), ...(x.m ? x.diff.map(([k, a, b]) => line('', (LABEL[k] || { type_id: 'Mitgliedschaftsart', period_id: 'Zahlungsturnus', note: 'Vermerk' }[k]) + ': ' + shown2(k, a) + ' → ' + shown2(k, b))) : x.err.length ? [] : [line('soft', [shown2('type_id', v.type_id), v.status && v.status !== 'active' && 'Status ' + STATE[v.status], 'seit ' + de(x.send.membership.started_at), v.ended_at && 'bis ' + de(v.ended_at), v.iban ? 'Kontoinhaber ' + x.send.membership.holder : 'ohne Bankverbindung', v.ref && 'Mandat ' + v.ref, v.note && 'Vermerk: ' + v.note].filter(Boolean).join(', '))]))); }));
+  $('iRows').replaceChildren(...top.map(x => { const v = x.v; return el('tr', {}, el('td', {}, el('input', { type: 'checkbox', checked: x.state === 'err' ? marks.has(x.i) : !!x.on, disabled: x.state === 'same', ariaLabel: who(v) + (x.state === 'err' ? ' markieren' : ' übernehmen'), onchange: e => { if (x.state === 'err') { e.target.checked ? marks.add(x.i) : marks.delete(x.i); return drawFix(); } x.on = e.target.checked; countPlan(); } })), el('td', {}, PLAN[x.state]), el('td', {}, String(v.member_number || (x.m ? x.m.member_number ?? '' : 'neu'))), el('td', {}, who(v) || '(ohne Namen, Zeile ' + (x.i + 2) + ')'), el('td', {}, de(v.birthday)),
+    el('td', {}, ...x.err.map(t => /nachname fehlt/.test(t) ? el('div', { className: 'err' }, t + ' ', el('button', { type: 'button', className: 'link', onclick: () => { $('iMapBox').open = true; jump('iMapBox'); } }, 'Spalten zuordnen')) : line('err', t)), ...(x.need.size && x.file ? [line('soft', 'In der Datei steht: „' + x.file + '“')] : []), ...fixBox(x), ...x.warn.map(t => line('warn', t)), ...(x.m ? x.diff.map(([k, a, b]) => line('', (LABEL[k] || { type_id: 'Mitgliedschaftsart', period_id: 'Zahlungsturnus', note: 'Vermerk' }[k]) + ': ' + shown2(k, a) + ' → ' + shown2(k, b))) : x.err.length ? [] : [line('soft', [shown2('type_id', v.type_id), v.status && v.status !== 'active' && 'Status ' + STATE[v.status], 'seit ' + de(x.send.membership.started_at), v.ended_at && 'bis ' + de(v.ended_at), v.iban ? 'Kontoinhaber ' + x.send.membership.holder : 'ohne Bankverbindung', v.ref && 'Mandat ' + v.ref, v.note && 'Vermerk: ' + v.note].filter(Boolean).join(', '))]))); }));
+  drawFix();
   $('iMore').textContent = list.length > 500 ? 'Angezeigt werden die ersten 500 von ' + list.length + ' Zeilen.' : list.length ? '' : 'Hier gibt es keine Einträge.'; countPlan();
 }
-const countPlan = () => { const n = plan.filter(x => x.on).length; $('iGo').disabled = !n; $('iGo').textContent = n ? n + (n === 1 ? ' Person übernehmen' : ' Personen übernehmen') : 'Übernehmen'; };
+const countPlan = () => { const n = plan.filter(x => x.on && x.state !== 'err').length; $('iGo').disabled = !n; $('iGo').textContent = n ? n + (n === 1 ? ' Person übernehmen' : ' Personen übernehmen') : 'Übernehmen'; };
 $('iShow').onchange = () => { const on = new Map(plan.map(x => [x.i, x.on])); drawPlan(); plan.forEach(x => x.on = x.state !== 'err' && on.get(x.i)); redrawTicks(); };
-function redrawTicks() { const view = $('iShow').value, list = plan.filter(x => view === 'all' ? x.state !== 'same' : x.state === view || (view === 'warn' && x.warn.length)); [...$('iRows').children].forEach((tr, i) => tr.querySelector('input').checked = !!list[i].on); countPlan(); }
+function redrawTicks() { const view = $('iShow').value, list = plan.filter(x => view === 'all' ? x.state !== 'same' : x.state === view || (view === 'warn' && x.warn.length)); [...$('iRows').children].forEach((tr, i) => tr.querySelector('input').checked = list[i].state === 'err' ? marks.has(list[i].i) : !!list[i].on); countPlan(); }
 const tick = on => { const view = $('iShow').value; plan.filter(x => (x.state === 'new' || x.state === 'changed') && (view === 'all' || view === x.state || (view === 'warn' && x.warn.length))).forEach(x => x.on = on); redrawTicks(); };
-$('iAll').onclick = () => tick(true); $('iNone').onclick = () => tick(false); for (const id of ['iPeriod', 'iStart', 'iTake', 'iType', 'iEnd']) $(id).onchange = () => drawPlan(true);
+$('iAll').onclick = () => tick(true); $('iNone').onclick = () => tick(false); for (const id of ['iPeriod', 'iStart', 'iTake', 'iType', 'iEnd']) $(id).onchange = replan;
+$('iFixAll').onclick = () => { if (marks.size) marks.clear(); else { plan.filter(x => x.state === 'err').forEach(x => marks.add(x.i)); $('iShow').value = 'err'; $('iShow').onchange(); } redrawTicks(); drawFix(); };
+$('iFixGo').onclick = () => { const set = { type_id: +$('iFixType').value, started_at: $('iFixStart').value, ended_at: $('iFixEnd').value }; if (!Object.values(set).some(Boolean)) return jump('iFixType'); for (const i of marks) for (const k in set) if (set[k]) (fix[i] ??= {})[k] = set[k]; marks.clear(); $('iFixType').value = $('iFixStart').value = $('iFixEnd').value = ''; replan(); };
 $('iGo').onclick = async () => {
-  const list = plan.filter(x => x.on), fresh = list.filter(x => x.state === 'new').length, moved = list.filter(x => x.warn.some(t => /^Nummer \d+ (hat bisher|gehörte)/.test(t))).length;
+  const list = plan.filter(x => x.on && x.state !== 'err'), fresh = list.filter(x => x.state === 'new').length, moved = list.filter(x => x.warn.some(t => /^Nummer \d+ (hat bisher|gehörte)/.test(t))).length;
   if (!list.length || !confirm([fresh && fresh + ' neu anlegen', list.length - fresh && (list.length - fresh) + ' ändern'].filter(Boolean).join(' und ') + '.' + (moved ? '\n\nAchtung: ' + moved + (moved === 1 ? ' Mitgliedsnummer wird' : ' Mitgliedsnummern werden') + ' neu vergeben, obwohl sie schon jemandem gehören oder gehörten.' : '') + ' Jetzt speichern?')) return;
   $('iGo').disabled = true; $('iBox').inert = true; keepMeaning();
   const res = await store(list, $('iTake').checked, (i, n) => say('iMsg', 'Wird gespeichert … ' + i + ' von ' + n, 'soft')), bad = [];
@@ -1882,7 +1958,7 @@ function mailMsg(t, cls = '') { $('mailMsg').className = cls; $('mailMsg').textC
 async function loadMailer() {
   try { const r = await fetch('/api/tools/mail', { cache: 'no-store' }); if (r.ok) mailer = await r.json(); else mailer = { ready: false, unknown: true }; } catch { mailer = { ready: false, unknown: true }; }
   $('hMail').className = 'hint' + (mailer.ready ? '' : ' warn');
-  $('hMail').textContent = mailer.ready ? 'Absender: ' + mailer.from : mailer.unknown ? 'Der E-Mail-Versand ist gerade nicht erreichbar.' : 'Es ist noch kein Mailserver eingerichtet, einrichten im Container mit dem Befehl „vereinfacht mail“.';
+  $('hMail').textContent = mailer.ready ? 'Absender: ' + mailer.from : mailer.unknown ? 'Der E-Mail-Versand ist gerade nicht erreichbar.' : 'Es ist noch kein Mailserver eingerichtet, einrichten im Admin-Panel unter „Vereine“ beim Bearbeiten im Abschnitt „E-Mail-Versand“.';
   drawPreview();
 }
 async function postMail(body) {

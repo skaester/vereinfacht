@@ -31,6 +31,7 @@ class Membership extends Model
         'notes',
         'admission_fee_state',
         'admission_fee_note',
+        'fee_waived_year',
     ];
 
     /** Kept, because lists ask for the fee several times. */
@@ -43,6 +44,8 @@ class Membership extends Model
             'started_at' => 'datetime',
             'ended_at' => 'datetime',
             'activate_on' => 'date',
+            'moved_on_at' => 'date',
+            'fee_waived_year' => 'integer',
             'voluntary_contribution' => MoneyCast::class,
         ];
     }
@@ -113,9 +116,61 @@ class Membership extends Model
         }
     }
 
+    /** Whoever joins as a junior never pays the admission fee. Only the years count. */
+    public function joinedAsJunior(): bool
+    {
+        $birthday = $this->owner?->birthday;
+
+        return $birthday && $this->started_at && AgeClass::ageIn($birthday, $this->started_at->year) < MembershipType::juniorLimit((int) $this->club_id);
+    }
+
+    /** The state to show and to act upon: "exempt" if nothing has to be paid. */
+    protected function admissionFeeStatus(): Attribute
+    {
+        return Attribute::make(get: fn () => ($this->admission_fee_state ?? 'open') === 'open' && $this->joinedAsJunior()
+            ? 'exempt'
+            : $this->admission_fee_state);
+    }
+
+    /** Moves juniors that have become too old on to the next type of membership. */
+    private static function moveJuniors(?int $clubId): void
+    {
+        $today = AgeClass::today();
+        $types = MembershipType::withoutGlobalScopes()->whereNotNull('age_limit')->whereNotNull('next_type_id')
+            ->when($clubId, fn ($query) => $query->where('club_id', $clubId))->with('nextType')->get();
+
+        foreach ($types as $type) {
+            $next = $type->nextType;
+            if (!$next || $next->id === $type->id || $next->club_id !== $type->club_id) {
+                continue;
+            }
+            $ids = static::withoutGlobalScopes()->where('membership_type_id', $type->id)
+                ->where('status', '!=', MembershipStatusEnum::DECEASED->value)
+                ->where(fn ($query) => $query->whereNull('ended_at')->orWhereDate('ended_at', '>=', $today->toDateString()))
+                ->whereHas('owner', fn ($query) => $query->withoutGlobalScopes()->whereYear('birthday', '<=', $today->year - $type->age_limit))
+                ->pluck('id');
+
+            foreach ($ids as $id) {
+                // Several requests may get here at the same time
+                DB::transaction(function () use ($id, $type, $next, $today) {
+                    $membership = static::withoutGlobalScopes()->lockForUpdate()->find($id);
+                    if ($membership?->membership_type_id !== $type->id) {
+                        return;
+                    }
+                    $note = "Automatisch gewechselt am {$today->format('d.m.Y')}: „{$type->title}“ zu „{$next->title}“";
+                    $membership->forceFill([
+                        'membership_type_id' => $next->id,
+                        'moved_on_at' => $today->toDateString(),
+                        'notes' => trim($membership->notes . "\n" . $note),
+                    ])->save();
+                });
+            }
+        }
+    }
+
     /**
      * What changes with the date: applications become memberships on the day
-     * their first fee is collected, and cancelled ones end.
+     * their first fee is collected, cancelled ones end and juniors grow up.
      */
     public static function followDates(?int $clubId = null): void
     {
@@ -130,6 +185,8 @@ class Membership extends Model
             ->whereNotNull('activate_on')->whereDate('activate_on', '<=', AgeClass::today()->toDateString())
             ->when($clubId, fn ($query) => $query->where('club_id', $clubId))->get()
             ->each(fn (Membership $membership) => $membership->update(['status' => MembershipStatusEnum::ACTIVE->value]));
+
+        self::moveJuniors($clubId);
     }
 
     /**

@@ -17,6 +17,10 @@ import { listMemberSearchParams } from '@/utils/search-params';
 import { ColumnDef } from '@tanstack/react-table';
 import TableToolbarActions from '../../components/TableToolbarActions';
 import { useBulkEdit } from '../../components/BulkEdit/use-bulk-edit';
+import { may } from '@/utils/may';
+import { StickyNote } from 'lucide-react';
+import { useAccess } from '../../components/AccessProvider';
+import NotesFilter from './notes-filter';
 import LinkCell from '@/app/components/Table/LinkCell';
 
 interface Props {
@@ -33,10 +37,12 @@ export default function MembersTable({
     extended = false,
 }: Props) {
     const t = useTranslations();
+    const access = useAccess();
     const deleteAction = createDeleteFormAction('members');
     const [filter] = useQueryStates({
         query: listMemberSearchParams.query,
         status: listMemberSearchParams.status,
+        notes: listMemberSearchParams.notes,
     });
     const bulk = useBulkEdit({
         area: 'members',
@@ -81,11 +87,25 @@ export default function MembersTable({
             cell: ({ row }) => {
                 const member = row.original as TMemberDeserialized;
 
+                const notes = member.membership?.notes;
+
                 return (
-                    <LinkCell
-                        href={`/admin/members/${member.id}`}
-                        title={member.fullName}
-                    />
+                    <span className="flex items-center gap-2">
+                        <LinkCell
+                            href={`/admin/members/${member.id}`}
+                            title={member.fullName}
+                        />
+                        {notes && (
+                            <span
+                                role="img"
+                                title={`${t('membership.notes.label')}: ${notes}`}
+                                aria-label={`${t('membership.notes.label')}: ${notes}`}
+                                data-cy="has-notes"
+                            >
+                                <StickyNote className="h-4 w-4 shrink-0 text-amber-600" />
+                            </span>
+                        )}
+                    </span>
                 );
             },
         },
@@ -154,6 +174,7 @@ export default function MembersTable({
                 <>
                     <TableToolbarActions createHref="/admin/members/create" />
                     <TableSearch placeholder={t('member.search')} />
+                    {may(access, 'view memberships') && <NotesFilter />}
                 </>
             )}
             <DataTable

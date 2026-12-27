@@ -7,6 +7,7 @@ import Text from '@/app/components/Text/Text';
 import { ResourceName } from '@/resources/resource';
 import { ShowPageParams } from '@/types/params';
 import { TDivisionMembershipTypeDeserialized } from '@/types/resources';
+import { getRecordOptions } from '@/actions/members/record';
 import { notFound } from 'next/navigation';
 import EditButton from '../../components/EditButton';
 import DetailField from '../../components/Fields/DetailField';
@@ -29,6 +30,8 @@ export default async function MembershipTypeShowPage({ params }: Props) {
     }
 
     const t = await getTranslations();
+    // Fields of this edition are not part of the generated types
+    const values = membershipType as Record<string, any>;
 
     const fields = [
         {
@@ -57,6 +60,23 @@ export default async function MembershipTypeShowPage({ params }: Props) {
             label: t('membership_type.admission_fee.label'),
             value: membershipType?.admissionFee,
         },
+        ...(typeof values.ageLimit === 'number'
+            ? [
+                  {
+                      attribute: 'ageLimit',
+                      type: 'number',
+                      label: t('membership_type.age_limit.label'),
+                      value: values.ageLimit,
+                  },
+                  {
+                      attribute: 'nextTypeId',
+                      label: t('membership_type.next_type.label'),
+                      value: (await getRecordOptions()).types.find(
+                          (type) => type.id === String(values.nextTypeId),
+                      )?.title,
+                  },
+              ]
+            : []),
         {
             attribute: 'minimum_number_of_members',
             type: 'number',

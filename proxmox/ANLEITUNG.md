@@ -87,17 +87,19 @@ In der Web-Anwendung stehen links im Menü unter **Kommunikation** die **Serien-
 - **Eigene Vorlage für Briefe (freiwillig):** Unter **Serienbriefe → Eigene Vorlage** gibt es zwei Möglichkeiten:
   - **Briefpapier:** Lade ein A4-Blatt als PDF, PNG oder JPG. Es erscheint auf der ersten Seite jedes Briefs hinter dem Text.
   - **Word-Vorlage (.docx):** Schreibe Felder wie `{anschrift}`, `{anrede}` oder `{nachname}` in dein Word-Dokument. Seriendruckfelder wie «Nachname» gehen auch. Du bekommst eine Word-Datei mit allen Briefen. Felder in Kopf- und Fußzeile werden nicht ausgefüllt.
+- **Beitrag oder Aufnahmegebühr abschalten:** In der Lastschrift stehen unter dem Betrag zwei Schalter. Der Mitgliedsbeitrag ist dann nur in diesem Kalenderjahr ausgesetzt, auf die Aufnahmegebühr wird dauerhaft verzichtet. Mit **Anzeigen → Vom Einzug befreit** findest du alle wieder. Ist bei einem neuen Antrag beides abgeschaltet, nimmst du die Person mit **Ohne Einzug aufnehmen** auf. Wer nie zahlt, bekommt am besten eine eigene Mitgliedschaftsart mit 0 €.
 - **Neue Mitglieder und Aufnahmegebühr:** Anträge stehen in der Lastschrift unter **Neue Anträge**. Hake an, wer aufgenommen ist. Am Tag des Einzugs wird aus „Beantragt“ automatisch „Aktiv“. Die Aufnahmegebühr kommt einmalig zum ersten Beitrag dazu, außer du verzichtest darauf: dort oder beim Mitglied. Wer überweist oder bar zahlt, steht unter **Offene Beiträge → Neue Anträge ohne SEPA-Mandat** und wird aktiv, sobald du den Beitrag als bezahlt bestätigst.
 - **Mitgliedschaftsstatus:** Bei „Inaktiv“ wird kein Beitrag eingezogen. Bei „Verstorben“ auch nicht, und die Person bekommt keine Briefe, E-Mails und Glückwünsche mehr, außer du wählst sie einzeln aus.
 - **Mitgliedsnummern** werden fortlaufend vergeben, auch gelöschte nicht noch einmal. Beim Mitglied kannst du sie mit **Nummer ändern** nach einer Sicherheitsabfrage neu vergeben.
 - **Offene Beiträge:** Rücklastschriften und passende Zahlungen werden aus den importierten Kontoauszügen vorgeschlagen, du bestätigst jeden Vorschlag. Beiträge von Mitgliedern ohne SEPA-Mandat trägst du gesammelt ein, alles andere einzeln. Die Zahlungserinnerung geht per E-Mail oder Brief raus, das Datum wird vermerkt. Neue Umsätze erscheinen erst, wenn du den Kontoauszug in vereinfacht importiert hast.
 - **Geburtstage & Jubiläen:** Listen für jedes Jahr, mit Glückwunsch per E-Mail oder Brief. Auf Wunsch erinnert der Server den Verein vorher per E-Mail. Dafür muss der [E-Mail-Versand](#e-mail-versand) eingerichtet sein und der Dienst `vereinfacht-sicherung` laufen. Geprüft wird täglich ab 7 Uhr. War der Server aus, wird es nachgeholt, solange der Tag noch nicht vorbei ist.
 - **Spenden:** Bescheinigungen für Geldspenden, einzeln oder als Sammelbestätigung, nach dem [amtlichen Muster](https://www.lfst.bayern.de/formulare/weitere-themen-a-bis-z/spenden). Trage zuerst die Angaben aus dem Bescheid des Finanzamts ein. Eine eigene Word-Vorlage ist möglich, muss aber den amtlichen Wortlaut enthalten. Jede Bescheinigung von Hand unterschreiben und ein Doppel aufheben. Sachspenden und Mitgliedsbeiträge sind nicht vorgesehen.
-- **Export nach Excel:** Alle Mitglieder und Mitgliedschaften in einer Excel-Datei, auf Wunsch mit Bankdaten und Mandaten. Eine zweite Datei enthält Buchungen, Kontakte und Umsätze, auf Wunsch für einen Zeitraum. Die Dateien sind nicht verschlüsselt.
+- **Export nach Excel:** Alle Mitglieder und Mitgliedschaften in einer Excel-Datei, auf Wunsch mit Bankdaten und Mandaten. Eine zweite Datei enthält Buchungen, Geschäftspartner und Umsätze, auf Wunsch für einen Zeitraum. Die Dateien sind nicht verschlüsselt.
 - **Import aus Excel** (unter **Import / Export Excel**): Mitgliederliste als .xlsx oder .csv hochladen, die Vorschau prüfen und dann bestätigen. Lege vorher die passenden Mitgliedschaftsarten an, zum Beispiel „Aktiv“ und „Passiv“.
   - Mitgliedsnummern bleiben erhalten, führende Nullen entfallen. Hat schon jemand anderes die Nummer, bekommt diese Person eine neue. Beides siehst du vorher in der Vorschau.
   - **Jagdschein:** „Jagdschein“, „ja“ oder „x“ wird zu ja, ein leeres Feld zu nein. Fehlt die Spalte, bleibt der gespeicherte Wert.
   - **Mitgliedschaftsstatus:** Beantragt, Aktiv, Inaktiv, Gekündigt oder Verstorben. Steht in einer Spalte „Status“ die Mitgliedschaftsart, zum Beispiel „Aktiv“ und „Passiv“, wird sie so erkannt. Bei Verstorbenen gehört das Sterbedatum in die Spalte „Austritt“.
+  - **Probleme lösen:** Fehlt Mitgliedschaftsart, Eintritt oder Austritt, trägst du es direkt in der Zeile ein. Für mehrere kreuzt du die Zeilen an und nutzt „Mehrere Probleme auf einmal lösen“.
   - **Was die Angaben bedeuten:** Für jeden Wert wie „Mitgliedschaft ausgesetzt“ oder „Ausgetreten“ wählst du Mitgliedschaftsart und Mitgliedschaftsstatus getrennt. „Nicht ändern“ lässt vorhandene Mitglieder, wie sie sind. „Anschrift unbekannt“ lässt sich als Vermerk in der Mitgliedschaft speichern. Die Auswahl wird für den nächsten Import gemerkt.
   - Ein abweichender Kontoinhaber steht in der Spalte **Kontoinhaber**. Ist sie leer, gilt das Mitglied selbst. **MandatsNr** und **Mandatsdatum** landen bei der Lastschrift.
   - Ungültige IBANs, E-Mail-Adressen und Daten werden gemeldet und weggelassen. Vorhandene Mitglieder ändern sich nur, wenn du sie ankreuzt. Gelöscht wird nie jemand.
@@ -105,7 +107,8 @@ In der Web-Anwendung stehen links im Menü unter **Kommunikation** die **Serien-
 - **Mehrere auf einmal bearbeiten:** Unter **Mitglieder** und **Verträge & Beiträge** Einträge ankreuzen und auf **Bearbeiten** klicken. Geändert wird nur, was du dort ankreuzt. „Verstorben“ und Angaben wie Name oder IBAN gehen nur einzeln.
 - **Beiträge** trägst du bei der Mitgliedschaftsart ein, wahlweise pro Monat, Quartal, Halbjahr oder Jahr. Der Zeitraum gilt auch für die zusätzlichen Kosten der Sparten und den freiwilligen Beitrag. Stellst du ihn um, passe die Beträge an. Wann eingezogen wird, bestimmt der **Abrechnungsturnus**.
 - **Reihenfolge der Mitgliedschaftsarten:** Unter **Einstellungen → Mitgliedschaftsarten** eine Zeile am Griff links an die gewünschte Stelle ziehen. Die Reihenfolge gilt auch im Mitgliedsantrag.
-- **Alter, Altersklasse und Dauer der Mitgliedschaft** berechnet vereinfacht selbst. Die Altersklasse (Flinte, laufendes Sportjahr) erscheint bei aktiven Mitgliedern, nicht bei Mitgliedschaftsarten mit „Passiv“ oder „Förder“ im Namen.
+- **Alter, Altersklasse und Dauer der Mitgliedschaft** berechnet vereinfacht selbst. Die Altersklasse (Flinte, laufendes Sportjahr) erscheint bei allen mit Mitgliedschaftsstatus „Aktiv“, auch bei passiven Mitgliedern. Das Dashboard zählt sie nach Aktiv und Passiv getrennt. Als passiv gilt eine Mitgliedschaftsart mit „Passiv“ oder „Förder“ im Namen.
+- **Junioren:** Bei der Mitgliedschaftsart stehen Altersgrenze und nächste Mitgliedschaftsart. Zum 1. Januar des Jahres, in dem jemand die Grenze erreicht, wechselt die Mitgliedschaft von selbst. Der Wechsel steht im Vermerk und auf dem Dashboard. Wer beim Eintritt unter der Grenze war (Eintrittsjahr minus Geburtsjahr), zahlt keine Aufnahmegebühr.
 - Hast du schon mit der Einzeldatei gearbeitet, lade deine `sepa-daten.json` einmal unter **Sicherungsdatei laden oder herunterladen**.
 - Die Werkzeuge gehören nicht zum offiziellen vereinfacht. Neuerungen von dort werden erst übernommen, wenn sie mit den Werkzeugen zusammen geprüft sind.
 
@@ -218,6 +221,10 @@ Trage `APP_ENV` nicht von Hand auf `production` um, solange du kein HTTPS hast: 
 
 ## E-Mail-Versand
 
+Am einfachsten im **Admin-Panel**: **Vereine → Bearbeiten → E-Mail-Versand → Einrichten oder ändern**. Dort kannst du auch eine Test-E-Mail senden. Das Passwort wird verschlüsselt gespeichert und nie wieder angezeigt. Was dort steht, gilt für alle E-Mails und hat Vorrang vor früheren Angaben.
+
+Stattdessen geht es auch in der Shell. Dabei werden Angaben aus dem Admin-Panel ersetzt:
+
 Anfangs werden keine E-Mails verschickt, auch keine Serien-E-Mails und keine zum Zurücksetzen von Passwörtern. Am einfachsten antwortest du mit „ja“ auf die Frage am Ende der Installation. Zum Nachholen auf dem Proxmox-Host ausführen (hier mit Container-ID 105):
 
 ```bash
@@ -238,3 +245,7 @@ Der Befehl fragt nach E-Mail-Adresse, Mailserver, Benutzername und Passwort und 
 | „permission denied“ beim Docker-Test | Proxmox-Host aktualisieren (`apt update && apt full-upgrade`), Container neu starten, Installation fortsetzen |
 | Bau von Hibiscus endet mit `Killed` oder Code 137 | Mehr RAM: `pct set 105 --memory 5120`, dann `vereinfacht bank` wiederholen |
 | Alles entfernen (löscht alle Daten!) | `pct stop 105 && pct destroy 105` |
+
+## Herkunft und Rechte
+
+Dies ist ein eigenständig erweiterter Fork von [vereinfacht](https://github.com/vereinfacht/vereinfacht). Das Urheberrecht am Original liegt bei der visuellverstehen GmbH, es steht unter der [MIT-Lizenz](../LICENSE). Diese Fassung wird nicht von ihr betreut. Die Bankanbindung nutzt [Hibiscus](https://www.willuhn.de/products/hibiscus/), das unter eigener Lizenz (GPL) steht und getrennt installiert wird.

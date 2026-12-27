@@ -63,6 +63,8 @@ export interface MembershipType extends ResourceModel {
     /** Amount for the number of months given by feeMonths */
     monthlyFee: number;
     feeMonths?: number;
+    /** Members move on to another type in the year they reach this age */
+    ageLimit?: number | null;
     minimumNumberOfMonths: number;
     minimumNumberOfMembers: number;
     maximumNumberOfMembers: number;

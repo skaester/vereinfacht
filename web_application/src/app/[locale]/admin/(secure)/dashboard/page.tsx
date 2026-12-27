@@ -4,6 +4,8 @@ import { auth } from '@/utils/auth';
 import { getPermissions } from '@/tools/access';
 import { may } from '@/utils/may';
 import { redirect } from 'next/navigation';
+import { getMemberStatistics } from '@/actions/members/record';
+import AgeClasses from './age-classes';
 import MemberStatistics from './member-statistics';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getApplyUrl } from '@/utils/apply-url';
@@ -33,13 +35,20 @@ export default async function DashboardPage() {
     const applyUrl = club.slug
         ? await getApplyUrl(club.slug, await getLocale())
         : null;
+    const statistics = may(await getPermissions(), 'view members')
+        ? await getMemberStatistics()
+        : null;
 
     return (
-        <div className="col-span-2 flex flex-col gap-6">
-            {may(await getPermissions(), 'view members') && (
-                <MemberStatistics />
-            )}
-            <div className="grid w-full auto-rows-[12rem] gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="col-span-2 grid w-full max-w-[100rem] gap-6 xl:grid-cols-2">
+            {statistics && <MemberStatistics statistics={statistics} />}
+            <div
+                className={
+                    statistics
+                        ? 'grid auto-rows-[minmax(11rem,1fr)] gap-6 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]'
+                        : 'grid auto-rows-[12rem] gap-6 sm:grid-cols-2 xl:col-span-2 xl:grid-cols-4'
+                }
+            >
                 {applyUrl != null && <CardVisitApplyForm url={applyUrl} />}
                 {club?.websiteUrl != null && (
                     <CardVisitClubWebsite
@@ -67,6 +76,7 @@ export default async function DashboardPage() {
                     />
                 )}
             </div>
+            {statistics && <AgeClasses statistics={statistics} />}
         </div>
     );
 }

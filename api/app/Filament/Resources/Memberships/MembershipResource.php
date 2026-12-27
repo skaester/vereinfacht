@@ -81,7 +81,14 @@ class MembershipResource extends Resource
                     ->options(collect(['open', 'collected', 'paid', 'waived', 'done'])->mapWithKeys(fn (string $state) => [$state => __("membership.admission_fee_state.$state")]))
                     ->default('open')
                     ->selectablePlaceholder(false)
+                    ->helperText(fn (?Membership $record) => $record?->admission_fee_status === 'exempt' ? __('membership.joined_as_junior') : null)
                     ->required(),
+                TextInput::make('fee_waived_year')
+                    ->label(__('membership.fee_waived_year'))
+                    ->helperText(__('membership.fee_waived_year_help'))
+                    ->integer()
+                    ->minValue(2000)
+                    ->maxValue(2100),
                 TextInput::make('admission_fee_note')
                     ->label(__('membership.admission_fee_note'))
                     ->maxLength(255),

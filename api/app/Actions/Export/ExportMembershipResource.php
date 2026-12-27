@@ -113,11 +113,15 @@ class ExportMembershipResource extends ExportResourceCsv
             ],
             'admission_fee_state' => [
                 'header' => 'Admission Fee State',
-                'attribute' => 'admission_fee_state',
+                'attribute' => 'admission_fee_status',
             ],
             'admission_fee_note' => [
                 'header' => 'Admission Fee Note',
                 'attribute' => 'admission_fee_note',
+            ],
+            'fee_waived_year' => [
+                'header' => 'Fee Waived Year',
+                'attribute' => 'fee_waived_year',
             ],
             'activate_on' => [
                 'header' => 'Activate On',

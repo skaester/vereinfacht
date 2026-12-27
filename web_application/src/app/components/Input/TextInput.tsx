@@ -8,10 +8,10 @@ import {
     useRef,
     useState,
 } from 'react';
+import DateInput from './DateInput';
 import PasswordEye from './PasswordEye';
 import InputIcon from './InputIcon';
 import InputLabel from './InputLabel';
-import styles from './TextInput.module.css';
 import HelpText from '../HelpText';
 
 export interface TextInputProps extends HTMLProps<HTMLInputElement> {
@@ -44,7 +44,6 @@ export default forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
         'appearance-none bg-slate-300 w-full h-12 p-3 rounded-md shadow-input outline-hidden focus:ring-3 focus:ring-2 focus:ring-slate-600 placeholder:text-slate-600',
         props.className ? props.className : '',
         props.disabled ? 'bg-slate-400' : '',
-        type === 'date' ? styles.noIcon : '',
         isPassword ? 'pr-12' : '',
     ];
 
@@ -66,15 +65,23 @@ export default forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
                     }
                 }}
             >
-                <input
-                    {...props}
-                    type={isPassword && isVisible ? 'text' : type}
-                    className={classes.join(' ')}
-                    ref={inputRef}
-                    onChange={onChange}
-                    data-cy={props['data-cy'] ?? props.id}
-                    aria-required={props.required}
-                />
+                {type === 'date' ? (
+                    <DateInput
+                        {...props}
+                        onChange={onChangeHandler}
+                        className={classes.join(' ')}
+                    />
+                ) : (
+                    <input
+                        {...props}
+                        type={isPassword && isVisible ? 'text' : type}
+                        className={classes.join(' ')}
+                        ref={inputRef}
+                        onChange={onChange}
+                        data-cy={props['data-cy'] ?? props.id}
+                        aria-required={props.required}
+                    />
+                )}
                 {isPassword ? (
                     <PasswordEye
                         isVisible={isVisible}
@@ -82,7 +89,7 @@ export default forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
                         controls={props.id}
                     />
                 ) : (
-                    <InputIcon type={type} icon={icon} />
+                    type !== 'date' && <InputIcon type={type} icon={icon} />
                 )}
             </div>
             {help != null && <HelpText text={help} className="mt-0.5" />}

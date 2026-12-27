@@ -2,6 +2,8 @@
 
 # vereinfacht
 
+> **Hinweis:** Dies ist ein eigenständig erweiterter Fork von [vereinfacht/vereinfacht](https://github.com/vereinfacht/vereinfacht), dem Original der visuellverstehen GmbH. Er wird nicht von den Entwicklerinnen und Entwicklern des Originals betreut: Fragen und Fehler zu dieser Fassung bitte nur [hier](https://github.com/skaester/vereinfacht/issues) melden. Das Original steht unter der [MIT-Lizenz](LICENSE), Copyright (c) 2025 visuellverstehen GmbH. Unsere Erweiterungen und das Installationsskript für Proxmox sind im Ordner [`proxmox`](proxmox) beschrieben.
+
 **vereinfacht** is an open‑source, web‑based club management software, designed to digitize core organizational tasks for nonprofit and volunteer-based associations. It replaces paper forms and manual processes with flexible, multilingual online membership applications, customizable to each club's branding, structure, and member‑type needs. It includes an descriptive management interface and is built on an open source tools and dependencies, supporting smooth integration and self‑hosting at no cost.
 
 This project still being actively developed and is in an early-adoption phase. It is is also [available as Software as a service](https://vereinfacht.digital/).

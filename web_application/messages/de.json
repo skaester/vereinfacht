@@ -3,7 +3,7 @@
         "bank_and_cashier": "Bank & Kassen",
         "close_navigation": "Navigation schließen",
         "club": "Verein",
-        "contacts": "Kontakte",
+        "contacts": "Geschäftspartner",
         "dashboard": "Dashboard",
         "divisions": "Sparten",
         "donations": "Spenden",
@@ -225,8 +225,8 @@
         },
         "title": {
             "label": "Name",
-            "one": "Kontakt",
-            "other": "Kontakte"
+            "one": "Geschäftspartner",
+            "other": "Geschäftspartner"
         },
         "updated_at": {
             "label": "Aktualisiert am"
@@ -285,7 +285,7 @@
         "balance": "Saldo",
         "booking": "Buchung",
         "close": "Schließen",
-        "contacts": "Kontakte",
+        "contacts": "Geschäftspartner",
         "credit": "Haben",
         "debit": "Soll",
         "default_values": {
@@ -365,8 +365,8 @@
     "finance_contact": {
         "title": {
             "label": "Name",
-            "one": "Kontakt",
-            "other": "Kontakte"
+            "one": "Geschäftspartner",
+            "other": "Geschäftspartner"
         }
     },
     "financial_statement": {
@@ -408,7 +408,6 @@
         },
         "import": "importieren",
         "imprint": "Impressum",
-        "made_with": "Digitales Produkt von",
         "next": "Weiter",
         "no": "nein",
         "no_media_attached": "Keine Medien angehängt.",
@@ -450,7 +449,14 @@
         "bold": "Fett",
         "list": "Aufzählung",
         "show_password": "Passwort anzeigen",
-        "hide_password": "Passwort verbergen"
+        "hide_password": "Passwort verbergen",
+        "fork": {
+            "based_on": "Erweiterter Fork von",
+            "rights": "Original: © 2025 visuellverstehen GmbH, MIT-Lizenz. Diese Fassung wird unabhängig davon gepflegt.",
+            "original": "Original",
+            "license": "Lizenz",
+            "source": "Quellcode"
+        }
     },
     "media": {
         "title": {
@@ -533,7 +539,7 @@
         },
         "age_class": {
             "label": "Altersklasse",
-            "help": "Flinte, für das laufende Sportjahr"
+            "help": "Flinte, für das laufende Sportjahr. Nur bei Mitgliedschaftsstatus „Aktiv“."
         },
         "membership_years": {
             "label": "Dauer der Mitgliedschaft",
@@ -611,8 +617,10 @@
             "label": "Beitrag"
         },
         "notes": {
+            "label": "Vermerk",
+            "has": "Mit Vermerk",
             "help": "Angaben der antragestellenden Person",
-            "label": "Sonstiges",
+            "application_label": "Sonstiges",
             "placeholder": "Anmerkungen, Fragen, Notizen"
         },
         "owner": {
@@ -662,13 +670,20 @@
         "admission_fee": {
             "label": "Aufnahmegebühr",
             "waive": "Auf die Aufnahmegebühr verzichten ({amount})",
-            "help": "Sonst wird sie einmalig mit dem ersten Beitrag eingezogen.",
+            "help": "Sonst wird sie einmalig mit dem ersten Beitrag eingezogen. Bei Eintritt unter 21 entfällt sie von selbst.",
             "note": "Grund für den Verzicht (freiwillig)",
             "open": "offen, wird mit dem ersten Beitrag eingezogen",
             "collected": "eingezogen",
             "paid": "bezahlt",
             "waived": "verzichtet",
-            "done": "erledigt"
+            "done": "erledigt",
+            "exempt": "entfällt, Eintritt unter 21"
+        },
+        "fee_waiver": {
+            "label": "Beitrag einziehen",
+            "collect": "wird eingezogen",
+            "year": "{year} vom Beitrag befreit",
+            "help": "Gilt nur für das gewählte Kalenderjahr. Danach wird der Beitrag wieder eingezogen."
         }
     },
     "membership_type": {
@@ -720,7 +735,15 @@
             "label": "Beitrag gilt",
             "help": "Gilt auch für die zusätzlichen Kosten der Sparten und den freiwilligen Beitrag. Wann eingezogen wird, bestimmt der Abrechnungsturnus."
         },
-        "short": "Art"
+        "short": "Art",
+        "age_limit": {
+            "label": "Automatischer Wechsel mit (Alter)",
+            "help": "Zum 1. Januar des Jahres, in dem jemand dieses Alter erreicht, wechselt die Mitgliedschaft. Bis dahin entfällt die Aufnahmegebühr. Leer lassen, wenn niemand wechseln soll."
+        },
+        "next_type": {
+            "label": "Wechselt dann zu",
+            "none": "kein Wechsel"
+        }
     },
     "notification": {
         "media": {
@@ -987,6 +1010,18 @@
             "total": "Gesamt",
             "license": "davon mit Jagdschein",
             "hint": "Gezählt werden aktive Mitgliedschaften. Für Junioren gilt das Alter im Sportjahr {year}."
+        },
+        "ages": {
+            "title": "Altersklassen im Sportjahr {year}",
+            "class": "Altersklasse",
+            "active": "Aktiv",
+            "passive": "Passiv",
+            "male": "Herren",
+            "female": "Damen",
+            "none": "ohne Altersklasse",
+            "total": "Gesamt",
+            "hint": "Klassen für Flinte, gerechnet für das ganze Jahr. „Ohne Altersklasse“: Geburtstag oder Geschlecht fehlt, „divers“ oder unter 10.",
+            "moved": "Seit dem 1. Januar {year} automatisch gewechselt"
         }
     },
     "order": {
@@ -1026,6 +1061,7 @@
         "close": "Schließen",
         "done": "{saved, plural, one {# Eintrag wurde geändert.} other {# Einträge wurden geändert.}}",
         "failed": "{count, plural, one {Bei einer Person hat es nicht geklappt:} other {Bei # Personen hat es nicht geklappt:}}",
-        "unchanged_rest": "Alles andere bleibt unverändert."
+        "unchanged_rest": "Alles andere bleibt unverändert.",
+        "fee_waiver": "Mitgliedsbeitrag"
     }
 }

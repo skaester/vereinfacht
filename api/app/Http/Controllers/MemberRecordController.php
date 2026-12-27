@@ -155,6 +155,7 @@ class MemberRecordController extends Controller
                 'voluntaryContribution' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
                 'notes' => ['nullable', 'string', 'max:1500'],
                 'waiveAdmissionFee' => ['nullable', 'boolean'],
+                'feeWaivedYear' => ['nullable', 'integer', 'min:2000', 'max:2100'],
                 'admissionFeeNote' => ['nullable', 'string', 'max:255'],
             ],
         ], ['endedAt.required' => 'Bitte das Sterbedatum eintragen.'], __('member.record'))->validate();
@@ -175,6 +176,9 @@ class MemberRecordController extends Controller
         ]);
         if (Arr::has($data, 'voluntaryContribution')) {
             $membership->voluntary_contribution = $data['voluntaryContribution'];
+        }
+        if (Arr::has($data, 'feeWaivedYear')) {
+            $membership->fee_waived_year = $data['feeWaivedYear'];
         }
         if (Arr::has($data, 'waiveAdmissionFee')) {
             $membership->waiveAdmissionFee((bool) $data['waiveAdmissionFee'], $data['admissionFeeNote'] ?? null);
@@ -227,27 +231,42 @@ class MemberRecordController extends Controller
             ->whereHas('membership', fn ($query) => $query->withoutGlobalScopes()->where('status', MembershipStatusEnum::ACTIVE->value))
             ->with('membership:id,membership_type_id')->get(['id', 'club_id', 'membership_id', 'gender', 'birthday', 'has_hunting_license']);
 
+        Membership::followDates($clubId);
+        $types = MembershipType::withoutGlobalScopes()->where('club_id', $clubId)->orderBy('sort_order')->get();
+        $passive = $types->mapWithKeys(fn (MembershipType $type) => [(string) $type->id => $type->isPassive()]);
+        $ages = [];
         $rows = array_fill_keys(['men', 'women', 'juniors', 'other', 'total', 'license'], []);
         foreach ($members as $member) {
             $type = (string) $member->membership->membership_type_id;
             $group = match (true) {
                 !$member->birthday => 'other',
-                $year - $member->birthday->year <= 20 => 'juniors',
+                AgeClass::ageIn($member->birthday, $year) < AgeClass::ADULT => 'juniors',
                 $member->gender === 'male' => 'men',
                 $member->gender === 'female' => 'women',
                 default => 'other',
             };
+            $side = ($passive[$type] ?? false) ? 'passive' : 'active';
+            $class = AgeClass::for($member->birthday, null, $year);
+            $key = $class && in_array($member->gender, ['male', 'female'], true) ? "$side.$member->gender" : $side;
+            $class = str_contains($key, '.') ? $class : '';
+            $ages[$class][$key] = ($ages[$class][$key] ?? 0) + 1;
             foreach ([$group, 'total', ...$member->has_hunting_license ? ['license'] : []] as $row) {
                 $rows[$row][$type] = ($rows[$row][$type] ?? 0) + 1;
             }
         }
 
-        $types = MembershipType::withoutGlobalScopes()->where('club_id', $clubId)->orderBy('sort_order')->get();
-
         return response()->json([
             'year' => $year,
             'types' => $types->map(fn ($type) => ['id' => (string) $type->id, 'title' => (string) $type->title]),
             'rows' => array_map(fn (array $row) => ['types' => (object) $row, 'total' => array_sum($row)], $rows),
+            // Those without a class (or neither male nor female) come last, without a name
+            'ages' => collect([...AgeClass::names(), ''])->filter(fn (string $name) => isset($ages[$name]))
+                ->map(fn (string $name) => ['name' => $name, ...$ages[$name], 'total' => array_sum($ages[$name])])->values(),
+            'moved' => !$request->user()->can('view memberships') ? [] : Membership::withoutGlobalScopes()->where('club_id', $clubId)
+                ->whereYear('moved_on_at', $year)->with(['owner' => fn ($query) => $query->withoutGlobalScopes(), 'membershipType'])->get()
+                ->filter(fn (Membership $item) => $item->owner)
+                ->map(fn (Membership $item) => ['id' => (string) $item->owner->id, 'name' => $item->owner->full_name, 'type' => (string) $item->membershipType?->title, 'date' => $item->moved_on_at->format('Y-m-d')])
+                ->sortBy('name')->values(),
         ]);
     }
 }

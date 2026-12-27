@@ -41,7 +41,7 @@ Beim Erstellen werden zwei Dateien gespeichert: die XML für die Bank und eine n
 
 - Es reicht nichts bei der Bank ein.
 - Aufnahmegebühren stehen nicht im Export. Bei Bedarf den Betrag von Hand erhöhen.
-- Beiträge bei Ein- oder Austritt werden nicht anteilig berechnet. Es gibt nur einen Hinweis.
+- Beiträge bei Ein- oder Austritt werden nicht anteilig berechnet. Den Betrag kannst du von Hand ändern.
 - Rücklastschriften werden nicht verarbeitet.
 - Konten außerhalb des EWR, z. B. Schweiz, und Firmenlastschriften (B2B) werden nicht unterstützt.
 

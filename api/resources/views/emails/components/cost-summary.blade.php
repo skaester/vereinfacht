@@ -14,6 +14,6 @@ $monthlyFee = $division->membershipTypes()->where('membership_types.id', $member
     - **{{ __('membership.voluntary_contribution') }}**: + {{(new \App\Classes\Currency($membership->voluntary_contribution))->formatted()}}
 @endif
     - **@lang('membership.sum'): {{(new \App\Classes\Currency($membership->getFee()))->formatted()}} @lang('membership-type.per.' . $membership->getFeeMonths())**
-@if ($membership->membershipType->admission_fee > 0)
+@if ($membership->membershipType->admission_fee > 0 && !$membership->joinedAsJunior())
     - **@lang('membership-type.admission_fee')**: {{(new \App\Classes\Currency($membership->membershipType->admission_fee))->formatted()}}
 @endif

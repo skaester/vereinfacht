@@ -437,11 +437,15 @@ send_test_mail() { # HOST PORT NUTZER PASSWORT ABSENDER NAME EMPFÄNGER
     }' || echo "Der API-Container antwortet nicht. Läuft vereinfacht? (vereinfacht status)"
 }
 
+# Angaben aus dem Admin-Panel hätten sonst Vorrang vor denen, die hier eingetragen werden
+forget_panel_mail() { dc exec -T -u verein api rm -f /var/www/html/storage/app/tools/mail.enc </dev/null || true; }
+
 setup_mail() {
   local from="" host="" port="" user="" pass="" name="$CLUB_NAME" to="$ADMIN_EMAIL" hint="" result v dhost dport
   [[ -f "$DIR/.eingerichtet" ]] || die "vereinfacht ist noch nicht fertig installiert."
   if [[ "${1:-}" == aus ]]; then
     set_env "$DIR/api.env" MAIL_MAILER log
+    forget_panel_mail
     start; ok "E-Mail-Versand ist ausgeschaltet. 'vereinfacht mail' richtet ihn wieder ein."
     return
   fi
@@ -522,6 +526,7 @@ setup_mail() {
   set_env "$DIR/api.env" MAIL_FROM_ADDRESS "$(env_quote "$from")"
   set_env "$DIR/api.env" MAIL_FROM_NAME "$(env_quote "$name")"
   chmod 600 "$DIR/api.env"
+  forget_panel_mail
   start
   echo; ok "E-Mail-Versand ist eingerichtet."
   echo "  Sieh im Postfach von $to nach, ob die Test-E-Mail angekommen ist (auch im Spam-Ordner)."

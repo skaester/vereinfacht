@@ -28,6 +28,9 @@ class MembershipSchema extends Schema
 
     protected $defaultSort = '-startedAt';
 
+    /** Needed to tell whether an admission fee is due. */
+    protected array $with = ['owner', 'membershipType'];
+
     /**
      * Get the resource fields.
      */
@@ -53,8 +56,9 @@ class MembershipSchema extends Schema
                 static fn($model) => $model->getFeeMonths()
             )->readOnly()->hidden($restricted),
             Number::make('voluntaryContribution'),
-            Str::make('admissionFeeState')->readOnly()->hidden($restricted),
+            Str::make('admissionFeeState', 'admission_fee_status')->readOnly()->hidden($restricted),
             Str::make('admissionFeeNote')->readOnly()->hidden($restricted),
+            Number::make('feeWaivedYear')->readOnly()->hidden($restricted),
             DateTime::make('startedAt')->sortable(),
             DateTime::make('endedAt')->sortable(),
             DateTime::make('createdAt')->sortable()->readOnly(),

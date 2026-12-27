@@ -16,6 +16,7 @@ async function getMembershipFromApi(params: ListMembersSearchParamsType) {
         filter: {
             query: params.query || undefined,
             membershipStatus: params.status.length ? params.status : undefined,
+            hasNotes: params.notes || undefined,
             media: params.media ?? undefined,
         },
         include: ['membership', 'membership.membershipType', 'divisions'],

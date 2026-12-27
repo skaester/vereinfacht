@@ -52,6 +52,8 @@ class MembershipTypeSchema extends Schema
             Number::make('maximumNumberOfMembers'),
             Number::make('minimumNumberOfDivisions'),
             Number::make('maximumNumberOfDivisions'),
+            Number::make('ageLimit'),
+            Number::make('nextTypeId')->serializeUsing(static fn ($value) => $value === null ? null : (int) $value),
             Number::make('sortOrder')->sortable(),
             DateTime::make('createdAt')->sortable()->readOnly(),
             DateTime::make('updatedAt')->sortable()->readOnly(),

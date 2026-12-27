@@ -6,6 +6,7 @@ import Text from '@/app/components/Text/Text';
 import { ResourceName } from '@/resources/resource';
 import { getPermissions } from '@/tools/access';
 import { ShowPageParams } from '@/types/params';
+import { today } from '@/utils/dates';
 import { may } from '@/utils/may';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -220,6 +221,18 @@ export default async function MemberShowPage({ params }: Props) {
                                         months={membership.feeMonths}
                                     />,
                                 )}
+                                {membership.feeWaivedYear >=
+                                    Number(today().slice(0, 4)) &&
+                                    row(
+                                        t('membership.fee_waiver.label'),
+                                        <Text data-cy="fee-waived">
+                                            {t('membership.fee_waiver.year', {
+                                                year: String(
+                                                    membership.feeWaivedYear,
+                                                ),
+                                            })}
+                                        </Text>,
+                                    )}
                                 {list([
                                     {
                                         name: 'paymentPeriod',

@@ -31,7 +31,7 @@ return [
     'record' => [
         'firstName' => 'Vorname', 'lastName' => 'Nachname', 'gender' => 'Geschlecht', 'email' => 'E-Mail-Adresse', 'birthday' => 'Geburtstag',
         'zipCode' => 'PLZ', 'membershipType' => 'Mitgliedschaftsart', 'paymentPeriod' => 'Abrechnungsturnus', 'membershipStatus' => 'Mitgliedschaftsstatus',
-        'startedAt' => 'Beginn', 'endedAt' => 'Ende', 'bankAccountHolder' => 'Kontoinhaber:in', 'bankIban' => 'IBAN', 'voluntaryContribution' => 'Freiwilliger Beitrag',
+        'startedAt' => 'Beginn', 'endedAt' => 'Ende', 'bankAccountHolder' => 'Kontoinhaber:in', 'bankIban' => 'IBAN', 'voluntaryContribution' => 'Freiwilliger Beitrag', 'feeWaivedYear' => 'Vom Beitrag befreit',
         'associationJoinedAt' => 'Eintritt DSB', 'stateAssociationJoinedAt' => 'Eintritt Landesverband', 'divisions.*' => 'Sparte',
     ],
     'age' => 'Alter',

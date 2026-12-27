@@ -381,10 +381,9 @@ run_job() { # run_job AUFTRAGSNUMMER ART unterbefehl ... ; ergibt den Erfolg, Me
 }
 
 notify_failure() { # E-Mail an den Admin, falls der Versand eingerichtet ist
-  grep -qx 'MAIL_MAILER=smtp' "$DIR/api.env" || return 0
   printf '%s\n%s\n' "$ADMIN_EMAIL" "$1" | dc exec -T -u verein api php artisan tinker --execute='
     [$to, $text] = array_map("trim", file("php://stdin"));
-    Mail::raw("Die geplante Sicherung von vereinfacht ist fehlgeschlagen.\n\n$text\n\nBitte unter Werkzeuge, Backup & Wiederherstellung nachsehen.", fn ($m) => $m->to($to)->subject("Sicherung von vereinfacht fehlgeschlagen"));' >/dev/null 2>&1 || true
+    if (config("mail.default") === "smtp") Mail::raw("Die geplante Sicherung von vereinfacht ist fehlgeschlagen.\n\n$text\n\nBitte unter Werkzeuge, Backup & Wiederherstellung nachsehen.", fn ($m) => $m->to($to)->subject("Sicherung von vereinfacht fehlgeschlagen"));' >/dev/null 2>&1 || true
 }
 
 agent_tick() {

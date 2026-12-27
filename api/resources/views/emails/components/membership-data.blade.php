@@ -10,5 +10,5 @@
 - **@lang('membership.bank_iban'):** {{ '•••• ' . substr((string) $membership->bank_iban, -4) }}
 - **@lang('membership.bank_account_holder'):** {{$membership->bank_account_holder}}
 - **{{ trans_choice('payment-period.label', 1) }}:** {{$membership->paymentPeriod?->title}}
-- **@lang('membership.notes'):** {{$membership->notes}}
+- **@lang('membership.notes_application'):** {{$membership->notes}}
 @endif

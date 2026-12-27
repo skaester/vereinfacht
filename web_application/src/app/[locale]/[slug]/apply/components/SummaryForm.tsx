@@ -118,6 +118,14 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                                         club.allowVoluntaryContribution
                                     }
                                     handleInputChange={handleInputChange}
+                                    juniorLimit={
+                                        Math.max(
+                                            ...(club.membershipTypes ?? []).map(
+                                                ({ ageLimit }) => ageLimit ?? 0,
+                                            ),
+                                            0,
+                                        ) || 21
+                                    }
                                 />
                             </div>
                         </div>
@@ -131,7 +139,11 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                                 <Text>
                                     {new Date(
                                         membership.startedAt,
-                                    ).toLocaleDateString('de')}
+                                    ).toLocaleDateString('de-DE', {
+                                        day: '2-digit',
+                                        month: '2-digit',
+                                        year: 'numeric',
+                                    })}
                                 </Text>
                             </DataDisplay>
                             <DataDisplay
@@ -187,7 +199,7 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                                 id="notes"
                                 name="notes"
                                 value={membership.notes}
-                                label={t('membership.notes.label')}
+                                label={t('membership.notes.application_label')}
                                 placeholder={t('membership.notes.placeholder')}
                                 maxLength={1500}
                                 pattern="text"
@@ -248,7 +260,12 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                                 'application.summary.checkbox.vereinfacht_terms',
                                 {
                                     privacyLink: (chunks) => (
-                                        <TextLink href={club.privacyStatementUrl} target="_blank">{chunks}</TextLink>
+                                        <TextLink
+                                            href={club.privacyStatementUrl}
+                                            target="_blank"
+                                        >
+                                            {chunks}
+                                        </TextLink>
                                     ),
                                 },
                             )}

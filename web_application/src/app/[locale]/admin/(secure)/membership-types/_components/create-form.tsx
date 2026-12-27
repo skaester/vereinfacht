@@ -17,9 +17,13 @@ interface Props {
         payload: FormData,
     ) => Promise<FormActionState>;
     data?: TMembershipTypeDeserialized;
+    /** The other types of the club */
+    types: { id: string; title: string }[];
 }
 
-export default function CreateForm({ data, action }: Props) {
+export default function CreateForm({ data, action, types }: Props) {
+    // Fields of this edition are not part of the generated types
+    const values = (data ?? {}) as Record<string, any>;
     const t = useTranslations();
     const locale = useLocale();
     const [monthlyFee, setMonthlyFee] = useState(Number(data?.monthlyFee ?? 0));
@@ -219,6 +223,39 @@ export default function CreateForm({ data, action }: Props) {
                         step="0.01"
                         label={t('membership_type.admission_fee.label')}
                         defaultValue={data?.admissionFee?.toString()}
+                    />
+                </FormField>
+                <FormField errors={formState.errors?.['ageLimit']}>
+                    <TextInput
+                        id="ageLimit"
+                        name="ageLimit"
+                        type="number"
+                        min="1"
+                        max="120"
+                        step="1"
+                        label={t('membership_type.age_limit.label')}
+                        help={t('membership_type.age_limit.help')}
+                        defaultValue={values.ageLimit?.toString()}
+                    />
+                </FormField>
+                <FormField errors={formState.errors?.['nextTypeId']}>
+                    <SelectInput
+                        id="nextTypeId"
+                        name="nextTypeId"
+                        label={t('membership_type.next_type.label')}
+                        defaultValue={values.nextTypeId?.toString() ?? ''}
+                        options={[
+                            {
+                                value: '',
+                                label: t('membership_type.next_type.none'),
+                            },
+                            ...types
+                                .filter(({ id }) => id !== values.id)
+                                .map(({ id, title }) => ({
+                                    value: id,
+                                    label: title,
+                                })),
+                        ]}
                     />
                 </FormField>
                 <FormField errors={formState.errors?.['minimumNumberOfMonths']}>

@@ -174,6 +174,7 @@ export const listMemberSearchParams = {
         .withOptions({
             shallow: false,
         }),
+    notes: parseAsBoolean.withDefault(false).withOptions({ shallow: false }),
     media: parseAsBoolean.withOptions({ shallow: false }),
 };
 

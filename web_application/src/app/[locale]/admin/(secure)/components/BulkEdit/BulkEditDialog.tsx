@@ -57,6 +57,7 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
     const [checked, setChecked] = useState<BulkResult | null>(null);
     const [result, setResult] = useState<BulkResult | null>(null);
 
+    const year = new Date().getFullYear();
     const yesNo = [
         { value: 'true', label: t('bulk.yes') },
         { value: 'false', label: t('bulk.no') },
@@ -154,6 +155,23 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
                           ...(options?.periods ?? []).map(({ id, title }) => ({
                               value: id,
                               label: title,
+                          })),
+                      ],
+                  },
+                  {
+                      name: 'feeWaivedYear',
+                      label: t('bulk.fee_waiver'),
+                      type: 'select',
+                      options: [
+                          {
+                              value: EMPTY,
+                              label: t('membership.fee_waiver.collect'),
+                          },
+                          ...[year, year + 1].map((value) => ({
+                              value: String(value),
+                              label: t('membership.fee_waiver.year', {
+                                  year: String(value),
+                              }),
                           })),
                       ],
                   },

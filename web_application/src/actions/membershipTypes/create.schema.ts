@@ -29,6 +29,14 @@ export const membershipTypeAttributesSchema = z
         monthlyFee: z.coerce.number().min(0),
         feeMonths: z.coerce.number().int().min(1).max(12).optional(),
         admissionFee: z.coerce.number().min(0).nullable().optional(),
+        ageLimit: z.preprocess(
+            (value) => (value === '' || value === undefined ? null : value),
+            z.coerce.number().int().min(1).max(120).nullable(),
+        ),
+        nextTypeId: z.preprocess(
+            (value) => (value === '' || value === undefined ? null : value),
+            z.coerce.number().int().min(1).nullable(),
+        ),
         minimumNumberOfMonths: z.coerce.number().min(0).max(24),
         minimumNumberOfMembers: z.coerce.number().min(1),
         maximumNumberOfMembers: z.coerce.number().min(1),
@@ -40,6 +48,14 @@ export const membershipTypeAttributesSchema = z
             (value) => (value === '' || value === undefined ? null : value),
             z.coerce.number().int().min(0).nullable(),
         ),
+    })
+    .refine((data) => !data.nextTypeId || data.ageLimit, {
+        message: 'Bitte das Alter angeben.',
+        path: ['ageLimit'],
+    })
+    .refine((data) => !data.ageLimit || data.nextTypeId, {
+        message: 'Bitte wählen, wohin gewechselt wird.',
+        path: ['nextTypeId'],
     })
     .refine(
         (data) => data.minimumNumberOfMembers <= data.maximumNumberOfMembers,

@@ -22,6 +22,7 @@ use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Schemas\Components\Utilities\Set;
 use App\Filament\Resources\Clubs\Pages\EditClub;
+use App\Filament\Resources\Clubs\Schemas\MailSection;
 use App\Filament\Resources\Clubs\Pages\ListClubs;
 use App\Filament\Resources\Clubs\Pages\CreateClub;
 use LaraZeus\SpatieTranslatable\Resources\Concerns\Translatable;
@@ -90,6 +91,7 @@ class ClubResource extends Resource
                 Fieldset::make(__('validation.attributes.address'))->schema(
                     self::addressFields()
                 ),
+                MailSection::make(),
                 Fieldset::make(__('general.settings'))->schema(
                     self::settingsFields()
                 ),

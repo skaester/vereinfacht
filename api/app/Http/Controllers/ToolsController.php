@@ -118,6 +118,8 @@ class ToolsController extends Controller
             'items.*.admission' => ['sometimes', Rule::in(['open', 'collected', 'paid', 'waived'])],
             'items.*.note' => ['nullable', 'string', 'max:255'],
             'items.*.activate_on' => ['nullable', 'date_format:Y-m-d'],
+            'items.*.activate' => ['sometimes', 'accepted'],
+            'items.*.fee_waived_year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
         ]);
 
         DB::transaction(function () use ($input) {
@@ -132,6 +134,13 @@ class ToolsController extends Controller
                     }
                     if (array_key_exists('activate_on', $item) && $membership->status === 'applied') {
                         $membership->activate_on = $item['activate_on'];
+                    }
+                    // Accepted without collecting anything
+                    if (!empty($item['activate']) && $membership->status === 'applied') {
+                        $membership->status = 'active';
+                    }
+                    if (array_key_exists('fee_waived_year', $item)) {
+                        $membership->fee_waived_year = $item['fee_waived_year'];
                     }
                     $membership->save();
                 });

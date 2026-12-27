@@ -43,6 +43,13 @@ class MembershipTypeRequest extends ResourceRequest
                 'min:0',
                 Rule::when($hasMinimumNumberOfDivisions, ['gte:minimumNumberOfDivisions']),
             ],
+            'ageLimit' => ['nullable', 'integer', 'min:1', 'max:120', 'required_with:nextTypeId'],
+            'nextTypeId' => [
+                'nullable',
+                'required_with:ageLimit',
+                Rule::exists('membership_types', 'id')->where('club_id', $this->model()?->club_id ?? getPermissionsTeamId()),
+                Rule::notIn([$this->model()?->id ?? 0]),
+            ],
             'club' => ['required', JsonApiRule::toOne()],
         ];
     }

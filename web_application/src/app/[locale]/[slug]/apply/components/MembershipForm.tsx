@@ -15,7 +15,8 @@ import BackButton from './Buttons/BackButton';
 import ButtonContainer from './Buttons/ButtonContainer';
 import NextButton from './Buttons/NextButton';
 import StepsMissingModal from './StepsMissingModal';
-import { getDefaultStartedAtInputValue } from '@/utils/dates';
+import { addMonths, startOfMonth } from 'date-fns';
+import { formatDate, getDefaultStartedAtInputValue } from '@/utils/dates';
 import SelectInput, { Option } from '@/app/components/Input/SelectInput';
 import { ibanPattern } from '@/utils/patterns';
 
@@ -45,7 +46,9 @@ export default function MembershipForm({
         startedAt: getDefaultStartedAtInputValue(membershipStartCycleType),
     });
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleInputChange = (
+        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    ) => {
         const { name, value } = e.target;
         setFormdata({ ...formData, [name]: value });
     };
@@ -115,32 +118,54 @@ export default function MembershipForm({
                             id="bankAccountHolder"
                             name="bankAccountHolder"
                             label={t('membership.bank_account_holder.label')}
-                            placeholder={t('membership.bank_account_holder.placeholder',
+                            placeholder={t(
+                                'membership.bank_account_holder.placeholder',
                             )}
                             value={formData.bankAccountHolder}
                             onChange={handleInputChange}
                             autoComplete="cc-name"
                             required
                         />
-                        <TextInput
-                            type={
-                                membershipStartCycleType === 'daily'
-                                    ? 'date'
-                                    : 'month'
-                            }
-                            id="startedAt"
-                            name="startedAt"
-                            label={t('membership.started_at.label')}
-                            placeholder={t('membership.started_at.placeholder')}
-                            value={formData.startedAt}
-                            onChange={handleInputChange}
-                            min={
-                                membershipStartCycleType === 'daily'
-                                    ? '1900-01-01'
-                                    : '1900-01'
-                            }
-                            required
-                        />
+                        {membershipStartCycleType === 'daily' ? (
+                            <TextInput
+                                type="date"
+                                id="startedAt"
+                                name="startedAt"
+                                label={t('membership.started_at.label')}
+                                value={formData.startedAt}
+                                onChange={handleInputChange}
+                                required
+                            />
+                        ) : (
+                            // The month field of the browser follows the language of the browser
+                            <SelectInput
+                                id="startedAt"
+                                name="startedAt"
+                                label={t('membership.started_at.label')}
+                                defaultValue={formData.startedAt}
+                                handleChange={handleInputChange}
+                                options={Array.from({ length: 13 }, (_, i) => {
+                                    const month = addMonths(
+                                        startOfMonth(new Date()),
+                                        i,
+                                    );
+
+                                    return {
+                                        value: formatDate(
+                                            month,
+                                            'de',
+                                            'yyyy-MM',
+                                        ),
+                                        label: formatDate(
+                                            month,
+                                            'de',
+                                            'MMMM yyyy',
+                                        ),
+                                    };
+                                })}
+                                required
+                            />
+                        )}
                         {paymentPeriodOptions.length > 1 && (
                             <SelectInput
                                 id="paymentPeriod"

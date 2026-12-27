@@ -129,7 +129,7 @@ class ToolsImportTest extends TestCase
         $this->assertSame('Herren/Damen II', $class(1980, null));
     }
 
-    public function test_computed_values_are_part_of_the_api_and_passive_members_have_no_class(): void
+    public function test_computed_values_are_part_of_the_api_also_for_passive_members(): void
     {
         Carbon::setTestNow('2027-02-28 12:00:00');
         $id = $this->import([$this->row()])->json('results.0.id');
@@ -139,7 +139,7 @@ class ToolsImportTest extends TestCase
             ->assertJsonPath('data.attributes.membershipYears', 16)->assertJsonPath('data.attributes.memberNumber', 42);
 
         $this->type->setTranslations('title', ['de' => 'Passiv'])->save();
-        $this->actingAs($this->user())->jsonApi()->expects('members')->get($url)->assertJsonPath('data.attributes.ageClass', null);
+        $this->actingAs($this->user())->jsonApi()->expects('members')->get($url)->assertJsonPath('data.attributes.ageClass', 'Damen II');
         Carbon::setTestNow();
     }
 

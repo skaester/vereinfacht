@@ -2,6 +2,20 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.5.0
+
+- **Lastschrift:** Mitgliedsbeitrag und Aufnahmegebühr lassen sich je Mitglied abschalten. Beim Beitrag gilt das für das laufende Kalenderjahr, bei der Aufnahmegebühr dauerhaft. Neue Mitglieder kannst du auch ohne Einzug aufnehmen. Hinweise auf anteilige Beiträge entfallen.
+- **Junioren:** Wer die Altersgrenze erreicht, wechselt zum 1. Januar von selbst in die nächste Mitgliedschaftsart. Wer beim Eintritt unter 21 war, zahlt keine Aufnahmegebühr. Gerechnet wird Jahr minus Geburtsjahr.
+- **Bitte nach dem Update prüfen:** Altersgrenze und nächste Art stehen bei der Mitgliedschaftsart für Junioren.
+- **Dashboard:** Altersklassen im laufenden Sportjahr, getrennt nach Aktiv und Passiv. Auch passive Mitglieder haben jetzt eine Altersklasse.
+- **E-Mail-Versand im Admin-Panel einrichten:** unter „Vereine“ beim Bearbeiten, mit Test-E-Mail. Das Passwort wird verschlüsselt gespeichert.
+- **Import:** Fehlende Angaben trägst du direkt in der Vorschau ein, auch für mehrere Personen auf einmal.
+- **Vermerk:** Das Feld heißt überall gleich. Die Mitgliederliste zeigt ein Symbol und hat den Filter „Mit Vermerk“.
+- **Datum und Uhrzeit auf Deutsch:** in allen Feldern, unabhängig von der Sprache des Browsers.
+- „Kontakte“ heißt jetzt „Geschäftspartner“.
+- **Hinweis auf das Original:** Unten im Menü steht, dass dies ein Fork von vereinfacht ist, mit Urheberrecht, Lizenz und Quellcode.
+- Behoben: Lange Listen konnten mit „Unbekannter Fehler“ abbrechen.
+
 ## v1.4.0
 
 - **Mehrere auf einmal bearbeiten:** Unter „Mitglieder“ und „Verträge & Beiträge“ Einträge ankreuzen, auch alle Treffer einer Suche, und gemeinsam ändern.
