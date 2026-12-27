@@ -10,6 +10,7 @@ Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 - **Mandatsdaten gesammelt eintragen:** In der Lastschrift bei „Anzeigen“ den Eintrag „Mandat unvollständig“ wählen. Mandatsreferenz und Unterschriftsdatum stehen jetzt auch beim Mitglied.
 - **Teilnehmerliste für das Turnierprogramm:** unter „Import / Export Excel“, mit der Altersklasse von Hochstartern.
 - **Dashboard:** Trennlinien zwischen Aktiv, Passiv und Gesamt.
+- Oben neben dem Logo steht jetzt der Vereinsname, unten im Menü die installierte Version.
 
 ## v1.5.0
 

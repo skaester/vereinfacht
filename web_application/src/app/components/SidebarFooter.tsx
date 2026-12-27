@@ -6,6 +6,8 @@ import { TextLink } from './TextLink';
 
 const FORK = 'https://github.com/skaester/vereinfacht';
 
+const version = process.env.NEXT_PUBLIC_APP_VERSION;
+
 const links = [
     ['original', 'https://github.com/vereinfacht/vereinfacht'],
     ['license', `${FORK}/blob/proxmox/LICENSE`],
@@ -53,6 +55,11 @@ export default function SidebarFooter() {
                     </span>
                 ))}
             </div>
+            {version && (
+                <p className="text-xs" data-cy="app-version">
+                    {t('version', { version: version.replace(/^v(?=\d)/, '') })}
+                </p>
+            )}
         </footer>
     );
 }

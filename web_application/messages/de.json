@@ -457,7 +457,8 @@
             "rights": "Original: © 2025 visuellverstehen GmbH, MIT-Lizenz. Diese Fassung wird unabhängig davon gepflegt.",
             "original": "Original",
             "license": "Lizenz",
-            "source": "Quellcode"
+            "source": "Quellcode",
+            "version": "Version {version}"
         }
     },
     "media": {

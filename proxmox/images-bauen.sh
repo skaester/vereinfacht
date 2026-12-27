@@ -16,7 +16,8 @@ docker run --rm -e COMPOSER_ALLOW_SUPERUSER=1 -v "$PWD/api:/var/www/html" -w /va
   npm run build
   rm -rf node_modules'
 for part in api web_application; do
-  docker build -t "$name-${part%_application}:$version" \
+  args=(); [ "$part" = web_application ] && args=(--build-arg "APP_VERSION=$version")
+  docker build -t "$name-${part%_application}:$version" "${args[@]}" \
     --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY:-skaester/vereinfacht}" \
     --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
     --label "org.opencontainers.image.licenses=MIT" \

@@ -24,11 +24,11 @@ export default function TopBar({
 
     return (
         <header className="shadow-topbar backdrop-blur-topbar bg-bgSurfaceGlassStrong md:bg-bgSurfaceGlassSubtle relative z-20 flex w-full shrink-0 items-center justify-between">
-            <div className="flex items-center px-4 py-3">
+            <div className="flex min-w-0 items-center px-4 py-3">
                 <ClubLogo logoUrl={clubLogoUrl} title={clubTitle} />
             </div>
 
-            <div className="text-textSecondary flex items-center px-4">
+            <div className="text-textSecondary flex shrink-0 items-center px-4">
                 <ProfileMenu userName={userName} showArrow={true} />
 
                 <div className="flex items-center md:hidden">
