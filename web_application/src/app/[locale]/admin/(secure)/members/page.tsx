@@ -37,6 +37,7 @@ export default async function Page({ searchParams }: WithSearchParams) {
         <MembersTable
             members={members}
             totalPages={totalPages}
+            total={meta?.page?.total}
             extended={true}
         />
     );

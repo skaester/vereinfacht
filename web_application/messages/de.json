@@ -448,7 +448,9 @@
         "no_results": "Keine Einträge vorhanden.",
         "try_another_search_term": "Versuchen Sie einen anderen Suchbegriff.",
         "bold": "Fett",
-        "list": "Aufzählung"
+        "list": "Aufzählung",
+        "show_password": "Passwort anzeigen",
+        "hide_password": "Passwort verbergen"
     },
     "media": {
         "title": {
@@ -761,6 +763,10 @@
             "label": "Abrechnungsturnus",
             "one": "Abrechnungsturnus",
             "other": "Abrechnungsturnusse"
+        },
+        "filter": {
+            "all": "Alle Abrechnungsturnusse",
+            "none": "Abrechnungsturnus fehlt"
         }
     },
     "permission": {
@@ -982,5 +988,36 @@
             "license": "davon mit Jagdschein",
             "hint": "Gezählt werden aktive Mitgliedschaften. Für Junioren gilt das Alter im Sportjahr {year}."
         }
+    },
+    "bulk": {
+        "select": "{name} auswählen",
+        "select_page": "Alle auf dieser Seite auswählen",
+        "hint": "Kreuze Einträge an, um mehrere auf einmal zu bearbeiten.",
+        "selected": "{count} ausgewählt",
+        "select_all": "Alle {count} Treffer auswählen",
+        "clear": "Auswahl aufheben",
+        "edit": "Bearbeiten",
+        "title": "{count, plural, one {# Eintrag bearbeiten} other {# Einträge bearbeiten}}",
+        "description": "Kreuze an, was sich ändern soll. Alles andere bleibt bei jeder Person, wie es ist.",
+        "unchanged": "unverändert",
+        "empty_hint": "Bleibt ein angekreuztes Feld leer, wird die Angabe gelöscht.",
+        "none": "keine Angabe",
+        "no_period": "kein Turnus",
+        "cleared": "wird gelöscht",
+        "yes": "ja",
+        "no": "nein",
+        "waive": "Verzicht auf die Aufnahmegebühr",
+        "waive_yes": "verzichten",
+        "waive_no": "nicht verzichten",
+        "deceased_hint": "„Verstorben“ trägst du bei der Person selbst ein, weil das Sterbedatum dazugehört.",
+        "confirm_title": "{count, plural, one {Bei # Eintrag wirklich ändern?} other {Bei # Einträgen wirklich ändern?}}",
+        "next": "Weiter",
+        "back": "Zurück",
+        "cancel": "Abbrechen",
+        "confirm": "Ja, ändern",
+        "close": "Schließen",
+        "done": "{saved, plural, one {# Eintrag wurde geändert.} other {# Einträge wurden geändert.}}",
+        "failed": "{count, plural, one {Bei einer Person hat es nicht geklappt:} other {Bei # Personen hat es nicht geklappt:}}",
+        "unchanged_rest": "Alles andere bleibt unverändert."
     }
 }

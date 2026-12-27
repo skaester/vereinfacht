@@ -3,6 +3,8 @@
 namespace App\JsonApi\V1\Memberships;
 
 use App\JsonApi\Filters\MembershipQueryFilter;
+use App\JsonApi\Filters\PaymentPeriodFilter;
+use App\JsonApi\Sorting\MembershipOwnerSort;
 use App\Models\User;
 use App\Models\Membership;
 use LaravelJsonApi\Eloquent\Contracts\Paginator;
@@ -77,6 +79,15 @@ class MembershipSchema extends Schema
             WhereIdIn::make($this),
             WhereIn::make('status')->delimiter(','),
             MembershipQueryFilter::make('query'),
+            PaymentPeriodFilter::make('paymentPeriod'),
+        ];
+    }
+
+    public function sortables(): iterable
+    {
+        return [
+            MembershipOwnerSort::make('fullName'),
+            MembershipOwnerSort::make('memberNumber'),
         ];
     }
 

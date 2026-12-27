@@ -97,6 +97,14 @@ class ToolsImportTest extends TestCase
         $this->assertNull($member->age_class);
     }
 
+    public function test_a_note_is_added_once(): void
+    {
+        $id = $this->import([$this->row([], ['note' => 'Anschrift unbekannt'])])->json('results.0.id');
+        $this->import([['id' => $id, 'member' => [], 'membership' => ['note' => 'IBAN unbekannt']]]);
+        $this->import([['id' => $id, 'member' => [], 'membership' => ['note' => 'Anschrift unbekannt']]]);
+        $this->assertSame("Anschrift unbekannt\nIBAN unbekannt", Member::withoutGlobalScopes()->find($id)->membership->notes);
+    }
+
     public function test_other_clubs_and_missing_permissions_are_refused(): void
     {
         $foreign = Member::factory()->create(['club_id' => Club::factory()->create()->id]);

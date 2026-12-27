@@ -1,6 +1,12 @@
 import type { Access } from '@/tools/server';
 import { randomBytes } from 'node:crypto';
-import { access as exists, readFile, rename, stat, writeFile } from 'node:fs/promises';
+import {
+    access as exists,
+    readFile,
+    rename,
+    stat,
+    writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 
 /**
@@ -10,7 +16,15 @@ import path from 'node:path';
 const API = `${process.env.API_DOMAIN || ''}${process.env.API_PATH || ''}`;
 const DIR = process.env.BACKUP_CONTROL_DIR || '/steuerung';
 const REQUEST = path.join(DIR, 'auftrag/auftrag.json');
-const ACTIONS = ['save', 'backup', 'list', 'restore', 'check', 'update'];
+const ACTIONS = [
+    'save',
+    'backup',
+    'list',
+    'restore',
+    'check',
+    'update',
+    'delete',
+];
 
 const allowed = new Map<string, number>();
 
@@ -37,9 +51,17 @@ export async function backupStatusCode(access: Access) {
 
 export async function readStatus() {
     const [text, alive, pending] = await Promise.all([
-        readFile(path.join(DIR, 'status/status.json'), 'utf8').catch(() => '{}'),
-        stat(path.join(DIR, 'status/leben')).then((s) => s.mtimeMs, () => 0),
-        exists(REQUEST).then(() => true, () => false),
+        readFile(path.join(DIR, 'status/status.json'), 'utf8').catch(
+            () => '{}',
+        ),
+        stat(path.join(DIR, 'status/leben')).then(
+            (s) => s.mtimeMs,
+            () => 0,
+        ),
+        exists(REQUEST).then(
+            () => true,
+            () => false,
+        ),
     ]);
     const status = JSON.parse(text);
 
@@ -60,7 +82,9 @@ export async function placeOrder(body: any): Promise<{ id: string } | null> {
 
     const id = randomBytes(8).toString('hex');
     const temporary = `${REQUEST}.${id}`;
-    await writeFile(temporary, JSON.stringify({ ...body, id }), { mode: 0o600 });
+    await writeFile(temporary, JSON.stringify({ ...body, id }), {
+        mode: 0o600,
+    });
     await rename(temporary, REQUEST);
     // Sessions may belong to another state after a restore
     if (body.action === 'restore') allowed.clear();

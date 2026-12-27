@@ -14,6 +14,10 @@ export const membershipSortingOptions = [
     '-createdAt',
     'startedAt',
     '-startedAt',
+    'fullName',
+    '-fullName',
+    'memberNumber',
+    '-memberNumber',
 ] as const;
 
 export const listMembershipsSchema = z.object({
@@ -23,6 +27,7 @@ export const listMembershipsSchema = z.object({
         .object({
             status: z.array(z.enum(membershipStatusOptions)).optional(),
             query: z.string().optional(),
+            paymentPeriod: z.array(z.string()).optional(),
         })
         .optional(),
 });

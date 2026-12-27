@@ -4,9 +4,14 @@ import { cn } from '@/utils/shadcn';
 
 const Table = React.forwardRef<
     HTMLTableElement,
-    React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-    <div className="md:bg-bgSurfaceGlassMedium relative w-full overflow-visible rounded-b-none md:overflow-x-auto md:rounded-b-2xl">
+    React.HTMLAttributes<HTMLTableElement> & {
+        frameRef?: React.Ref<HTMLDivElement>;
+    }
+>(({ className, frameRef, ...props }, ref) => (
+    <div
+        ref={frameRef}
+        className="relative w-full overflow-visible rounded-b-none md:overflow-x-auto md:rounded-b-2xl md:bg-white"
+    >
         <table
             ref={ref}
             className={cn(
@@ -41,7 +46,7 @@ const TableHeader = React.forwardRef<
     <thead
         ref={ref}
         className={cn(
-            'bg-bgSurfaceSolidSubtle hidden md:table-header-group [&_tr]:border-0',
+            'bg-bgSurfaceSolidSubtle hidden md:table-header-group [&_tr]:border-0 [&_tr]:bg-transparent!',
             className,
         )}
         {...props}
@@ -86,7 +91,7 @@ const TableRow = React.forwardRef<
     <tr
         ref={ref}
         className={cn(
-            'shadow-tableItems border-borderSubtle bg-bgSurfaceGlassMedium flex flex-col overflow-hidden rounded-2xl border transition-colors data-[state=selected]:bg-slate-100 md:table-row md:rounded-none md:border-0 md:border-t md:bg-transparent md:shadow-none',
+            'shadow-tableItems border-borderSubtle bg-bgSurfaceGlassMedium flex flex-col overflow-hidden rounded-2xl border transition-colors data-[state=selected]:bg-slate-100 md:table-row md:rounded-none md:border-0 md:border-t md:bg-white md:shadow-none md:data-[state=selected]:bg-slate-100',
 
             className,
         )}
@@ -102,7 +107,7 @@ const TableHead = React.forwardRef<
     <th
         ref={ref}
         className={cn(
-            'text-textPrimary h-12 px-4 text-left align-middle font-medium [&:has([role=checkbox])]:pr-0',
+            'text-textPrimary h-12 px-3 text-left align-middle font-medium [&:has([role=checkbox])]:pr-0',
             className,
         )}
         {...props}
@@ -117,7 +122,7 @@ const TableCell = React.forwardRef<
     <td
         ref={ref}
         className={cn(
-            'mx-4 flex min-w-0 items-center justify-between px-0 py-3 align-middle md:mx-0 md:table-cell md:px-4',
+            'mx-4 flex min-w-0 items-center justify-between px-0 py-3 align-middle md:mx-0 md:table-cell md:px-3',
             'max-md:break-all max-md:[&_a]:whitespace-normal! max-md:[&_p]:whitespace-normal!',
             '[&:has([role=checkbox])]:pr-0',
             className,

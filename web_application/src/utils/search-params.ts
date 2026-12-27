@@ -57,6 +57,9 @@ export const listMembershipSearchParams = {
         .withOptions({
             shallow: false,
         }),
+    paymentPeriod: parseAsArrayOf(parseAsString).withDefault([]).withOptions({
+        shallow: false,
+    }),
 };
 
 export const listTransactionSearchParams = {

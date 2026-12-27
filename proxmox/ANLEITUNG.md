@@ -98,9 +98,11 @@ In der Web-Anwendung stehen links im Menü unter **Kommunikation** die **Serien-
   - Mitgliedsnummern bleiben erhalten, führende Nullen entfallen. Hat schon jemand anderes die Nummer, bekommt diese Person eine neue. Beides siehst du vorher in der Vorschau.
   - **Jagdschein:** „Jagdschein“, „ja“ oder „x“ wird zu ja, ein leeres Feld zu nein. Fehlt die Spalte, bleibt der gespeicherte Wert.
   - **Mitgliedschaftsstatus:** Beantragt, Aktiv, Inaktiv, Gekündigt oder Verstorben. Steht in einer Spalte „Status“ die Mitgliedschaftsart, zum Beispiel „Aktiv“ und „Passiv“, wird sie so erkannt. Bei Verstorbenen gehört das Sterbedatum in die Spalte „Austritt“.
+  - **Was die Angaben bedeuten:** Für jeden Wert wie „Mitgliedschaft ausgesetzt“ oder „Ausgetreten“ wählst du Mitgliedschaftsart und Mitgliedschaftsstatus getrennt. „Nicht ändern“ lässt vorhandene Mitglieder, wie sie sind. „Anschrift unbekannt“ lässt sich als Vermerk in der Mitgliedschaft speichern. Die Auswahl wird für den nächsten Import gemerkt.
   - Ein abweichender Kontoinhaber steht in der Spalte **Kontoinhaber**. Ist sie leer, gilt das Mitglied selbst. **MandatsNr** und **Mandatsdatum** landen bei der Lastschrift.
   - Ungültige IBANs, E-Mail-Adressen und Daten werden gemeldet und weggelassen. Vorhandene Mitglieder ändern sich nur, wenn du sie ankreuzt. Gelöscht wird nie jemand.
-- **Abgleich mit MitCOM** (ebenfalls dort): Lade den kompletten Mitglieder-Export aus MitCOM. Du siehst, wer in vereinfacht fehlt, wer in MitCOM fehlt und welche Angaben abweichen, und entscheidest jeweils selbst. In MitCOM ändert sich dadurch nichts. Importiere zuerst deine Excel-Liste.
+- **Abgleich mit MitCOM** (ebenfalls dort): Lade den kompletten Mitglieder-Export aus MitCOM. Du siehst, wer in vereinfacht fehlt, wer in MitCOM fehlt und welche Angaben abweichen, und entscheidest jeweils selbst. In MitCOM ändert sich dadurch nichts. Importiere zuerst deine Excel-Liste. Nimm immer die Originaldatei aus MitCOM: Excel beschädigt beim Speichern Telefonnummern. Ähnliche Namen und abweichende Geburtsdaten werden als „Ist das dieselbe Person?“ vorgeschlagen, alle anderen kannst du unter „Fehlt in MitCOM“ von Hand zuordnen.
+- **Mehrere auf einmal bearbeiten:** Unter **Mitglieder** und **Verträge & Beiträge** Einträge ankreuzen und auf **Bearbeiten** klicken. Geändert wird nur, was du dort ankreuzt. „Verstorben“ und Angaben wie Name oder IBAN gehen nur einzeln.
 - **Beiträge** trägst du bei der Mitgliedschaftsart ein, wahlweise pro Monat, Quartal, Halbjahr oder Jahr. Der Zeitraum gilt auch für die zusätzlichen Kosten der Sparten und den freiwilligen Beitrag. Stellst du ihn um, passe die Beträge an. Wann eingezogen wird, bestimmt der **Abrechnungsturnus**.
 - **Alter, Altersklasse und Dauer der Mitgliedschaft** berechnet vereinfacht selbst. Die Altersklasse (Flinte, laufendes Sportjahr) erscheint bei aktiven Mitgliedern, nicht bei Mitgliedschaftsarten mit „Passiv“ oder „Förder“ im Namen.
 - Hast du schon mit der Einzeldatei gearbeitet, lade deine `sepa-daten.json` einmal unter **Sicherungsdatei laden oder herunterladen**.
@@ -126,6 +128,10 @@ Stand auswählen, `WIEDERHERSTELLEN` eintippen und bestätigen. Der jetzige Stan
 
 **Achtung bei Lastschriften:** Einzüge, die nach der Sicherung gemacht wurden, sind danach nicht mehr vermerkt. Prüfe im Online-Banking, was schon eingezogen ist, sonst wird doppelt abgebucht.
 
+### Sicherungen löschen
+
+**Löschen** steht neben **Wiederherstellen**, mehrere kreuzt du an. Gelöschte Sicherungen lassen sich nicht zurückholen. Die neueste bleibt immer erhalten.
+
 ### Server kaputt: auf einem neuen Server wiederherstellen
 
 1. vereinfacht mit `vereinfacht-proxmox.sh` neu installieren.
@@ -137,7 +143,7 @@ Ohne Netzlaufwerk: die Datei `vereinfacht-….tar.gpg` in den Container nach `/o
 ### Gut zu wissen
 
 - Die Passwörter für Netzlaufwerk und Backup liegen verschlüsselt im Container (`sicherung.enc`). Der Schlüssel dazu (`sicherung.key`, nur für root) liegt daneben, sonst könnte nachts niemand automatisch sichern. Wer den ganzen Container in der Hand hat, kommt also daran.
-- Auf dem Netzlaufwerk werden nur alte Sicherungen dieser Installation gelöscht, sonst nichts.
+- Auf dem Netzlaufwerk werden automatisch nur alte Sicherungen dieser Installation gelöscht, sonst nichts.
 - Protokoll: `/opt/vereinfacht/sicherung.log`
 
 ## Benutzer und Rollen

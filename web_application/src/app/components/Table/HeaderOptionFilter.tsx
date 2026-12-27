@@ -43,7 +43,7 @@ export function HeaderOptionFilter({
 
     return (
         <div
-            className={`flex items-center gap-x-4 ${filterQueryParam?.length ? 'text-slate-800' : ''}`}
+            className={`flex items-center gap-x-1 whitespace-nowrap ${filterQueryParam?.length ? 'text-slate-800' : ''}`}
         >
             {' '}
             {t(`${translationKey}.label`)}

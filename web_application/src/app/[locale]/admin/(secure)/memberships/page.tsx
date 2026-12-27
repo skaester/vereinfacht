@@ -1,7 +1,11 @@
 import { listMemberships } from '@/actions/memberships/list';
+import { listPaymentPeriods } from '@/actions/paymentPeriods/list';
 import { getPageSize } from '@/utils/page-size';
 import { WithSearchParams } from '@/types/params';
-import { TMembershipDeserialized } from '@/types/resources';
+import {
+    TMembershipDeserialized,
+    TPaymentPeriodDeserialized,
+} from '@/types/resources';
 import {
     ListMembershipSearchParamsType,
     loadListMembershipsSearchParams,
@@ -18,8 +22,11 @@ async function getMembershipsFromApi(params: ListMembershipSearchParamsType) {
             status: params['filter[status]']
                 ? params['filter[status]']
                 : undefined,
+            paymentPeriod: params.paymentPeriod.length
+                ? params.paymentPeriod
+                : undefined,
         },
-        include: ['owner', 'membershipType', 'paymentPeriod', 'members'],
+        include: ['owner', 'membershipType'],
     });
 
     return response || [];
@@ -27,7 +34,20 @@ async function getMembershipsFromApi(params: ListMembershipSearchParamsType) {
 
 export default async function Page({ searchParams }: WithSearchParams) {
     const params = await loadListMembershipsSearchParams(searchParams);
-    const response = await getMembershipsFromApi(params);
+    const [response, periodsResponse] = await Promise.all([
+        getMembershipsFromApi(params),
+        listPaymentPeriods({}).catch(() => null),
+    ]);
+    const periods = periodsResponse
+        ? (
+              deserialize(
+                  periodsResponse as DocumentObject,
+              ) as TPaymentPeriodDeserialized[]
+          ).map(({ id, title }) => ({
+              id: String(id),
+              title: String(title),
+          }))
+        : [];
     const memberships = deserialize(
         response as DocumentObject,
     ) as TMembershipDeserialized[];
@@ -38,6 +58,8 @@ export default async function Page({ searchParams }: WithSearchParams) {
         <MembershipsTable
             memberships={memberships}
             totalPages={totalPages}
+            total={meta?.page?.total}
+            periods={periods}
             extended={true}
         />
     );

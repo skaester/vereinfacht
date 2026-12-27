@@ -144,6 +144,7 @@ Route::middleware(['auth:sanctum'])
         Route::post('tools/memberships', [\App\Http\Controllers\ToolsController::class, 'memberships']);
         Route::get('member-records/options', [\App\Http\Controllers\MemberRecordController::class, 'options']);
         Route::get('member-records/statistics', [\App\Http\Controllers\MemberRecordController::class, 'statistics']);
+        Route::post('member-records/bulk', \App\Http\Controllers\MemberBulkController::class);
         Route::post('member-records', [\App\Http\Controllers\MemberRecordController::class, 'store']);
         Route::post('member-records/{id}', [\App\Http\Controllers\MemberRecordController::class, 'update'])->whereNumber('id');
         Route::post('member-records/{id}/number', [\App\Http\Controllers\MemberRecordController::class, 'number'])->whereNumber('id');

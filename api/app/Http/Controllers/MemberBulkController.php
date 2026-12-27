@@ -1,0 +1,185 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\GenderOptionEnum;
+use App\Enums\MembershipStatusEnum;
+use App\JsonApi\Filters\MemberSearchFilter;
+use App\JsonApi\Filters\MembershipQueryFilter;
+use App\JsonApi\Filters\MembershipStatusFilter;
+use App\JsonApi\Filters\PaymentPeriodFilter;
+use App\Models\Member;
+use App\Models\Membership;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Changes the same details of several members or memberships at once. Each one
+ * succeeds or fails on its own. Only what is part of "changes" is written.
+ */
+class MemberBulkController extends Controller
+{
+    private const MEMBER = ['gender', 'zipCode', 'city', 'country', 'nationality', 'functions', 'hasHuntingLicense', 'associationJoinedAt', 'stateAssociationJoinedAt'];
+
+    private const MEMBERSHIP = [
+        'membershipType' => 'membership_type_id',
+        'membershipStatus' => 'status',
+        'startedAt' => 'started_at',
+        'endedAt' => 'ended_at',
+        'paymentPeriod' => 'payment_period_id',
+    ];
+
+    public function __invoke(Request $request)
+    {
+        $clubId = (int) getPermissionsTeamId();
+        $user = $request->user();
+        $input = $request->validate([
+            'area' => ['required', Rule::in(['members', 'memberships'])],
+            'ids' => ['required_without:filter', 'array', 'max:20000'],
+            'ids.*' => ['integer'],
+            'filter' => ['array'],
+            'filter.query' => ['nullable', 'string', 'max:200'],
+            'filter.status' => ['nullable', 'array'],
+            'filter.status.*' => ['string'],
+            'filter.paymentPeriod' => ['nullable', 'array'],
+            'filter.paymentPeriod.*' => ['string'],
+            'changes' => ['required', 'array'],
+            'confirm' => ['boolean'],
+        ]);
+        $isMembers = $input['area'] === 'members';
+        abort_unless($clubId && $user->can('view ' . $input['area']) && $user->can('update ' . $input['area']), 403);
+
+        $changes = $this->check($clubId, $input['changes'], $isMembers);
+        abort_if(Arr::hasAny($changes, ['waiveAdmissionFee', ...array_keys(self::MEMBERSHIP)]) && !$user->can('update memberships'), 403);
+
+        $query = $this->select($clubId, $isMembers, $input);
+        if (!($input['confirm'] ?? false)) {
+            return response()->json(['count' => $query->count()]);
+        }
+
+        set_time_limit(300);
+        $saved = 0;
+        $failed = [];
+        foreach ($query->pluck('id') as $id) {
+            try {
+                DB::transaction(fn () => $isMembers ? $this->changeMember($clubId, $id, $changes) : $this->changeMembership($clubId, $id, $changes));
+                $saved++;
+            } catch (\Throwable $error) {
+                if (!$error instanceof ValidationException) {
+                    report($error);
+                }
+                $member = $isMembers
+                    ? Member::withoutGlobalScopes()->find($id)
+                    : Member::withoutGlobalScopes()->find(Membership::withoutGlobalScopes()->find($id)?->owner_member_id);
+                $failed[] = [
+                    'id' => (string) $id,
+                    'name' => $member?->full_name ?? '–',
+                    'message' => $error instanceof ValidationException ? implode(' ', Arr::flatten($error->errors())) : 'Unerwarteter Fehler beim Speichern.',
+                ];
+            }
+        }
+
+        return response()->json(['count' => $saved + count($failed), 'saved' => $saved, 'failed' => $failed]);
+    }
+
+    private function check(int $clubId, array $changes, bool $isMembers): array
+    {
+        $date = ['date_format:Y-m-d', 'after:1899-12-31'];
+        $rules = [
+            'membershipType' => ['sometimes', 'required', Rule::exists('membership_types', 'id')->where('club_id', $clubId)],
+            // The date of death belongs to one person
+            'membershipStatus' => ['sometimes', 'required', Rule::in(array_diff(MembershipStatusEnum::getAllValues(), ['deceased']))],
+            ...$isMembers ? [
+                'gender' => ['nullable', Rule::in(GenderOptionEnum::getAllValues())],
+                ...array_fill_keys(['zipCode', 'city', 'country', 'nationality'], ['nullable', 'string', 'max:255']),
+                'functions' => ['nullable', 'string', 'max:2000'],
+                'hasHuntingLicense' => ['sometimes', 'required', 'boolean'],
+                'associationJoinedAt' => ['nullable', ...$date],
+                'stateAssociationJoinedAt' => ['nullable', ...$date],
+            ] : [
+                'startedAt' => ['sometimes', 'required', ...$date],
+                'endedAt' => ['nullable', ...$date],
+                'paymentPeriod' => ['nullable', Rule::exists('club_payment_period', 'payment_period_id')->where('club_id', $clubId)],
+                'waiveAdmissionFee' => ['sometimes', 'required', 'boolean'],
+            ],
+        ];
+        $data = Validator::make($changes, $rules, [], __('member.record'))->validate();
+        if (!$data) {
+            throw ValidationException::withMessages(['changes' => 'Bitte mindestens eine Angabe zum Ändern auswählen.']);
+        }
+
+        return $data;
+    }
+
+    private function select(int $clubId, bool $isMembers, array $input)
+    {
+        $query = ($isMembers ? Member::withoutGlobalScopes() : Membership::withoutGlobalScopes())->where('club_id', $clubId)->orderBy('id');
+        if (Arr::has($input, 'ids')) {
+            return $query->whereIn('id', $input['ids']);
+        }
+
+        // The same filters as those of the lists
+        $filter = $input['filter'] ?? [];
+        if ($text = trim($filter['query'] ?? '')) {
+            $isMembers ? MemberSearchFilter::make()->apply($query, $text) : MembershipQueryFilter::make()->apply($query, $text);
+        }
+        if ($status = $filter['status'] ?? []) {
+            $isMembers ? MembershipStatusFilter::make('status')->apply($query, $status) : $query->whereIn('status', $status);
+        }
+        if (!$isMembers && $periods = $filter['paymentPeriod'] ?? []) {
+            PaymentPeriodFilter::make('paymentPeriod')->apply($query, $periods);
+        }
+
+        return $query;
+    }
+
+    private function changeMember(int $clubId, int $id, array $changes): void
+    {
+        $member = Member::withoutGlobalScopes()->where('club_id', $clubId)->lockForUpdate()->findOrFail($id);
+        $member->fill(collect(Arr::only($changes, self::MEMBER))->mapWithKeys(fn ($value, $name) => [str($name)->snake()->value() => $value])->all())->save();
+
+        if ($rest = Arr::only($changes, ['membershipType', 'membershipStatus'])) {
+            $membership = $member->membership_id ? Membership::withoutGlobalScopes()->where('club_id', $clubId)->find($member->membership_id) : null;
+            if (!$membership) {
+                $this->fail('Es gibt noch keine Mitgliedschaft. Bitte einzeln bearbeiten.');
+            }
+            if ($membership->owner_member_id !== $member->id) {
+                $this->fail('Die Mitgliedschaft läuft über ein anderes Mitglied.');
+            }
+            $this->changeMembership($clubId, $membership->id, $rest);
+        }
+    }
+
+    private function changeMembership(int $clubId, int $id, array $changes): void
+    {
+        $membership = Membership::withoutGlobalScopes()->where('club_id', $clubId)->lockForUpdate()->findOrFail($id);
+        if ($membership->status === 'deceased' && Arr::hasAny($changes, ['membershipStatus', 'endedAt'])) {
+            $this->fail('Ist als verstorben eingetragen. Bitte einzeln bearbeiten.');
+        }
+        foreach (Arr::only($changes, array_keys(self::MEMBERSHIP)) as $name => $value) {
+            $membership->forceFill([self::MEMBERSHIP[$name] => $value]);
+        }
+        if ($membership->ended_at && $membership->started_at && $membership->ended_at->lt($membership->started_at)) {
+            $this->fail('Das Ende liegt vor dem Beginn.');
+        }
+        if (Arr::has($changes, 'waiveAdmissionFee')) {
+            $waive = (bool) $changes['waiveAdmissionFee'];
+            if (!in_array($membership->admission_fee_state, ['open', 'waived'], true)) {
+                $this->fail('Die Aufnahmegebühr ist schon erledigt.');
+            }
+            if ($waive !== ($membership->admission_fee_state === 'waived')) {
+                $membership->waiveAdmissionFee($waive);
+            }
+        }
+        $membership->save();
+    }
+
+    private function fail(string $message): never
+    {
+        throw ValidationException::withMessages(['row' => $message]);
+    }
+}

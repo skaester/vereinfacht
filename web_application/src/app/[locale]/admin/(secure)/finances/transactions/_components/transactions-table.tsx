@@ -41,6 +41,7 @@ export default function TransactionsTable({
             accessorKey: 'description',
             meta: {
                 mobileLabel: t('transaction.description.label'),
+                hide: 3,
             } as any,
             header: t('transaction.description.label'),
             cell: ({ row }) => (
@@ -51,6 +52,7 @@ export default function TransactionsTable({
             accessorKey: 'bankIban',
             meta: {
                 mobileLabel: t('transaction.iban.label'),
+                hide: 1,
             } as any,
             header: t('transaction.iban.label'),
             cell: ({ row }) => (
@@ -63,6 +65,7 @@ export default function TransactionsTable({
             accessorKey: 'valuedAt',
             meta: {
                 mobileLabel: t('transaction.valued_at.label'),
+                hide: 2,
             } as any,
             header: t('transaction.valued_at.label'),
             cell: ({ row }) => (
@@ -87,6 +90,7 @@ export default function TransactionsTable({
             accessorKey: 'status',
             meta: {
                 mobileLabel: t('transaction.status.label'),
+                keep: true,
             } as any,
             header: t('transaction.status.label'),
             cell: ({ row }) => (
@@ -100,6 +104,7 @@ export default function TransactionsTable({
             accessorKey: 'amount',
             meta: {
                 mobileLabel: t('transaction.amount.label'),
+                keep: true,
             } as any,
             header: t('transaction.amount.label'),
             cell: ({ row }) => <CurrencyCell value={row.getValue('amount')} />,

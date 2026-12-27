@@ -67,6 +67,7 @@ class ToolsImportController extends Controller
                     'ended_at' => $member->membership->ended_at?->format('Y-m-d'),
                     'holder' => (string) $member->membership->bank_account_holder,
                     'iban' => (string) $member->membership->bank_iban,
+                    'notes' => (string) $member->membership->notes,
                 ] : null,
             ])->values(),
         ]);
@@ -122,6 +123,7 @@ class ToolsImportController extends Controller
             'membership.ended_at' => ['nullable', 'date_format:Y-m-d'],
             'membership.status' => ['nullable', Rule::in(MembershipStatusEnum::getAllValues())],
             'membership.holder' => ['nullable', 'string', 'max:255'],
+            'membership.note' => ['nullable', 'string', 'max:200'],
             'membership.iban' => ['nullable', 'string', Iban::rule(...)],
         ])->validate();
 
@@ -132,7 +134,7 @@ class ToolsImportController extends Controller
             $this->fail('Das Mitglied gibt es nicht mehr.');
         }
 
-        $data = $row['member'];
+        $data = $row['member'] ?? []; // missing if nothing about the person changes
         if ($number = $data['member_number'] ?? null) {
             if ((int) $number !== $member->member_number) {
                 $this->freeNumber($clubId, (int) $number, $member->id, $take);
@@ -192,6 +194,10 @@ class ToolsImportController extends Controller
                 $value = $data[$name];
                 $membership->forceFill([$column => $name === 'iban' ? Iban::clean($value) : $value]);
             }
+        }
+        // Added to what is there already, and only once
+        if (($note = trim($data['note'] ?? '')) !== '' && !str_contains((string) $membership->notes, $note)) {
+            $membership->notes = trim($membership->notes . "\n" . $note);
         }
         $membership->bank_account_holder = $membership->bank_account_holder ?: $member->full_name;
 

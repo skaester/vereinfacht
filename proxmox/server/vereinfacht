@@ -548,6 +548,7 @@ case "${1:-}" in
   _backup)    job_backup; exit ;;
   _remind)    lock sofort 75; artisan tools:remind; exit ;;
   _list)      net_refresh || die "$(smb_reason)"; ok "Netzlaufwerk eingelesen."; exit ;;
+  _delete)    job_delete; exit ;;
   _restore)   job_restore "$2" "$3"; exit ;;
   _check)     job_check; exit ;;
   _check-daily) lock sofort 75; job_check; exit ;;

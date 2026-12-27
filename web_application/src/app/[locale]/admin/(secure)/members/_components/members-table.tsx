@@ -1,15 +1,13 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { useQueryStates } from 'nuqs';
 
 import { membershipStatusOptions } from '@/actions/memberships/list.schema';
 import BelongsToManyCell from '@/app/components/Table/BelongsToManyCell';
 import { DataTable } from '@/app/components/Table/DataTable';
 import { HeaderOptionFilter } from '@/app/components/Table/HeaderOptionFilter';
-import FeeCell from '@/app/components/Table/FeeCell';
 import MembershipStatusBadge from '@/app/components/Table/MembershipStatusBadge';
 import TableSearch from '@/app/components/Table/TableSearch';
-import { may } from '@/utils/may';
-import { useAccess } from '../../components/AccessProvider';
 import HeaderSort from '@/app/components/Table/HeaderSort';
 import TextCell from '@/app/components/Table/TextCell';
 import { ResourceName } from '@/resources/resource';
@@ -17,41 +15,43 @@ import { TDivisionDeserialized, TMemberDeserialized } from '@/types/resources';
 import { createDeleteFormAction } from '@/utils/deleteActions';
 import { listMemberSearchParams } from '@/utils/search-params';
 import { ColumnDef } from '@tanstack/react-table';
-import DateField from '../../components/Fields/Detail/DateField';
 import TableToolbarActions from '../../components/TableToolbarActions';
+import { useBulkEdit } from '../../components/BulkEdit/use-bulk-edit';
 import LinkCell from '@/app/components/Table/LinkCell';
 
 interface Props {
     members: TMemberDeserialized[];
     totalPages: number;
+    total?: number;
     extended?: boolean;
 }
 
 export default function MembersTable({
     members,
     totalPages,
+    total,
     extended = false,
 }: Props) {
     const t = useTranslations();
     const deleteAction = createDeleteFormAction('members');
+    const [filter] = useQueryStates({
+        query: listMemberSearchParams.query,
+        status: listMemberSearchParams.status,
+    });
+    const bulk = useBulkEdit({
+        area: 'members',
+        isEnabled: extended,
+        rows: members,
+        total,
+        filter,
+        label: (member: TMemberDeserialized) => member.fullName ?? '',
+    });
 
-    const seesFees = may(useAccess(), 'view memberships');
     const hasDivisions = members.some(({ divisions }) => divisions?.length);
 
-    const feeColumn: ColumnDef<TMemberDeserialized> = {
-        id: 'fee',
-        meta: { mobileLabel: t('membership.monthly_fee.label') } as any,
-        header: t('membership.monthly_fee.label'),
-        cell: ({ row }) => (
-            <FeeCell
-                fee={row.original.membership?.fee as number | undefined}
-                months={row.original.membership?.feeMonths as number}
-            />
-        ),
-    };
     const divisionsColumn: ColumnDef<TMemberDeserialized> = {
         accessorKey: 'divisions',
-        meta: { mobileLabel: t('division.title.other') } as any,
+        meta: { mobileLabel: t('division.title.other'), hide: 1 } as any,
         header: t('division.title.other'),
         cell: (cell) => (
             <BelongsToManyCell
@@ -118,7 +118,10 @@ export default function MembersTable({
         {
             id: 'status',
             accessorFn: (row) => row.membership?.status,
-            meta: { mobileLabel: t('membership.status.label') } as any,
+            meta: {
+                mobileLabel: t('membership.status.label'),
+                keep: true,
+            } as any,
             header: ({ column }) =>
                 extended ? (
                     <HeaderOptionFilter
@@ -134,7 +137,6 @@ export default function MembersTable({
                 <MembershipStatusBadge status={row.getValue('status')} />
             ),
         },
-        ...(seesFees ? [feeColumn] : []),
         {
             accessorKey: 'ageClass',
             meta: { mobileLabel: t('member.age_class.label') } as any,
@@ -143,29 +145,7 @@ export default function MembersTable({
                 <TextCell>{row.getValue('ageClass') ?? '–'}</TextCell>
             ),
         },
-        {
-            id: 'startedAt',
-            accessorFn: (row) => row.membership?.startedAt,
-            meta: { mobileLabel: t('membership.started_at.short') } as any,
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderSort
-                        parser={listMemberSearchParams.sort}
-                        columnId={column.id}
-                        columnTitle={t('membership.started_at.short')}
-                    />
-                ) : (
-                    t('membership.started_at.label')
-                ),
-            cell: ({ row }) => <DateField value={row.getValue('startedAt')} />,
-        },
         ...(hasDivisions ? [divisionsColumn] : []),
-        {
-            accessorKey: 'email',
-            meta: { mobileLabel: t('member.email.label') } as any,
-            header: t('member.email.label'),
-            cell: ({ row }) => <TextCell>{row.getValue('email')}</TextCell>,
-        },
     ];
 
     return (
@@ -184,6 +164,7 @@ export default function MembersTable({
                 canEdit={true}
                 canView={true}
                 deleteAction={deleteAction}
+                {...bulk}
             />
         </>
     );

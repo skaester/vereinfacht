@@ -289,6 +289,36 @@ job_restore() { # job_restore local|net ID; Passwort optional in $RESTORE_PW
 }
 show_time() { local t="${1: -15}"; echo "${t:6:2}.${t:4:2}.${t:0:4} ${t:9:2}:${t:11:2}"; }
 
+# ---------- Löschen ----------
+# Die neueste eigene Sicherung bleibt immer: vor Updates und Wiederherstellungen gemachte zählen mit
+newest_backup() {
+  jq -r --arg own "vereinfacht-$(conf .id)-" 'def t: capture("(?<t>[0-9]{8}-[0-9]{6})").t;
+    [(.local // [])[].id, (.net.files // [])[].id] | (map(select(startswith("set-") or startswith($own))) | if length > 0 then . else null end) // . | max_by(t) // empty | t' "$STATUS"
+}
+job_delete() { # liest den Auftrag von stdin: {backups: [{place, id}]}
+  local list place id newest n=0 bad=0 net=0 p f
+  list=$(jq -r '.backups | arrays | .[0:500][] | select((.place | IN("local", "net")) and (.id | type == "string")) | "\(.place) \(.id)"' | sort -u) || die "Der Auftrag war nicht lesbar."
+  status_set '.'; newest=$(newest_backup)
+  step "Sicherungen werden gelöscht ..."
+  while read -r place id; do
+    [[ "$id" =~ $SET_RE || "$id" =~ $FILE_RE ]] || continue
+    if [[ -n "$newest" && "$id" == *"$newest"* ]]; then warn "Die neueste Sicherung bleibt erhalten."; bad=$((bad + 1)); continue; fi
+    if [[ "$place" == net ]]; then
+      net=1
+      if [[ "$id" =~ $FILE_RE ]] && net_on && smb "del \"$(npath "$id")\"" && [[ "$SMB_OUT" != *NT_STATUS_* ]]; then n=$((n + 1)); else bad=$((bad + 1)); fi
+    elif [[ "$id" =~ $SET_RE ]]; then
+      f=0; for p in db:sql.gz dateien:tar.gz config:tar.gz werkzeuge:tar.gz bankconfig:tar.gz bankdaten:tar.gz; do
+        [[ -f "$BK/${p%%:*}-${id#set-}.${p#*:}" ]] && rm -f "$BK/${p%%:*}-${id#set-}.${p#*:}" && f=1
+      done
+      if [[ $f == 1 ]]; then n=$((n + 1)); else bad=$((bad + 1)); fi
+    elif [[ -f "$BK/$id" ]] && rm -f "$BK/$id"; then n=$((n + 1)); else bad=$((bad + 1)); fi
+  done <<<"$list"
+  [[ $net == 0 ]] || net_refresh || true
+  [[ $bad == 0 ]] || die "$n gelöscht, $bad nicht. Die neueste Sicherung bleibt immer erhalten; sonst prüfe, ob das Netzlaufwerk erreichbar ist."
+  [[ $n -gt 0 ]] || die "Es wurde nichts gelöscht."
+  if [[ $n == 1 ]]; then ok "Die Sicherung ist gelöscht."; else ok "$n Sicherungen sind gelöscht."; fi
+}
+
 # ---------- Aufträge ----------
 # Prüft einen neuen Zeitplan und ergibt die neue Konfiguration oder {error}
 # shellcheck disable=SC2016
@@ -370,6 +400,7 @@ agent_tick() {
         list)    run_job "$id" list _list </dev/null || true ;;
         check)   run_job "$id" check _check </dev/null || true ;;
         update)  run_job "$id" update _update "$(jq -r '.version | strings' <<<"$req")" </dev/null || true ;;
+        delete)  run_job "$id" delete _delete <<<"$req" || true ;;
         restore) place=$(jq -r '.place | strings' <<<"$req"); rid=$(jq -r '.backup | strings' <<<"$req")
                  RESTORE_PW=$(jq -r '.password | strings' <<<"$req") run_job "$id" restore _restore "$place" "$rid" </dev/null || true ;;
       esac

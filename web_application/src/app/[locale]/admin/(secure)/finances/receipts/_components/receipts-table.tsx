@@ -109,6 +109,7 @@ export default function ReceiptsTable({
             accessorKey: 'status',
             meta: {
                 mobileLabel: t('receipt.status.label'),
+                keep: true,
             } as any,
             header: ({ column }) =>
                 extended ? (
@@ -138,6 +139,7 @@ export default function ReceiptsTable({
             accessorKey: 'media',
             meta: {
                 mobileLabel: t('receipt.media.label'),
+                hide: 3,
             } as any,
             header: () =>
                 extended ? (
@@ -162,6 +164,7 @@ export default function ReceiptsTable({
             accessorKey: 'amount',
             meta: {
                 mobileLabel: t('receipt.amount.label'),
+                keep: true,
             } as any,
             header: ({ column }) =>
                 extended ? (
@@ -188,6 +191,7 @@ export default function ReceiptsTable({
             accessorKey: 'financeContact',
             meta: {
                 mobileLabel: t('contact.title.one'),
+                hide: 2,
             } as any,
             header: t('contact.title.one'),
             cell: (cell) => {
@@ -219,6 +223,7 @@ export default function ReceiptsTable({
             accessorKey: 'transactions',
             meta: {
                 mobileLabel: t('transaction.title.one'),
+                hide: 1,
             } as any,
             header: t('transaction.title.one'),
             cell: (cell) => {

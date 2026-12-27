@@ -13,13 +13,13 @@ input[type=checkbox]{width:18px;height:18px;margin:0;flex:none}label.check{displ
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:.92rem;padding:0}.days{display:flex;flex-wrap:wrap;gap:12px;padding-top:8px}.days label{display:flex;gap:6px;align-items:center;font-weight:400}
 :focus-visible{outline:3px solid #7fb0e6;outline-offset:1px}
 button{font:inherit;font-weight:600;padding:9px 16px;border-radius:5px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer}
-button.main{background:var(--main);color:#fff}button.danger{background:var(--bad);border-color:var(--bad);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+button.main{background:var(--main);color:#fff}button.del{border-color:var(--bad);color:var(--bad)}button.danger{background:var(--bad);border-color:var(--bad);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .err{color:var(--bad)}.warn{color:var(--warn)}.good{color:var(--good)}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;margin:0}dt{color:var(--soft)}dd{margin:0}
 .scroll{max-height:380px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}th{color:var(--soft);position:sticky;top:0;background:#fff}td button{padding:4px 10px;font-size:.9rem}
 .pw{position:relative;display:block}.pw input{padding-right:46px}.pw button{position:absolute;right:1px;top:1px;bottom:1px;width:42px;padding:0;border:0;background:none;color:var(--soft);display:grid;place-items:center}.pw button[aria-pressed=true]{color:var(--main)}.pw svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.pw button[aria-pressed=true] .off{display:none}
-#msg{font-weight:600;min-height:1.5em}#confirm{border:2px solid var(--bad);border-radius:8px;padding:16px;margin-top:16px}ul{margin:6px 0 12px;padding-left:20px}
+#msg{font-weight:600;min-height:1.5em}#confirm,#delBox{border:2px solid var(--bad);border-radius:8px;padding:16px;margin-top:16px}ul{margin:6px 0 12px;padding-left:20px}
 </style></head><body>
 <p id="msg" role="status">Wird geladen …</p>
 <div id="app" hidden>
@@ -52,10 +52,12 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;margin:0}dt{c
 <div class="grid"><label>Backup-Passwort (mindestens 10 Zeichen)<input id="pw" type="password" autocomplete="new-password"><span class="hint" id="hBpw"></span></label><label>Wiederholen<input id="pw2" type="password" autocomplete="new-password"></label></div>
 <div class="row"><button class="main" id="bSave">Speichern</button></div></section></form>
 
-<section><h2>Wiederherstellen</h2>
+<section><h2>Wiederherstellen und löschen</h2>
 <p class="soft">Eine Sicherung enthält alles: Datenbank, hochgeladene Dateien, Mandate, Vorlagen und die Bankanbindung, und zwar für alle Vereine auf diesem Server.</p>
 <div class="row" style="margin:0 0 12px"><button id="bList" type="button">Netzlaufwerk neu einlesen</button><span id="netInfo" class="soft"></span></div>
-<div class="scroll"><table><thead><tr><th>Stand vom</th><th>Liegt auf</th><th>Größe</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th><input type="checkbox" id="dAll" aria-label="Alle Sicherungen zum Löschen auswählen" title="Alle auswählen"></th><th>Stand vom</th><th>Liegt auf</th><th>Größe</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row"><button id="bDel" type="button" disabled>Ausgewählte löschen</button><span class="soft">Die neueste Sicherung bleibt immer erhalten.</span></div>
+<div id="delBox" hidden><h2 id="dTitle"></h2><ul id="dList"></ul><p>Gelöschte Sicherungen lassen sich nicht zurückholen.</p><div class="row"><button id="dGo" type="button" class="danger">Endgültig löschen</button><button id="dCancel" type="button">Abbrechen</button></div></div>
 <div id="confirm" hidden><h2 id="cTitle"></h2>
 <ul><li>Alle jetzigen Daten werden durch diesen Stand ersetzt.</li><li><strong>Lastschriften, die du danach eingezogen hast, sind dann nicht mehr vermerkt.</strong> Prüfe sie im Online-Banking und ziehe sie nicht noch einmal ein.</li><li>Der jetzige Stand wird vorher automatisch gesichert.</li><li>vereinfacht ist einige Minuten nicht erreichbar. Danach meldest du dich neu an, mit dem Passwort von damals.</li></ul>
 <div class="grid"><label id="fOld">Backup-Passwort dieser Sicherung<input id="oldPw" type="password" autocomplete="off"><span class="hint">Nur nötig, wenn sie von einem anderen Server stammt</span></label><label>Zum Bestätigen WIEDERHERSTELLEN eingeben<input id="word" autocomplete="off"></label></div>
@@ -65,9 +67,9 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;margin:0}dt{c
 'use strict';
 const $ = id => document.getElementById(id);
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-const KIND = { save: 'Speichern', backup: 'Sicherung', list: 'Einlesen', restore: 'Wiederherstellung', check: 'Suche nach Updates', update: 'Update' };
+const KIND = { save: 'Speichern', backup: 'Sicherung', list: 'Einlesen', delete: 'Löschen', restore: 'Wiederherstellung', check: 'Suche nach Updates', update: 'Update' };
 const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
-let st = null, touched = false, chosen = null, waiting = null, timer = 0, restoring = false, sending = false;
+let st = null, touched = false, chosen = null, waiting = null, doomed = [], timer = 0, restoring = false, sending = false;
 $('days').append(...DAYS.map((d, i) => el('label', {}, el('input', { type: 'checkbox', value: i + 1 }), d)));
 $('dom').append(...Array.from({ length: 28 }, (_, i) => el('option', { value: i + 1 }, i + 1 + '.')), el('option', { value: 'last' }, 'Letzter Tag'));
 // Augen-Symbol: zeigt nur, was gerade eingetippt wird. Gespeicherte Passwörter kennt diese Seite nicht
@@ -84,6 +86,12 @@ const when = s => new Date(s * 1000).toLocaleString('de-DE', { weekday: 'short',
 const size = n => n > 1e9 ? (n / 1e9).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' GB' : n > 1e6 ? (n / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(n / 1000)) + ' KB';
 const key = id => id.match(/(\d{8})-(\d{6})/).slice(1).join('');
 const stamp = id => { const k = key(id); return k.slice(6, 8) + '.' + k.slice(4, 6) + '.' + k.slice(0, 4) + ', ' + k.slice(8, 10) + ':' + k.slice(10, 12) + ' Uhr'; };
+
+const marked = new Set(), mark = x => x.place + ' ' + x.id, place = x => x.place === 'net' ? 'Netzlaufwerk' : x.id.startsWith('set-') ? 'Server (vor Update oder Wiederherstellung)' : 'Server';
+function backups() { const c = st.config; return [...(st.local || []).map(x => ({ ...x, place: 'local' })), ...(c?.net.on && st.net?.files || []).map(x => ({ ...x, place: 'net' }))].sort((a, b) => key(b.id).localeCompare(key(a.id)) || a.place.localeCompare(b.place)); }
+// Die neueste eigene Sicherung lässt sich nicht löschen, das prüft auch der Server
+function deletable() { const all = backups(), own = all.filter(x => x.id.startsWith('set-') || x.id.startsWith('vereinfacht-' + st.config?.id + '-')), top = (own[0] || all[0]) && key((own[0] || all[0]).id); return all.filter(x => key(x.id) !== top); }
+function askDelete(list) { if (!list.length) return; doomed = list; $('confirm').hidden = true; chosen = null; $('dTitle').textContent = list.length === 1 ? 'Diese Sicherung löschen?' : list.length + ' Sicherungen löschen?'; $('dList').replaceChildren(...list.map(x => el('li', {}, stamp(x.id) + ', ' + place(x)))); $('delBox').hidden = false; $('delBox').scrollIntoView({ block: 'center' }); $('dCancel').focus(); }
 
 function fields() {
   $('net').hidden = !$('nOn').checked; $('plan').hidden = !$('enabled').checked;
@@ -105,8 +113,9 @@ function draw() {
   const last = st.lastBackup; $('sLast').className = last ? (last.ok ? 'good' : 'err') : ''; $('sLast').textContent = last ? when(last.time) + ': ' + last.message : 'Noch keine';
   $('sNext').textContent = st.next ? when(st.next) : 'Kein Zeitplan aktiv';
   $('sPlace').className = c && !c.net.on ? 'warn' : ''; $('sPlace').textContent = !c ? 'Noch nicht eingerichtet' : c.net.on ? '\\\\' + [c.net.host, c.net.share, ...c.net.folder.split('/')].filter(Boolean).join('\\') : 'Nur auf diesem Server. Fällt er aus, sind auch die Sicherungen weg.';
-  const list = [...(st.local || []).map(x => ({ ...x, place: 'local' })), ...(c?.net.on && st.net?.files || []).map(x => ({ ...x, place: 'net' }))].sort((a, b) => key(b.id).localeCompare(key(a.id)) || a.place.localeCompare(b.place));
-  $('rows').replaceChildren(...(list.length ? list.map(x => el('tr', {}, el('td', {}, stamp(x.id)), el('td', {}, x.place === 'net' ? 'Netzlaufwerk' : x.id.startsWith('set-') ? 'Server (vor Update oder Wiederherstellung)' : 'Server'), el('td', {}, size(x.size)), el('td', {}, el('button', { type: 'button', disabled: busy || !st.running, ariaLabel: 'Stand vom ' + stamp(x.id) + ' wiederherstellen', onclick: () => choose(x) }, 'Wiederherstellen')))) : [el('tr', {}, el('td', { colSpan: 4 }, 'Noch keine Sicherung vorhanden'))]));
+  const list = backups(), free = deletable(), off = busy || !st.running, may = new Set(free.map(mark)); for (const k of marked) if (!may.has(k)) marked.delete(k);
+  $('rows').replaceChildren(...(list.length ? list.map(x => el('tr', {}, el('td', {}, el('input', { type: 'checkbox', checked: marked.has(mark(x)), disabled: off || !may.has(mark(x)), ariaLabel: 'Sicherung vom ' + stamp(x.id) + ', ' + place(x) + ' auswählen', onchange: e => { e.target.checked ? marked.add(mark(x)) : marked.delete(mark(x)); draw(); } })), el('td', {}, stamp(x.id)), el('td', {}, place(x)), el('td', {}, size(x.size)), el('td', {}, el('button', { type: 'button', disabled: busy || !st.running, ariaLabel: 'Stand vom ' + stamp(x.id) + ' wiederherstellen', onclick: () => choose(x) }, 'Wiederherstellen'), ' ', el('button', { type: 'button', className: 'del', disabled: off || !may.has(mark(x)), title: may.has(mark(x)) ? '' : 'Die neueste Sicherung bleibt erhalten', ariaLabel: 'Sicherung vom ' + stamp(x.id) + ', ' + place(x) + ' löschen', onclick: () => askDelete([x]) }, 'Löschen')))) : [el('tr', {}, el('td', { colSpan: 5 }, 'Noch keine Sicherung vorhanden'))]));
+  $('bDel').disabled = off || !marked.size; $('bDel').textContent = marked.size ? 'Ausgewählte löschen (' + marked.size + ')' : 'Ausgewählte löschen'; $('dAll').disabled = off || !free.length; $('dAll').checked = !!free.length && marked.size === free.length; $('dGo').disabled = off;
   $('netInfo').className = st.net?.error ? 'err' : 'soft'; $('netInfo').textContent = st.net?.error || (st.net?.time ? 'Eingelesen: ' + when(st.net.time) : '');
   $('bList').hidden = !c?.net.on; $('bNow').disabled = busy || !c || !st.running; $('bList').disabled = $('bSave').disabled = busy || !st.running; check();
   if (!st.running) say('Der Sicherungsdienst läuft nicht. Starte den Proxmox-Container neu oder führe das Update-Skript noch einmal aus.', 'err');
@@ -146,7 +155,11 @@ $('form').onsubmit = e => {
 };
 $('bNow').onclick = () => touched ? say('Bitte zuerst die Änderungen speichern.', 'err') : order({ action: 'backup' });
 $('bList').onclick = () => order({ action: 'list' });
-function choose(x) { chosen = x; $('cTitle').textContent = 'Stand vom ' + stamp(x.id) + ' wiederherstellen?'; $('fOld').hidden = x.id.startsWith('set-'); $('oldPw').value = $('word').value = ''; $('confirm').hidden = false; check(); $('confirm').scrollIntoView({ block: 'center' }); $('word').focus(); }
+$('dAll').onchange = e => { marked.clear(); if (e.target.checked) deletable().forEach(x => marked.add(mark(x))); draw(); };
+$('bDel').onclick = () => askDelete(deletable().filter(x => marked.has(mark(x))).slice(0, 150)); // mehr passen nicht in einen Auftrag
+$('dCancel').onclick = () => { $('delBox').hidden = true; };
+$('dGo').onclick = async () => { if (await order({ action: 'delete', backups: doomed.map(({ place, id }) => ({ place, id })) })) { marked.clear(); $('delBox').hidden = true; scrollTo(0, 0); } };
+function choose(x) { $('delBox').hidden = true; chosen = x; $('cTitle').textContent = 'Stand vom ' + stamp(x.id) + ' wiederherstellen?'; $('fOld').hidden = x.id.startsWith('set-'); $('oldPw').value = $('word').value = ''; $('confirm').hidden = false; check(); $('confirm').scrollIntoView({ block: 'center' }); $('word').focus(); }
 function check() { $('bGo').disabled = !chosen || $('word').value.trim() !== 'WIEDERHERSTELLEN' || !st || !!st.busy || st.pending || sending || !st.running; }
 $('word').oninput = check;
 $('bCancel').onclick = () => { chosen = null; $('confirm').hidden = true; };

@@ -18,7 +18,7 @@ export default function HeaderSort({ parser, columnTitle, columnId }: Props) {
 
     return (
         <span
-            className={`flex items-center gap-x-4 ${matchedSort ? 'text-slate-800' : ''}`}
+            className={`flex items-center gap-x-1 whitespace-nowrap ${matchedSort ? 'text-slate-800' : ''}`}
         >
             {columnTitle}
             <Button

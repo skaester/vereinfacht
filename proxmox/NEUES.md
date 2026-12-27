@@ -2,6 +2,16 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.4.0
+
+- **Mehrere auf einmal bearbeiten:** Unter „Mitglieder“ und „Verträge & Beiträge“ Einträge ankreuzen, auch alle Treffer einer Suche, und gemeinsam ändern.
+- **Aufgeräumte Listen:** „Mitglieder“ ohne Beitrag, Beginn und E-Mail. „Verträge & Beiträge“ mit Name, Nummer und E-Mail, dazu ein Filter für den Abrechnungsturnus. Auf kleineren Bildschirmen werden weniger wichtige Spalten ausgeblendet statt abgeschnitten.
+- **Auge bei allen Passwortfeldern:** zeigt, was du gerade eintippst.
+- **Import:** Mitgliedschaftsart und Mitgliedschaftsstatus getrennt zuordnen, zum Beispiel „Mitgliedschaft ausgesetzt“ als „Inaktiv“. Die Zuordnung wird gemerkt.
+- **MitCOM-Abgleich:** Abweichungen übersichtlich je Person, Ergänzungen getrennt. Ähnliche Namen und abweichende Geburtsdaten werden erkannt, und du kannst Personen von Hand zuordnen.
+- **Sicherungen löschen:** einzeln oder mehrere. Die neueste bleibt immer erhalten.
+- Behoben: Änderungen an der Mitgliedschaft allein scheiterten beim Import mit „Unerwarteter Fehler beim Speichern“.
+
 ## v1.3.0
 
 - **Eine Seite pro Mitglied:** Persönliche Daten, Mitgliedschaft, Beitrag und Bankverbindung ansehen und bearbeiten. Neue Mitglieder legst du in einem Schritt an. „Mitgliedschaften“ heißt jetzt „Verträge & Beiträge“ und steht unter Finanzen.

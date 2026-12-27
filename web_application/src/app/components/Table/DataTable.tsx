@@ -28,6 +28,16 @@ import TablePagination from './TablePagination';
 import { cn } from '@/utils/shadcn';
 import Text from '../Text/Text';
 import { getI18nNamespace } from '@/utils/strings';
+import { useMemo } from 'react';
+import { ColumnFit, useFittingColumns } from '@/hooks/use-fitting-columns';
+
+export interface TableSelection {
+    ids: ReadonlySet<string>;
+    /** All entries of all pages are chosen, single ones cannot be taken out. */
+    isAll: boolean;
+    label: (row: any) => string;
+    onToggle: (ids: string[], isSelected: boolean) => void;
+}
 
 interface DataTableProps<TData, TValue> {
     data: TData[];
@@ -42,6 +52,8 @@ interface DataTableProps<TData, TValue> {
     totalPages?: number;
     className?: string;
     header?: boolean | string;
+    selection?: TableSelection;
+    toolbar?: ReactNode;
 }
 
 interface TableActionsProps {
@@ -70,11 +82,29 @@ export function DataTable<TData extends Model, TValue>({
     className,
     header,
     totalPages,
+    selection,
+    toolbar,
 }: DataTableProps<TData, TValue>) {
+    const fits = useMemo<ColumnFit[]>(
+        () =>
+            columns.map((column) => ({
+                id:
+                    column.id ??
+                    String((column as any).accessorKey).replace('.', '_'),
+                ...(column.meta as Omit<ColumnFit, 'id'>),
+            })),
+        [columns],
+    );
+    const { frame, hidden } = useFittingColumns(fits, data);
     const table = useReactTable({
         defaultColumn,
         data,
         columns,
+        state: {
+            columnVisibility: Object.fromEntries(
+                Array.from(hidden).map((id) => [id, false]),
+            ),
+        },
         getCoreRowModel: getCoreRowModel(),
     });
     const t = useTranslations();
@@ -86,7 +116,32 @@ export function DataTable<TData extends Model, TValue>({
         : undefined;
     const hasActions = Boolean(canEdit || canView || deleteAction);
     const stickyActionsClass =
-        'md:sticky md:right-0 md:z-20 md:whitespace-nowrap';
+        'md:border-borderSubtle md:sticky md:right-0 md:z-20 md:border-l md:whitespace-nowrap';
+    const pageIds = data.map(({ id }) => String(id));
+    const isPageSelected =
+        !!selection &&
+        pageIds.length > 0 &&
+        (selection.isAll || pageIds.every((id) => selection.ids.has(id)));
+    const isSelected = (id: string | number) =>
+        !!selection && (selection.isAll || selection.ids.has(String(id)));
+
+    const renderCheckbox = (
+        label: string,
+        ids: string[],
+        checked: boolean,
+        cy: string,
+    ) => (
+        <input
+            type="checkbox"
+            className="accent-btnBgPrimary block h-5 w-5 cursor-pointer disabled:cursor-not-allowed"
+            aria-label={label}
+            title={label}
+            data-cy={cy}
+            checked={checked}
+            disabled={selection?.isAll || !ids.length}
+            onChange={(event) => selection?.onToggle(ids, event.target.checked)}
+        />
+    );
 
     return (
         <div className={cn('col-span-2', className)}>
@@ -97,14 +152,40 @@ export function DataTable<TData extends Model, TValue>({
                         : header}
                 </Text>
             )}
-            <TableToolbar />
-            <Table className="md:min-w-max">
+            <TableToolbar className={toolbar ? 'md:py-3' : undefined}>
+                {selection && data.length > 0 && (
+                    <label className="mb-3 flex w-fit items-center gap-2 text-sm md:hidden">
+                        {renderCheckbox(
+                            t('bulk.select_page'),
+                            pageIds,
+                            isPageSelected,
+                            'select-page-mobile',
+                        )}
+                        {t('bulk.select_page')}
+                    </label>
+                )}
+                {toolbar}
+            </TableToolbar>
+            <Table className="md:min-w-max" frameRef={frame}>
                 <TableHeader>
                     {table.getHeaderGroups().map((headerGroup) => (
                         <TableRow key={headerGroup.id}>
+                            {selection && (
+                                <TableHead className="w-0 pr-0">
+                                    {renderCheckbox(
+                                        t('bulk.select_page'),
+                                        pageIds,
+                                        isPageSelected,
+                                        'select-page',
+                                    )}
+                                </TableHead>
+                            )}
                             {headerGroup.headers.map((header) => {
                                 return (
-                                    <TableHead key={header.id}>
+                                    <TableHead
+                                        key={header.id}
+                                        data-column={header.column.id}
+                                    >
                                         {header.isPlaceholder ? null : (
                                             <div className="text-textSecondary text-sm font-medium">
                                                 {flexRender(
@@ -213,13 +294,28 @@ export function DataTable<TData extends Model, TValue>({
                             return (
                                 <TableRow
                                     key={row.id}
+                                    className="group/row"
                                     data-state={
-                                        row.getIsSelected() && 'selected'
+                                        isSelected(row.original.id!) &&
+                                        'selected'
                                     }
                                     data-cy={`${row.index}-row`}
                                 >
                                     <td className="border-borderSubtle flex items-center justify-between border-b py-4 pr-3 pl-4 md:hidden">
-                                        <div className="text-textPrimary text-base [&_a]:underline">
+                                        <div className="text-textPrimary flex items-center gap-3 text-base [&_a]:underline">
+                                            {selection &&
+                                                renderCheckbox(
+                                                    t('bulk.select', {
+                                                        name: selection.label(
+                                                            row.original,
+                                                        ),
+                                                    }),
+                                                    [String(row.original.id)],
+                                                    isSelected(
+                                                        row.original.id!,
+                                                    ),
+                                                    `select-${row.original.id}-mobile`,
+                                                )}
                                             {flexRender(
                                                 mobileHeaderCell.column
                                                     .columnDef.cell,
@@ -232,6 +328,20 @@ export function DataTable<TData extends Model, TValue>({
                                         />
                                     </td>
 
+                                    {selection && (
+                                        <TableCell className="hidden w-0 md:table-cell md:pr-0">
+                                            {renderCheckbox(
+                                                t('bulk.select', {
+                                                    name: selection.label(
+                                                        row.original,
+                                                    ),
+                                                }),
+                                                [String(row.original.id)],
+                                                isSelected(row.original.id!),
+                                                `select-${row.original.id}`,
+                                            )}
+                                        </TableCell>
+                                    )}
                                     {cells.map((cell, index) => {
                                         const isMobileHeader =
                                             cell.id === mobileHeaderCell.id;
@@ -249,7 +359,7 @@ export function DataTable<TData extends Model, TValue>({
                                                         : `flex md:table-cell md:items-start ${isLastCell ? '' : 'border-borderSubtle border-b md:border-0'}`,
                                                 )}
                                             >
-                                                <span className="text-textSecondary w-1/2 pr-4 text-sm font-medium md:hidden md:w-auto md:pr-0">
+                                                <span className="text-textSecondary w-1/2 pr-4 text-sm font-medium break-normal hyphens-auto md:hidden md:w-auto md:pr-0">
                                                     {(
                                                         cell.column
                                                             .columnDef as any
@@ -277,7 +387,7 @@ export function DataTable<TData extends Model, TValue>({
                                             className={cn(
                                                 'hidden md:table-cell',
                                                 stickyActionsClass,
-                                                'md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:inset-y-px md:before:backdrop-blur-lg md:before:content-[""]',
+                                                'md:bg-white md:group-data-[state=selected]/row:bg-slate-100',
                                             )}
                                         >
                                             <div className="relative z-10">
@@ -296,7 +406,11 @@ export function DataTable<TData extends Model, TValue>({
                     ) : (
                         <TableRow>
                             <TableCell
-                                colSpan={columns.length + (hasActions ? 1 : 0)}
+                                colSpan={
+                                    columns.length +
+                                    (hasActions ? 1 : 0) +
+                                    (selection ? 1 : 0)
+                                }
                                 className="flex h-24 justify-center text-center md:table-cell"
                             >
                                 {t('general.no_results')}

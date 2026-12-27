@@ -31,7 +31,11 @@ class MembershipFactory extends Factory
             'notes' => $this->faker->randomElement([null, $this->faker->text(1500)]),
             'status' => $this->faker->randomElement(array_merge(
                 [null],
-                array_column(MembershipStatusEnum::cases(), 'value')
+                // Deceased needs an end date, tests set both explicitly
+                array_diff(
+                    array_column(MembershipStatusEnum::cases(), 'value'),
+                    [MembershipStatusEnum::DECEASED->value]
+                )
             )),
             'voluntary_contribution' => $this->faker->randomElement([null, $this->faker->randomFloat(2, 0, 10)]),
         ];

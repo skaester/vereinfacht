@@ -1,6 +1,14 @@
 'use client';
 
-import { ChangeEvent, forwardRef, HTMLProps, ReactNode, useRef } from 'react';
+import {
+    ChangeEvent,
+    forwardRef,
+    HTMLProps,
+    ReactNode,
+    useRef,
+    useState,
+} from 'react';
+import PasswordEye from './PasswordEye';
 import InputIcon from './InputIcon';
 import InputLabel from './InputLabel';
 import styles from './TextInput.module.css';
@@ -21,6 +29,8 @@ export default forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
 ) {
     const ref = useRef<HTMLInputElement | null>(null);
     const inputRef = forwardedRef ?? ref;
+    const isPassword = type === 'password';
+    const [isVisible, setIsVisible] = useState(false);
 
     function onChange(event: ChangeEvent<HTMLInputElement>) {
         if (!onChangeHandler) {
@@ -35,6 +45,7 @@ export default forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
         props.className ? props.className : '',
         props.disabled ? 'bg-slate-400' : '',
         type === 'date' ? styles.noIcon : '',
+        isPassword ? 'pr-12' : '',
     ];
 
     return (
@@ -46,17 +57,33 @@ export default forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
                     required={props.required}
                 />
             ) : null}
-            <div className="relative mt-1 w-full">
+            <div
+                className="relative mt-1 w-full"
+                onBlur={(event) => {
+                    // Leaving the field hides the password again
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                        setIsVisible(false);
+                    }
+                }}
+            >
                 <input
                     {...props}
-                    type={type}
+                    type={isPassword && isVisible ? 'text' : type}
                     className={classes.join(' ')}
                     ref={inputRef}
                     onChange={onChange}
                     data-cy={props['data-cy'] ?? props.id}
                     aria-required={props.required}
                 />
-                <InputIcon type={type} icon={icon} />
+                {isPassword ? (
+                    <PasswordEye
+                        isVisible={isVisible}
+                        onToggle={() => setIsVisible(!isVisible)}
+                        controls={props.id}
+                    />
+                ) : (
+                    <InputIcon type={type} icon={icon} />
+                )}
             </div>
             {help != null && <HelpText text={help} className="mt-0.5" />}
         </div>

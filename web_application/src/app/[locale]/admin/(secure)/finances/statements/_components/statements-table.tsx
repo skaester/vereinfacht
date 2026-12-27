@@ -53,6 +53,7 @@ export default function StatementsTable({
             accessorKey: 'transactions',
             meta: {
                 mobileLabel: t('statement.type.label'),
+                hide: 2,
             } as any,
             header: () => (
                 <HeaderOptionFilter
@@ -130,6 +131,7 @@ export default function StatementsTable({
             accessorKey: 'financeAccount.title',
             meta: {
                 mobileLabel: t('finance_account.title.one'),
+                hide: 1,
             } as any,
             header: () => (
                 <span className={accountId !== null ? 'text-slate-900' : ''}>
@@ -144,6 +146,7 @@ export default function StatementsTable({
             accessorKey: 'amount',
             meta: {
                 mobileLabel: t('statement.amount.label'),
+                keep: true,
             } as any,
             header: ({ column }) => (
                 <HeaderSort

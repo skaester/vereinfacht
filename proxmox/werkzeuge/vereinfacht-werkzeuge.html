@@ -41,6 +41,12 @@ textarea{font:inherit;color:inherit;font-weight:400;width:100%;padding:8px;borde
 .grid input,.grid select{font-weight:400}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{padding:4px 9px;font-size:.87rem;font-weight:400}
 .adm{margin-top:6px;min-width:190px;font-size:.92em}.adm input:not([type=checkbox]){margin-top:4px}
+.person{border:1px solid var(--line);border-radius:8px;margin-top:12px;overflow:hidden}.person h4{margin:0;padding:8px 12px;background:var(--bg);font-size:1rem}
+.versus{display:grid;grid-template-columns:minmax(110px,170px) 1fr 1fr;gap:6px 12px;padding:10px 12px;align-items:center;font-size:.92rem}.versus>.cap{color:var(--soft);font-weight:600}
+.pick{display:flex;gap:8px;align-items:center;font-weight:400;padding:6px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer;min-width:0}.pick span{overflow-wrap:anywhere}.pick input{width:auto;flex:none;margin:0}
+.pick:has(input:checked){background:#dcebfb;border-color:var(--main);font-weight:600}.fills{display:flex;flex-wrap:wrap;gap:6px 20px;padding:8px 12px;font-size:.92rem}
+.meaning{display:grid;grid-template-columns:minmax(150px,1fr) repeat(3,minmax(170px,1fr));gap:8px 14px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.meaning>b{align-self:center;overflow-wrap:anywhere}.meaning label{font-weight:400}.meaning .inline{padding-bottom:9px}
+@media(max-width:760px){.meaning{grid-template-columns:1fr}.versus{grid-template-columns:1fr}.versus>.cap:not(.key){display:none}}
 .inline{display:flex;gap:8px;align-items:center;font-weight:400}
 #mRows td{padding:6px 8px}.scroll{max-height:420px;overflow:auto;margin-top:12px}.scroll table{min-width:760px}
 .scroll th{position:sticky;top:0;background:#fff}
@@ -300,9 +306,9 @@ ul{margin:6px 0;padding-left:20px}
 <div id="iBox" hidden>
 <details id="iMapBox"><summary>Spalten zuordnen</summary><p class="soft" style="margin-top:8px">Welche Spalte deiner Datei gehört wohin?</p><div class="grid" id="iMap"></div></details>
 <p class="soft" id="iRest" style="margin-top:8px"></p>
-<h3>Mitgliedschaftsarten</h3><div class="grid" id="iTypes"></div>
+<h3>Was die Angaben in der Datei bedeuten</h3><p class="soft">„Nicht ändern“ heißt: Wer schon in vereinfacht ist, behält seine Mitgliedschaftsart und seinen Status. Deine Auswahl wird für den nächsten Import gemerkt.</p><div id="iTypes"></div>
 <h3>Wenn etwas in der Datei fehlt</h3>
-<div class="grid"><label>Zahlungsturnus<select id="iPeriod"></select></label><label>Eintritt (nur für neue Mitglieder)<input type="date" id="iStart"></label></div>
+<div class="grid"><label>Mitgliedschaftsart (nur für neue Mitglieder)<select id="iType"></select></label><label>Zahlungsturnus<select id="iPeriod"></select></label><label>Eintritt (nur für neue Mitglieder)<input type="date" id="iStart"></label><label>Austritt (nur für Gekündigte ohne Datum)<input type="date" id="iEnd"></label></div>
 <label class="inline" style="margin-top:12px"><input type="checkbox" id="iTake" checked>Mitgliedsnummern aus der Datei haben Vorrang</label>
 <h3>Vorschau</h3><div id="iSum" role="status"></div>
 <div class="row"><label class="inline">Anzeigen<select id="iShow" style="width:auto"><option value="all">Neue, geänderte und Probleme</option><option value="new">Nur neue</option><option value="changed">Nur geänderte</option><option value="err">Nur Probleme</option><option value="warn">Nur mit Hinweisen</option><option value="same">Nur unveränderte</option></select></label><button id="iAll">Alle auswählen</button><button id="iNone">Keine auswählen</button></div>
@@ -315,16 +321,19 @@ ul{margin:6px 0;padding-left:20px}
 <div class="grid"><label>Export aus MitCOM (.csv)<input type="file" id="fMitcom" accept=".csv,.txt,.xlsx"></label></div>
 <p id="mStat" role="status" style="margin-top:12px"></p>
 <div id="mBox" hidden><div id="mSum" role="status"></div>
-<div id="mAskBox"><h3>Ist das dieselbe Person?</h3><div class="scroll"><table><thead><tr><th>In MitCOM</th><th>In vereinfacht</th><th></th></tr></thead><tbody id="mAsk"></tbody></table></div></div>
+<div class="row" id="mResetBox"><span class="soft" id="mResetInfo"></span><button id="mReset">Eigene Zuordnungen zurücksetzen</button></div>
+<div id="mAskBox"><h3>Ist das dieselbe Person?</h3><div class="scroll"><table><thead><tr><th>In MitCOM</th><th>In vereinfacht</th><th>Unterschied</th><th></th></tr></thead><tbody id="mAsk"></tbody></table></div></div>
 <div id="mAddBox"><h3>Fehlt in vereinfacht: Daten übernehmen?</h3><p class="soft">MitCOM kennt nur den Eintritt in den Verband. Gib deshalb an, seit wann die Personen in eurem Verein sind.</p>
 <div class="grid"><label>Mitgliedschaftsart für alle<select id="mType"></select></label><label>Vereinseintritt für alle<input type="date" id="mStart"></label></div>
 <div class="row"><button id="mAddAll">Alle auswählen</button><button id="mAddNone">Keine auswählen</button></div>
 <div class="scroll"><table><thead><tr><th></th><th>Name</th><th>Geboren</th><th>Anschrift</th><th>Verbandsnummer</th><th>Mitgliedschaftsart</th><th>Vereinseintritt</th></tr></thead><tbody id="mAdd"></tbody></table></div>
 <p id="mAddMsg" role="status" style="margin-top:8px"></p><div class="row"><button class="main" id="mAddGo" disabled>Daten übernehmen</button></div></div>
-<div id="mDiffBox"><h3>Abweichungen: Welche Angabe stimmt?</h3><div class="row"><button id="mUseThem">Überall MitCOM wählen</button><button id="mUseUs">Überall vereinfacht wählen</button></div>
-<div class="scroll"><table><thead><tr><th>Name</th><th>Angabe</th><th>vereinfacht</th><th>MitCOM</th></tr></thead><tbody id="mDiff"></tbody></table></div>
+<div id="mDiffBox"><h3>Abweichungen: Welche Angabe stimmt?</h3>
+<div id="mDiffTop"><p class="soft">Klicke auf den Wert, der gelten soll. Blau hinterlegt ist, was in vereinfacht stehen wird.</p><div class="row"><button id="mUseThem">Überall MitCOM wählen</button><button id="mUseUs">Überall vereinfacht wählen</button></div></div>
+<div id="mDiff"></div>
+<div id="mFillBox"><h3>Wird ergänzt</h3><p class="soft">Diese Angaben fehlen in vereinfacht und werden aus MitCOM übernommen. Nimm den Haken weg, wo du das nicht möchtest.</p><div id="mFill"></div></div>
 <p class="soft" id="mDiffInfo" style="margin-top:8px"></p><p id="mDiffMsg" role="status"></p><div class="row"><button class="main" id="mDiffGo" disabled>In vereinfacht speichern</button><button id="mDiffX">Liste: Was in MitCOM zu ändern ist</button></div></div>
-<div id="mMissBox"><h3>Fehlt in MitCOM</h3><p class="soft">Diese Mitglieder musst du in MitCOM selbst eintragen.</p><div class="scroll"><table><thead><tr><th>Name</th><th>Geboren</th><th>Anschrift</th><th>Mitgliedschaftsart</th><th></th></tr></thead><tbody id="mMiss"></tbody></table></div><div class="row"><button id="mMissX">Als Excel-Datei speichern</button></div></div>
+<div id="mMissBox"><h3>Fehlt in MitCOM</h3><p class="soft">Diese Mitglieder musst du in MitCOM selbst eintragen. Steht jemand dort unter einem anderen Namen, wähle die Person in der letzten Spalte aus.</p><div class="scroll"><table><thead><tr><th>Name</th><th>Geboren</th><th>Anschrift</th><th>Mitgliedschaftsart</th><th>Hinweis</th><th></th><th>In MitCOM ist das</th></tr></thead><tbody id="mMiss"></tbody></table></div><div class="row"><button id="mMissX">Als Excel-Datei speichern</button></div></div>
 <div id="mGoneBox"><h3>Ausgetreten oder verstorben, aber in MitCOM noch gemeldet</h3><div class="scroll"><table><thead><tr><th>Name</th><th>Geboren</th><th>Verbandsnummer</th><th>Stand in vereinfacht</th></tr></thead><tbody id="mGone"></tbody></table></div></div>
 </div></section>
 </div>
@@ -1599,7 +1608,7 @@ const TARGETS = [
 const LABEL = Object.fromEntries(TARGETS.map(t => [t.key, t.label]));
 const PERSON = ['member_number', 'title', 'first_name', 'last_name', 'gender', 'birthday', 'address', 'zip_code', 'city', 'country', 'email', 'phone_number', 'mobile_number', 'work_phone_number', 'fax_number', 'company', 'nationality', 'functions', 'has_hunting_license', 'association_number', 'association_card_number', 'association_joined_at', 'state_association_joined_at'];
 const DAYS = ['birthday', 'started_at', 'ended_at', 'signed', 'association_joined_at', 'state_association_joined_at'];
-const HOME = /^(|d|de|deu|deutschland|germany)$/i;
+const HOME = { test: v => /^(|d|de|deu|brd|deutschland|germany)$/i.test(String(v ?? '').replace(/nordrhein[\s-]*westfalen|\bnrw\b|\bwestfalen\b/gi, '').replace(/[\s\/,;()-]+/g, ' ').trim()) };
 let base = null;
 async function loadBase() { try { base = await api('import'); } catch (e) { throw Error(/Berechtigung/.test(e.message) ? 'Dafür brauchst du das Recht, Mitglieder und Mitgliedschaften zu bearbeiten.' : e.message); } return base; }
 const genderOf = v => { const s = plainKey(v || ''); return /^(m|maennlich|mann|herr|male)$/.test(s) ? 'male' : /^(w|f|weiblich|frau|female)$/.test(s) ? 'female' : /^(d|divers|other)$/.test(s) ? 'other' : ''; };
@@ -1611,8 +1620,10 @@ const flat = s => plainKey(String(s || '')).replace(/strasse/g, 'str');
 // Unterschiede in der Schreibweise, die keine Änderung sind
 const same = (k, a, b) => { a = String(a ?? '').trim(); b = String(b ?? '').trim(); if (a === b) return true;
   if (k === 'address') return flat(a) === flat(b);
-  if (k === 'country') return HOME.test(a) && HOME.test(b); if (k === 'email' || k === 'holder' || k === 'nationality') return a.toLowerCase() === b.toLowerCase();
-  if (/phone|mobile|fax/.test(k)) { const n = s => s.replace(/^\+49|^0049/, '0').replace(/\(0\)/, '').replace(/\D/g, ''); return n(a) === n(b); } return false; };
+  if (k === 'country') return HOME.test(a) && HOME.test(b); if (k === 'nationality' && /^(d|de|deutsch\w*)$/i.test(a) && /^(d|de|deutsch\w*)$/i.test(b)) return true; if (k === 'email' || k === 'holder' || k === 'nationality') return a.toLowerCase() === b.toLowerCase();
+  if (/phone|mobile|fax/.test(k)) return digits(a) === digits(b); return false; };
+// Telefonnummern ohne Schreibweise; Excel verschluckt gern das Plus oder die erste Null
+const digits = s => String(s ?? '').trim().replace(/^\+49|^0049/, '0').replace(/\(0\)/, '').replace(/\D/g, '').replace(/^00(?=[1-9])/, '0').replace(/^49(?=1[5-7]\d{8,9}$)/, '0').replace(/^(?=1[5-7]\d{8,9}$)/, '0');
 const nameKey = p => plainKey(p.first_name || '') + '|' + plainKey(p.last_name || ''), who = p => ((p.first_name || '') + ' ' + (p.last_name || '')).trim();
 const left = m => m.membership?.status !== 'applied' && (m.status === 'inactive') || (m.membership?.ended_at && m.membership.ended_at < today());
 async function store(list, take, step) {
@@ -1625,6 +1636,17 @@ const line = (cls, text) => el('div', { className: cls }, text);
 
 /* ---------- Excel-Import ---------- */
 let sheet = null, map = {}, typeMap = {}, plan = [];
+// Vermerk aus „ANSCHRIFT UNBEKANNT“ in lesbarer Schreibweise
+const noteText = v => v !== v.toUpperCase() ? v : v.split(/\s+/).map((w, i) => /^(IBAN|BIC|SEPA|PLZ)$/.test(w) ? w : i ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase()).join(' ');
+// Vorschlag, was ein Wert der Datei bedeutet: zuerst wie beim letzten Mal
+function meaning(v) {
+  const k = plainKey(v), old = data.importMap?.[k], types = base.types, starts = types.filter(t => k && plainKey(t.title).startsWith(k));
+  if (old) return { type: types.some(t => t.id === old.type) ? old.type : '', status: old.status || '', note: !!old.note };
+  const type = types.find(t => plainKey(t.title) === k) || (starts.length === 1 && starts[0]) || (!k && types.length === 1 && types[0]) || null;
+  const status = type ? '' : /ausgesetzt|ruhend|ruht|pausiert|beurlaubt/.test(k) ? 'inactive' : /ausgetreten|austritt|ausgeschieden|gekuendigt/.test(k) ? 'cancelled' : /verstorben/.test(k) ? 'deceased' : statusOf(v);
+  return { type: type?.id || '', status, note: !type && /unbekannt|fehlt/.test(k) };
+}
+const keepMeaning = () => { data.importMap ??= {}; for (const v in typeMap) if (v) data.importMap[plainKey(v)] = { ...typeMap[v] }; touch(); };
 $('iTemplate').onclick = () => saveXlsx('vorlage-mitglieder.xlsx', [{ name: 'Mitglieder', head: TARGETS.filter(t => !['salutation', 'association_number', 'association_card_number', 'association_joined_at', 'state_association_joined_at'].includes(t.key)).map(t => [t.label, DAYS.includes(t.key) ? 'd' : '']), rows: [] }]);
 const col = (r, k) => map[k] >= 0 ? r[map[k]] || '' : '';
 $('fImport').onchange = async e => {
@@ -1635,12 +1657,14 @@ $('fImport').onchange = async e => {
     guessStatus(keys);
     if (!base.types.length) throw Error('Lege zuerst mindestens eine Mitgliedschaftsart an.');
     $('iPeriod').replaceChildren(option('', 'keiner'), ...base.periods.map(p => option(p.id, p.title))); $('iPeriod').value = (base.periods.find(p => p.months === 12) || base.periods[0])?.id ?? '';
+    $('iType').replaceChildren(option('', '– bitte wählen –'), ...base.types.map(t => option(t.id, t.title))); if (base.types.length === 1) $('iType').value = base.types[0].id;
     $('iBox').hidden = false; drawMap(); drawPlan(true); say('iMsg', sheet.rows.length + ' Zeilen gelesen. Es ist noch nichts gespeichert.', 'good');
   } catch (x) { say('iMsg', x.message, 'err'); }
   e.target.value = '';
 };
 // Eine Spalte „Status“ kann die Art (Aktiv/Passiv) oder den Mitgliedschaftsstatus meinen
 function guessStatus(keys) {
+  if (map.status >= 0 && keys[map.status] !== 'status' && map.type < 0 && keys.includes('status')) map.type = keys.indexOf('status');
   if (map.status < 0 || keys[map.status] !== 'status') return;
   const values = [...new Set(sheet.rows.map(r => r[map.status] || '').filter(Boolean))], types = new Set(base.types.map(t => plainKey(t.title)));
   if (map.type < 0 && (values.some(v => types.has(plainKey(v))) || !values.every(statusOf))) { map.type = map.status; map.status = -1; }
@@ -1653,8 +1677,14 @@ function drawMap() {
 }
 function drawTypes() {
   const values = [...new Set(sheet.rows.map(r => col(r, 'type')))];
-  for (const v of values) if (!(v in typeMap)) { const k = plainKey(v); typeMap[v] = (base.types.find(t => plainKey(t.title) === k) || (k && base.types.filter(t => plainKey(t.title).startsWith(k)).length === 1 && base.types.find(t => plainKey(t.title).startsWith(k))) || (!k && base.types.length === 1 && base.types[0]) || {}).id || ''; }
-  $('iTypes').replaceChildren(...values.map(v => { const s = el('select', { onchange: e => { typeMap[v] = +e.target.value || ''; drawPlan(true); } }, option('', '– bitte wählen –'), ...base.types.map(t => option(t.id, t.title))); s.value = typeMap[v]; return el('label', {}, v ? '„' + v + '“ in der Datei bedeutet' : 'Ohne Angabe in der Datei', s); }));
+  for (const v of values) typeMap[v] ??= meaning(v);
+  const changed = v => { keepMeaning(); drawPlan(true); };
+  $('iTypes').replaceChildren(...values.map(v => {
+    const m = typeMap[v], name = v ? '„' + v + '“' : 'Ohne Angabe', type = el('select', { ariaLabel: 'Mitgliedschaftsart bei ' + name, onchange: e => { m.type = +e.target.value || ''; changed(); } }, option('', 'nicht ändern'), ...base.types.map(t => option(t.id, t.title)));
+    const status = el('select', { ariaLabel: 'Mitgliedschaftsstatus bei ' + name, onchange: e => { m.status = e.target.value; changed(); } }, option('', 'nicht ändern'), ...Object.entries(STATE).map(([k, t]) => option(k, t)));
+    type.value = m.type; status.value = m.status;
+    return el('div', { className: 'meaning' }, el('b', {}, name), el('label', {}, 'Mitgliedschaftsart', type), el('label', {}, 'Mitgliedschaftsstatus', status), v ? el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: m.note, onchange: e => { m.note = e.target.checked; changed(); } }), 'Als Vermerk speichern') : el('span'));
+  }));
 }
 // Eine Zeile der Datei als Werte; was unbrauchbar ist, wird gemeldet und weggelassen
 function readRow(r) {
@@ -1671,7 +1701,9 @@ function readRow(r) {
   if (v.ref && (v.ref.length > 35 || sepa(v.ref, 99) !== v.ref)) { warn.push('Mandatsreferenz „' + v.ref + '“ enthält unerlaubte Zeichen und wird weggelassen'); v.ref = ''; }
   if (v.signed > today()) { warn.push('Mandatsdatum liegt in der Zukunft und wird weggelassen'); v.signed = ''; }
   if (!v.first_name || !v.last_name) err.push('Vor- oder Nachname fehlt');
-  v.type_id = typeMap[v.type] || ''; const months = v.period ? monthly(v.period) : 0, p = base.periods.find(p => plainKey(p.title) === plainKey(v.period)) || (months && base.periods.find(p => p.months === months));
+  const sense = typeMap[v.type] || {}; v.type_id = sense.type || ''; v.note = v.type && sense.note ? noteText(v.type) : '';
+  if (!v.status && sense.status) { v.status = sense.status; v.mapped = true; }
+  const months = v.period ? monthly(v.period) : 0, p = base.periods.find(p => plainKey(p.title) === plainKey(v.period)) || (months && base.periods.find(p => p.months === months));
   if (v.period && !p) warn.push('Zahlungsturnus „' + v.period + '“ gibt es im Verein nicht'); v.period_id = p ? p.id : '';
   if (v.started_at && v.ended_at && v.ended_at < v.started_at) err.push('Austritt liegt vor dem Eintritt');
   return { v, warn, err };
@@ -1690,17 +1722,18 @@ function makePlan() {
     if (no && no !== m) (take ? warn : err).push('Nummer ' + v.member_number + ' hat bisher ' + who(no) + (take ? ', bekommt dann eine neue' : ''));
     if (!no && v.member_number && former.has(v.member_number)) (take ? warn : err).push('Nummer ' + v.member_number + ' gehörte einem früheren Mitglied');
     const s = m?.membership, member = {}, ship = {};
+    if (v.status === 'cancelled' && !v.ended_at && !s?.ended_at) { if ($('iEnd').value) v.ended_at = $('iEnd').value; else if (v.mapped) err.push('Austritt fehlt (oben lässt sich ein Datum für alle festlegen)'); }
     if (v.status === 'deceased' && !v.ended_at && !s?.ended_at) { warn.push('Sterbedatum fehlt als Austritt, der Status „Verstorben“ wird nicht übernommen'); v.status = ''; }
     for (const k of PERSON) if (v[k] !== '' && !(m && same(k, m[k], v[k]))) { member[k] = v[k]; if (m) x.diff.push([k, m[k], v[k]]); }
     if (!m || !s) {
-      const start = v.started_at || $('iStart').value, name = who(v);
+      const start = v.started_at || $('iStart').value, name = who(v); v.type_id ||= +$('iType').value || ''; if (v.note) ship.note = v.note;
       if (!v.type_id) err.push('Mitgliedschaftsart wählen'); if (!start) err.push('Eintritt fehlt (oben lässt sich ein Datum für alle festlegen)');
       Object.assign(ship, { type_id: v.type_id, period_id: v.period_id || +$('iPeriod').value || null, started_at: start, ...(v.ended_at && { ended_at: v.ended_at }), ...(v.status && { status: v.status }), holder: v.holder || name, iban: v.iban });
       if (m) x.diff.push(['type_id', '', v.type_id]);
     } else {
       const set = (k, a, b) => { if (b !== '' && !same(k, a, b)) { ship[k] = b; x.diff.push([k, a, b]); } };
       if (map.type >= 0 && v.type) set('type_id', s.type_id, v.type_id); if (v.period_id) set('period_id', s.period_id, v.period_id);
-      set('started_at', s.started_at, v.started_at); set('ended_at', s.ended_at, v.ended_at); set('status', s.status, v.status); set('holder', s.holder, v.holder); set('iban', clean(s.iban), v.iban);
+      set('started_at', s.started_at, v.started_at); set('ended_at', s.ended_at, v.ended_at); set('status', s.status, v.status); set('holder', s.holder, v.holder); set('iban', clean(s.iban), v.iban); if (!(s.notes || '').includes(v.note)) set('note', '', v.note);
       if (!s.owner && Object.keys(ship).length) { warn.push('Beitrag und Konto laufen über ein anderes Mitglied und bleiben unverändert'); for (const k in ship) delete ship[k]; x.diff = x.diff.filter(d => PERSON.includes(d[0])); }
     }
     const own = !s || s.owner, md = (s && data.mandates[s.id]) || {}; x.mandate = {};
@@ -1717,18 +1750,18 @@ function drawPlan(reset) {
   $('iSum').replaceChildren(el('b', {}, n('new') + ' neu, ' + n('changed') + ' geändert, ' + n('same') + ' unverändert, ' + n('err') + ' mit Problem'), ...(miss ? [line('warn', 'Bei ' + miss + ' Mandaten fehlt das Mandatsdatum. Der Import geht trotzdem, vor dem ersten Einzug musst du es unter „Lastschrift“ nachtragen.')] : []));
   $('iShow').value ||= 'all'; const view = $('iShow').value, list = plan.filter(x => view === 'all' ? x.state !== 'same' : x.state === view || (view === 'warn' && x.warn.length)), top = list.slice(0, 500);
   $('iRows').replaceChildren(...top.map(x => { const v = x.v; return el('tr', {}, el('td', {}, el('input', { type: 'checkbox', checked: !!x.on, disabled: x.state === 'err' || x.state === 'same', ariaLabel: who(v) + ' übernehmen', onchange: e => { x.on = e.target.checked; countPlan(); } })), el('td', {}, PLAN[x.state]), el('td', {}, String(v.member_number || (x.m ? x.m.member_number ?? '' : 'neu'))), el('td', {}, who(v) || '(ohne Namen, Zeile ' + (x.i + 2) + ')'), el('td', {}, de(v.birthday)),
-    el('td', {}, ...x.err.map(t => line('err', t)), ...x.warn.map(t => line('warn', t)), ...(x.m ? x.diff.map(([k, a, b]) => line('', (LABEL[k] || { type_id: 'Mitgliedschaftsart', period_id: 'Zahlungsturnus' }[k]) + ': ' + shown2(k, a) + ' → ' + shown2(k, b))) : x.err.length ? [] : [line('soft', [shown2('type_id', v.type_id), v.status && v.status !== 'active' && 'Status ' + STATE[v.status], 'seit ' + de(x.send.membership.started_at), v.ended_at && 'bis ' + de(v.ended_at), v.iban ? 'Kontoinhaber ' + x.send.membership.holder : 'ohne Bankverbindung', v.ref && 'Mandat ' + v.ref].filter(Boolean).join(', '))]))); }));
+    el('td', {}, ...x.err.map(t => line('err', t)), ...x.warn.map(t => line('warn', t)), ...(x.m ? x.diff.map(([k, a, b]) => line('', (LABEL[k] || { type_id: 'Mitgliedschaftsart', period_id: 'Zahlungsturnus', note: 'Vermerk' }[k]) + ': ' + shown2(k, a) + ' → ' + shown2(k, b))) : x.err.length ? [] : [line('soft', [shown2('type_id', v.type_id), v.status && v.status !== 'active' && 'Status ' + STATE[v.status], 'seit ' + de(x.send.membership.started_at), v.ended_at && 'bis ' + de(v.ended_at), v.iban ? 'Kontoinhaber ' + x.send.membership.holder : 'ohne Bankverbindung', v.ref && 'Mandat ' + v.ref, v.note && 'Vermerk: ' + v.note].filter(Boolean).join(', '))]))); }));
   $('iMore').textContent = list.length > 500 ? 'Angezeigt werden die ersten 500 von ' + list.length + ' Zeilen.' : list.length ? '' : 'Hier gibt es keine Einträge.'; countPlan();
 }
 const countPlan = () => { const n = plan.filter(x => x.on).length; $('iGo').disabled = !n; $('iGo').textContent = n ? n + (n === 1 ? ' Person übernehmen' : ' Personen übernehmen') : 'Übernehmen'; };
 $('iShow').onchange = () => { const on = new Map(plan.map(x => [x.i, x.on])); drawPlan(); plan.forEach(x => x.on = x.state !== 'err' && on.get(x.i)); redrawTicks(); };
 function redrawTicks() { const view = $('iShow').value, list = plan.filter(x => view === 'all' ? x.state !== 'same' : x.state === view || (view === 'warn' && x.warn.length)); [...$('iRows').children].forEach((tr, i) => tr.querySelector('input').checked = !!list[i].on); countPlan(); }
 const tick = on => { const view = $('iShow').value; plan.filter(x => (x.state === 'new' || x.state === 'changed') && (view === 'all' || view === x.state || (view === 'warn' && x.warn.length))).forEach(x => x.on = on); redrawTicks(); };
-$('iAll').onclick = () => tick(true); $('iNone').onclick = () => tick(false); for (const id of ['iPeriod', 'iStart', 'iTake']) $(id).onchange = () => drawPlan(true);
+$('iAll').onclick = () => tick(true); $('iNone').onclick = () => tick(false); for (const id of ['iPeriod', 'iStart', 'iTake', 'iType', 'iEnd']) $(id).onchange = () => drawPlan(true);
 $('iGo').onclick = async () => {
   const list = plan.filter(x => x.on), fresh = list.filter(x => x.state === 'new').length, moved = list.filter(x => x.warn.some(t => /^Nummer \d+ (hat bisher|gehörte)/.test(t))).length;
   if (!list.length || !confirm([fresh && fresh + ' neu anlegen', list.length - fresh && (list.length - fresh) + ' ändern'].filter(Boolean).join(' und ') + '.' + (moved ? '\n\nAchtung: ' + moved + (moved === 1 ? ' Mitgliedsnummer wird' : ' Mitgliedsnummern werden') + ' neu vergeben, obwohl sie schon jemandem gehören oder gehörten.' : '') + ' Jetzt speichern?')) return;
-  $('iGo').disabled = true; $('iBox').inert = true;
+  $('iGo').disabled = true; $('iBox').inert = true; keepMeaning();
   const res = await store(list, $('iTake').checked, (i, n) => say('iMsg', 'Wird gespeichert … ' + i + ' von ' + n, 'soft')), bad = [];
   res.forEach((r, k) => { const x = list[k]; if (!r.ok) return bad.push(who(x.v) + ': ' + r.message); if (r.membership && Object.keys(x.mandate).length) Object.assign(mandate(r.membership), x.mandate); });
   try { await afterStore(); drawPlan(true); } catch (e) { bad.push(e.message); }
@@ -1738,44 +1771,81 @@ $('iGo').onclick = async () => {
 /* ---------- MitCOM-Abgleich ---------- */
 const MITCOM = { title: ['titel'], first_name: ['vorname'], last_name: ['nachname'], gender: ['geschlecht', 'anrede'], birthday: ['geburtsdatum'], address: ['strasse'], zip_code: ['plz'], city: ['ort'], country: ['land'], email: ['emailPrivat', 'emailDienst'], phone_number: ['telefonPrivat'], mobile_number: ['mobilPrivat', 'mobilDienst'], work_phone_number: ['telefonDienst'], fax_number: ['faxPrivat', 'faxDienst'], nationality: ['nationalitaet'], association_number: ['verbandsMitgliedsNummer'], association_card_number: ['dsaAusweisnummer'], association_joined_at: ['eintrittDSB'], state_association_joined_at: ['eintrittLV'] };
 const FEDERAL = ['association_number', 'association_card_number', 'association_joined_at', 'state_association_joined_at'];
-let theirs = null, answers = {}, mc = null;
+let theirs = null, answers = {}, choice = {}, mc = null;
+// Falsch gelesene Umlaute reparieren; was Excel zerstört hat (1,77E+09), nicht übernehmen
+const GARBLED = { 'Ã¤': 'ä', 'Ã¶': 'ö', 'Ã¼': 'ü', 'ÃŸ': 'ß', 'Ã„': 'Ä', 'Ã–': 'Ö', 'Ãœ': 'Ü', 'Ã©': 'é' };
+const repair = v => v.replace(/Ã[¤¶¼Ÿ„–œ©]/g, x => GARBLED[x]), ruined = v => /^\d([.,]\d+)?E\+?\d+$/i.test(v) || v.includes('\uFFFD');
+// Ähnlichkeit: gemeinsamer Namensteil oder höchstens ein bis zwei Tippfehler
+const parts = s => String(s || '').split(/[\s-]+/).map(plainKey).filter(x => x.length > 1 && !/^(dr|prof|von|van|der|de|zu)$/.test(x));
+function typos(a, b) { let row = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])); row = next; } return row[b.length]; }
+const alike = (a, b) => { const x = plainKey(a || ''), y = plainKey(b || ''); if (!x || !y) return false; if (x === y) return true; const q = parts(b); if (parts(a).some(t => q.includes(t))) return true; const n = Math.min(x.length, y.length); return n > 3 && typos(x, y) <= (n > 6 ? 2 : 1); };
+const nearDay = (a, b) => { const x = a.split('-'), y = b.split('-'); return x.filter((v, i) => v !== y[i]).length === 1 || (x[0] === y[0] && x[1] === y[2] && x[2] === y[1]); };
+// 0 = andere Person, sonst je höher, desto wahrscheinlicher dieselbe
+function likeness(p, m) {
+  const first = alike(p.first_name, m.first_name), last = alike(p.last_name, m.last_name), turned = alike(p.first_name, m.last_name) && alike(p.last_name, m.first_name), name = (first && last) || turned;
+  const born = p.birthday && m.birthday ? p.birthday === m.birthday ? 3 : nearDay(p.birthday, m.birthday) ? 2 : 0 : 1, no = p.association_number && p.association_number === m.association_number;
+  const home = p.address && m.address && flat(p.address) === flat(m.address), mail = p.email && m.email && p.email.toLowerCase() === m.email.toLowerCase();
+  if (no) return 20 + born; if (nameKey(p) === nameKey(m)) return 10 + born; if (name && (born || home || mail)) return 6 + born; if (born === 3 && (first || last)) return 4; return 0;
+}
+const unlike = (p, m) => [!name1(p, m) && 'Name anders geschrieben', !p.birthday || !m.birthday ? 'Geburtsdatum fehlt in ' + (m.birthday ? 'MitCOM' : 'vereinfacht') : p.birthday !== m.birthday && 'Geburtsdatum anders'].filter(Boolean).join(', '), name1 = (p, m) => nameKey(p) === nameKey(m);
 $('fMitcom').onchange = async e => {
   const f = e.target.files[0]; if (!f) return; $('mBox').hidden = true; say('mStat', 'Wird gelesen …', 'soft');
   try {
     const { head, rows } = await readTable(f), keys = head.map(h => h.toLowerCase()), need = ['vorname', 'nachname', 'geburtsdatum', 'verbandsMitgliedsNummer'].filter(h => !keys.includes(h.toLowerCase()));
     if (need.length) throw Error('Das ist kein Mitglieder-Export aus MitCOM (es fehlt: ' + need.join(', ') + ').');
-    await loadBase(); answers = {};
-    theirs = rows.map((r, i) => { const p = { i }; for (const k in MITCOM) { p[k] = ''; for (const h of MITCOM[k]) p[k] ||= r[keys.indexOf(h.toLowerCase())] || ''; if (DAYS.includes(k)) p[k] = anyDate(p[k]); }
-      p.gender = genderOf(p.gender); if (/^\d{4}$/.test(p.zip_code) && HOME.test(p.country)) p.zip_code = '0' + p.zip_code; if (p.email && !MAIL.test(p.email)) p.email = ''; return p; }).filter(p => p.first_name || p.last_name);
+    await loadBase(); answers = {}; choice = {}; let bad = 0, twice = 0; const seen = new Set();
+    theirs = rows.map((r, i) => { const p = { i }; for (const k in MITCOM) { p[k] = ''; for (const h of MITCOM[k]) { const v = repair(r[keys.indexOf(h.toLowerCase())] || ''); if (ruined(v) && !/_name$/.test(k)) bad++; else p[k] ||= v; } if (DAYS.includes(k)) p[k] = anyDate(p[k]); }
+      p.gender = genderOf(p.gender); if (/^\d{4}$/.test(p.zip_code) && HOME.test(p.country)) p.zip_code = '0' + p.zip_code; if (p.email && !MAIL.test(p.email)) p.email = ''; if (p.country && HOME.test(p.country)) p.country = 'Deutschland';
+      for (const k of ['phone_number', 'mobile_number', 'work_phone_number', 'fax_number']) if (/^1[5-7]\d{8,9}$/.test(p[k])) p[k] = '0' + p[k];
+      if (p.mobile_number) for (const k of ['phone_number', 'work_phone_number']) if (digits(p[k]) === digits(p.mobile_number)) p[k] = ''; return p; }).filter(p => p.first_name || p.last_name)
+      .filter(p => { const id = p.association_number || nameKey(p) + p.birthday; if (seen.has(id)) { twice++; return false; } seen.add(id); return true; });
     $('mType').replaceChildren(option('', '– bitte wählen –'), ...base.types.map(t => option(t.id, t.title))); if (base.types.length === 1) $('mType').value = base.types[0].id;
-    $('mBox').hidden = false; compare(); say('mStat', theirs.length + ' Personen aus MitCOM gelesen. Es ist noch nichts gespeichert.', 'good');
+    $('mBox').hidden = false; compare(); say('mStat', theirs.length + ' Personen aus MitCOM gelesen. Es ist noch nichts gespeichert.' + (twice ? (twice === 1 ? ' Eine doppelte Zeile wurde' : ' ' + twice + ' doppelte Zeilen wurden') + ' übersprungen.' : '') + (bad ? ' Achtung: Beschädigte Angaben in der Datei (' + bad + '), zum Beispiel Telefonnummern wie 1,77E+09, werden nicht übernommen. Das passiert, wenn die Datei in Excel gespeichert wurde. Nimm besser den Originalexport aus MitCOM.' : ''), bad ? 'warn' : 'good');
   } catch (x) { theirs = null; say('mStat', x.message, 'err'); }
   e.target.value = '';
 };
 function compare() {
-  const free = new Set(base.members), pair = (p, m) => { free.delete(m); mc.pairs.push({ p, m }); }; mc = { pairs: [], ask: [], add: [], miss: [] }; let open = [...theirs];
-  const pass = f => open = open.filter(p => { const m = [...free].filter(m => f(p, m)); if (m.length !== 1) return true; pair(p, m[0]); return false; });
-  pass((p, m) => p.association_number && m.association_number === p.association_number); pass((p, m) => p.birthday && nameKey(p) === nameKey(m) && p.birthday === m.birthday);
-  for (const p of open) {
-    const like = [...free].filter(m => nameKey(p) === nameKey(m) || (p.birthday && p.birthday === m.birthday && (plainKey(p.first_name) === plainKey(m.first_name) || plainKey(p.last_name) === plainKey(m.last_name)))).filter(m => answers[p.i + '-' + m.id] !== 'no'), yes = like.find(m => answers[p.i + '-' + m.id] === 'yes');
-    if (yes) pair(p, yes); else if (like.length) { mc.ask.push({ p, m: like[0] }); } else mc.add.push(p);
-  }
-  const asked = new Set(mc.ask.map(a => a.m)); mc.miss = [...free].filter(m => !asked.has(m) && !left(m) && m.membership?.status !== 'applied').sort((a, b) => a.last_name.localeCompare(b.last_name, 'de'));
+  const free = new Set(base.members), pair = (p, m) => { free.delete(m); mc.pairs.push({ p, m }); }; mc = { pairs: [], ask: [], add: [], miss: [] };
+  const said = (p, m) => answers[p.i + '-' + m.id]; let open = theirs.filter(p => { const m = [...free].find(m => said(p, m) === 'yes'); if (m) pair(p, m); return !m; });
+  const pass = f => open = open.filter(p => { const m = [...free].filter(m => said(p, m) !== 'no' && f(p, m)); if (m.length !== 1) return true; pair(p, m[0]); return false; });
+  // Eine gleiche Verbandsnummer allein genügt nicht: Sie kann bei der falschen Person eingetragen sein
+  pass((p, m) => p.association_number && m.association_number === p.association_number && ((p.birthday && p.birthday === m.birthday) || alike(p.first_name, m.first_name) || alike(p.last_name, m.last_name)));
+  pass((p, m) => p.birthday && nameKey(p) === nameKey(m) && p.birthday === m.birthday);
+  const pairs = open.flatMap(p => [...free].map(m => ({ p, m, n: said(p, m) === 'no' ? 0 : likeness(p, m) }))).filter(x => x.n).sort((a, b) => b.n - a.n), done = new Set();
+  for (const x of pairs) if (!done.has(x.p) && !done.has(x.m)) { done.add(x.p); done.add(x.m); mc.ask.push(x); }
+  mc.add = open.filter(p => !done.has(p)); mc.miss = [...free].filter(m => !done.has(m) && !left(m) && m.membership?.status !== 'applied').sort((a, b) => a.last_name.localeCompare(b.last_name, 'de'));
   mc.gone = mc.pairs.filter(x => left(x.m)); mc.diff = []; mc.link = 0;
-  for (const x of mc.pairs) { x.diff = Object.keys(MITCOM).filter(k => !FEDERAL.includes(k) && x.p[k] && !same(k, x.m[k], x.p[k])).map(k => ({ k, a: x.m[k], b: x.p[k], use: !x.m[k] })); x.fed = FEDERAL.filter(k => x.p[k] && x.m[k] !== x.p[k]); if (x.fed.length) mc.link++; if (x.diff.length) mc.diff.push(x); }
+  for (const x of mc.pairs) { x.diff = Object.keys(MITCOM).filter(k => !FEDERAL.includes(k) && x.p[k] && !same(k, x.m[k], x.p[k]) && !(/phone|mobile/.test(k) && !x.m[k] && ['phone_number', 'mobile_number', 'work_phone_number'].some(o => digits(x.m[o]) === digits(x.p[k])))).map(k => ({ k, a: x.m[k], b: x.p[k], use: choice[x.m.id + k] ?? !x.m[k] })); x.fed = FEDERAL.filter(k => x.p[k] && x.m[k] !== x.p[k]); if (x.fed.length) mc.link++; if (x.diff.length) mc.diff.push(x); }
   mc.add.forEach(p => { p.on ??= true; }); drawCompare();
 }
 function drawCompare() {
   const same = mc.pairs.length - mc.diff.length; $('mSum').replaceChildren(el('b', {}, same + ' stimmen überein, ' + mc.diff.length + ' weichen ab, ' + mc.add.length + ' fehlen in vereinfacht, ' + mc.miss.length + ' fehlen in MitCOM'));
   const cell = (...k) => el('td', {}, ...k), born = p => cell(de(p.birthday)), home = p => cell([p.address, [p.zip_code, p.city].filter(Boolean).join(' ')].filter(Boolean).join(', '));
-  $('mAskBox').hidden = !mc.ask.length; $('mAsk').replaceChildren(...mc.ask.map(({ p, m }) => { const say2 = a => () => { answers[p.i + '-' + m.id] = a; compare(); }; return el('tr', {}, cell(who(p) + ', ' + (de(p.birthday) || 'ohne Geburtsdatum')), cell(who(m) + ', ' + (de(m.birthday) || 'ohne Geburtsdatum') + ' (Nr. ' + (m.member_number ?? '–') + ')'), cell(act('Ja, dieselbe', say2('yes')), ' ', act('Nein', say2('no')))); }));
+  $('mAskBox').hidden = !mc.ask.length; $('mAsk').replaceChildren(...mc.ask.map(({ p, m }) => { const say2 = a => () => { answers[p.i + '-' + m.id] = a; compare(); }; return el('tr', {}, cell(who(p) + ', ' + (de(p.birthday) || 'ohne Geburtsdatum')), cell(who(m) + ', ' + (de(m.birthday) || 'ohne Geburtsdatum') + ' (Nr. ' + (m.member_number ?? '–') + ')'), cell(unlike(p, m)), cell(act('Ja, dieselbe', say2('yes')), ' ', act('Nein', say2('no')))); }));
   $('mAddBox').hidden = !mc.add.length; $('mAdd').replaceChildren(...mc.add.map(p => { const type = el('select', { ariaLabel: 'Mitgliedschaftsart ' + who(p), onchange: e => { p.type_id = +e.target.value || ''; countAdd(); } }, option('', 'wie oben'), ...base.types.map(t => option(t.id, t.title))); type.value = p.type_id || '';
     return el('tr', {}, cell(el('input', { type: 'checkbox', checked: p.on, ariaLabel: who(p) + ' übernehmen', onchange: e => { p.on = e.target.checked; countAdd(); } })), cell(who(p)), born(p), home(p), cell(p.association_number), cell(type), cell(el('input', { type: 'date', value: p.start || '', ariaLabel: 'Vereinseintritt ' + who(p), onchange: e => { p.start = e.target.value; countAdd(); } }))); }));
-  $('mDiffBox').hidden = !mc.diff.length && !mc.link; $('mDiff').replaceChildren(...mc.diff.flatMap(x => x.diff.map((d, i) => { const name = 'm' + x.m.id + d.k, pickOne = (use, v) => el('label', { className: 'inline' }, el('input', { type: 'radio', name, checked: d.use === use, onchange: () => { d.use = use; countDiff(); } }), shown2(d.k, v)); return el('tr', {}, cell(i ? '' : who(x.m) + ' (Nr. ' + (x.m.member_number ?? '–') + ')'), cell(LABEL[d.k]), cell(pickOne(false, d.a)), cell(pickOne(true, d.b))); })));
-  $('mMissBox').hidden = !mc.miss.length; $('mMiss').replaceChildren(...mc.miss.map(m => el('tr', {}, cell(who(m)), born(m), home(m), cell(m.membership?.type || ''), cell(act('Angaben kopieren', async e => { const t = MISS.map(([h, f]) => h + ': ' + (f(m) ?? '')).join('\n'); try { await navigator.clipboard.writeText(t); e.target.textContent = 'Kopiert'; } catch { prompt('Angaben zum Kopieren:', t.replace(/\n/g, '; ')); } })))));
+  const linked = Object.values(answers).length; $('mResetBox').hidden = !linked; $('mResetInfo').textContent = linked === 1 ? 'Eine Person hast du selbst zugeordnet.' : linked + ' Personen hast du selbst zugeordnet.';
+  const title = x => el('h4', {}, who(x.m) + ' (Nr. ' + (x.m.member_number ?? '–') + ')'), set = (x, d, use) => { d.use = choice[x.m.id + d.k] = use; countDiff(); };
+  const clash = mc.diff.map(x => ({ x, list: x.diff.filter(d => d.a) })).filter(c => c.list.length), fill = mc.diff.map(x => ({ x, list: x.diff.filter(d => !d.a) })).filter(c => c.list.length);
+  $('mDiffBox').hidden = !mc.diff.length && !mc.link; $('mDiffTop').hidden = !clash.length; $('mFillBox').hidden = !fill.length;
+  $('mDiff').replaceChildren(...clash.map(({ x, list }) => el('div', { className: 'person' }, title(x), el('div', { className: 'versus' }, el('span', { className: 'cap' }), el('span', { className: 'cap' }, 'vereinfacht'), el('span', { className: 'cap' }, 'MitCOM'),
+    ...list.flatMap(d => { const side = (use, v) => el('label', { className: 'pick' }, el('input', { type: 'radio', name: 'm' + x.m.id + d.k, checked: d.use === use, ariaLabel: LABEL[d.k] + ' aus ' + (use ? 'MitCOM' : 'vereinfacht') + ': ' + shown2(d.k, v), onchange: () => set(x, d, use) }), el('span', {}, shown2(d.k, v))); return [el('span', { className: 'cap key' }, LABEL[d.k]), side(false, d.a), side(true, d.b)]; })))));
+  $('mFill').replaceChildren(...fill.map(({ x, list }) => el('div', { className: 'person' }, title(x), el('div', { className: 'fills' }, ...list.map(d => el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: d.use, onchange: e => set(x, d, e.target.checked) }), LABEL[d.k] + ': ' + shown2(d.k, d.b)))))));
+  $('mMissBox').hidden = !mc.miss.length; $('mMiss').replaceChildren(...mc.miss.map(m => {
+    const near = p => (alike(p.last_name, m.last_name) ? 2 : 0) + (alike(p.first_name, m.first_name) ? 1 : 0) + (p.birthday && p.birthday === m.birthday ? 2 : 0), other = [...mc.add].sort((a, b) => near(b) - near(a) || a.last_name.localeCompare(b.last_name, 'de'));
+    const pickOne = other.length ? el('select', { ariaLabel: who(m) + ' in MitCOM', onchange: e => { if (e.target.value) { answers[e.target.value + '-' + m.id] = 'yes'; compare(); } } }, option('', '– auswählen –'), ...other.map(p => option(p.i, who(p) + ', ' + (de(p.birthday) || 'ohne Geburtsdatum')))) : '';
+    return el('tr', {}, cell(who(m)), born(m), home(m), cell(m.membership?.type || ''), cell(missWhy(m)), cell(act('Angaben kopieren', async e => { const t = MISS.map(([h, f]) => h + ': ' + (f(m) ?? '')).join('\n'); try { await navigator.clipboard.writeText(t); e.target.textContent = 'Kopiert'; } catch { prompt('Angaben zum Kopieren:', t.replace(/\n/g, '; ')); } })), cell(pickOne)); }));
   $('mGoneBox').hidden = !mc.gone.length; $('mGone').replaceChildren(...mc.gone.map(({ m }) => el('tr', {}, cell(who(m)), born(m), cell(m.association_number || ''), cell(m.membership?.status === 'deceased' ? 'verstorben am ' + de(m.membership.ended_at) : m.membership?.ended_at ? 'ausgetreten zum ' + de(m.membership.ended_at) : 'ohne Mitgliedschaft'))));
   countAdd(); countDiff();
 }
+// Der wahrscheinliche Grund, warum jemand in MitCOM nicht gefunden wurde
+function missWhy(m) {
+  const twin = [...mc.pairs, ...mc.ask].find(x => nameKey(x.m) === nameKey(m) || (m.birthday && x.m.birthday === m.birthday && alike(x.m.last_name, m.last_name) && alike(x.m.first_name, m.first_name)));
+  if (twin) return 'Vermutlich doppelt in vereinfacht, siehe Nr. ' + (twin.m.member_number ?? '–'); if (theirs.some(p => answers[p.i + '-' + m.id] === 'no')) return 'Du hast „Nein“ gewählt';
+  const p = mc.add.find(p => alike(p.last_name, m.last_name) && (alike(p.first_name, m.first_name) || p.zip_code === m.zip_code)); if (p) return 'Ähnlich in MitCOM: ' + who(p) + ', ' + (de(p.birthday) || 'ohne Geburtsdatum');
+  return m.birthday ? 'Nicht im Export' : 'Nicht im Export, in vereinfacht fehlt das Geburtsdatum';
+}
+$('mReset').onclick = () => { answers = {}; compare(); };
 const MISS = [['Anrede', m => ({ male: 'Herr', female: 'Frau' })[m.gender]], ['Titel', m => m.title], ['Vorname', m => m.first_name], ['Nachname', m => m.last_name], ['Geburtsdatum', m => de(m.birthday)], ['Geschlecht', m => ({ male: 'Männlich', female: 'Weiblich', other: 'Divers' })[m.gender]], ['Straße', m => m.address], ['PLZ', m => m.zip_code], ['Ort', m => m.city], ['Land', m => m.country], ['Nationalität', m => m.nationality], ['E-Mail', m => m.email], ['Telefon', m => m.phone_number], ['Mobil', m => m.mobile_number], ['Vereinseintritt', m => de(m.membership?.started_at)]];
 const adding = () => mc.add.filter(p => p.on), typeFor = p => p.type_id || +$('mType').value || '', startFor = p => p.start || $('mStart').value;
 function countAdd() { if (!mc) return; const l = adding(), miss = l.filter(p => !typeFor(p) || !startFor(p) || !p.first_name || !p.last_name).length; $('mAddGo').disabled = !l.length || !!miss; $('mAddGo').textContent = l.length === 1 ? 'Daten von 1 Person übernehmen' : 'Daten von ' + l.length + ' Personen übernehmen'; say('mAddMsg', miss ? 'Bei ' + miss + ' ausgewählten Personen fehlt noch die Mitgliedschaftsart oder der Vereinseintritt.' : '', 'warn'); }
@@ -1783,7 +1853,7 @@ $('mType').onchange = $('mStart').onchange = countAdd;
 const tickAdd = on => () => { mc.add.forEach(p => p.on = on); drawCompare(); }; $('mAddAll').onclick = tickAdd(true); $('mAddNone').onclick = tickAdd(false);
 const changes = () => mc.pairs.map(x => ({ x, send: { id: x.m.id, member: Object.fromEntries([...x.diff.filter(d => d.use).map(d => [d.k, d.b]), ...x.fed.map(k => [k, x.p[k]])]) } })).filter(c => Object.keys(c.send.member).length);
 function countDiff() { const n = mc.diff.reduce((a, x) => a + x.diff.filter(d => d.use).length, 0); $('mDiffGo').disabled = !changes().length; $('mDiffInfo').textContent = n + ' Angaben aus MitCOM ausgewählt' + (mc.link ? '. Dazu werden bei ' + mc.link + ' Personen Verbandsnummer, Ausweisnummer und Eintrittsdaten des Verbands gespeichert.' : '.'); }
-const pickSide = use => () => { mc.diff.forEach(x => x.diff.forEach(d => d.use = use)); drawCompare(); }; $('mUseThem').onclick = pickSide(true); $('mUseUs').onclick = pickSide(false);
+const pickSide = use => () => { mc.diff.forEach(x => x.diff.filter(d => d.a).forEach(d => d.use = choice[x.m.id + d.k] = use)); drawCompare(); }; $('mUseThem').onclick = pickSide(true); $('mUseUs').onclick = pickSide(false);
 async function saveMitcom(list, id, done) {
   $('mBox').inert = true; const res = await store(list, false, (i, n) => say(id, 'Wird gespeichert … ' + i + ' von ' + n, 'soft')), bad = res.map((r, i) => r.ok ? '' : list[i].name + ': ' + r.message).filter(Boolean);
   try { await afterStore(); compare(); } catch (e) { bad.push(e.message); }

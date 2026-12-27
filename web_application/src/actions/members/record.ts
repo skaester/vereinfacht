@@ -184,3 +184,40 @@ export async function changeMemberNumber(
 
     return data;
 }
+
+export type BulkOrder = {
+    area: 'members' | 'memberships';
+    /** Either single entries or all those the filter of the list finds. */
+    ids?: string[];
+    filter?: { query?: string; status?: string[]; paymentPeriod?: string[] };
+    changes: Record<string, string | boolean | null>;
+};
+
+export type BulkResult = {
+    count?: number;
+    saved?: number;
+    failed?: { id: string; name: string; message: string }[];
+    error?: string;
+};
+
+/** Without "confirm" it only checks the values and counts the entries. */
+export async function changeRecords(
+    order: BulkOrder,
+    confirm: boolean,
+): Promise<BulkResult> {
+    const { status, data } = await request('/bulk', { ...order, confirm });
+
+    if (status !== 200) {
+        return {
+            error:
+                (status === 422 &&
+                    (Object.values(data?.errors ?? {}) as string[][])
+                        .flat()
+                        .join(' ')) ||
+                failure(status),
+        };
+    }
+    if (confirm) revalidatePath('/', 'layout');
+
+    return data;
+}
