@@ -8,6 +8,7 @@ import {
     DropdownMenuTrigger,
 } from '@/app/components/DropdownMenu';
 import IconUser from '/public/svg/user_circle.svg';
+import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import Text from '@/app/components/Text/Text';
 import IconChevronDown from '/public/svg/chevron_down.svg';
@@ -22,6 +23,7 @@ export default function ProfileMenu({
     showArrow = false,
 }: ProfileMenuProps) {
     const t = useTranslations();
+    const router = useRouter();
 
     return (
         <DropdownMenu>
@@ -37,6 +39,12 @@ export default function ProfileMenu({
                 {showArrow && <IconChevronDown />}
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                    onClick={() => router.push('/admin/security')}
+                    data-cy="security"
+                >
+                    {t('admin.security')}
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => signOut()}>
                     {t('auth.logout')}
                 </DropdownMenuItem>

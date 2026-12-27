@@ -4,6 +4,7 @@ namespace App\Actions\User;
 
 use App\Models\Scopes\ClubScope;
 use App\Models\User;
+use App\Support\TwoFactor;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -23,6 +24,7 @@ class Login
         $credentials = $request->validate([
             'email' => 'required|email',
             'password' => 'required',
+            'code' => ['nullable', 'string', 'max:50'],
         ]);
 
         $user = User::withoutGlobalScope(ClubScope::class)->where('email', $credentials['email'])->first();
@@ -43,6 +45,11 @@ class Login
 
         if (!$user->can('view clubs')) {
             throw new AuthorizationException('Your role does not allow to login.');
+        }
+
+        // Last, so that a code is not used up by a login that fails anyway
+        if (TwoFactor::isOn($user) && $problem = TwoFactor::check($user, $credentials['code'] ?? null)) {
+            throw ValidationException::withMessages(['code' => [$problem]]);
         }
 
         return new LoginActionResult(

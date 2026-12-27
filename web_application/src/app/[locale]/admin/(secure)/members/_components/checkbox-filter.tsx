@@ -9,9 +9,11 @@ import { useQueryState } from 'nuqs';
 export default function CheckboxFilter({
     name,
     label,
+    help,
 }: {
     name: 'notes' | 'startsUp' | 'supervisor';
     label: string;
+    help?: string;
 }) {
     const [isActive, setIsActive] = useQueryState(
         name,
@@ -20,7 +22,10 @@ export default function CheckboxFilter({
     const [, setPage] = useQueryState('page', paginationSearchParamParser);
 
     return (
-        <label className="flex w-fit cursor-pointer items-center gap-3">
+        <label
+            className="flex w-fit cursor-pointer items-center gap-3"
+            title={help}
+        >
             <input
                 type="checkbox"
                 className="accent-btnBgPrimary h-5 w-5"

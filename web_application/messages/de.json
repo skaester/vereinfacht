@@ -37,7 +37,8 @@
         "age-classes": "Altersklassen",
         "training": "Training",
         "weapons": "Waffenbesitzkarten",
-        "change-log": "Änderungsprotokoll"
+        "change-log": "Änderungsprotokoll",
+        "security": "Anmeldung & Sicherheit"
     },
     "application": {
         "add_person": "Person hinzufügen",
@@ -632,7 +633,8 @@
             "has": "Mit Vermerk",
             "help": "Angaben der antragestellenden Person",
             "application_label": "Sonstiges",
-            "placeholder": "Anmerkungen, Fragen, Notizen"
+            "placeholder": "Anmerkungen, Fragen, Notizen",
+            "has_help": "Zeigt nur Mitglieder, bei denen im Feld „Vermerk“ etwas steht, zum Beispiel „Anschrift unbekannt“."
         },
         "owner": {
             "label": "Inhaber*in"
@@ -1261,5 +1263,31 @@
             "weapon_informed": "Austritt gemeldet am",
             "weapon_mail": "Austritt per E-Mail gemeldet an"
         }
+    },
+    "two_factor": {
+        "title": "Zwei-Faktor-Anmeldung",
+        "on": "Eingeschaltet",
+        "off": "Ausgeschaltet",
+        "help": "Bei der Anmeldung gibst du dann zusätzlich zum Passwort einen Code vom Handy ein. So kommt niemand in deinen Zugang, der nur dein Passwort kennt. Sie gilt für die Web-Anwendung und das Admin-Panel.",
+        "password": "Dein Passwort",
+        "code": "Code aus der App",
+        "code_or_recovery": "Code aus der App oder Ersatzcode",
+        "start": "Einrichten",
+        "confirm": "Einschalten",
+        "scan": "Öffne auf dem Handy eine Authenticator-App, zum Beispiel Google Authenticator oder Microsoft Authenticator, und scanne dieses Bild. Gib danach den sechsstelligen Code ein.",
+        "qr": "QR-Code für die Authenticator-App",
+        "by_hand": "Scannen geht nicht? Diesen Schlüssel in der App eintippen:",
+        "codes_help": "Eingeschaltet. Bewahre diese Ersatzcodes jetzt sicher auf, am besten ausgedruckt. Damit kommst du hinein, wenn du ein neues Handy hast. Jeder Code gilt einmal, und sie werden nur dieses eine Mal angezeigt.",
+        "codes_file": "Ersatzcodes für vereinfacht. Jeder Code gilt einmal.",
+        "codes_save": "Als Textdatei speichern",
+        "codes_done": "Ich habe die Ersatzcodes aufbewahrt",
+        "codes_left": "{count, plural, =0 {Es sind keine Ersatzcodes mehr übrig. Erstelle neue.} one {Es ist noch ein Ersatzcode übrig.} other {Es sind noch # Ersatzcodes übrig.}}",
+        "codes": "Neue Ersatzcodes erstellen",
+        "stop": "Zwei-Faktor-Anmeldung ausschalten",
+        "cancel": "Abbrechen",
+        "failed": "Das hat nicht geklappt. Bitte noch einmal versuchen.",
+        "login_help": "Sechs Ziffern aus der Authenticator-App. Handy verloren? Gib einen Ersatzcode ein.",
+        "login_invalid": "Der Code stimmt nicht oder wurde schon benutzt. Bitte den nächsten Code eingeben.",
+        "login_locked": "Zu viele falsche Codes. Bitte 15 Minuten warten."
     }
 }

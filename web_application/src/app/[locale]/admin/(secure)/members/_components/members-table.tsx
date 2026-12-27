@@ -203,6 +203,7 @@ export default function MembersTable({
                             <CheckboxFilter
                                 name="notes"
                                 label={t('membership.notes.has')}
+                                help={t('membership.notes.has_help')}
                             />
                         )}
                         <CheckboxFilter

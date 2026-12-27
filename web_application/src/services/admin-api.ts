@@ -19,7 +19,7 @@ export class AdminApi extends ApiEndpoints {
         return await super.handleError(response);
     }
 
-    async login(data: { email?: string; password?: string }) {
+    async login(data: { email?: string; password?: string; code?: string }) {
         return await this.post<User>('users/login', data, {
             Authorization: '', // explicitly do not use any token for login requests
         });

@@ -215,18 +215,59 @@ vereinfacht bank aus
 
 ## Eigene Domain mit HTTPS
 
-Bevor echte Mitgliederdaten übers Internet laufen, gehört ein Reverse-Proxy mit HTTPS davor, z. B. Nginx Proxy Manager:
+Bevor echte Mitgliederdaten übers Internet laufen, gehört ein Reverse-Proxy mit HTTPS davor. Du brauchst zwei Namen, zum Beispiel:
 
 - `https://admin.meinverein.de` → `http://IP:3001`
 - `https://app.meinverein.de` → `http://IP:3003`
 
-Dann die neuen Adressen eintragen:
+**1. Nginx einrichten.** Für den ersten Namen, `IP` ist die Adresse des vereinfacht-Containers:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name admin.meinverein.de;
+    ssl_certificate     /etc/letsencrypt/live/admin.meinverein.de/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/admin.meinverein.de/privkey.pem;
+    client_max_body_size 50m;
+
+    location / {
+        proxy_pass http://IP:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port 443;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_read_timeout 300s;
+    }
+}
+```
+
+Für den zweiten Namen kopierst du den Block und ersetzt `admin.meinverein.de` durch `app.meinverein.de` und `3001` durch `3003`. Ohne `client_max_body_size` lehnt Nginx größere Dateien ab, zum Beispiel Anhänge und eingescannte Bescheinigungen.
+
+**Nginx Proxy Manager:** Lege zwei „Proxy Hosts“ mit denselben Zielen an, wähle unter „SSL“ ein Zertifikat und „Force SSL“ und trage unter „Advanced“ `client_max_body_size 50m;` ein.
+
+**2. Die neuen Adressen eintragen**, in der Proxmox-Shell:
 
 ```bash
 pct exec 105 -- /usr/local/bin/vereinfacht url https://admin.meinverein.de https://app.meinverein.de
 ```
 
+Danach meldest du dich nur noch über die neuen Adressen an, auch im eigenen Netz. Zurück zum alten Stand geht es mit demselben Befehl und den Adressen `http://IP:3001` und `http://IP:3003`.
+
+Leite die Ports 3001 und 3003 nicht im Router weiter, von außen sollte nur Port 443 erreichbar sein. Soll nur der Verein selbst zugreifen, gib das Admin-Panel gar nicht ins Internet frei. Schalte vorher für alle Benutzer die Zwei-Faktor-Anmeldung ein.
+
 Trage `APP_ENV` nicht von Hand auf `production` um, solange du kein HTTPS hast: vereinfacht erzeugt dann nur noch HTTPS-Links und das Admin-Panel funktioniert nicht mehr.
+
+## Zwei-Faktor-Anmeldung
+
+Jeder schaltet sie für sich selbst ein: in der Web-Anwendung oben rechts auf den Namen klicken, dann **Anmeldung & Sicherheit**. Du brauchst eine Authenticator-App auf dem Handy. Bewahre die acht Ersatzcodes getrennt vom Handy auf.
+
+Handy verloren und keine Ersatzcodes mehr? Ein Super-Admin öffnet im Admin-Panel unter **Benutzer:innen** die Person und klickt auf **Zwei-Faktor zurücksetzen**. Betrifft es den einzigen Super-Admin, hilft die Proxmox-Shell:
+
+```bash
+pct exec 105 -- /usr/local/bin/vereinfacht 2fa-aus name@meinverein.de
+```
 
 ## E-Mail-Versand
 

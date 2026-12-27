@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verwaltung von vereinfacht im Container:
-#   vereinfacht install | update | backup | restore | bank | mail | version | status | logs | url ADMIN_URL WEB_URL
+#   vereinfacht install | update | backup | restore | bank | mail | version | status | logs | url ADMIN_URL WEB_URL | 2fa-aus E-MAIL
 set -euo pipefail
 export LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive HOME="${HOME:-/root}"
 
@@ -594,5 +594,8 @@ case "${1:-}" in
     set_env "$DIR/web.env" WEB_APPLICATION_URL "${3%/}"
     set_env "$DIR/web.env" NEXTAUTH_URL "${3%/}"
     start; ok "Neue Adressen sind aktiv." ;;
-  *) echo "Aufruf: vereinfacht install|update|backup|restore|bank|mail|version|status|logs|url"; exit 1 ;;
+  2fa-aus)
+    [[ -n "${2:-}" ]] || die "Aufruf: vereinfacht 2fa-aus E-MAIL-ADRESSE"
+    artisan tools:two-factor-off "$2" ;;
+  *) echo "Aufruf: vereinfacht install|update|backup|restore|bank|mail|version|status|logs|url|2fa-aus"; exit 1 ;;
 esac

@@ -77,7 +77,7 @@ JsonApiRoute::server('v1')
         $server->resource('users', UserController::class)
             ->only('index', 'show', 'login', 'logout', 'store', 'update', 'destroy')
             ->actions(function (ActionRegistrar $actions) {
-                $actions->post('login')->middleware('throttle:auth');
+                $actions->post('login')->middleware('throttle:login');
                 $actions->post('logout');
                 $actions->post('forgot-password')->middleware('throttle:auth');
                 $actions->post('reset-password')->middleware('throttle:auth');
@@ -134,6 +134,13 @@ JsonApiRoute::server('v1')
 Route::middleware(['auth:sanctum'])
     ->prefix('v1')
     ->group(function () {
+        Route::get('two-factor', [\App\Http\Controllers\TwoFactorController::class, 'show']);
+        Route::middleware('throttle:10,1')->group(function () {
+            Route::post('two-factor', [\App\Http\Controllers\TwoFactorController::class, 'start']);
+            Route::post('two-factor/confirm', [\App\Http\Controllers\TwoFactorController::class, 'confirm']);
+            Route::post('two-factor/codes', [\App\Http\Controllers\TwoFactorController::class, 'codes']);
+            Route::delete('two-factor', [\App\Http\Controllers\TwoFactorController::class, 'destroy']);
+        });
         Route::get('tools/access', [\App\Http\Controllers\ToolsController::class, 'access']);
         Route::get('tools/mail', [\App\Http\Controllers\ToolsMailController::class, 'show']);
         Route::get('tools/backup', [\App\Http\Controllers\ToolsBackupController::class, 'show']);

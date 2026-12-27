@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use Filament\Panel;
 use App\Models\Club;
+use App\Support\TwoFactor;
 use Filament\PanelProvider;
 use Filament\Enums\ThemeMode;
 use Filament\Pages\Dashboard;
@@ -45,6 +46,8 @@ class AdminPanelProvider extends PanelProvider
             ->tenant(Club::class)
             ->searchableTenantMenu()
             ->login()
+            ->profile()
+            ->multiFactorAuthentication([TwoFactor::provider()])
             ->defaultThemeMode(ThemeMode::Light)
             ->brandLogo(fn() => view('filament.admin.logo'))
             ->brandName(__('admin.name') . ' ' . config('app.name'))

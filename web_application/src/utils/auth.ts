@@ -19,12 +19,14 @@ export const authOptions = {
                     type: 'email',
                 },
                 password: { type: 'password' },
+                code: { type: 'text' },
             },
 
             async authorize(credentials) {
                 const data = {
                     email: credentials?.email,
                     password: credentials?.password,
+                    code: credentials?.code || undefined,
                 };
 
                 try {

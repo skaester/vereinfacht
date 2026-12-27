@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users;
 
 use Throwable;
 use App\Models\User;
+use App\Support\TwoFactor;
 use Filament\Tables\Table;
 use Filament\Schemas\Schema;
 use Filament\Actions\BulkAction;
@@ -86,6 +87,10 @@ class UserResource extends Resource
                     ->label(__('user.is_super_admin'))
                     ->boolean()
                     ->sortable(),
+                IconColumn::make('two_factor')
+                    ->label(__('user.two_factor'))
+                    ->state(fn(User $record): bool => TwoFactor::isOn($record))
+                    ->boolean(),
             ])
             ->filters([
                 //

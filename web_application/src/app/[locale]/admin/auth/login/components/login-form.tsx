@@ -19,6 +19,7 @@ export default function LoginForm() {
     const t = useTranslations();
     const router = useRouter();
     const [serverError, setServerError] = useState<string | undefined>();
+    const [needsCode, setNeedsCode] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -31,11 +32,27 @@ export default function LoginForm() {
         signIn('credentials', {
             email: formData.get('email') as string,
             password: formData.get('password') as string,
+            code: (formData.get('code') as string) ?? '',
             redirect: false,
         }).then((response) => {
             setIsLoading(false);
 
             if (!response?.ok) {
+                const problem = response?.error?.match(
+                    /TWO_FACTOR_(REQUIRED|INVALID|LOCKED)/,
+                )?.[1];
+                if (problem) {
+                    setNeedsCode(true);
+
+                    return setServerError(
+                        problem === 'INVALID'
+                            ? t('two_factor.login_invalid')
+                            : problem === 'LOCKED'
+                              ? t('two_factor.login_locked')
+                              : undefined,
+                    );
+                }
+
                 return setServerError(response?.error ?? t('error.unknown'));
             }
 
@@ -66,6 +83,18 @@ export default function LoginForm() {
                     autoComplete="current-password"
                     required
                 />
+                {needsCode && (
+                    <TextInput
+                        id="code"
+                        name="code"
+                        label={t('two_factor.code')}
+                        help={t('two_factor.login_help')}
+                        autoComplete="one-time-code"
+                        maxLength={50}
+                        autoFocus
+                        required
+                    />
+                )}
                 <div className="flex flex-row justify-end">
                     <Link
                         href="forgot-password"

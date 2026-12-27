@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
+use App\Support\TwoFactor;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Arr;
 use Filament\Actions\DeleteAction;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +18,17 @@ class EditUser extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            // For a lost phone. One's own is turned off in the profile, with a code.
+            Action::make('two_factor_off')
+                ->label(__('user.two_factor_off'))
+                ->color('gray')
+                ->requiresConfirmation()
+                ->modalDescription(__('user.two_factor_off_help'))
+                ->visible(fn(): bool => TwoFactor::isOn($this->record) && !$this->record->is(auth()->user()))
+                ->action(function () {
+                    TwoFactor::turnOff($this->record);
+                    Notification::make()->success()->title(__('user.two_factor_is_off'))->send();
+                }),
             DeleteAction::make(),
         ];
     }

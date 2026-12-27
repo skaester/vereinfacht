@@ -48,5 +48,16 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('auth', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip());
         });
+
+        RateLimiter::for('login', function (Request $request) {
+            // The web application logs in for everyone, all from one address.
+            // A login with a second step takes two requests.
+            $email = mb_strtolower(trim((string) (is_string($request->input('email')) ? $request->input('email') : '')));
+
+            return [
+                Limit::perMinute(30)->by($request->ip()),
+                Limit::perMinute(10)->by($request->ip() . '|' . sha1($email)),
+            ];
+        });
     }
 }
