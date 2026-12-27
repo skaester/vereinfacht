@@ -1,0 +1,205 @@
+'use server';
+
+import { auth } from '@/utils/auth';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+
+const API = `${process.env.API_DOMAIN || ''}${process.env.API_PATH || ''}`;
+
+type Failure = { error: string };
+type Name = {
+    id: string;
+    name: string;
+    number: number | null;
+    hunter: boolean;
+};
+type ClubAddress = { name: string; address: string | null; city: string };
+
+export type Training = {
+    id: string;
+    memberId: string;
+    name: string;
+    date: string;
+    discipline: string;
+    weapon: 'long' | 'short';
+    kind: 'training' | 'competition';
+    enteredBy: string | null;
+};
+export type TrainingDay = {
+    members: Name[];
+    disciplines: string[];
+    entries: Training[];
+    days: Record<string, number>;
+};
+export type TrainingRecord = Name & {
+    birthday: string | null;
+    from: string;
+    to: string;
+    entries: Training[];
+    summary: Partial<
+        Record<'all' | Training['weapon'], { days: number; months: number }>
+    >;
+    club: ClubAddress;
+};
+export type WeaponLicense = {
+    id: string;
+    memberId: string | null;
+    name: string;
+    number: number | null;
+    birthday: string | null;
+    address: string | null;
+    city: string;
+    hunter: boolean;
+    authority: string | null;
+    authorityEmail: string | null;
+    /** Text of the email to the authority, only after a departure. */
+    report?: string | null;
+    leftOn: string | null;
+    deceased: boolean;
+    hasLeft: boolean;
+    informedOn: string | null;
+};
+export type WeaponLetter = WeaponLicense & {
+    club: ClubAddress & { email: string | null; place: string | null };
+};
+export type ChangeLog = {
+    entries: {
+        id: string;
+        memberId: string | null;
+        subject: string;
+        field: string;
+        old: string | null;
+        new: string | null;
+        by: string;
+        at: string;
+    }[];
+    page: number;
+    pages: number;
+    total: number;
+};
+
+async function request<T>(
+    path: string,
+    method = 'GET',
+    body?: unknown,
+): Promise<T | Failure> {
+    const session = await auth();
+    if (!session?.accessToken) redirect('/admin/auth/login');
+
+    const response = await fetch(`${API}/${path}`, {
+        method,
+        headers: {
+            Authorization: `Bearer ${session.accessToken}`,
+            Accept: 'application/json',
+            'Accept-Language': 'de',
+            ...(body ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+        cache: 'no-store',
+    }).catch(() => null);
+    const data = await response?.json().catch(() => null);
+
+    if (response?.ok && data) {
+        if (method !== 'GET') revalidatePath('/', 'layout');
+
+        return data;
+    }
+
+    return {
+        error:
+            response?.status === 403
+                ? 'Dir fehlt die Berechtigung dafür.'
+                : response?.status === 404
+                  ? 'Diesen Eintrag gibt es nicht mehr.'
+                  : response?.status === 422
+                    ? ((
+                          Object.values(data?.errors ?? {}) as string[][]
+                      )[0]?.[0] ?? 'Die Angaben sind nicht gültig.')
+                    : 'Das hat nicht geklappt. Bitte noch einmal versuchen.',
+    };
+}
+
+const query = (values: Record<string, string | undefined>) =>
+    new URLSearchParams(
+        Object.entries(values).filter((entry): entry is [string, string] =>
+            Boolean(entry[1]),
+        ),
+    ).toString();
+
+export async function getTrainingDay(date?: string) {
+    return request<TrainingDay>(`trainings?${query({ date })}`);
+}
+
+export async function addTrainings(
+    values: Pick<Training, 'date' | 'discipline' | 'weapon' | 'kind'> & {
+        members: string[];
+    },
+) {
+    return request<{ added: number }>('trainings', 'POST', values);
+}
+
+export async function deleteTraining(id: string) {
+    return request<{ ok: true }>(`trainings/${Number(id)}`, 'DELETE');
+}
+
+export async function getTrainingRecord(
+    id: string,
+    from?: string,
+    to?: string,
+) {
+    return request<TrainingRecord>(
+        `trainings/members/${Number(id)}?${query({ from, to })}`,
+    );
+}
+
+export async function listWeaponLicenses() {
+    return request<{
+        licenses: WeaponLicense[];
+        members: Name[];
+        mailReady: boolean;
+    }>('weapon-licenses');
+}
+
+export async function getWeaponLetter(id: string) {
+    return request<WeaponLetter>(`weapon-licenses/${Number(id)}`);
+}
+
+export async function addWeaponLicense(member: string) {
+    return request<WeaponLicense>('weapon-licenses', 'POST', {
+        member: Number(member),
+    });
+}
+
+export async function saveWeaponLicense(
+    id: string,
+    values: Pick<WeaponLicense, 'authority' | 'authorityEmail' | 'informedOn'>,
+) {
+    return request<WeaponLicense>(
+        `weapon-licenses/${Number(id)}`,
+        'POST',
+        values,
+    );
+}
+
+export async function mailWeaponLicense(
+    id: string,
+    values: { email: string; text: string },
+) {
+    return request<WeaponLicense>(
+        `weapon-licenses/${Number(id)}/mail`,
+        'POST',
+        values,
+    );
+}
+
+export async function deleteWeaponLicense(id: string) {
+    return request<{ ok: true }>(`weapon-licenses/${Number(id)}`, 'DELETE');
+}
+
+export async function getChangeLog(values: {
+    search?: string;
+    member?: string;
+    page?: string;
+}) {
+    return request<ChangeLog>(`change-log?${query(values)}`);
+}

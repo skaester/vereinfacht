@@ -248,6 +248,36 @@ export function writeData(clubId: string, rev: number, data: unknown) {
     return result;
 }
 
+type Mandates = Record<string, { ref?: string; signed?: string } | undefined>;
+
+/** Which mandates differ, for the change log. */
+export function mandateChanges(before: unknown, after: unknown) {
+    const of = (data: unknown) =>
+        ((data as { mandates?: Mandates } | null)?.mandates ?? {}) as Mandates;
+    const [old, now] = [of(before), of(after)];
+
+    return Object.keys({ ...old, ...now })
+        .filter((id) => /^\d+$/.test(id))
+        .flatMap((id) =>
+            (
+                [
+                    ['mandate_reference', 'ref'],
+                    ['mandate_signed_at', 'signed'],
+                ] as const
+            )
+                .filter(
+                    ([, key]) =>
+                        (old[id]?.[key] || '') !== (now[id]?.[key] || ''),
+                )
+                .map(([field, key]) => ({
+                    membership: Number(id),
+                    field,
+                    old: String(old[id]?.[key] || '').slice(0, 100),
+                    new: String(now[id]?.[key] || '').slice(0, 100),
+                })),
+        );
+}
+
 export async function readTemplates(clubId: string) {
     const entries = await Promise.all(
         slots.map(async (slot) => {

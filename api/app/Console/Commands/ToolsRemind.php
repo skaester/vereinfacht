@@ -24,6 +24,7 @@ class ToolsRemind extends Command
     {
         $failed = false;
         Membership::followDates();
+        \App\Models\ChangeLog::prune();
 
         foreach (glob(self::folder() . '/reminder-*.json') ?: [] as $file) {
             if (!preg_match('/reminder-(\d+)\.json$/', $file, $match)) {

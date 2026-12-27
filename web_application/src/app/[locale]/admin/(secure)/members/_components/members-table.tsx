@@ -21,6 +21,7 @@ import { useBulkEdit } from '../../components/BulkEdit/use-bulk-edit';
 import { may } from '@/utils/may';
 import { ShieldCheck, StickyNote } from 'lucide-react';
 import { useAccess } from '../../components/AccessProvider';
+import DepartureBadge from '../../weapons/departure-badge';
 import CheckboxFilter from './checkbox-filter';
 import LinkCell from '@/app/components/Table/LinkCell';
 
@@ -29,6 +30,8 @@ interface Props {
     totalPages: number;
     total?: number;
     extended?: boolean;
+    /** Members with a weapon card who left, and when that was reported. */
+    departures?: Record<string, string | null>;
 }
 
 export default function MembersTable({
@@ -36,6 +39,7 @@ export default function MembersTable({
     totalPages,
     total,
     extended = false,
+    departures = {},
 }: Props) {
     const t = useTranslations();
     const access = useAccess();
@@ -111,6 +115,11 @@ export default function MembersTable({
                                         : `${t('supervisor.short')}: ${t('supervisor.no_files')}`}
                                 </title>
                             </ShieldCheck>
+                        )}
+                        {String(member.id) in departures && (
+                            <DepartureBadge
+                                informedOn={departures[String(member.id)]}
+                            />
                         )}
                         {notes && (
                             <span

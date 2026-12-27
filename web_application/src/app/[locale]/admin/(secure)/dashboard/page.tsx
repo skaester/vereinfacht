@@ -6,6 +6,9 @@ import { may } from '@/utils/may';
 import { redirect } from 'next/navigation';
 import { getMemberStatistics } from '@/actions/members/record';
 import AgeClasses from './age-classes';
+import { listWeaponLicenses } from '@/actions/club-areas';
+import MessageBox from '@/app/components/MessageBox';
+import Link from 'next/link';
 import MemberStatistics from './member-statistics';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getApplyUrl } from '@/utils/apply-url';
@@ -35,12 +38,34 @@ export default async function DashboardPage() {
     const applyUrl = club.slug
         ? await getApplyUrl(club.slug, await getLocale())
         : null;
-    const statistics = may(await getPermissions(), 'view members')
+    const access = await getPermissions();
+    const weapons = may(access, 'view weapons')
+        ? await listWeaponLicenses()
+        : null;
+    const unreported =
+        weapons && !('error' in weapons)
+            ? weapons.licenses.filter(
+                  (item) => item.hasLeft && !item.informedOn,
+              ).length
+            : 0;
+    const statistics = may(access, 'view members')
         ? await getMemberStatistics()
         : null;
 
     return (
         <div className="col-span-2 grid w-full max-w-[100rem] gap-6 xl:grid-cols-2">
+            {unreported > 0 && (
+                <Link
+                    href="/admin/weapons"
+                    className="xl:col-span-2"
+                    data-cy="weapons-unreported"
+                >
+                    <MessageBox
+                        preset="hint"
+                        message={`${t('weapon.title')}: ${t('weapon.open', { count: unreported })}`}
+                    />
+                </Link>
+            )}
             {statistics && <MemberStatistics statistics={statistics} />}
             <div
                 className={

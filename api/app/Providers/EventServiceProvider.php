@@ -6,6 +6,8 @@ use App\Events\AppliedForMembership;
 use App\Listeners\SendApplicationNotifications;
 use App\Models\Member;
 use App\Models\Membership;
+use App\Models\MembershipType;
+use App\Observers\ChangeLogObserver;
 use App\Observers\MemberObserver;
 use App\Observers\MembershipObserver;
 use Illuminate\Auth\Events\Registered;
@@ -35,8 +37,9 @@ class EventServiceProvider extends ServiceProvider
      * @var array
      */
     protected $observers = [
-        Member::class => [MemberObserver::class],
-        Membership::class => [MembershipObserver::class],
+        Member::class => [MemberObserver::class, ChangeLogObserver::class],
+        Membership::class => [MembershipObserver::class, ChangeLogObserver::class],
+        MembershipType::class => [ChangeLogObserver::class],
     ];
 
     /**

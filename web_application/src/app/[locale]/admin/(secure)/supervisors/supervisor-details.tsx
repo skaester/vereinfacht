@@ -15,7 +15,7 @@ import { useRef, useState, useTransition } from 'react';
 
 const MAX_SIZE = 10 * 1024 * 1024;
 const button =
-    'inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-50 disabled:cursor-default disabled:opacity-50';
+    'inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-500 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-50 disabled:cursor-default disabled:opacity-50';
 
 function inDays(days: number) {
     const date = new Date();
@@ -162,18 +162,20 @@ export default function SupervisorDetails({
                                     {t(name)}
                                 </span>
                                 {mayChange ? (
-                                    <DateInput
-                                        id={`${name}-${member.id}`}
-                                        value={member[name] ?? ''}
-                                        onChange={(event) =>
-                                            event.target.value !==
-                                                (member[name] ?? '') &&
-                                            change({
-                                                [name]: event.target.value,
-                                            })
-                                        }
-                                        className="w-44 rounded-lg border border-slate-300 bg-white px-3 py-2"
-                                    />
+                                    <span className="relative block w-44">
+                                        <DateInput
+                                            id={`${name}-${member.id}`}
+                                            value={member[name] ?? ''}
+                                            onChange={(event) =>
+                                                event.target.value !==
+                                                    (member[name] ?? '') &&
+                                                change({
+                                                    [name]: event.target.value,
+                                                })
+                                            }
+                                            className="w-full rounded-lg border border-slate-500 bg-white px-3 py-2"
+                                        />
+                                    </span>
                                 ) : (
                                     <Text>
                                         {member[name]

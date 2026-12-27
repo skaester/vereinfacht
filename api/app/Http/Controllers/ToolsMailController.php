@@ -20,7 +20,7 @@ class ToolsMailController extends Controller
     {
         abort_unless($request->user()->can('view tools'), 403);
 
-        return response()->json(['ready' => $this->ready(), 'from' => config('mail.from.address')]);
+        return response()->json(['ready' => self::ready(), 'from' => config('mail.from.address')]);
     }
 
     /** Keeps an attachment for a day. It is addressed by its content. */
@@ -55,7 +55,7 @@ class ToolsMailController extends Controller
     public function send(Request $request)
     {
         abort_unless($request->user()->can('view tools'), 403);
-        abort_unless($this->ready(), 409);
+        abort_unless(self::ready(), 409);
 
         $input = $request->validate([
             'test' => ['boolean'],
@@ -187,7 +187,7 @@ class ToolsMailController extends Controller
             ->getMimeTypes(strtolower(pathinfo($name, PATHINFO_EXTENSION)))[0] ?? 'application/octet-stream';
     }
 
-    private function ready(): bool
+    public static function ready(): bool
     {
         $mailer = config('mail.default');
 

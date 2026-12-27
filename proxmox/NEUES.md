@@ -2,6 +2,14 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.7.0
+
+- **Training:** neuer Punkt unter „Allgemein“. Du trägst ein, wer an welchem Tag mit welcher Disziplin geschossen hat, und druckst je Mitglied einen Nachweis. Mitglieder mit Jagdschein sind zunächst ausgeblendet, weil sie für Jagdwaffen keinen Schießnachweis brauchen.
+- **Waffenbesitzkarten:** neuer Punkt unter „Allgemein“. Tritt jemand mit Waffenbesitzkarte aus, erinnert das Dashboard an die Meldung an die Waffenbehörde. Du meldest den Austritt per E-Mail oder druckst einen Brief. In der Mitgliederliste und beim Mitglied steht dann „Austritt gemeldet am …“.
+- **Änderungsprotokoll:** unter „Werkzeuge“. Es zeigt, wer wann Anschrift, IBAN, Mandat, Beitrag oder Status geändert hat. Einträge werden nach drei Jahren gelöscht.
+- **Eigene Zugriffsrechte** für alle drei Bereiche. Bisher sieht sie nur die Rolle „Admin“. Andere Rollen schaltest du im Admin-Panel unter „Rollen“ frei.
+- Behoben: Bei den Aufsichten saß das Kalendersymbol am Bildschirmrand statt im Datumsfeld.
+
 ## v1.6.0
 
 - **Aufsichten:** neuer Punkt unter „Allgemein“. Beim Mitglied trägst du ein, ob es Aufsicht ist, dazu Ausstellungsdatum, Gültigkeit und die Bescheinigung als PDF oder Bild. Fehlende und ablaufende Bescheinigungen sind markiert.

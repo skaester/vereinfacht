@@ -1,3 +1,4 @@
+import { listWeaponLicenses } from '@/actions/club-areas';
 import { memberExtraFields } from '@/actions/members/extra-fields';
 import { getSupervisor } from '@/actions/supervisors';
 import { getMember } from '@/actions/members/get';
@@ -18,6 +19,7 @@ import { ReactNode } from 'react';
 import EditButton from '../../components/EditButton';
 import DetailField from '../../components/Fields/DetailField';
 import SupervisorDetails from '../../supervisors/supervisor-details';
+import DepartureBadge from '../../weapons/departure-badge';
 import NumberChange from '../_components/number-change';
 
 interface Props {
@@ -92,6 +94,13 @@ export default async function MemberShowPage({ params }: Props) {
         </section>
     );
     const supervisor = await getSupervisor(id);
+    const weapons = may(access, 'view weapons')
+        ? await listWeaponLicenses()
+        : null;
+    const license =
+        weapons && !('error' in weapons)
+            ? weapons.licenses.find((item) => item.memberId === String(id))
+            : null;
     const years = values.membershipYears;
     // Kept by the direct debit, encrypted
     const session = await auth();
@@ -106,6 +115,11 @@ export default async function MemberShowPage({ params }: Props) {
     return (
         <div className="col-span-2 container flex flex-col gap-8">
             <EditButton href={`/admin/members/edit/${id}`} />
+            {license?.hasLeft && (
+                <Link href="/admin/weapons" className="w-fit">
+                    <DepartureBadge informedOn={license.informedOn} />
+                </Link>
+            )}
             {section(
                 t('member.person'),
                 <>
@@ -358,6 +372,33 @@ export default async function MemberShowPage({ params }: Props) {
                         showsSwitch
                     />,
                 )}
+            {(may(access, 'view trainings') ||
+                may(access, 'view weapons') ||
+                may(access, 'view changeLog')) && (
+                <nav className="flex flex-wrap gap-x-6 gap-y-2">
+                    {may(access, 'view trainings') && (
+                        <Link
+                            className="underline"
+                            href={`/admin/training/${id}`}
+                        >
+                            {t('training.title')}: {t('training.record')}
+                        </Link>
+                    )}
+                    {may(access, 'view weapons') && (
+                        <Link className="underline" href="/admin/weapons">
+                            {license ? t('weapon.has') : t('weapon.to_list')}
+                        </Link>
+                    )}
+                    {may(access, 'view changeLog') && (
+                        <Link
+                            className="underline"
+                            href={`/admin/change-log?member=${id}`}
+                        >
+                            {t('change_log.of_member')}
+                        </Link>
+                    )}
+                </nav>
+            )}
             {section(
                 t('member.other'),
                 <>

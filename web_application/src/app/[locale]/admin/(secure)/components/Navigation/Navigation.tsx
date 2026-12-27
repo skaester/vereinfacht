@@ -18,11 +18,14 @@ import {
     DatabaseBackupIcon,
     FileSpreadsheetIcon,
     HeartHandshakeIcon,
+    HistoryIcon,
+    FileBadgeIcon,
     LandmarkIcon,
     MailIcon,
     PrinterIcon,
     RefreshCwIcon,
     ShieldCheckIcon,
+    TargetIcon,
     TrophyIcon,
 } from 'lucide-react';
 import Menu from './Menu';
@@ -72,6 +75,18 @@ export default async function Navigation() {
                     title: t('supervisor.title'),
                     icon: <ShieldCheckIcon {...outline} />,
                     activeIcon: <ShieldCheckIcon {...bold} />,
+                },
+                {
+                    href: '/admin/training',
+                    title: t('training.title'),
+                    icon: <TargetIcon {...outline} />,
+                    activeIcon: <TargetIcon {...bold} />,
+                },
+                {
+                    href: '/admin/weapons',
+                    title: t('weapon.title'),
+                    icon: <FileBadgeIcon {...outline} />,
+                    activeIcon: <FileBadgeIcon {...bold} />,
                 },
             ],
         },
@@ -159,6 +174,12 @@ export default async function Navigation() {
                     title: t('tool.age_classes'),
                     icon: <TrophyIcon {...outline} />,
                     activeIcon: <TrophyIcon {...bold} />,
+                },
+                {
+                    href: '/admin/change-log',
+                    title: t('change_log.title'),
+                    icon: <HistoryIcon {...outline} />,
+                    activeIcon: <HistoryIcon {...bold} />,
                 },
                 {
                     href: '/admin/backup',

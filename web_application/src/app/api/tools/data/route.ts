@@ -1,4 +1,13 @@
-import { encryptOnce, getAccess, json, mayUse, readData, writeData } from '@/tools/server';
+import {
+    callApi,
+    encryptOnce,
+    getAccess,
+    json,
+    mandateChanges,
+    mayUse,
+    readData,
+    writeData,
+} from '@/tools/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +51,21 @@ export async function PUT(request: Request) {
         return json({}, 400);
     }
 
+    // Only used when the revision still matches, so this is what gets replaced
+    const before = await readData(access.clubId);
     const rev = await writeData(access.clubId, body.rev, body.data);
 
-    return rev === null ? json({}, 409) : json({ rev });
+    if (rev === null) return json({}, 409);
+
+    const changes = mandateChanges(before.data, body.data);
+    for (let start = 0; start < changes.length; start += 5000) {
+        const answer = await callApi(
+            access,
+            'mandate-changes',
+            JSON.stringify({ changes: changes.slice(start, start + 5000) }),
+        );
+        if (!answer.ok) console.error('change log', answer.status);
+    }
+
+    return json({ rev });
 }

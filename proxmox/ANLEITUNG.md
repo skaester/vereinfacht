@@ -112,6 +112,9 @@ In der Web-Anwendung stehen links im Menü unter **Kommunikation** die **Serien-
 - **Mandate gesammelt eintragen:** In der Lastschrift unter **Anzeigen** „Mandat unvollständig“ wählen, Mitglieder ankreuzen und Datum oder Referenz eintragen. In der Spalte „Unterschrieben am“ springt Enter zum nächsten fehlenden Datum.
 - **Teilnehmerliste für das Turnierprogramm:** unter **Import / Export Excel**. Die Datei enthält Anrede, Name, Jahrgang, Verein und bei Hochstartern die Altersklasse. Das Turnierprogramm braucht dafür die Fassung ab Änderung 46.
 - **Aufsichten:** Beim Mitglied im Abschnitt **Aufsicht** eintragen und die Bescheinigung hochladen (PDF, JPG oder PNG, bis 10 MB). **Allgemein → Aufsichten** listet alle auf. Die Dokumente sind in der Sicherung enthalten.
+- **Training:** Unter **Allgemein → Training** Tag, Disziplin und Waffenart wählen, Mitglieder ankreuzen und eintragen. Ein Klick auf die Zahl der Tage öffnet die Übersicht des Mitglieds, dort druckst du den Nachweis für einen Zeitraum. Er zählt nur, er prüft nicht, ob das Schießen für ein Bedürfnis ausreicht.
+- **Waffenbesitzkarten:** Unter **Allgemein → Waffenbesitzkarten** trägst du ein, wer eine hat. Nach einem Austritt erscheint das Mitglied unter „noch zu melden“ und auf dem Dashboard, bis er gemeldet ist. Mit **Per E-Mail melden** prüfst du den Text und schickst ihn an die Waffenbehörde, das Datum wird dabei eingetragen und der Verein bekommt eine Kopie. Bei einem Brief trägst du das Datum selbst ein. Das gilt auch, wenn das Mitglied gelöscht wurde.
+- **Änderungsprotokoll:** Unter **Werkzeuge → Änderungsprotokoll** steht, wer wann was geändert hat. „Automatisch“ bedeutet, dass vereinfacht selbst etwas geändert hat. Von IBANs steht dort nur das Ende. Nach drei Jahren werden Einträge gelöscht. Löschst du ein Mitglied, verschwinden sein Name und die alten Angaben auch hier.
 - **Junioren:** Bei der Mitgliedschaftsart stehen Altersgrenze und nächste Mitgliedschaftsart. Zum 1. Januar des Jahres, in dem jemand die Grenze erreicht, wechselt die Mitgliedschaft von selbst. Der Wechsel steht im Vermerk und auf dem Dashboard. Wer beim Eintritt unter der Grenze war (Eintrittsjahr minus Geburtsjahr), zahlt keine Aufnahmegebühr.
 - Hast du schon mit der Einzeldatei gearbeitet, lade deine `sepa-daten.json` einmal unter **Sicherungsdatei laden oder herunterladen**.
 - Die Werkzeuge gehören nicht zum offiziellen vereinfacht. Neuerungen von dort werden erst übernommen, wenn sie mit den Werkzeugen zusammen geprüft sind.
@@ -160,6 +163,7 @@ Rollen legst du im Admin-Panel unter **Rollen** an, ändern und löschen kannst 
 
 - **Mitgelieferte Rollen:** **Admin** darf alles. Umbenennen geht, löschen nicht, weil vereinfacht die Rolle bei Updates braucht. Den **Kassenwart** kannst du umbenennen, ändern und löschen.
 - **Nur Aufsichten:** Gibst du einer Rolle nur den Bereich **Aufsichten**, sieht sie Name, Mitgliedsnummer, Daten der Bescheinigung und das Dokument. Anschriften, Beiträge und Bankdaten bleiben verborgen.
+- **Training, Waffenbesitzkarten und Änderungsprotokoll** sind eigene Bereiche. Nach dem Update sieht sie nur die Rolle „Admin“. Gib sie nur Personen, die sie brauchen.
 - **Löschen** geht erst, wenn niemand mehr die Rolle hat. Gib den Betroffenen vorher eine andere.
 - **Bankdaten** sieht, wer **Mitgliedschaften**, **Finanzen** oder **Werkzeuge** hat. Wer nur **Mitglieder** ansehen darf, sieht keine IBAN.
 - **Benutzer verwalten** ist fast so viel wie Admin: Wer das darf, kann jede Rolle vergeben, auch sich selbst.

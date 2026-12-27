@@ -157,6 +157,18 @@ Route::middleware(['auth:sanctum'])
         Route::get('supervisors/{id}/proofs/{media}', [\App\Http\Controllers\SupervisorController::class, 'download'])->whereNumber(['id', 'media']);
         Route::delete('supervisors/{id}/proofs/{media}', [\App\Http\Controllers\SupervisorController::class, 'destroy'])->whereNumber(['id', 'media']);
         Route::post('member-records/{id}/number', [\App\Http\Controllers\MemberRecordController::class, 'number'])->whereNumber('id');
+        Route::get('trainings', [\App\Http\Controllers\TrainingController::class, 'index']);
+        Route::post('trainings', [\App\Http\Controllers\TrainingController::class, 'store']);
+        Route::delete('trainings/{id}', [\App\Http\Controllers\TrainingController::class, 'destroy'])->whereNumber('id');
+        Route::get('trainings/members/{id}', [\App\Http\Controllers\TrainingController::class, 'show'])->whereNumber('id');
+        Route::get('weapon-licenses', [\App\Http\Controllers\WeaponLicenseController::class, 'index']);
+        Route::post('weapon-licenses', [\App\Http\Controllers\WeaponLicenseController::class, 'store']);
+        Route::get('weapon-licenses/{id}', [\App\Http\Controllers\WeaponLicenseController::class, 'show'])->whereNumber('id');
+        Route::post('weapon-licenses/{id}', [\App\Http\Controllers\WeaponLicenseController::class, 'update'])->whereNumber('id');
+        Route::post('weapon-licenses/{id}/mail', [\App\Http\Controllers\WeaponLicenseController::class, 'mail'])->whereNumber('id');
+        Route::delete('weapon-licenses/{id}', [\App\Http\Controllers\WeaponLicenseController::class, 'destroy'])->whereNumber('id');
+        Route::get('change-log', [\App\Http\Controllers\ChangeLogController::class, 'index']);
+        Route::post('tools/mandate-changes', [\App\Http\Controllers\ChangeLogController::class, 'mandates']);
         Route::get('tools/divisions', [\App\Http\Controllers\ToolsController::class, 'divisions']);
         Route::post('tools/paper', [\App\Http\Controllers\ToolsController::class, 'paper']);
         Route::get('tools/import', [\App\Http\Controllers\ToolsImportController::class, 'show']);

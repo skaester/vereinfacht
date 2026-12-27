@@ -79,7 +79,8 @@ function getTitleForCurrentPage(
     const resourceTitle = getResourceTitle(resourceName, namespace);
     if (resourceTitle) return resourceTitle;
 
-    return t('general.title');
+    // The page of the area this one belongs to
+    return safeTranslate(`admin.${firstSegment}`) || t('general.title');
 }
 
 export default function Title({ className }: Props) {

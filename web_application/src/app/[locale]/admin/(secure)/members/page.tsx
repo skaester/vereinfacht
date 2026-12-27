@@ -1,4 +1,7 @@
 import { listMembers } from '@/actions/members/list';
+import { listWeaponLicenses } from '@/actions/club-areas';
+import { getPermissions } from '@/tools/access';
+import { may } from '@/utils/may';
 import { getPageSize } from '@/utils/page-size';
 import { WithSearchParams } from '@/types/params';
 import { TMemberDeserialized } from '@/types/resources';
@@ -30,6 +33,14 @@ async function getMembershipFromApi(params: ListMembersSearchParamsType) {
 export default async function Page({ searchParams }: WithSearchParams) {
     const params = await loadListMembersSearchParams(searchParams);
     const response = await getMembershipFromApi(params);
+    const weapons = may(await getPermissions(), 'view weapons')
+        ? await listWeaponLicenses()
+        : null;
+    const departures = Object.fromEntries(
+        (weapons && !('error' in weapons) ? weapons.licenses : [])
+            .filter((item) => item.memberId && item.hasLeft)
+            .map((item) => [item.memberId, item.informedOn]),
+    );
     const members = deserialize(
         response as DocumentObject,
     ) as TMemberDeserialized[];
@@ -42,6 +53,7 @@ export default async function Page({ searchParams }: WithSearchParams) {
             totalPages={totalPages}
             total={meta?.page?.total}
             extended={true}
+            departures={departures}
         />
     );
 }

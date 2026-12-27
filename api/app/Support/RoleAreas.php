@@ -37,6 +37,14 @@ class RoleAreas
                 'view' => ['view supervisors'],
                 'edit' => ['update supervisors', 'view supervisors'],
             ],
+            'trainings' => [
+                'view' => ['view trainings'],
+                'edit' => ['update trainings', 'view trainings'],
+            ],
+            'weapons' => [
+                'view' => ['view weapons'],
+                'edit' => ['update weapons', 'view weapons'],
+            ],
             'finances' => [
                 'view' => self::FINANCES,
                 'edit' => ['delete receipts', ...self::all(['statements', 'transactions', 'receipts', 'financeContacts', 'financeAccounts', 'media']), ...self::FINANCES],
@@ -46,6 +54,9 @@ class RoleAreas
             ],
             'settings' => [
                 'edit' => ['update own club', ...self::all(['divisions', 'membershipTypes', 'taxAccounts', 'paymentPeriods'])],
+            ],
+            'changeLog' => [
+                'view' => ['view changeLog'],
             ],
             'users' => [
                 'edit' => ['update users', ...self::all(['users']), 'view roles', 'view permissions'],
