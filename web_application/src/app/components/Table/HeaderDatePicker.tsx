@@ -89,16 +89,16 @@ export function HeaderDatePicker({
 
     const getCurrentSelectionText = () => {
         if (selectedRange?.from && selectedRange?.to) {
-            return `${format(selectedRange.from, 'MMM dd', { locale })} - ${format(selectedRange.to, 'MMM dd, yyyy', { locale })}`;
+            return `${format(selectedRange.from, 'dd.MM.', { locale })} - ${format(selectedRange.to, 'dd.MM.yyyy', { locale })}`;
         }
         if (selectedRange?.from) {
-            return `${format(selectedRange.from, 'MMM dd, yyyy', { locale })}`;
+            return `${format(selectedRange.from, 'dd.MM.yyyy', { locale })}`;
         }
         if (selectedRange?.to) {
-            return `${format(selectedRange.to, 'MMM dd, yyyy', { locale })}`;
+            return `${format(selectedRange.to, 'dd.MM.yyyy', { locale })}`;
         }
         const today = new Date();
-        return `${format(today, 'MMM dd, yyyy', { locale })}`;
+        return `${format(today, 'dd.MM.yyyy', { locale })}`;
     };
 
     return (

@@ -1,6 +1,6 @@
 # vereinfacht für Proxmox
 
-Dieser Zweig (`proxmox`) ist [vereinfacht](https://github.com/vereinfacht/vereinfacht) mit Erweiterungen: Serienbriefe und Serien-E-Mails, SEPA-Lastschrift, offene Beiträge, Geburtstage & Jubiläen, Spendenbestätigungen, Excel-Export, Backup, Update und verschlüsselte IBANs. Kein offizieller Teil von vereinfacht. Der Zweig `main` bleibt auf dem Originalstand.
+Dieser Zweig (`proxmox`) ist [vereinfacht](https://github.com/vereinfacht/vereinfacht) mit Erweiterungen: Serienbriefe und Serien-E-Mails, SEPA-Lastschrift, offene Beiträge, Geburtstage & Jubiläen, Spendenbestätigungen, Import und Export mit Excel, MitCOM-Abgleich, Backup, Update und verschlüsselte IBANs. Kein offizieller Teil von vereinfacht. Der Zweig `main` bleibt auf dem Originalstand.
 
 - `vereinfacht-proxmox.sh`: Installation und Update, auf dem Proxmox-Host ausführen. Siehe [ANLEITUNG.md](ANLEITUNG.md).
 - `server/`: das Verwaltungsprogramm im Proxmox-Container (`vereinfacht`) mit Backup und Update.

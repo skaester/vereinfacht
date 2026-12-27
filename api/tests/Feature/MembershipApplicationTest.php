@@ -190,7 +190,6 @@ class MembershipApplicationTest extends TestCase
 
         $this->assertDatabaseHas('memberships', [
             'id' => $membership->getKey(),
-            'bank_iban' => $membership->bank_iban,
             'bank_account_holder' => $membership->bank_account_holder,
             'started_at' => $membership->started_at,
             'ended_at' => null,

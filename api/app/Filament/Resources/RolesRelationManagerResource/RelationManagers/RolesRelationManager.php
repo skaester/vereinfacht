@@ -47,9 +47,10 @@ class RolesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->recordTitleAttribute('name')
+            ->recordTitleAttribute('display_name')
             ->columns([
-                TextColumn::make('name'),
+                TextColumn::make('display_name')
+                    ->label(__('validation.attributes.name')),
                 TextColumn::make('pivot.club_id')
                     ->label(trans_choice('club.label', 1))
                     ->formatStateUsing(fn(string $state): string => Club::find($state)->title),

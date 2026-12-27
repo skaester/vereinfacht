@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\MembershipStatusEnum;
+use App\Enums\MemberStatusEnum;
 use App\Models\Behaviors\PrefersLocale;
 use App\Models\Traits\HasPreviewConversions;
+use App\Support\AgeClass;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -38,11 +41,27 @@ class Member extends Model implements HasLocalePreference, HasMedia
         'club_id',
         'consented_media_publication_at',
         'status',
+        'member_number',
+        'title',
+        'company',
+        'mobile_number',
+        'work_phone_number',
+        'fax_number',
+        'nationality',
+        'functions',
+        'hunting_license',
+        'association_number',
+        'association_card_number',
+        'association_joined_at',
+        'state_association_joined_at',
     ];
 
     protected $casts = [
         'birthday' => 'date',
         'consented_media_publication_at' => 'datetime',
+        'member_number' => 'integer',
+        'association_joined_at' => 'date',
+        'state_association_joined_at' => 'date',
     ];
 
     public function registerMediaConversions(?Media $media = null): void
@@ -74,5 +93,49 @@ class Member extends Model implements HasLocalePreference, HasMedia
         return Attribute::make(
             get: fn() => "{$this->first_name} {$this->last_name}",
         );
+    }
+
+    protected function age(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->birthday
+                ? max(0, (int) $this->birthday->diffInYears(AgeClass::today()->format('Y-m-d')))
+                : null,
+        );
+    }
+
+    /** Only for active members: supporting ones do not compete. */
+    protected function ageClass(): Attribute
+    {
+        return Attribute::make(get: function () {
+            $membership = $this->membership;
+            $type = (string) $membership?->membershipType?->title;
+            $competes = $this->status !== MemberStatusEnum::INACTIVE->value
+                && !in_array($membership?->status, [MembershipStatusEnum::APPLIED->value, MembershipStatusEnum::CANCELLED->value], true)
+                && !preg_match('/passiv|förder/iu', $type);
+
+            return $competes ? AgeClass::for($this->birthday, $this->gender) : null;
+        });
+    }
+
+    /** Full years since the membership has started. */
+    protected function membershipYears(): Attribute
+    {
+        return Attribute::make(get: function () {
+            $start = $this->membership?->started_at;
+            $today = AgeClass::today()->startOfDay();
+            $end = $this->membership?->ended_at;
+            $end = $end && $end->isBefore($today) ? $end : $today;
+
+            return $start && $start->isBefore($end)
+                ? (int) $start->copy()->startOfDay()->diffInYears($end->format('Y-m-d'))
+                : null;
+        });
+    }
+
+    /** The highest number of the club plus one. */
+    public static function nextNumber(int $clubId): int
+    {
+        return (int) static::withoutGlobalScopes()->where('club_id', $clubId)->max('member_number') + 1;
     }
 }

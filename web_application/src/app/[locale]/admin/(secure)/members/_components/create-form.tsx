@@ -20,7 +20,8 @@ import {
     TMembershipDeserialized,
 } from '@/types/resources';
 import { Club } from '@/types/models';
-import { routing } from '@/i18n/routing';
+import { memberExtraFields } from '@/actions/members/extra-fields';
+import Text from '@/app/components/Text/Text';
 import { useState } from 'react';
 import { useActionState } from 'react';
 
@@ -48,6 +49,8 @@ export default function CreateForm({
         string | undefined
     >(data?.membership?.id);
     const currentMembershipId = data?.membership?.id;
+    // Fields of this edition are not part of the generated types
+    const values = (data ?? {}) as Record<string, any>;
     const birthdayDefaultValue = data?.birthday
         ? data.birthday.toString().slice(0, 10)
         : '';
@@ -87,6 +90,28 @@ export default function CreateForm({
             loading={loading}
         >
             <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
+                <FormField errors={formState.errors?.memberNumber}>
+                    <TextInput
+                        id="memberNumber"
+                        name="memberNumber"
+                        type="number"
+                        min="1"
+                        step="1"
+                        label={t('member.member_number.label')}
+                        help={data ? undefined : t('member.member_number.hint')}
+                        defaultValue={values.memberNumber ?? ''}
+                    />
+                </FormField>
+                <FormField errors={formState.errors?.title}>
+                    <TextInput
+                        id="title"
+                        name="title"
+                        label={t('member.title_field.label')}
+                        defaultValue={values.title ?? ''}
+                    />
+                </FormField>
+            </div>
+            <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
                 <FormField errors={formState.errors?.firstName}>
                     <TextInput
                         id="firstName"
@@ -114,7 +139,6 @@ export default function CreateForm({
                         type="email"
                         label={t('general.email')}
                         defaultValue={data?.email ?? ''}
-                        required
                     />
                 </FormField>
                 <FormField errors={formState.errors?.gender}>
@@ -246,7 +270,6 @@ export default function CreateForm({
                         label={t('member.address.label')}
                         defaultValue={data?.address ?? ''}
                         autoComplete="street-address"
-                        required
                     />
                 </FormField>
                 <FormField errors={formState.errors?.zipCode}>
@@ -256,7 +279,6 @@ export default function CreateForm({
                         label={t('contact.zip_code.label')}
                         defaultValue={data?.zipCode ?? ''}
                         autoComplete="postal-code"
-                        required
                     />
                 </FormField>
             </div>
@@ -268,7 +290,6 @@ export default function CreateForm({
                         label={t('contact.city.label')}
                         defaultValue={data?.city ?? ''}
                         autoComplete="address-level2"
-                        required
                     />
                 </FormField>
                 <FormField errors={formState.errors?.country}>
@@ -278,23 +299,10 @@ export default function CreateForm({
                         label={t('contact.country.label')}
                         defaultValue={data?.country ?? ''}
                         autoComplete="country-name"
-                        required
                     />
                 </FormField>
             </div>
             <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
-                <FormField errors={formState.errors?.preferredLocale}>
-                    <SelectInput
-                        id="preferredLocale"
-                        name="preferredLocale"
-                        label={t('user.preferred_locale.label')}
-                        defaultValue={data?.preferredLocale ?? ''}
-                        options={routing.locales.map((locale) => ({
-                            value: locale,
-                            label: locale,
-                        }))}
-                    />
-                </FormField>
                 <FormField errors={formState.errors?.divisions}>
                     <BelongsToMultiselectInput<TDivisionDeserialized>
                         resourceName="divisions"
@@ -325,6 +333,29 @@ export default function CreateForm({
                     />
                 </FormField>
             </div>
+            {(['more', 'association'] as const).map((section) => (
+                <div key={section} className="flex flex-col gap-4">
+                    <Text preset="headline" tag="h2">
+                        {t(`member.${section}`)}
+                    </Text>
+                    <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
+                        {memberExtraFields[section].map((field) => (
+                            <FormField
+                                key={field.name}
+                                errors={formState.errors?.[field.name]}
+                            >
+                                <TextInput
+                                    id={field.name}
+                                    name={field.name}
+                                    type={'type' in field ? field.type : 'text'}
+                                    label={t(field.label)}
+                                    defaultValue={values[field.name] ?? ''}
+                                />
+                            </FormField>
+                        ))}
+                    </div>
+                </div>
+            ))}
             <FormField errors={formState.errors?.hasConsentedMediaPublication}>
                 <Checkbox
                     id="hasConsentedMediaPublication"
@@ -333,9 +364,6 @@ export default function CreateForm({
                     defaultValue={
                         data?.hasConsentedMediaPublication ??
                         clubConsentSettings.hasConsentedMediaPublicationDefaultValue
-                    }
-                    required={
-                        clubConsentSettings.hasConsentedMediaPublicationIsRequired
                     }
                 />
             </FormField>

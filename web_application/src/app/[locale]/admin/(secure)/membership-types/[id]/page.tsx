@@ -38,10 +38,12 @@ export default async function MembershipTypeShowPage({ params }: Props) {
             value: membershipType?.titleTranslations,
         },
         {
-            attribute: 'descriptionTranslations',
-            type: 'translation',
+            attribute: 'description',
+            type: 'html',
             label: t('membership_type.description.label'),
-            value: membershipType?.descriptionTranslations,
+            value:
+                membershipType?.descriptionTranslations?.[locale] ||
+                membershipType?.description,
         },
         {
             attribute: 'monthlyFee',

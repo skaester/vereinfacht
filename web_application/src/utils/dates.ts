@@ -1,9 +1,8 @@
 import { MembershipStartCycleType } from './../types/models';
 import { Locale, addMonths, format, formatISO } from 'date-fns';
 import { enGB, de } from 'date-fns/locale';
-import type { SupportedLocale } from '@/i18n/routing';
 
-const dateFnsLocales: Record<SupportedLocale, Locale> = { en: enGB, de };
+const dateFnsLocales: Record<string, Locale> = { en: enGB, de };
 
 export function getDefaultStartedAtInputValue(
     membershipStartCycleType: MembershipStartCycleType,
@@ -36,6 +35,6 @@ export function formatDate(
     }
 
     return format(date, formatStr, {
-        locale: dateFnsLocales[locale as SupportedLocale],
+        locale: dateFnsLocales[locale],
     });
 }

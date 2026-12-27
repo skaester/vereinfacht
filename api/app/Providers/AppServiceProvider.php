@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Translatable\Facades\Translatable;
 
@@ -25,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Amounts are always written the German way, e.g. 75,00 €
+        Number::useLocale(config('app.locale'));
+
         /**
          * this is needed for laravel to generate correct urls and
          * to report the right protocol from the request() helper in a reverse proxy docker setup

@@ -90,8 +90,8 @@ return [
     |
     */
 
-    'locale' => 'en',
-    'supported_locales' => ['en', 'de'],
+    'locale' => 'de',
+    'supported_locales' => ['de'],
 
     /*
     |--------------------------------------------------------------------------

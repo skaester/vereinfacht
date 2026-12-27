@@ -5,6 +5,9 @@ import { auth } from '@/utils/auth';
 import { prepareQuery } from '@/utils/query-params';
 import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
+import { de } from 'zod/locales';
+
+z.config(de());
 
 // Types for permission actions and resources
 type PermissionAction = 'view' | 'create' | 'update' | 'delete';
@@ -66,6 +69,21 @@ export function handleApiResponse<T>(
             throw error;
         }
 
+        // Rejected values belong to their field in the form
+        const rejected = (
+            (response.error as { errors?: any[] })?.errors ?? []
+        ).filter((error) => error?.source?.pointer && error?.detail);
+        if (response.response?.status === 422 && rejected.length > 0) {
+            throw new z.ZodError(
+                rejected.map((error) => ({
+                    code: 'custom' as const,
+                    path: error.source.pointer.split('/').slice(1),
+                    message: error.detail,
+                    input: undefined,
+                })),
+            );
+        }
+
         // Create descriptive error with digest for tracking
         const error = new Error(errorMessage) as Error & { digest?: string };
         error.digest = crypto.randomUUID();
@@ -110,6 +128,10 @@ export function createAuthenticatedAction<TInput, TOutput>(
         try {
             return await handler(validatedParams, client);
         } catch (error) {
+            if (error instanceof z.ZodError) {
+                throw error;
+            }
+
             console.error(`Error ${action}ing ${resource}.`, error);
 
             throw new Error((await getTranslations())('error.unknown'));

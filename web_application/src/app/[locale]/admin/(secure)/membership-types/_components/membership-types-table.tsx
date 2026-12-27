@@ -7,6 +7,7 @@ import TextCell from '@/app/components/Table/TextCell';
 import { ResourceName } from '@/resources/resource';
 import { TMembershipTypeDeserialized } from '@/types/resources';
 import { createDeleteFormAction } from '@/utils/deleteActions';
+import { htmlToText } from '@/utils/strings';
 import { listMembershipTypesSearchParams } from '@/utils/search-params';
 import { ColumnDef } from '@tanstack/react-table';
 import TableExportModal from '../../components/TableExportModal';
@@ -69,7 +70,7 @@ export default function MembershipTypesTable({
                 const description =
                     row.original.descriptionTranslations?.[locale] ||
                     row.getValue('description');
-                return <TextCell>{description}</TextCell>;
+                return <TextCell>{htmlToText(description)}</TextCell>;
             },
         },
         {

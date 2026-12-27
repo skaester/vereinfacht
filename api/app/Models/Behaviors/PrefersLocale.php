@@ -6,6 +6,8 @@ trait PrefersLocale
 {
     public function preferredLocale(): string
     {
-        return $this->preferred_locale ?? config('app.fallback_locale');
+        return in_array($this->preferred_locale, config('app.supported_locales'), true)
+            ? $this->preferred_locale
+            : config('app.supported_locales')[0];
     }
 }

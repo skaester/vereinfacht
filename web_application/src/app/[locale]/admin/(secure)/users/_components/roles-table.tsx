@@ -28,7 +28,7 @@ export default function RolesTable({ roles, defaultPermissions }: Props) {
                             : 'default'
                     }
                 >
-                    {roleName(t, row.original.name)}
+                    {roleName(row.original)}
                 </Badge>
             ),
         },

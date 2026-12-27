@@ -7,6 +7,7 @@ use Filament\Schemas\Schema;
 use App\Models\MembershipType;
 use Filament\Actions\EditAction;
 use Filament\Resources\Resource;
+use Illuminate\Support\Number;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\RichEditor;
@@ -64,6 +65,10 @@ class MembershipTypeResource extends Resource
                     ->step(0.01)
                     ->prefix('€')
                     ->required()
+                    ->live(debounce: 500)
+                    ->helperText(fn(mixed $state): string => is_numeric($state) && $state > 0
+                        ? __('membership-type.monthly_fee_year', ['year' => Number::currency($state * 12, 'EUR', 'de')])
+                        : __('membership-type.monthly_fee_help'))
                     ->rules(['numeric', 'min:0']),
                 TextInput::make('minimum_number_of_months')
                     ->label(__('membership-type.minimum_number_of_months'))
@@ -75,13 +80,16 @@ class MembershipTypeResource extends Resource
                     ->integer()
                     ->required()
                     ->lte('maximum_number_of_members')
-                    ->rules(['numeric', 'min:0']),
+                    ->default(1)
+                    ->helperText(__('membership-type.members_help'))
+                    ->rules(['numeric', 'min:1']),
                 TextInput::make('maximum_number_of_members')
                     ->label(__('membership-type.maximum_number_of_members'))
                     ->integer()
                     ->required()
                     ->gte('minimum_number_of_members')
-                    ->rules(['numeric', 'min:0']),
+                    ->default(1)
+                    ->rules(['numeric', 'min:1']),
                 TextInput::make('minimum_number_of_divisions')
                     ->label(__('membership-type.minimum_number_of_divisions'))
                     ->integer()
@@ -124,10 +132,10 @@ class MembershipTypeResource extends Resource
                     ->label(__('membership-type.minimum_number_of_months'))
                     ->sortable(),
                 TextColumn::make('minimum_number_of_members')
-                    ->label(__('membership-type.minimum_number_of_members'))
+                    ->label(__('membership-type.minimum_number_of_members_short'))
                     ->sortable(),
                 TextColumn::make('maximum_number_of_members')
-                    ->label(__('membership-type.maximum_number_of_members'))
+                    ->label(__('membership-type.maximum_number_of_members_short'))
                     ->sortable(),
                 TextColumn::make('minimum_number_of_divisions')
                     ->label(__('membership-type.minimum_number_of_divisions'))

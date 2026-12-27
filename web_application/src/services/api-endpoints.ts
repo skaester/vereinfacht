@@ -90,7 +90,7 @@ export class ApiEndpoints extends JsonApi {
         super(
             `${process.env.API_DOMAIN}${process.env.API_PATH}`,
             bearerToken ?? '',
-            'en',
+            'de',
         );
     }
 

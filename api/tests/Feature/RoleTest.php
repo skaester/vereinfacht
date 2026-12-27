@@ -10,13 +10,14 @@ use App\Models\MembershipType;
 use App\Models\User;
 use App\Support\RoleAreas;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class RoleTest extends TestCase
 {
     private function userWithAreas(Club $club, array $areas): User
     {
-        $role = RoleResource::saveRole(['name' => 'Custom', 'areas' => $areas]);
+        $role = RoleResource::saveRole(['display_name' => 'Custom', 'areas' => $areas]);
         setPermissionsTeamId($club);
 
         return User::factory()->create(['password' => bcrypt('password')])->assignRole($role);
@@ -70,9 +71,26 @@ class RoleTest extends TestCase
         $this->assertStringContainsString('"memberships"', $response->getContent());
         $this->assertStringNotContainsString('DE02120300000000202051', $response->getContent());
 
-        RoleResource::saveRole(['name' => 'Custom', 'areas' => ['memberships' => 'view']], $user->roles->first());
+        RoleResource::saveRole(['display_name' => 'Custom', 'areas' => ['memberships' => 'view']], $user->roles->first());
         $user = User::withoutGlobalScopes()->find($user->id);
         $this->actingAs($user)->jsonApi()->expects('members')->get($url)->assertOk()
             ->assertSee('DE02120300000000202051');
+    }
+
+    public function test_built_in_roles_can_be_renamed_and_keep_their_name(): void
+    {
+        $admin = Role::findByName('club admin', 'web');
+        $permissions = $admin->permissions()->count();
+        RoleResource::saveRole(['display_name' => 'Vorstand'], $admin);
+        RoleResource::saveRole(['display_name' => 'Geschäftsführer', 'areas' => ['finances' => 'edit']], Role::findByName('club treasurer', 'web'));
+
+        $this->assertSame('Vorstand', Role::findByName('club admin', 'web')->display_name);
+        $this->assertSame($permissions, $admin->fresh()->permissions()->count());
+
+        $club = Club::factory()->create();
+        setPermissionsTeamId($club);
+        $user = User::factory()->create()->assignRole('club admin');
+        $this->actingAs($user)->jsonApi()->expects('roles')->get('/api/v1/roles')->assertOk()
+            ->assertJsonFragment(['name' => 'club treasurer', 'displayName' => 'Geschäftsführer']);
     }
 }

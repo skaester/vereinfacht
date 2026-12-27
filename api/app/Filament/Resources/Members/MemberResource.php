@@ -3,9 +3,11 @@
 namespace App\Filament\Resources\Members;
 
 use App\Models\Member;
+use Filament\Facades\Filament;
 use Filament\Tables\Table;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rules\Unique;
 use App\Enums\GenderOptionEnum;
 use Filament\Actions\EditAction;
 use Filament\Resources\Resource;
@@ -47,6 +49,15 @@ class MemberResource extends Resource
     {
         return $schema
             ->components([
+                TextInput::make('member_number')
+                    ->label(__('member.member_number'))
+                    ->helperText(__('member.member_number_help'))
+                    ->integer()
+                    ->minValue(1)
+                    ->unique(ignoreRecord: true, modifyRuleUsing: fn(Unique $rule) => $rule->where('club_id', Filament::getTenant()?->getKey())),
+                TextInput::make('title')
+                    ->label(__('member.title'))
+                    ->maxLength(255),
                 TextInput::make('first_name')
                     ->label(__('member.first_name'))
                     ->required(),
@@ -70,14 +81,6 @@ class MemberResource extends Resource
                         GenderOptionEnum::OTHER->value => __('member.gender_options.' . GenderOptionEnum::OTHER->value),
                     ])
                     ->rules(['nullable']),
-                Select::make('preferred_locale')
-                    ->label(__('member.preferred_locale'))
-                    ->options([
-                        'de' => __('general.german'),
-                        'en' => __('general.english'),
-                    ])
-                    ->required()
-                    ->rules(['max:5']),
                 DatePicker::make('birthday')
                     ->label(__('validation.attributes.birthday')),
                 DateTimePicker::make('updated_at')
@@ -89,6 +92,16 @@ class MemberResource extends Resource
                 Fieldset::make(__('validation.attributes.address'))->schema(
                     self::addressFields()
                 ),
+                Fieldset::make(__('member.more'))->schema([
+                    ...collect(['mobile_number', 'work_phone_number', 'fax_number', 'company', 'nationality', 'functions', 'hunting_license'])
+                        ->map(fn(string $name) => TextInput::make($name)->label(__("member.$name"))->maxLength(255)),
+                ]),
+                Fieldset::make(__('member.association'))->schema([
+                    TextInput::make('association_number')->label(__('member.association_number'))->maxLength(255),
+                    TextInput::make('association_card_number')->label(__('member.association_card_number'))->maxLength(255),
+                    DatePicker::make('association_joined_at')->label(__('member.association_joined_at')),
+                    DatePicker::make('state_association_joined_at')->label(__('member.state_association_joined_at')),
+                ]),
             ]);
     }
 
@@ -96,20 +109,15 @@ class MemberResource extends Resource
     {
         return [
             TextInput::make('address')
-                ->label(__('validation.attributes.address'))
-                ->required(),
+                ->label(__('validation.attributes.address')),
             TextInput::make('zip_code')
-                ->label(__('validation.attributes.postal_code'))
-                ->required(),
+                ->label(__('validation.attributes.postal_code')),
             TextInput::make('city')
-                ->label(__('validation.attributes.city'))
-                ->required(),
+                ->label(__('validation.attributes.city')),
             TextInput::make('country')
-                ->label(__('validation.attributes.country'))
-                ->required(),
+                ->label(__('validation.attributes.country')),
             TextInput::make('phone_number')
                 ->label(__('validation.attributes.phone'))
-                ->required()
                 ->rules(['nullable']),
         ];
     }
@@ -118,6 +126,10 @@ class MemberResource extends Resource
     {
         return $table
             ->columns([
+                TextColumn::make('member_number')
+                    ->label(__('member.member_number_short'))
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('first_name')
                     ->label(__('member.first_name'))
                     ->searchable()
@@ -126,6 +138,10 @@ class MemberResource extends Resource
                     ->label(__('member.last_name'))
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('age')
+                    ->label(__('member.age')),
+                TextColumn::make('age_class')
+                    ->label(__('member.age_class')),
                 TextColumn::make('membership.title')
                     ->label(trans_choice('membership.label', 1)),
                 TextColumn::make('membership.started_at')

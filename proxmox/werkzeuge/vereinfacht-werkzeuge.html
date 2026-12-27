@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
 main{max-width:1280px;margin:0 auto;padding:24px 16px 80px}
-h1{font-size:1.7rem;margin:0 0 4px}h2{font-size:1.15rem;margin:0 0 12px}
+h1{font-size:1.7rem;margin:0 0 4px}h2{font-size:1.15rem;margin:0 0 12px}h3{font-size:1rem;margin:22px 0 8px}summary{cursor:pointer;font-weight:600}
 p{margin:0 0 10px;max-width:75ch}.soft{color:var(--soft);font-size:.92rem}
 section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px;margin-top:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
@@ -282,6 +282,41 @@ ul{margin:6px 0;padding-left:20px}
 <p id="xInfo" class="soft" role="status" style="margin-top:12px"></p>
 <div class="row"><button class="main" id="xGo" disabled>Excel-Datei erstellen</button><button id="xReload">Daten neu laden</button></div>
 <p class="warn" style="margin-top:12px">Die Datei ist nicht verschlüsselt. Speichere sie nur dort, wo Unbefugte nicht herankommen, und lösche sie, wenn du sie nicht mehr brauchst.</p></section>
+<section><h2>Mitglieder aus Excel importieren</h2>
+<p>Lies eine Mitgliederliste als Excel-Datei (.xlsx) oder CSV ein. Du siehst zuerst eine Vorschau, gespeichert wird erst nach deiner Bestätigung. Gelöscht wird dabei nie jemand.</p>
+<div class="grid"><label>Mitgliederliste (.xlsx oder .csv)<input type="file" id="fImport" accept=".xlsx,.csv,.txt"></label></div>
+<div class="row"><button id="iTemplate">Leere Vorlage herunterladen</button></div>
+<p id="iMsg" role="status" style="margin-top:12px"></p>
+<div id="iBox" hidden>
+<details id="iMapBox"><summary>Spalten zuordnen</summary><p class="soft" style="margin-top:8px">Welche Spalte deiner Datei gehört wohin?</p><div class="grid" id="iMap"></div></details>
+<p class="soft" id="iRest" style="margin-top:8px"></p>
+<h3>Mitgliedschaftsarten</h3><div class="grid" id="iTypes"></div>
+<h3>Wenn etwas in der Datei fehlt</h3>
+<div class="grid"><label>Zahlungsturnus<select id="iPeriod"></select></label><label>Eintritt (nur für neue Mitglieder)<input type="date" id="iStart"></label></div>
+<label class="inline" style="margin-top:12px"><input type="checkbox" id="iTake" checked>Mitgliedsnummern aus der Datei haben Vorrang</label>
+<h3>Vorschau</h3><div id="iSum" role="status"></div>
+<div class="row"><label class="inline">Anzeigen<select id="iShow" style="width:auto"><option value="all">Neue, geänderte und Probleme</option><option value="new">Nur neue</option><option value="changed">Nur geänderte</option><option value="err">Nur Probleme</option><option value="warn">Nur mit Hinweisen</option><option value="same">Nur unveränderte</option></select></label><button id="iAll">Alle auswählen</button><button id="iNone">Keine auswählen</button></div>
+<p class="soft" style="margin-top:8px">Neue Mitglieder sind schon ausgewählt. Änderungen an vorhandenen Mitgliedern musst du selbst ankreuzen.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Stand</th><th>Nr.</th><th>Name</th><th>Geboren</th><th>Einzelheiten</th></tr></thead><tbody id="iRows"></tbody></table></div><p class="soft" id="iMore"></p>
+<div class="row"><button class="main" id="iGo" disabled>Übernehmen</button></div>
+</div></section>
+<section><h2>Abgleich mit MitCOM (Verbandsverwaltung)</h2>
+<p>Lade den kompletten Mitglieder-Export aus MitCOM. vereinfacht zeigt dir, wer wo fehlt und welche Angaben abweichen. In MitCOM selbst ändert sich dadurch nichts.</p>
+<div class="grid"><label>Export aus MitCOM (.csv)<input type="file" id="fMitcom" accept=".csv,.txt,.xlsx"></label></div>
+<p id="mStat" role="status" style="margin-top:12px"></p>
+<div id="mBox" hidden><div id="mSum" role="status"></div>
+<div id="mAskBox"><h3>Ist das dieselbe Person?</h3><div class="scroll"><table><thead><tr><th>In MitCOM</th><th>In vereinfacht</th><th></th></tr></thead><tbody id="mAsk"></tbody></table></div></div>
+<div id="mAddBox"><h3>Fehlt in vereinfacht: Daten übernehmen?</h3><p class="soft">MitCOM kennt nur den Eintritt in den Verband. Gib deshalb an, seit wann die Personen in eurem Verein sind.</p>
+<div class="grid"><label>Mitgliedschaftsart für alle<select id="mType"></select></label><label>Vereinseintritt für alle<input type="date" id="mStart"></label></div>
+<div class="row"><button id="mAddAll">Alle auswählen</button><button id="mAddNone">Keine auswählen</button></div>
+<div class="scroll"><table><thead><tr><th></th><th>Name</th><th>Geboren</th><th>Anschrift</th><th>Verbandsnummer</th><th>Mitgliedschaftsart</th><th>Vereinseintritt</th></tr></thead><tbody id="mAdd"></tbody></table></div>
+<p id="mAddMsg" role="status" style="margin-top:8px"></p><div class="row"><button class="main" id="mAddGo" disabled>Daten übernehmen</button></div></div>
+<div id="mDiffBox"><h3>Abweichungen: Welche Angabe stimmt?</h3><div class="row"><button id="mUseThem">Überall MitCOM wählen</button><button id="mUseUs">Überall vereinfacht wählen</button></div>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Angabe</th><th>vereinfacht</th><th>MitCOM</th></tr></thead><tbody id="mDiff"></tbody></table></div>
+<p class="soft" id="mDiffInfo" style="margin-top:8px"></p><p id="mDiffMsg" role="status"></p><div class="row"><button class="main" id="mDiffGo" disabled>In vereinfacht speichern</button><button id="mDiffX">Liste: Was in MitCOM zu ändern ist</button></div></div>
+<div id="mMissBox"><h3>Fehlt in MitCOM</h3><p class="soft">Diese Mitglieder musst du in MitCOM selbst eintragen.</p><div class="scroll"><table><thead><tr><th>Name</th><th>Geboren</th><th>Anschrift</th><th>Mitgliedschaftsart</th><th></th></tr></thead><tbody id="mMiss"></tbody></table></div><div class="row"><button id="mMissX">Als Excel-Datei speichern</button></div></div>
+<div id="mGoneBox"><h3>Ausgetreten, aber in MitCOM noch gemeldet</h3><div class="scroll"><table><thead><tr><th>Name</th><th>Geboren</th><th>Verbandsnummer</th><th>Stand in vereinfacht</th></tr></thead><tbody id="mGone"></tbody></table></div></div>
+</div></section>
 </div>
 </main>
 <div id="print"></div>
@@ -404,14 +439,27 @@ function loadMemberships(text) {
   if (missing.length) throw Error(head.includes('First Name') ? 'Das ist der Export der Mitglieder. Bitte unter „Mitgliedschaften“ exportieren.' : 'Das ist kein Export der Mitgliedschaften (es fehlt: ' + missing.join(', ') + ').');
   rows = list.map(r => ({ id: r['ID'], owner: r['Owner Member ID'], name: r['Owner Name'], holder: r['Bank Account Holder'], iban: clean(r['Bank IBAN']), period: r['Payment Period'] || '(kein Turnus)', status: r['Status'].toLowerCase(),
     start: fromExport(r['Started At']), end: fromExport(r['Ended At']), fee: Math.round(parseFloat(r['Monthly Fee']) * 100), pick: null, amount: null, raw: r }));
-  periods = [...new Set(rows.map(r => r.period))].map(title => ({ title, months: monthsOf(title), on: null, count: rows.filter(r => r.period === title).length }));
+  periods = [...new Set(rows.map(r => r.period))].map(title => ({ title, months: monthsOf(title), first: rows.find(r => r.period === title).raw['Payment Period First Date'] || '', on: null, count: rows.filter(r => r.period === title).length }));
   periods.sort((a, b) => a.months - b.months);
-  drawPeriods(); drawRows(); refresh();
+  suggestDue(); drawPeriods(); drawRows(); refresh();
+}
+// Mit Datum am Turnus zählen dessen Termine (ein paar Tage Spielraum für Wochenenden), sonst der Kalendermonat
+function dueOn(p, day) {
+  if (!p.months || !day) return false;
+  if (!p.first) return p.months <= 12 && (+day.slice(5, 7) - 1) % p.months === 0;
+  if (p.months === 1) return day >= addDays(p.first, -7);
+  const n = Math.floor(((+day.slice(0, 4) - +p.first.slice(0, 4)) * 12 + +day.slice(5, 7) - +p.first.slice(5, 7)) / p.months);
+  return [n - 1, n, n + 1].some(k => k >= 0 && Math.abs(utc(addMonths(p.first, k * p.months)) - utc(day)) <= 10 * 864e5);
+}
+function nextOn(p, from) { if (!p.first || !p.months) return ''; let k = 0; while (addMonths(p.first, k * p.months) < from) k++; return addMonths(p.first, k * p.months); }
+let dueSet = false;
+function suggestDue() {
+  if (dueSet) return; const next = periods.filter(p => p.first && rows.some(r => r.period === p.title && r.status === 'active')).map(p => nextOn(p, addDays(today(), 15))).sort()[0];
+  if (next) $('due').value = nextBankDay(next);
 }
 function periodOn(p) {
   if (p.on !== null) return p.on;
-  if (!p.months || !$('due').value) return false;
-  return (+$('due').value.slice(5, 7) - 1) % p.months === 0 && p.months <= 12;
+  return dueOn(p, $('due').value);
 }
 // Ergebnis: skip = nicht dran, err = Angaben fehlen, warn = bitte ansehen
 function check(r, dupRefs) {
@@ -447,7 +495,7 @@ function drawPeriods() {
   $('periods').replaceChildren(...periods.map(p => {
     p.box = el('input', { type: 'checkbox', onchange: e => { p.on = e.target.checked; refresh(); } });
     const num = el('input', { type: 'number', min: 1, max: 60, value: p.months || '', ariaLabel: 'Monate für ' + p.title, onchange: e => { p.months = Math.max(0, Math.floor(+e.target.value || 0)); rows.filter(r => r.period === p.title).forEach(r => r.amount = null); refresh(); } });
-    return el('div', { className: 'period' }, el('label', {}, p.box, p.title + ' (' + p.count + ')'), num, 'Monatsbeiträge');
+    return el('div', { className: 'period' }, el('label', {}, p.box, p.title + ' (' + p.count + ')'), num, 'Monatsbeiträge' + (p.first ? ', nächster Termin: ' + de(nextOn(p, today())) : ''));
   }));
 }
 function drawRows() {
@@ -461,9 +509,10 @@ function drawRows() {
       note: el('td', {}),
     };
     const u = r.ui;
-    return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, r.name + ' (Nr. ' + r.id + ')'), el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), el('td', {}, r.period), el('td', {}, u.amount), el('td', {}, u.ref), el('td', {}, u.signed), u.note);
+    return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, r.name + ' (Nr. ' + numberOf(r) + ')'), el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), el('td', {}, r.period), el('td', {}, u.amount), el('td', {}, u.ref), el('td', {}, u.signed), u.note);
   }));
 }
+const numberOf = r => members.find(m => m.id === r.owner)?.number || r.id;
 let current = [];
 function general() {
   const c = data.club, due = $('due').value, e = {};
@@ -506,7 +555,7 @@ function showData() { $('cName').value = data.club.name; $('cIban').value = data
 
 /* ---------- SEPA-Datei (pain.008.001.08, Basislastschrift CORE) ---------- */
 function purposeFor(x) {
-  const d = $('due').value, v = { jahr: d.slice(0, 4), monat: d.slice(5, 7) + '/' + d.slice(0, 4), name: x.r.name, nr: x.r.id, mandat: x.m.ref };
+  const d = $('due').value, v = { jahr: d.slice(0, 4), monat: d.slice(5, 7) + '/' + d.slice(0, 4), name: x.r.name, nr: numberOf(x.r), mandat: x.m.ref };
   return sepa(data.purpose.replace(/\{(\w+)\}/g, (a, k) => v[k] ?? a), 140);
 }
 function buildXml(list, stamp) {
@@ -664,7 +713,7 @@ $('bUndo').onclick = () => {
 for (const [id, k] of [['cName', 'name'], ['cIban', 'iban'], ['cId', 'id']]) $(id).oninput = e => { data.club[k] = e.target.value; dirty = true; refresh(); };
 $('purpose').oninput = e => { data.purpose = e.target.value; dirty = true; };
 addEventListener('input', () => setTimeout(markDirty)); addEventListener('change', () => setTimeout(markDirty)); addEventListener('click', () => setTimeout(markDirty));
-$('due').onchange = refresh; $('view').onchange = refresh;
+$('due').onchange = () => { dueSet = true; refresh(); }; $('view').onchange = refresh;
 addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
 
 /* ==================== Serienbriefe ==================== */
@@ -680,7 +729,7 @@ const BUILTIN = [
     { name: 'Ehrung zum Vereinsjubiläum', subject: '{jahre} Jahre Mitglied: herzlichen Dank', body: 'die Mitgliedschaft in unserem Verein besteht seit dem {eintritt}, das sind {jahre} Jahre. Für diese langjährige Treue danken wir ganz herzlich!\n\nWir möchten das gern mit einer Ehrung würdigen. Über Ort und Termin informieren wir rechtzeitig.' },
   ] : []),
 ];
-const FIELDS = { vorname: p => p.first, nachname: p => p.last, mitgliedsnummer: p => p.id, mitgliedschaft: p => p.type, geburtstag: p => de(p.birthday), email: p => p.email, telefon: p => p.phone };
+const FIELDS = { vorname: p => p.first, nachname: p => p.last, mitgliedsnummer: p => p.number || p.id, titel: p => p.title, mitgliedschaft: p => p.type, geburtstag: p => de(p.birthday), email: p => p.email, telefon: p => p.phone, mobil: p => p.mobile, funktionen: p => p.functions, alter: p => p.age, altersklasse: p => p.klass, mitgliedsjahre: p => p.years, verbandsnummer: p => p.federal };
 const SEPA_FIELDS = { betrag: x => euro(x.c.cents) + ' €', einzugsdatum: () => de($('due').value), kontoinhaber: x => x.r.holder, iban_ende: x => x.r.iban.slice(-4), mandat: x => x.m.ref, gläubiger_id: () => clean(data.club.id) };
 // Felder je Empfängerliste; ä und ae, Groß- und Kleinschreibung spielen keine Rolle
 const MORE = { claims: ['offen', 'grund', 'faellig', 'bankkosten', 'frist', 'vereins_iban', 'verein'], jubilee: ['alter', 'jahre', 'eintritt', 'jubilaeumstag', 'verein'] };
@@ -699,20 +748,20 @@ function loadMembers(text) {
   const need = ['ID', 'First Name', 'Last Name', 'Membership Type', 'Status', 'Gender', 'Address', 'Zip Code', 'City', 'Country'];
   const missing = need.filter(h => !head.includes(h));
   if (missing.length) throw Error(head.includes('Bank IBAN') ? 'Das ist der Export der Mitgliedschaften. Bitte unter „Mitglieder“ exportieren.' : 'Das ist kein Export der Mitglieder (es fehlt: ' + missing.join(', ') + ').');
-  members = list.map(m => ({ id: m['ID'], first: m['First Name'], last: m['Last Name'], type: m['Membership Type'], status: m['Status'].toLowerCase(), gender: m['Gender'].toLowerCase(), birthday: (m['Birthday'] || '').slice(0, 10), street: m['Address'], zip: m['Zip Code'], city: m['City'], country: m['Country'], email: m['Email'] || '', phone: m['Phone Number'] || '', mship: m['Membership ID'] || '', raw: m, off: false }));
+  members = list.map(m => ({ id: m['ID'], first: m['First Name'], last: m['Last Name'], type: m['Membership Type'], status: m['Status'].toLowerCase(), gender: m['Gender'].toLowerCase(), birthday: (m['Birthday'] || '').slice(0, 10), street: m['Address'], zip: m['Zip Code'], city: m['City'], country: m['Country'], email: m['Email'] || '', phone: m['Phone Number'] || '', number: m['Member Number'] || '', title: m['Title'] || '', mobile: m['Mobile Number'] || '', functions: m['Functions'] || '', age: m['Age'] || '', klass: m['Age Class'] || '', years: m['Membership Years'] || '', federal: m['Association Number'] || '', mship: m['Membership ID'] || '', raw: m, off: false }));
   members.sort((a, b) => a.last.localeCompare(b.last, 'de') || a.first.localeCompare(b.first, 'de'));
   $('lType').replaceChildren(el('option', { value: '' }, 'Alle'), ...[...new Set(members.map(m => m.type).filter(Boolean))].sort().map(t => el('option', { value: t }, t)));
-  drawLetters();
+  if (rows.length) { drawRows(); refresh(); } else drawLetters();
 }
 function salutation(p) {
-  const f = p.gender === 'female', m = p.gender === 'male', k = data.letter.salute;
-  if (k === 'formal') return f ? 'Sehr geehrte Frau ' + p.last : m ? 'Sehr geehrter Herr ' + p.last : 'Guten Tag ' + p.first + ' ' + p.last;
+  const f = p.gender === 'female', m = p.gender === 'male', k = data.letter.salute, full = (p.title ? p.title + ' ' : '') + p.last;
+  if (k === 'formal') return f ? 'Sehr geehrte Frau ' + full : m ? 'Sehr geehrter Herr ' + full : 'Guten Tag ' + p.first + ' ' + p.last;
   if (k === 'personal' && (f || m)) return (f ? 'Liebe ' : 'Lieber ') + p.first;
   return 'Hallo ' + p.first;
 }
 function address(p) {
   const home = ['', 'de', 'deu', 'deutschland', 'germany'].includes(p.country.toLowerCase());
-  return [p.first + ' ' + p.last, p.street, p.zip + ' ' + p.city, home ? '' : p.country.toUpperCase()].filter(Boolean).join('\n');
+  return [(p.title ? p.title + ' ' : '') + p.first + ' ' + p.last, p.street, p.zip + ' ' + p.city, home ? '' : p.country.toUpperCase()].filter(Boolean).join('\n');
 }
 const usedFields = () => wordMode() ? new Set(word.word?.fields || []) : new Set([...(data.letter.subject + '\n' + data.letter.body).matchAll(/\{([^{}\n]*)\}/g)].map(m => m[1].trim().toLowerCase()));
 const mailLogo = () => SERVER && data.letter.mailLogo ? data.letter.logo : '';
@@ -826,7 +875,7 @@ function drawPreview(total = picked.length) {
   $('lWarn').textContent = bad.join(' ');
   $('lCount').textContent = n ? [mails.length && count(mails.length, 'E-Mail', 'E-Mails'), letters.length && count(letters.length, 'Brief', 'Briefe')].filter(Boolean).join(' und ') + (total > n ? ' (von ' + total + ' in der Liste)' : '') : !members.length ? (SERVER ? 'Keine Mitglieder geladen' : 'Zuerst den Export der Mitglieder laden') : 'Kein Empfänger ausgewählt';
   page = Math.min(Math.max(page, 0), Math.max(n - 1, 0));
-  const L = picked[page] || { p: { id: '1', first: 'Erika', last: 'Mustermann', gender: 'female', type: 'Mitgliedschaft', birthday: '1980-01-31', street: 'Musterstraße 1', zip: '12345', city: 'Musterstadt', country: '', email: 'erika@example.org', phone: '01234 5678' } };
+  const L = picked[page] || { p: { id: '1', first: 'Erika', last: 'Mustermann', gender: 'female', type: 'Mitgliedschaft', birthday: '1980-01-31', street: 'Musterstraße 1', zip: '12345', city: 'Musterstadt', country: '', email: 'erika@example.org', phone: '01234 5678', number: '42', title: '', mobile: '0171 2345678', functions: 'Schriftführung', age: '46', klass: 'Damen II', years: '12', federal: '12345678' } };
   const asMail = n && byMail(L.p), asWord = !asMail && wordMode(), paper = !asMail && !asWord && files.paper;
   $('preview').style.background = paper ? '#fff url(' + paper.data + ') 0 0/210mm 297mm no-repeat' : '';
   $('preview').replaceChildren(asMail ? mailNode(L) : asWord ? el('div', { className: 'mail' }, el('p', {}, el('b', {}, 'Die fertigen Briefe siehst du in Word. Eingesetzt wird hier:')), ...[...usedFields()].map(k => el('p', {}, el('b', {}, k + ': '), lookup(k, L) ?? '(unbekannt)'))) : letterNode(L));
@@ -906,7 +955,7 @@ $('fLogo').onchange = async e => {
 };
 $('bNoLogo').onclick = () => { data.letter.logo = ''; dirty = true; $('bNoLogo').hidden = true; drawPreview(); };
 let lastField = $('l_body'); $('l_body').onfocus = $('l_subject').onfocus = e => lastField = e.target;
-function drawChips(src, more) { $('chips').dataset.for = src; $('chips').replaceChildren(...[...Object.keys(FIELDS), ...(SERVER ? Object.keys(EXTRA) : []), ...(!SERVER || src === 'sepa' ? Object.keys(SEPA_FIELDS) : []), ...more].map(k => el('button', { type: 'button', onclick: () => { lastField.setRangeText('{' + k + '}', lastField.selectionStart, lastField.selectionEnd, 'end'); lastField.focus(); lastField.dispatchEvent(new Event('input', { bubbles: true })); } }, '{' + k + '}'))); }
+function drawChips(src, more) { $('chips').dataset.for = src; $('chips').replaceChildren(...[...new Set([...Object.keys(FIELDS), ...(SERVER ? Object.keys(EXTRA) : []), ...(!SERVER || src === 'sepa' ? Object.keys(SEPA_FIELDS) : []), ...more])].map(k => el('button', { type: 'button', onclick: () => { lastField.setRangeText('{' + k + '}', lastField.selectionStart, lastField.selectionEnd, 'end'); lastField.focus(); lastField.dispatchEvent(new Event('input', { bubbles: true })); } }, '{' + k + '}'))); }
 drawChips('members', []);
 $('bPrint').onclick = async () => {
   const list = [...letters];
@@ -1205,7 +1254,7 @@ function drawFound() {
   const table = (title, head, list) => list.length ? [el('h2', { style: 'margin-top:14px' }, title), el('div', { className: 'wrap' }, el('table', {}, el('thead', {}, el('tr', {}, ...head.map(h => el('th', {}, h)))), el('tbody', {}, ...list)))] : [];
   $('oFound').replaceChildren(
     ...table('Rücklastschriften (' + back.length + ')', ['Datum', 'Umsatz', 'Abgebucht', 'Mitglied', ''], back.map(t => {
-      const pick = el('select', { ariaLabel: 'Mitglied zur Rücklastschrift' }, option('', 'Bitte wählen'), ...rows.map(r => option(r.id, r.name + ' (Nr. ' + r.id + ')'))), found = rowOf(t); if (found) pick.value = found.id;
+      const pick = el('select', { ariaLabel: 'Mitglied zur Rücklastschrift' }, option('', 'Bitte wählen'), ...rows.map(r => option(r.id, r.name + ' (Nr. ' + numberOf(r) + ')'))), found = rowOf(t); if (found) pick.value = found.id;
       return el('tr', {}, el('td', {}, de(t.date)), el('td', {}, [t.name, t.title, t.text].filter(Boolean).join(' · ').slice(0, 160)), el('td', {}, euro(Math.abs(t.cents)) + ' €'), el('td', {}, pick), el('td', {}, act('Als offen eintragen', () => {
         const r = rows.find(r => r.id === pick.value); if (!r) return alert('Bitte zuerst das Mitglied wählen.');
         const x = returnOf(t, r), cents = x.cents && x.cents <= Math.abs(t.cents) ? x.cents : Math.abs(t.cents);
@@ -1216,7 +1265,7 @@ function drawFound() {
     ...(tx.length && !back.length && !paid.length ? [el('p', { className: 'good' }, 'Keine neuen Rücklastschriften oder passenden Zahlungen gefunden.')] : []));
 }
 let openOn = {};
-const isDue = (p, d) => openOn[p.title] ?? (p.months > 0 && !!d && (+d.slice(5, 7) - 1) % p.months === 0);
+const isDue = (p, d) => openOn[p.title] ?? dueOn(p, d);
 function toMake() {
   const d = $('oDue').value; if (!d) return [];
   return rows.filter(r => { const p = periods.find(x => x.title === r.period), m = data.mandates[r.id];
@@ -1241,7 +1290,7 @@ $('oAdd').onclick = () => {
 function drawOpen() {
   if (!SERVER) return;
   drawFound(); drawMake();
-  const keep = $('oWho').value; $('oWho').replaceChildren(option('', 'Bitte wählen'), ...rows.map(r => option(r.id, r.name + ' (Nr. ' + r.id + ')'))); $('oWho').value = keep;
+  const keep = $('oWho').value; $('oWho').replaceChildren(option('', 'Bitte wählen'), ...rows.map(r => option(r.id, r.name + ' (Nr. ' + numberOf(r) + ')'))); $('oWho').value = keep;
   const open = openClaims(), list = data.claims.filter(c => c.status === $('oView').value).sort((a, b) => a.due.localeCompare(b.due)), isOpen = $('oView').value === 'open';
   $('oTotal').textContent = open.length ? euro(open.reduce((a, c) => a + total(c), 0)) + ' € offen bei ' + new Set(open.map(c => c.mid)).size + ' Mitgliedschaft(en)' : 'Nichts offen';
   const money = (c, k) => el('input', { className: 'amount', inputMode: 'decimal', value: euro(c[k]), disabled: !isOpen, ariaLabel: (k === 'fee' ? 'Bankkosten ' : 'Betrag ') + nameOf(c), onchange: e => { const v = parseCents(e.target.value); if (v >= 0 && (k === 'fee' || v > 0)) c[k] = v; touch(); refresh(); } });
@@ -1412,14 +1461,254 @@ $('xGo').onclick = async () => {
   $('xGo').disabled = true;
   try {
     const divs = await api('divisions'), list = chosenX(), bank = $('xBank').checked, by = new Map(rows.map(r => [r.id, r])), ids = new Set(list.map(m => m.mship)), day = v => fromExport(v);
-    const person = { name: 'Mitglieder', head: [['Nr.', 'n'], ['Vorname', ''], ['Nachname', ''], ['Geschlecht', ''], ['Geburtstag', 'd'], ['Straße', ''], ['PLZ', ''], ['Ort', ''], ['Land', ''], ['E-Mail', ''], ['Telefon', ''], ['Status', ''], ['Sparten', ''], ['Mitgliedschaft Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Eintritt', 'd'], ['Austritt', 'd'], ['Sprache', ''], ['Foto-Einwilligung am', 'd'], ['Angelegt am', 'd'], ['Geändert am', 'd']],
-      rows: list.map(m => { const r = by.get(m.mship); return [m.id, m.first, m.last, SEX[m.gender] || m.gender, m.birthday, m.street, m.zip, m.city, m.country, m.email, m.phone, STATE[m.status] || m.status, (divs[m.id] || []).join(', '), m.mship, m.type, r?.start, r?.end, m.raw['Preferred Locale'], day(m.raw['Media Consent At']), day(m.raw['Created At']), day(m.raw['Updated At'])]; }) };
+    const person = { name: 'Mitglieder', head: [['Mitgliedsnummer', 'n'], ['Titel', ''], ['Vorname', ''], ['Nachname', ''], ['Geschlecht', ''], ['Geburtstag', 'd'], ['Alter', 'n'], ['Altersklasse', ''], ['Straße', ''], ['PLZ', ''], ['Ort', ''], ['Land', ''], ['E-Mail', ''], ['Telefon', ''], ['Mobil', ''], ['Telefon (geschäftlich)', ''], ['Fax', ''], ['Firma', ''], ['Nationalität', ''], ['Funktionen', ''], ['Jagdschein', ''], ['Status', ''], ['Sparten', ''], ['Mitgliedschaft Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Eintritt', 'd'], ['Austritt', 'd'], ['Mitgliedsjahre', 'n'], ['Zahlungsturnus', ''], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandatsdatum', 'd']] : []), ['Verbandsnummer', ''], ['Ausweisnummer', ''], ['Eintritt DSB', 'd'], ['Eintritt Landesverband', 'd'], ['Foto-Einwilligung am', 'd'], ['Angelegt am', 'd'], ['Geändert am', 'd']],
+      rows: list.map(m => { const r = by.get(m.mship), w = m.raw, own = r && r.owner === m.id, md = (own && data.mandates[r.id]) || {}; return [m.number || m.id, m.title, m.first, m.last, SEX[m.gender] || m.gender, m.birthday, m.age, m.klass, m.street, m.zip, m.city, m.country, m.email, m.phone, m.mobile, w['Work Phone Number'], w['Fax Number'], w['Company'], w['Nationality'], m.functions, w['Hunting License'], STATE[m.status] || m.status, (divs[m.id] || []).join(', '), m.mship, m.type, r?.start, r?.end, m.years, r?.raw['Payment Period'], ...(bank ? [own ? r.holder : '', own ? r.iban : '', md.ref, md.signed] : []), m.federal, w['Association Card Number'], (w['Association Joined At'] || '').slice(0, 10), (w['State Association Joined At'] || '').slice(0, 10), day(m.raw['Media Consent At']), day(m.raw['Created At']), day(m.raw['Updated At'])]; }) };
     const mine = rows.filter(r => !$('xWho').value || ids.has(r.id)), ship = { name: 'Mitgliedschaften', head: [['Nr.', 'n'], ['Hauptmitglied', ''], ['Hauptmitglied Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Status', ''], ['Beginn', 'd'], ['Ende', 'd'], ['Zahlungsturnus', ''], ['Monatsbeitrag', 'e'], ['Freiwilliger Beitrag', 'e'], ['Anzahl Mitglieder', 'n'], ['Notizen', ''], ['Angelegt am', 'd'], ['Geändert am', 'd'], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandat unterschrieben am', 'd'], ['Letzter Einzug', 'd']] : [])],
-      rows: mine.map(r => { const m = data.mandates[r.id] || {}, w = r.raw; return [r.id, r.name, r.owner, w['Membership Type'], STATE[r.status] || r.status, r.start, r.end, r.period, r.fee / 100, w['Voluntary Contribution'], w['Members Count'], w['Notes'], day(w['Created At']), day(w['Updated At']), ...(bank ? [r.holder, r.iban, m.ref, m.signed, m.last] : [])]; }) };
+      rows: mine.map(r => { const m = data.mandates[r.id] || {}, w = r.raw; return [r.id, r.name, numberOf(r), w['Membership Type'], STATE[r.status] || r.status, r.start, r.end, r.period, r.fee / 100, w['Voluntary Contribution'], w['Members Count'], w['Notes'], day(w['Created At']), day(w['Updated At']), ...(bank ? [r.holder, r.iban, m.ref, m.signed, m.last] : [])]; }) };
     await saveXlsx('mitglieder-' + today() + '.xlsx', [person, ship]); say('xInfo', 'Fertig: ' + list.length + ' Mitglieder und ' + mine.length + ' Mitgliedschaften.', 'good');
   } catch (e) { say('xInfo', e.message, 'err'); }
   $('xGo').disabled = false;
 };
+
+/* ==================== Import aus Excel und Abgleich mit MitCOM ==================== */
+// Excel-Datei oder CSV als { head: [Überschrift], rows: [[Text]] }, Datumszellen als JJJJ-MM-TT
+async function readTable(file) {
+  if (file.size > 10e6) throw Error('Die Datei ist zu groß (höchstens 10 MB).');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let grid;
+  if (bytes[0] === 0x50 && bytes[1] === 0x4B) grid = await readSheet(bytes);
+  else if (bytes[0] === 0xD0 && bytes[1] === 0xCF) throw Error('Das ist das alte Excel-Format .xls oder eine Datei mit Kennwort. Bitte in Excel ohne Kennwort als .xlsx speichern.');
+  else { const { head, list } = parseCsv(await readText(file)); grid = [head, ...list.map(r => head.map(h => r[h]))]; }
+  grid = grid.map(r => Array.from(r, v => String(v ?? '').trim()));
+  const known = new Set(TARGETS.flatMap(t => t.names)), score = r => r.filter(v => known.has(plainKey(v)) || known.has(v)).length;
+  let at = grid.slice(0, 15).findIndex(r => score(r) > 1); if (at < 0) at = grid.findIndex(r => r.some(Boolean));
+  if (at < 0) throw Error('Die Datei ist leer.');
+  const head = grid[at].map((h, i) => h || 'Spalte ' + (i + 1)), rows = grid.slice(at + 1).filter(r => r.some(Boolean));
+  if (!rows.length) throw Error('In der Datei stehen nur Überschriften, aber keine Personen.');
+  if (rows.length > 5000) throw Error('Das sind mehr als 5.000 Zeilen. Bitte die Datei aufteilen.');
+  return { head, rows };
+}
+async function readSheet(bytes) {
+  let files; try { files = await unzip(bytes); } catch (e) { throw Error(e.message.replace(/Word-Datei im Format \.docx/, 'Excel-Datei im Format .xlsx')); }
+  const all = (n, tag) => [...n.getElementsByTagNameNS('*', tag)], xml = name => { if (!files.has(name)) return null; try { return parseXml(files.get(name)); } catch { throw Error('Die Excel-Datei ist beschädigt.'); } };
+  const book = xml('xl/workbook.xml'), rels = xml('xl/_rels/workbook.xml.rels'); if (!book || !rels) throw Error('Das ist keine Excel-Datei im Format .xlsx.');
+  const first = all(book, 'sheet').find(s => !/hidden/i.test(s.getAttribute('state') || '')) || all(book, 'sheet')[0], id = [...first.attributes].find(a => a.localName === 'id' && a.name !== 'id')?.value;
+  const target = all(rels, 'Relationship').find(r => r.getAttribute('Id') === id)?.getAttribute('Target') || '', sheet = xml(target.startsWith('/') ? target.slice(1) : 'xl/' + target);
+  if (!sheet) throw Error('Die Tabelle in der Excel-Datei wurde nicht gefunden.');
+  const textOf = n => all(n, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+  const strings = files.has('xl/sharedStrings.xml') ? all(xml('xl/sharedStrings.xml'), 'si').map(textOf) : [], styles = xml('xl/styles.xml'), old = /^(1|true)$/.test(all(book, 'workbookPr')[0]?.getAttribute('date1904') || '');
+  const own = new Map((styles ? all(styles, 'numFmt') : []).map(f => [f.getAttribute('numFmtId'), (f.getAttribute('formatCode') || '').replace(/"[^"]*"|\[[^\]]*\]|\\./g, '')]));
+  const dates = styles ? all(all(styles, 'cellXfs')[0] || styles, 'xf').map(f => { const n = f.getAttribute('numFmtId'); return own.has(n) ? /[dy]/i.test(own.get(n)) : (+n >= 14 && +n <= 17) || +n === 22; }) : [];
+  return all(sheet, 'row').map(row => {
+    const out = []; let next = 0;
+    for (const c of all(row, 'c')) {
+      const ref = (c.getAttribute('r') || '').match(/^[A-Z]+/)?.[0], i = ref ? [...ref].reduce((a, x) => a * 26 + x.charCodeAt(0) - 64, 0) - 1 : next, t = c.getAttribute('t'), v = all(c, 'v')[0]?.textContent ?? ''; next = i + 1;
+      if (i > 300) continue;
+      if (t === 's') out[i] = strings[+v] ?? ''; else if (t === 'inlineStr') out[i] = textOf(c); else if (t === 'e') out[i] = ''; else if (t === 'str' || t === 'b' || v === '') out[i] = v;
+      else if (dates[+(c.getAttribute('s') || 0)] && +v > 0) out[i] = new Date(Date.UTC(old ? 1904 : 1899, old ? 0 : 11, old ? 1 : 30) + Math.floor(+v) * 864e5).toISOString().slice(0, 10);
+      else out[i] = t === 'd' ? v : Number.isInteger(+v) && Math.abs(+v) < 1e21 ? BigInt(+v).toString() : v;
+    }
+    return out;
+  });
+}
+
+// Was sich übernehmen lässt: Schlüssel, Name, passende Überschriften (die erste gefundene zählt)
+const TARGETS = [
+  ['member_number', 'Mitgliedsnummer', 'mitgliedsnummer mitglnr mitgliedsnr mitgliednr nr nummer'], ['title', 'Titel', 'titel'], ['first_name', 'Vorname', 'vorname'], ['last_name', 'Nachname', 'nachname familienname name'],
+  ['gender', 'Geschlecht', 'geschlecht'], ['salutation', 'Anrede', 'anrede'], ['birthday', 'Geburtsdatum', 'geburtsdatum geburtstag gebdatum geboren geborenam'], ['address', 'Straße', 'strasse strassehausnummer strasseundhausnummer adresse anschrift'],
+  ['zip_code', 'PLZ', 'plz postleitzahl'], ['city', 'Ort', 'ort wohnort stadt'], ['country', 'Land', 'landname land staat'], ['email', 'E-Mail', 'email emailadresse mail'], ['phone_number', 'Telefon', 'telefon telefonprivat telefonpriv festnetz tel'],
+  ['mobile_number', 'Mobil', 'mobil handy mobiltelefon mobilnummer'], ['work_phone_number', 'Telefon (geschäftlich)', 'telefongeschaeftlich telefongesch telefondienstlich'], ['fax_number', 'Fax', 'fax telefax'], ['company', 'Firma', 'firma'], ['nationality', 'Nationalität', 'nationalitaet staatsangehoerigkeit'],
+  ['functions', 'Funktionen', 'funktionen funktion funktionenimverein'], ['hunting_license', 'Jagdschein', 'jagdschein'], ['type', 'Mitgliedschaftsart', 'mitgliedschaftsart beitragsart art status'], ['started_at', 'Eintritt', 'eintritt eintrittsdatum mitgliedseit beginn'], ['ended_at', 'Austritt', 'austritt austrittsdatum ende'],
+  ['period', 'Zahlungsturnus', 'zahlungsturnus zahlungsweise turnus abrechnungsturnus'], ['holder', 'Kontoinhaber', 'kontoinhaber abweichenderkontoinhaber'], ['iban', 'IBAN', 'iban'], ['ref', 'Mandatsreferenz', 'mandatsreferenz mandatsnr mandatsnummer mandat'], ['signed', 'Mandatsdatum', 'mandatsdatum mandatunterschriebenam mandatvom unterschriftsdatum'],
+  ['association_number', 'Verbandsnummer', 'verbandsnummer'], ['association_card_number', 'Ausweisnummer', 'ausweisnummer'], ['association_joined_at', 'Eintritt DSB', 'eintrittdsb'], ['state_association_joined_at', 'Eintritt Landesverband', 'eintrittlandesverband eintrittlv'],
+].map(([key, label, names]) => ({ key, label, names: names.split(' ') }));
+const LABEL = Object.fromEntries(TARGETS.map(t => [t.key, t.label]));
+const PERSON = ['member_number', 'title', 'first_name', 'last_name', 'gender', 'birthday', 'address', 'zip_code', 'city', 'country', 'email', 'phone_number', 'mobile_number', 'work_phone_number', 'fax_number', 'company', 'nationality', 'functions', 'hunting_license', 'association_number', 'association_card_number', 'association_joined_at', 'state_association_joined_at'];
+const DAYS = ['birthday', 'started_at', 'ended_at', 'signed', 'association_joined_at', 'state_association_joined_at'];
+const HOME = /^(|d|de|deu|deutschland|germany)$/i;
+let base = null;
+async function loadBase() { try { base = await api('import'); } catch (e) { throw Error(/Berechtigung/.test(e.message) ? 'Dafür brauchst du das Recht, Mitglieder und Mitgliedschaften zu bearbeiten.' : e.message); } return base; }
+const genderOf = v => { const s = plainKey(v || ''); return /^(m|maennlich|mann|herr|male)$/.test(s) ? 'male' : /^(w|f|weiblich|frau|female)$/.test(s) ? 'female' : /^(d|divers|other)$/.test(s) ? 'other' : ''; };
+const anyDate = v => { const m = String(v).match(/^(\d{1,2})\.(\d{1,2})\.(\d{2})$/); if (m) { const y = 2000 + +m[3]; v = m[1] + '.' + m[2] + '.' + (y > +today().slice(0, 4) ? y - 100 : y); } return parseDate(String(v).replace(/^(\d{1,2}\.\d{1,2}\.\d{4}) .*/, '$1')); };
+const monthly = v => { const n = monthsOf(v); return n || ({ monat: 1, quartal: 3, jahr: 12, jaehrlich: 12, halbjaehrlich: 6, vierteljaehrlich: 3, monatlich: 1 })[plainKey(v)] || 0; };
+const shown2 = (k, v) => v === '' || v == null ? '–' : DAYS.includes(k) ? de(String(v).slice(0, 10)) : k === 'gender' ? SEX[v] || v : k === 'type_id' ? base.types.find(t => t.id === v)?.title || '–' : k === 'period_id' ? base.periods.find(p => p.id === v)?.title || '–' : k === 'iban' ? v.replace(/(.{4})(?=.)/g, '$1 ') : String(v);
+const flat = s => plainKey(String(s || '')).replace(/strasse/g, 'str');
+// Unterschiede in der Schreibweise, die keine Änderung sind
+const same = (k, a, b) => { a = String(a ?? '').trim(); b = String(b ?? '').trim(); if (a === b) return true;
+  if (k === 'address') return flat(a) === flat(b);
+  if (k === 'country') return HOME.test(a) && HOME.test(b); if (k === 'email' || k === 'holder' || k === 'nationality') return a.toLowerCase() === b.toLowerCase();
+  if (/phone|mobile|fax/.test(k)) { const n = s => s.replace(/^\+49|^0049/, '0').replace(/\(0\)/, '').replace(/\D/g, ''); return n(a) === n(b); } return false; };
+const nameKey = p => plainKey(p.first_name || '') + '|' + plainKey(p.last_name || ''), who = p => ((p.first_name || '') + ' ' + (p.last_name || '')).trim();
+const left = m => m.status === 'inactive' || (m.membership?.ended_at && m.membership.ended_at < today());
+async function store(list, take, step) {
+  const out = [];
+  for (let i = 0; i < list.length; i += 50) { step(i, list.length); const part = list.slice(i, i + 50); try { out.push(...(await api('import', 'POST', { take, rows: part.map(x => x.send) })).results); } catch (e) { while (out.length < list.length) out.push({ ok: false, message: e.message }); } }
+  return out;
+}
+async function afterStore() { touch(); await flush(); await Promise.all([pull1(), pull2(), loadBase()]); }
+const line = (cls, text) => el('div', { className: cls }, text);
+
+/* ---------- Excel-Import ---------- */
+let sheet = null, map = {}, typeMap = {}, plan = [];
+$('iTemplate').onclick = () => saveXlsx('vorlage-mitglieder.xlsx', [{ name: 'Mitglieder', head: TARGETS.filter(t => !['salutation', 'association_number', 'association_card_number', 'association_joined_at', 'state_association_joined_at'].includes(t.key)).map(t => [t.label, DAYS.includes(t.key) ? 'd' : '']), rows: [] }]);
+const col = (r, k) => map[k] >= 0 ? r[map[k]] || '' : '';
+$('fImport').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; $('iBox').hidden = true; say('iMsg', 'Wird gelesen …', 'soft');
+  try {
+    await loadBase(); sheet = await readTable(f); const keys = sheet.head.map(plainKey); map = {}; typeMap = {};
+    for (const t of TARGETS) map[t.key] = t.names.map(n => keys.indexOf(n)).find(i => i >= 0) ?? -1;
+    if (!base.types.length) throw Error('Lege zuerst mindestens eine Mitgliedschaftsart an.');
+    $('iPeriod').replaceChildren(option('', 'keiner'), ...base.periods.map(p => option(p.id, p.title))); $('iPeriod').value = (base.periods.find(p => p.months === 12) || base.periods[0])?.id ?? '';
+    $('iBox').hidden = false; drawMap(); drawPlan(true); say('iMsg', sheet.rows.length + ' Zeilen gelesen. Es ist noch nichts gespeichert.', 'good');
+  } catch (x) { say('iMsg', x.message, 'err'); }
+  e.target.value = '';
+};
+function drawMap() {
+  $('iMap').replaceChildren(...TARGETS.map(t => { const s = el('select', { onchange: e => { map[t.key] = +e.target.value; typeMap = {}; drawTypes(); drawPlan(true); } }, option(-1, '– nicht übernehmen –'), ...sheet.head.map((h, i) => option(i, h))); s.value = map[t.key]; return el('label', {}, t.label, s); }));
+  $('iMapBox').open = map.first_name < 0 || map.last_name < 0;
+  const used = new Set(Object.values(map)), rest = sheet.head.filter((_, i) => !used.has(i)); $('iRest').textContent = rest.length ? 'Wird nicht übernommen: ' + rest.join(', ') : ''; drawTypes();
+}
+function drawTypes() {
+  const values = [...new Set(sheet.rows.map(r => col(r, 'type')))];
+  for (const v of values) if (!(v in typeMap)) { const k = plainKey(v); typeMap[v] = (base.types.find(t => plainKey(t.title) === k) || (k && base.types.filter(t => plainKey(t.title).startsWith(k)).length === 1 && base.types.find(t => plainKey(t.title).startsWith(k))) || (!k && base.types.length === 1 && base.types[0]) || {}).id || ''; }
+  $('iTypes').replaceChildren(...values.map(v => { const s = el('select', { onchange: e => { typeMap[v] = +e.target.value || ''; drawPlan(true); } }, option('', '– bitte wählen –'), ...base.types.map(t => option(t.id, t.title))); s.value = typeMap[v]; return el('label', {}, v ? '„' + v + '“ in der Datei bedeutet' : 'Ohne Angabe in der Datei', s); }));
+}
+// Eine Zeile der Datei als Werte; was unbrauchbar ist, wird gemeldet und weggelassen
+function readRow(r) {
+  const v = {}, warn = [], err = []; for (const t of TARGETS) v[t.key] = col(r, t.key);
+  for (const k of DAYS) if (v[k]) { const d = /^0+[.\-/]0+/.test(v[k]) ? '' : anyDate(v[k]); if (!d || d < '1900-01-01') warn.push(LABEL[k] + ' „' + v[k] + '“ ist kein gültiges Datum und wird weggelassen'); v[k] = d >= '1900-01-01' ? d : ''; }
+  if (v.birthday > today()) { warn.push('Geburtsdatum liegt in der Zukunft und wird weggelassen'); v.birthday = ''; }
+  if (v.gender && !genderOf(v.gender)) warn.push('Geschlecht „' + v.gender + '“ nicht erkannt'); v.gender = genderOf(v.gender) || genderOf(v.salutation); delete v.salutation;
+  if (v.member_number) { const n = v.member_number.replace(/^0+/, ''); if (/^\d{1,12}$/.test(n)) v.member_number = +n; else { warn.push('Mitgliedsnummer „' + v.member_number + '“ ist keine Zahl, es wird eine neue vergeben'); v.member_number = ''; } }
+  if (/^\d{4}$/.test(v.zip_code) && HOME.test(v.country)) v.zip_code = '0' + v.zip_code; if (/^(d|de|deu)$/i.test(v.country)) v.country = 'Deutschland';
+  if (v.email && !MAIL.test(v.email)) { warn.push('E-Mail „' + v.email + '“ ist ungültig und wird weggelassen'); v.email = ''; }
+  v.iban = clean(v.iban); if (v.iban) { const e = ibanError(v.iban); if (e) { warn.push(e + ' und wird weggelassen: ' + v.iban); v.iban = ''; } }
+  if (v.ref && (v.ref.length > 35 || sepa(v.ref, 99) !== v.ref)) { warn.push('Mandatsreferenz „' + v.ref + '“ enthält unerlaubte Zeichen und wird weggelassen'); v.ref = ''; }
+  if (v.signed > today()) { warn.push('Mandatsdatum liegt in der Zukunft und wird weggelassen'); v.signed = ''; }
+  if (!v.first_name || !v.last_name) err.push('Vor- oder Nachname fehlt');
+  v.type_id = typeMap[v.type] || ''; const months = v.period ? monthly(v.period) : 0, p = base.periods.find(p => plainKey(p.title) === plainKey(v.period)) || (months && base.periods.find(p => p.months === months));
+  if (v.period && !p) warn.push('Zahlungsturnus „' + v.period + '“ gibt es im Verein nicht'); v.period_id = p ? p.id : '';
+  if (v.started_at && v.ended_at && v.ended_at < v.started_at) err.push('Austritt liegt vor dem Eintritt');
+  return { v, warn, err };
+}
+function makePlan() {
+  const byNo = new Map(base.members.map(m => [m.member_number, m])), byName = new Map(); for (const m of base.members) byName.set(nameKey(m), [...(byName.get(nameKey(m)) || []), m]);
+  const seenNo = new Map(), seenId = new Set(), seenName = new Set(), refs = new Map(), take = $('iTake').checked;
+  for (const id in data.mandates) if (data.mandates[id].ref) refs.set(data.mandates[id].ref.toUpperCase(), id);
+  return sheet.rows.map((r, i) => {
+    const { v, warn, err } = readRow(r), x = { i, v, warn, err, diff: [], state: 'new', send: null }, no = byNo.get(v.member_number), born = m => !v.birthday || !m.birthday || m.birthday === v.birthday;
+    let m = no && ((plainKey(no.last_name) === plainKey(v.last_name) && plainKey(no.first_name) === plainKey(v.first_name)) || (v.birthday && no.birthday === v.birthday && (plainKey(no.first_name) === plainKey(v.first_name) || plainKey(no.last_name) === plainKey(v.last_name)))) ? no : null;
+    if (!m) { const list = (byName.get(nameKey(v)) || []).filter(born), exact = list.filter(m => v.birthday && m.birthday === v.birthday); m = exact[0] || (list.length === 1 ? list[0] : null); if (m && !exact.length && m.birthday !== v.birthday) warn.push('Gleicher Name, aber ohne Geburtsdatum zum Vergleichen'); if (list.length > 1 && !exact.length) err.push('Mehrere Mitglieder mit diesem Namen'); }
+    x.m = m;
+    const doubleName = nameKey(v) + v.birthday; if ((v.member_number && seenNo.has(v.member_number)) || (m && seenId.has(m.id)) || (v.birthday && seenName.has(doubleName))) err.push(v.member_number && seenNo.has(v.member_number) ? 'Mitgliedsnummer ' + v.member_number + ' steht mehrfach in der Datei' : 'Die Person steht mehrfach in der Datei');
+    if (v.member_number) seenNo.set(v.member_number, i); if (m) seenId.add(m.id); if (v.birthday) seenName.add(doubleName);
+    if (no && no !== m) (take ? warn : err).push('Nummer ' + v.member_number + ' hat bisher ' + who(no) + (take ? ', bekommt dann eine neue' : ''));
+    const s = m?.membership, member = {}, ship = {};
+    for (const k of PERSON) if (v[k] !== '' && !(m && same(k, m[k], v[k]))) { member[k] = v[k]; if (m) x.diff.push([k, m[k], v[k]]); }
+    if (!m || !s) {
+      const start = v.started_at || $('iStart').value, name = who(v);
+      if (!v.type_id) err.push('Mitgliedschaftsart wählen'); if (!start) err.push('Eintritt fehlt (oben lässt sich ein Datum für alle festlegen)');
+      Object.assign(ship, { type_id: v.type_id, period_id: v.period_id || +$('iPeriod').value || null, started_at: start, ...(v.ended_at && { ended_at: v.ended_at }), holder: v.holder || name, iban: v.iban });
+      if (m) x.diff.push(['type_id', '', v.type_id]);
+    } else {
+      const set = (k, a, b) => { if (b !== '' && !same(k, a, b)) { ship[k] = b; x.diff.push([k, a, b]); } };
+      if (map.type >= 0 && v.type) set('type_id', s.type_id, v.type_id); if (v.period_id) set('period_id', s.period_id, v.period_id);
+      set('started_at', s.started_at, v.started_at); set('ended_at', s.ended_at, v.ended_at); set('holder', s.holder, v.holder); set('iban', clean(s.iban), v.iban);
+      if (!s.owner && Object.keys(ship).length) { warn.push('Beitrag und Konto laufen über ein anderes Mitglied und bleiben unverändert'); for (const k in ship) delete ship[k]; x.diff = x.diff.filter(d => PERSON.includes(d[0])); }
+    }
+    const own = !s || s.owner, md = (s && data.mandates[s.id]) || {}; x.mandate = {};
+    if (own) for (const k of ['ref', 'signed']) if (v[k] && v[k] !== md[k]) { x.mandate[k] = v[k]; if (m) x.diff.push([k, md[k], v[k]]); }
+    if (x.mandate.ref) { const key = v.ref.toUpperCase(), o = refs.get(key); if (o !== undefined && o !== String(s?.id)) { warn.push('Mandatsreferenz ' + v.ref + ' ist schon vergeben und wird weggelassen'); delete x.mandate.ref; x.diff = x.diff.filter(d => d[0] !== 'ref'); } else refs.set(key, s ? String(s.id) : 'neu' + i); }
+    if (own && v.ref && !v.signed && !md.signed) x.noDate = true;
+    x.send = { ...(m && { id: m.id }), member, ...(Object.keys(ship).length && { membership: ship }) }; x.state = err.length ? 'err' : !m ? 'new' : x.diff.length ? 'changed' : 'same';
+    return x;
+  });
+}
+const PLAN = { new: 'Neu', changed: 'Geändert', err: 'Problem', same: 'Unverändert' };
+function drawPlan(reset) {
+  if (!sheet) return; plan = makePlan(); if (reset) plan.forEach(x => x.on = x.state === 'new'); const n = k => plan.filter(x => x.state === k).length, miss = plan.filter(x => x.noDate && x.state !== 'err').length;
+  $('iSum').replaceChildren(el('b', {}, n('new') + ' neu, ' + n('changed') + ' geändert, ' + n('same') + ' unverändert, ' + n('err') + ' mit Problem'), ...(miss ? [line('warn', 'Bei ' + miss + ' Mandaten fehlt das Mandatsdatum. Der Import geht trotzdem, vor dem ersten Einzug musst du es unter „Lastschrift“ nachtragen.')] : []));
+  $('iShow').value ||= 'all'; const view = $('iShow').value, list = plan.filter(x => view === 'all' ? x.state !== 'same' : x.state === view || (view === 'warn' && x.warn.length)), top = list.slice(0, 500);
+  $('iRows').replaceChildren(...top.map(x => { const v = x.v; return el('tr', {}, el('td', {}, el('input', { type: 'checkbox', checked: !!x.on, disabled: x.state === 'err' || x.state === 'same', ariaLabel: who(v) + ' übernehmen', onchange: e => { x.on = e.target.checked; countPlan(); } })), el('td', {}, PLAN[x.state]), el('td', {}, String(v.member_number || (x.m ? x.m.member_number ?? '' : 'neu'))), el('td', {}, who(v) || '(ohne Namen, Zeile ' + (x.i + 2) + ')'), el('td', {}, de(v.birthday)),
+    el('td', {}, ...x.err.map(t => line('err', t)), ...x.warn.map(t => line('warn', t)), ...(x.m ? x.diff.map(([k, a, b]) => line('', (LABEL[k] || { type_id: 'Mitgliedschaftsart', period_id: 'Zahlungsturnus' }[k]) + ': ' + shown2(k, a) + ' → ' + shown2(k, b))) : x.err.length ? [] : [line('soft', [shown2('type_id', v.type_id), 'seit ' + de(x.send.membership.started_at), v.ended_at && 'bis ' + de(v.ended_at), v.iban ? 'Kontoinhaber ' + x.send.membership.holder : 'ohne Bankverbindung', v.ref && 'Mandat ' + v.ref].filter(Boolean).join(', '))]))); }));
+  $('iMore').textContent = list.length > 500 ? 'Angezeigt werden die ersten 500 von ' + list.length + ' Zeilen.' : list.length ? '' : 'Hier gibt es keine Einträge.'; countPlan();
+}
+const countPlan = () => { const n = plan.filter(x => x.on).length; $('iGo').disabled = !n; $('iGo').textContent = n ? n + (n === 1 ? ' Person übernehmen' : ' Personen übernehmen') : 'Übernehmen'; };
+$('iShow').onchange = () => { const on = new Map(plan.map(x => [x.i, x.on])); drawPlan(); plan.forEach(x => x.on = x.state !== 'err' && on.get(x.i)); redrawTicks(); };
+function redrawTicks() { const view = $('iShow').value, list = plan.filter(x => view === 'all' ? x.state !== 'same' : x.state === view || (view === 'warn' && x.warn.length)); [...$('iRows').children].forEach((tr, i) => tr.querySelector('input').checked = !!list[i].on); countPlan(); }
+const tick = on => { const view = $('iShow').value; plan.filter(x => (x.state === 'new' || x.state === 'changed') && (view === 'all' || view === x.state || (view === 'warn' && x.warn.length))).forEach(x => x.on = on); redrawTicks(); };
+$('iAll').onclick = () => tick(true); $('iNone').onclick = () => tick(false); for (const id of ['iPeriod', 'iStart', 'iTake']) $(id).onchange = () => drawPlan(true);
+$('iGo').onclick = async () => {
+  const list = plan.filter(x => x.on), fresh = list.filter(x => x.state === 'new').length;
+  if (!list.length || !confirm([fresh && fresh + ' neu anlegen', list.length - fresh && (list.length - fresh) + ' ändern'].filter(Boolean).join(' und ') + '. Jetzt speichern?')) return;
+  $('iGo').disabled = true; $('iBox').inert = true;
+  const res = await store(list, $('iTake').checked, (i, n) => say('iMsg', 'Wird gespeichert … ' + i + ' von ' + n, 'soft')), bad = [];
+  res.forEach((r, k) => { const x = list[k]; if (!r.ok) return bad.push(who(x.v) + ': ' + r.message); if (r.membership && Object.keys(x.mandate).length) Object.assign(mandate(r.membership), x.mandate); });
+  try { await afterStore(); drawPlan(true); } catch (e) { bad.push(e.message); }
+  $('iBox').inert = false; say('iMsg', list.length - Math.min(bad.length, list.length) + ' gespeichert' + (bad.length ? ', ' + bad.length + ' nicht: ' + bad.slice(0, 10).join(' | ') : '') + '.', bad.length ? 'err' : 'good'); $('iMsg').scrollIntoView({ block: 'center' });
+};
+
+/* ---------- MitCOM-Abgleich ---------- */
+const MITCOM = { title: ['titel'], first_name: ['vorname'], last_name: ['nachname'], gender: ['geschlecht', 'anrede'], birthday: ['geburtsdatum'], address: ['strasse'], zip_code: ['plz'], city: ['ort'], country: ['land'], email: ['emailPrivat', 'emailDienst'], phone_number: ['telefonPrivat'], mobile_number: ['mobilPrivat', 'mobilDienst'], work_phone_number: ['telefonDienst'], fax_number: ['faxPrivat', 'faxDienst'], nationality: ['nationalitaet'], association_number: ['verbandsMitgliedsNummer'], association_card_number: ['dsaAusweisnummer'], association_joined_at: ['eintrittDSB'], state_association_joined_at: ['eintrittLV'] };
+const FEDERAL = ['association_number', 'association_card_number', 'association_joined_at', 'state_association_joined_at'];
+let theirs = null, answers = {}, mc = null;
+$('fMitcom').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; $('mBox').hidden = true; say('mStat', 'Wird gelesen …', 'soft');
+  try {
+    const { head, rows } = await readTable(f), keys = head.map(h => h.toLowerCase()), need = ['vorname', 'nachname', 'geburtsdatum', 'verbandsMitgliedsNummer'].filter(h => !keys.includes(h.toLowerCase()));
+    if (need.length) throw Error('Das ist kein Mitglieder-Export aus MitCOM (es fehlt: ' + need.join(', ') + ').');
+    await loadBase(); answers = {};
+    theirs = rows.map((r, i) => { const p = { i }; for (const k in MITCOM) { p[k] = ''; for (const h of MITCOM[k]) p[k] ||= r[keys.indexOf(h.toLowerCase())] || ''; if (DAYS.includes(k)) p[k] = anyDate(p[k]); }
+      p.gender = genderOf(p.gender); if (/^\d{4}$/.test(p.zip_code) && HOME.test(p.country)) p.zip_code = '0' + p.zip_code; if (p.email && !MAIL.test(p.email)) p.email = ''; return p; }).filter(p => p.first_name || p.last_name);
+    $('mType').replaceChildren(option('', '– bitte wählen –'), ...base.types.map(t => option(t.id, t.title))); if (base.types.length === 1) $('mType').value = base.types[0].id;
+    $('mBox').hidden = false; compare(); say('mStat', theirs.length + ' Personen aus MitCOM gelesen. Es ist noch nichts gespeichert.', 'good');
+  } catch (x) { theirs = null; say('mStat', x.message, 'err'); }
+  e.target.value = '';
+};
+function compare() {
+  const free = new Set(base.members), pair = (p, m) => { free.delete(m); mc.pairs.push({ p, m }); }; mc = { pairs: [], ask: [], add: [], miss: [] }; let open = [...theirs];
+  const pass = f => open = open.filter(p => { const m = [...free].filter(m => f(p, m)); if (m.length !== 1) return true; pair(p, m[0]); return false; });
+  pass((p, m) => p.association_number && m.association_number === p.association_number); pass((p, m) => p.birthday && nameKey(p) === nameKey(m) && p.birthday === m.birthday);
+  for (const p of open) {
+    const like = [...free].filter(m => nameKey(p) === nameKey(m) || (p.birthday && p.birthday === m.birthday && (plainKey(p.first_name) === plainKey(m.first_name) || plainKey(p.last_name) === plainKey(m.last_name)))).filter(m => answers[p.i + '-' + m.id] !== 'no'), yes = like.find(m => answers[p.i + '-' + m.id] === 'yes');
+    if (yes) pair(p, yes); else if (like.length) { mc.ask.push({ p, m: like[0] }); } else mc.add.push(p);
+  }
+  const asked = new Set(mc.ask.map(a => a.m)); mc.miss = [...free].filter(m => !asked.has(m) && !left(m) && m.membership?.status !== 'applied').sort((a, b) => a.last_name.localeCompare(b.last_name, 'de'));
+  mc.gone = mc.pairs.filter(x => left(x.m)); mc.diff = []; mc.link = 0;
+  for (const x of mc.pairs) { x.diff = Object.keys(MITCOM).filter(k => !FEDERAL.includes(k) && x.p[k] && !same(k, x.m[k], x.p[k])).map(k => ({ k, a: x.m[k], b: x.p[k], use: !x.m[k] })); x.fed = FEDERAL.filter(k => x.p[k] && x.m[k] !== x.p[k]); if (x.fed.length) mc.link++; if (x.diff.length) mc.diff.push(x); }
+  mc.add.forEach(p => { p.on ??= true; }); drawCompare();
+}
+function drawCompare() {
+  const same = mc.pairs.length - mc.diff.length; $('mSum').replaceChildren(el('b', {}, same + ' stimmen überein, ' + mc.diff.length + ' weichen ab, ' + mc.add.length + ' fehlen in vereinfacht, ' + mc.miss.length + ' fehlen in MitCOM'));
+  const cell = (...k) => el('td', {}, ...k), born = p => cell(de(p.birthday)), home = p => cell([p.address, [p.zip_code, p.city].filter(Boolean).join(' ')].filter(Boolean).join(', '));
+  $('mAskBox').hidden = !mc.ask.length; $('mAsk').replaceChildren(...mc.ask.map(({ p, m }) => { const say2 = a => () => { answers[p.i + '-' + m.id] = a; compare(); }; return el('tr', {}, cell(who(p) + ', ' + (de(p.birthday) || 'ohne Geburtsdatum')), cell(who(m) + ', ' + (de(m.birthday) || 'ohne Geburtsdatum') + ' (Nr. ' + (m.member_number ?? '–') + ')'), cell(act('Ja, dieselbe', say2('yes')), ' ', act('Nein', say2('no')))); }));
+  $('mAddBox').hidden = !mc.add.length; $('mAdd').replaceChildren(...mc.add.map(p => { const type = el('select', { ariaLabel: 'Mitgliedschaftsart ' + who(p), onchange: e => { p.type_id = +e.target.value || ''; countAdd(); } }, option('', 'wie oben'), ...base.types.map(t => option(t.id, t.title))); type.value = p.type_id || '';
+    return el('tr', {}, cell(el('input', { type: 'checkbox', checked: p.on, ariaLabel: who(p) + ' übernehmen', onchange: e => { p.on = e.target.checked; countAdd(); } })), cell(who(p)), born(p), home(p), cell(p.association_number), cell(type), cell(el('input', { type: 'date', value: p.start || '', ariaLabel: 'Vereinseintritt ' + who(p), onchange: e => { p.start = e.target.value; countAdd(); } }))); }));
+  $('mDiffBox').hidden = !mc.diff.length && !mc.link; $('mDiff').replaceChildren(...mc.diff.flatMap(x => x.diff.map((d, i) => { const name = 'm' + x.m.id + d.k, pickOne = (use, v) => el('label', { className: 'inline' }, el('input', { type: 'radio', name, checked: d.use === use, onchange: () => { d.use = use; countDiff(); } }), shown2(d.k, v)); return el('tr', {}, cell(i ? '' : who(x.m) + ' (Nr. ' + (x.m.member_number ?? '–') + ')'), cell(LABEL[d.k]), cell(pickOne(false, d.a)), cell(pickOne(true, d.b))); })));
+  $('mMissBox').hidden = !mc.miss.length; $('mMiss').replaceChildren(...mc.miss.map(m => el('tr', {}, cell(who(m)), born(m), home(m), cell(m.membership?.type || ''), cell(act('Angaben kopieren', async e => { const t = MISS.map(([h, f]) => h + ': ' + (f(m) ?? '')).join('\n'); try { await navigator.clipboard.writeText(t); e.target.textContent = 'Kopiert'; } catch { prompt('Angaben zum Kopieren:', t.replace(/\n/g, '; ')); } })))));
+  $('mGoneBox').hidden = !mc.gone.length; $('mGone').replaceChildren(...mc.gone.map(({ m }) => el('tr', {}, cell(who(m)), born(m), cell(m.association_number || ''), cell(m.membership?.ended_at ? 'ausgetreten zum ' + de(m.membership.ended_at) : 'inaktiv'))));
+  countAdd(); countDiff();
+}
+const MISS = [['Anrede', m => ({ male: 'Herr', female: 'Frau' })[m.gender]], ['Titel', m => m.title], ['Vorname', m => m.first_name], ['Nachname', m => m.last_name], ['Geburtsdatum', m => de(m.birthday)], ['Geschlecht', m => ({ male: 'Männlich', female: 'Weiblich', other: 'Divers' })[m.gender]], ['Straße', m => m.address], ['PLZ', m => m.zip_code], ['Ort', m => m.city], ['Land', m => m.country], ['Nationalität', m => m.nationality], ['E-Mail', m => m.email], ['Telefon', m => m.phone_number], ['Mobil', m => m.mobile_number], ['Vereinseintritt', m => de(m.membership?.started_at)]];
+const adding = () => mc.add.filter(p => p.on), typeFor = p => p.type_id || +$('mType').value || '', startFor = p => p.start || $('mStart').value;
+function countAdd() { if (!mc) return; const l = adding(), miss = l.filter(p => !typeFor(p) || !startFor(p) || !p.first_name || !p.last_name).length; $('mAddGo').disabled = !l.length || !!miss; $('mAddGo').textContent = l.length === 1 ? 'Daten von 1 Person übernehmen' : 'Daten von ' + l.length + ' Personen übernehmen'; say('mAddMsg', miss ? 'Bei ' + miss + ' ausgewählten Personen fehlt noch die Mitgliedschaftsart oder der Vereinseintritt.' : '', 'warn'); }
+$('mType').onchange = $('mStart').onchange = countAdd;
+const tickAdd = on => () => { mc.add.forEach(p => p.on = on); drawCompare(); }; $('mAddAll').onclick = tickAdd(true); $('mAddNone').onclick = tickAdd(false);
+const changes = () => mc.pairs.map(x => ({ x, send: { id: x.m.id, member: Object.fromEntries([...x.diff.filter(d => d.use).map(d => [d.k, d.b]), ...x.fed.map(k => [k, x.p[k]])]) } })).filter(c => Object.keys(c.send.member).length);
+function countDiff() { const n = mc.diff.reduce((a, x) => a + x.diff.filter(d => d.use).length, 0); $('mDiffGo').disabled = !changes().length; $('mDiffInfo').textContent = n + ' Angaben aus MitCOM ausgewählt' + (mc.link ? '. Dazu werden bei ' + mc.link + ' Personen Verbandsnummer, Ausweisnummer und Eintrittsdaten des Verbands gespeichert.' : '.'); }
+const pickSide = use => () => { mc.diff.forEach(x => x.diff.forEach(d => d.use = use)); drawCompare(); }; $('mUseThem').onclick = pickSide(true); $('mUseUs').onclick = pickSide(false);
+async function saveMitcom(list, id, done) {
+  $('mBox').inert = true; const res = await store(list, false, (i, n) => say(id, 'Wird gespeichert … ' + i + ' von ' + n, 'soft')), bad = res.map((r, i) => r.ok ? '' : list[i].name + ': ' + r.message).filter(Boolean);
+  try { await afterStore(); compare(); } catch (e) { bad.push(e.message); }
+  $('mBox').inert = false; say('mStat', res.filter(r => r.ok).length + done + (bad.length ? ', ' + bad.length + ' nicht: ' + bad.slice(0, 10).join(' | ') : '') + '.', bad.length ? 'err' : 'good'); $('mStat').scrollIntoView({ block: 'center' });
+}
+$('mAddGo').onclick = () => {
+  const l = adding(); if (!l.length || !confirm('Daten übernehmen?\n\n' + l.slice(0, 15).map(who).join('\n') + (l.length > 15 ? '\nund ' + (l.length - 15) + ' weitere' : '') + '\n\nDiese Personen werden als neue Mitglieder in vereinfacht angelegt.')) return;
+  saveMitcom(l.map(p => ({ name: who(p), send: { member: Object.fromEntries(Object.keys(MITCOM).filter(k => p[k]).map(k => [k, p[k]])), membership: { type_id: typeFor(p), period_id: (base.periods.find(x => x.months === 12) || base.periods[0])?.id ?? null, started_at: startFor(p), holder: who(p), iban: '' } } })), 'mAddMsg', ' angelegt');
+};
+$('mDiffGo').onclick = () => { const l = changes(); if (l.length && confirm('Angaben von ' + l.length + (l.length === 1 ? ' Person' : ' Personen') + ' in vereinfacht speichern?')) saveMitcom(l.map(c => ({ name: who(c.x.m), send: c.send })), 'mDiffMsg', ' gespeichert'); };
+$('mMissX').onclick = () => saveXlsx('fehlt-in-mitcom-' + today() + '.xlsx', [{ name: 'Fehlt in MitCOM', head: MISS.map(([h]) => [h, '']), rows: mc.miss.map(m => MISS.map(([, f]) => f(m) ?? '')) }]);
+$('mDiffX').onclick = () => saveXlsx('in-mitcom-aendern-' + today() + '.xlsx', [{ name: 'In MitCOM ändern', head: ['Verbandsnummer', 'Name', 'Angabe', 'Steht in MitCOM', 'Richtig ist'].map(h => [h, '']), rows: mc.diff.flatMap(x => x.diff.filter(d => !d.use && d.a).map(d => [x.p.association_number, who(x.m), LABEL[d.k], shown2(d.k, d.b), shown2(d.k, d.a)])) }]);
 
 /* ---------- Gemeinsam ---------- */
 function write(source, to, template) {

@@ -18,7 +18,7 @@ class UsePreferredLocale
         $user = auth()->user();
 
         if (filled($user)) {
-            app()->setLocale($user?->preferred_locale ?? config('app.fallback_locale'));
+            app()->setLocale($user->preferredLocale());
         }
 
         return $next($request);

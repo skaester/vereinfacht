@@ -37,7 +37,7 @@ class PasswordResetTest extends TestCase
         $response->assertStatus(200);
 
         $response->assertJson([
-            'message' => 'If an account with that email address exists, we\'ve sent a link to reset the password.'
+            'message' => __('passwords.password_reset_email_sent')
         ]);
     }
 

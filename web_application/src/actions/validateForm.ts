@@ -8,6 +8,21 @@ function getFormData(schema: ZodObject, formData: FormData) {
     const result: { [key: string]: string | object } = {};
 
     for (const key in schema.shape) {
+        // Translations have one input per language, named like title[de]
+        const translations = routing.locales.filter((locale) =>
+            formData.has(`${key}[${locale}]`),
+        );
+
+        if (translations.length > 0) {
+            result[key] = Object.fromEntries(
+                translations.map((locale) => [
+                    locale,
+                    formData.get(`${key}[${locale}]`),
+                ]),
+            );
+            continue;
+        }
+
         const data = formData.getAll(key);
 
         if (data.length === 1) {

@@ -32,22 +32,28 @@ class MemberRequest extends ResourceRequest
             ?->pluck('divisions.id')
             ->toArray() ?? [];
 
-        $consentRule = $club?->has_consented_media_publication_is_required
+        // Only applicants have to decide; the club must be able to leave it open
+        $consentRule = $this->user() instanceof Club && $club?->has_consented_media_publication_is_required
             ? 'required'
             : 'nullable';
+
+        // The public application needs everything, the club may know less about its members
+        $detail = $this->user() instanceof Club ? 'required' : 'nullable';
+        $text = [$this->user() instanceof Club ? 'prohibited' : 'nullable', 'string', 'max:255'];
 
         return [
             'id' => ['nullable'],
             'firstName' => ['required'],
             'lastName' => ['required'],
             'gender' => ['nullable', Rule::in(GenderOptionEnum::getAllValues())],
-            'address' => ['required'],
-            'zipCode' => ['required'],
-            'city' => ['required'],
-            'country' => ['required'],
-            'birthday' => ['required'],
+            'address' => [$detail],
+            'zipCode' => [$detail],
+            'city' => [$detail],
+            'country' => [$detail],
+            'birthday' => [$detail, 'date'],
             'phoneNumber' => [],
-            'email' => ['required'],
+            'email' => [$detail],
+            ...$this->clubFields($clubId, $text),
             'status' => ['nullable', Rule::in(MemberStatusEnum::getAllValues())],
             'club' => ['required', JsonApiRule::toOne()],
             'membership' => ['nullable', JsonApiRule::toOne()],
@@ -61,6 +67,23 @@ class MemberRequest extends ResourceRequest
                 Rule::in($possibleDivisions),
             ],
             'media' => [JsonApiRule::toMany(), new ClaimableMedia($this->model())],
+        ];
+    }
+
+    /** What only the club itself fills in. */
+    private function clubFields(int|string|null $clubId, array $text): array
+    {
+        $number = Rule::unique('members', 'member_number')->where('club_id', $clubId);
+
+        return [
+            'memberNumber' => [$text[0], 'integer', 'min:1', 'max:999999999999', $number->ignore($this->model()?->getKey())],
+            ...array_fill_keys([
+                'title', 'company', 'mobileNumber', 'workPhoneNumber', 'faxNumber', 'nationality', 'huntingLicense',
+                'associationNumber', 'associationCardNumber',
+            ], $text),
+            'functions' => [$text[0], 'string', 'max:2000'],
+            'associationJoinedAt' => [$text[0], 'date'],
+            'stateAssociationJoinedAt' => [$text[0], 'date'],
         ];
     }
 }

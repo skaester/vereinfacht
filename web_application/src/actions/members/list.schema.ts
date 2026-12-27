@@ -5,6 +5,8 @@ export const queryFilterSchema = z.string().optional();
 export const memberStatusOptions = ['active', 'inactive'] as const;
 export const memberHasMediaOptions = ['true', 'false'] as const;
 export const memberSortingOptions = [
+    'memberNumber',
+    '-memberNumber',
     'fullName',
     '-fullName',
     'city',

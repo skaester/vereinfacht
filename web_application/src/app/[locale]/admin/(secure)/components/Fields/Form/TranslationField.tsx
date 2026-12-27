@@ -1,6 +1,6 @@
 'use client';
 
-import InputLabel from '@/app/components/Input/InputLabel';
+import RichTextInput from '@/app/components/Input/RichTextInput';
 import TextInput from '@/app/components/Input/TextInput';
 import { FieldProps } from '@/utils/form';
 import { routing, type SupportedLocale } from '@/i18n/routing';
@@ -12,40 +12,41 @@ export interface TranslationValue {
 
 interface Props extends Omit<FieldProps, 'defaultValue'> {
     defaultValue: TranslationValue[];
+    richText?: boolean;
 }
 
 export default function TranslationField({
     id,
+    name,
     label,
     defaultValue,
-    required,
+    richText = false,
     ...props
 }: Props) {
-    return (
-        <fieldset
-            name={id}
-            className="relative flex flex-col gap-2 rounded-lg border border-slate-200 p-4"
-        >
-            <InputLabel
-                forInput={id}
-                value={label}
-                className="absolute -top-[0.6rem] left-2 bg-white px-2"
-                required={required}
+    return routing.locales.map((locale) => {
+        const value =
+            defaultValue?.find((item) => item.locale === locale)?.value ?? '';
+        const field = {
+            id: `${id}-${locale}`,
+            name: `${name ?? id}[${locale}]`,
+            label: routing.locales.length > 1 ? `${label} (${locale})` : label,
+        };
+
+        return richText ? (
+            <RichTextInput
+                key={locale}
+                {...field}
+                required={props.required}
+                defaultValue={value}
             />
-            {routing.locales.map((locale) => (
-                <TextInput
-                    key={`${id}[${locale}]`}
-                    {...props}
-                    id={`${id}-${locale}`}
-                    defaultValue={
-                        defaultValue?.find((item) => item.locale === locale)
-                            ?.value
-                    }
-                    // @TODO: Implement the required logic
-                    required={false}
-                    label={`${locale}`}
-                />
-            ))}
-        </fieldset>
-    );
+        ) : (
+            <TextInput
+                key={locale}
+                {...props}
+                {...field}
+                type="text"
+                defaultValue={value}
+            />
+        );
+    });
 }

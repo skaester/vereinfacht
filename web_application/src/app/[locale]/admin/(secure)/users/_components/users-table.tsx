@@ -77,7 +77,7 @@ export default function UsersTable({ users }: Props) {
                                         : 'default'
                                 }
                             >
-                                {roleName(t, role.name)}
+                                {roleName(role)}
                             </Badge>
                         ))}
                     </div>

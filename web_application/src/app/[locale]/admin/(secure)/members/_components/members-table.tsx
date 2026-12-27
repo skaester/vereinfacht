@@ -65,6 +65,31 @@ export default function MembersTable({
             },
         },
         {
+            accessorKey: 'memberNumber',
+            meta: { mobileLabel: t('member.member_number.short') } as any,
+            header: ({ column }) =>
+                extended ? (
+                    <HeaderSort
+                        parser={listMemberSearchParams.sort}
+                        columnId={column.id}
+                        columnTitle={t('member.member_number.short')}
+                    />
+                ) : (
+                    t('member.member_number.short')
+                ),
+            cell: ({ row }) => (
+                <TextCell>{row.getValue('memberNumber') ?? '–'}</TextCell>
+            ),
+        },
+        {
+            accessorKey: 'ageClass',
+            meta: { mobileLabel: t('member.age_class.label') } as any,
+            header: t('member.age_class.label'),
+            cell: ({ row }) => (
+                <TextCell>{row.getValue('ageClass') ?? '–'}</TextCell>
+            ),
+        },
+        {
             accessorKey: 'membership',
             meta: { mobileLabel: t('member.membership.label') } as any,
             header: t('member.membership.label'),

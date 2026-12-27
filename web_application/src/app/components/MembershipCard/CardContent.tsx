@@ -89,8 +89,8 @@ export default function CardContent({
             )}
             <div className="px-8">
                 {Boolean(description) && (
-                    <Text className="mt-6 mb-8 text-center">
-                        <span
+                    <Text tag="div" className="mt-6 mb-8 text-center">
+                        <div
                             className={styles.description}
                             dangerouslySetInnerHTML={{
                                 __html: description,

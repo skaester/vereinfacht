@@ -6,11 +6,9 @@ import { listRoles } from '@/actions/roles/list';
 import BelongsToSelectInput, {
     itemsPerQuery,
 } from '@/app/components/Input/BelongsToMultiselectInput';
-import SelectInput, { Option } from '@/app/components/Input/SelectInput';
 import TextInput from '@/app/components/Input/TextInput';
 import { Badge } from '@/app/components/ui/badge';
 import { TRoleDeserialized, TUserDeserialized } from '@/types/resources';
-import { useState } from 'react';
 import { useActionState } from 'react';
 import ActionForm from '../../components/Form/ActionForm';
 import FormField from '../../components/Form/FormField';
@@ -25,7 +23,6 @@ interface Props {
 }
 
 function RoleOption({ item }: { item: TRoleDeserialized }) {
-    const t = useTranslations();
     return (
         <div className="flex w-full justify-between">
             <div className="flex w-10/12 gap-2">
@@ -35,7 +32,7 @@ function RoleOption({ item }: { item: TRoleDeserialized }) {
                         item.name === 'club admin' ? 'secondary' : 'default'
                     }
                 >
-                    {roleName(t, item.name)}
+                    {roleName(item)}
                 </Badge>
             </div>
         </div>
@@ -45,21 +42,12 @@ function RoleOption({ item }: { item: TRoleDeserialized }) {
 export default function CreateForm({ data, action }: Props) {
     const t = useTranslations();
 
-    const [preferredLocale, setPreferredLocale] = useState<string>(
-        data?.preferredLocale ?? 'de',
-    );
-
     const [formState, formAction] = useActionState<FormActionState, FormData>(
         action,
         {
             success: false,
         },
     );
-
-    const preferredLocaleOptions: Option[] = [
-        { label: 'de', value: 'de' },
-        { label: 'en', value: 'en' },
-    ];
 
     return (
         <ActionForm
@@ -106,21 +94,6 @@ export default function CreateForm({ data, action }: Props) {
                         minLength={data ? 0 : 8}
                         maxLength={255}
                         placeholder={data ? t('user.password.help') : undefined}
-                    />
-                </FormField>
-                <FormField errors={formState.errors?.['preferredLocale']}>
-                    <SelectInput
-                        id="preferred-locale"
-                        name="preferredLocale"
-                        handleChange={(e) => {
-                            setPreferredLocale(
-                                (e.target as HTMLSelectElement).value,
-                            );
-                        }}
-                        defaultValue={data?.preferredLocale ?? preferredLocale}
-                        label={t('user.preferred_locale.label')}
-                        options={preferredLocaleOptions}
-                        required
                     />
                 </FormField>
                 <FormField errors={formState.errors?.['roles']}>

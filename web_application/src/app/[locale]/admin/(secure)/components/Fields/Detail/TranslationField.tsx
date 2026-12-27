@@ -24,9 +24,14 @@ export default function TranslationField({ value }: Props) {
 
                 return (
                     <div key={locale} className="flex gap-2">
-                        <Text preset="label" className="mt-[0.12em] w-[2em]">
-                            {locale}
-                        </Text>
+                        {routing.locales.length > 1 && (
+                            <Text
+                                preset="label"
+                                className="mt-[0.12em] w-[2em]"
+                            >
+                                {locale}
+                            </Text>
+                        )}
                         <div className="flex-1">
                             {translation ? (
                                 <Text data-cy={`${locale}-translation-text`}>

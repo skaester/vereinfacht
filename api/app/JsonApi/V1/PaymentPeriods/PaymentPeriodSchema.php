@@ -28,6 +28,7 @@ class PaymentPeriodSchema extends Schema
             ID::make(),
             Str::make('title')->readOnly(),
             Str::make('rrule'),
+            Str::make('firstDate')->readOnly()->serializeUsing(static fn ($value) => $value?->format('Y-m-d')),
             DateTime::make('createdAt')->sortable()->readOnly(),
             DateTime::make('updatedAt')->sortable()->readOnly(),
         ];

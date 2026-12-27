@@ -31,7 +31,8 @@
         "welcome": "Willkommen, {name}.",
         "tools": "Werkzeuge",
         "backup": "Backup & Wiederherstellung",
-        "update": "Update"
+        "update": "Update",
+        "communication": "Kommunikation"
     },
     "application": {
         "add_person": "Person hinzufügen",
@@ -448,8 +449,10 @@
         "view": "ansehen",
         "yes": "ja",
         "no_entries": "Keine Einträge vorhanden",
-        "no_results": "Keine Ergebnisse gefunden",
-        "try_another_search_term": "Versuchen Sie einen anderen Suchbegriff."
+        "no_results": "Keine Einträge vorhanden.",
+        "try_another_search_term": "Versuchen Sie einen anderen Suchbegriff.",
+        "bold": "Fett",
+        "list": "Aufzählung"
     },
     "media": {
         "title": {
@@ -510,6 +513,60 @@
         },
         "zip_code": {
             "label": "Postleitzahl"
+        },
+        "member_number": {
+            "label": "Mitgliedsnummer",
+            "short": "Nr.",
+            "hint": "Leer lassen, dann wird die nächste freie Nummer vergeben."
+        },
+        "title_field": {
+            "label": "Titel"
+        },
+        "age": {
+            "label": "Alter"
+        },
+        "age_class": {
+            "label": "Altersklasse",
+            "help": "Flinte, für das laufende Sportjahr"
+        },
+        "membership_years": {
+            "label": "Dauer der Mitgliedschaft",
+            "value": "{count, plural, =0 {unter einem Jahr} one {# Jahr} other {# Jahre}}"
+        },
+        "more": "Weitere Angaben",
+        "association": "Schützenverband",
+        "company": {
+            "label": "Firma"
+        },
+        "mobile_number": {
+            "label": "Mobil"
+        },
+        "work_phone_number": {
+            "label": "Telefon (geschäftlich)"
+        },
+        "fax_number": {
+            "label": "Fax"
+        },
+        "nationality": {
+            "label": "Nationalität"
+        },
+        "functions": {
+            "label": "Funktionen im Verein"
+        },
+        "hunting_license": {
+            "label": "Jagdschein"
+        },
+        "association_number": {
+            "label": "Verbandsnummer"
+        },
+        "association_card_number": {
+            "label": "Ausweisnummer"
+        },
+        "association_joined_at": {
+            "label": "Eintritt DSB"
+        },
+        "state_association_joined_at": {
+            "label": "Eintritt Landesverband"
         }
     },
     "membership": {
@@ -589,20 +646,22 @@
             "label": "Maximale Anzahl an Sparten"
         },
         "maximum_number_of_members": {
-            "label": "Maximale Anzahl an Personen"
+            "label": "Personen pro Mitgliedschaft: höchstens"
         },
         "minimum_number_of_divisions": {
             "label": "Minimale Anzahl an Sparten"
         },
         "minimum_number_of_members": {
-            "label": "Minimale Anzahl an Personen"
+            "label": "Personen pro Mitgliedschaft: mindestens"
         },
         "minimum_number_of_months": {
             "help": "In Monaten",
             "label": "Minimale Laufzeit"
         },
         "monthly_fee": {
-            "label": "Monatlicher Beitrag"
+            "label": "Monatlicher Beitrag",
+            "per_year": "Das sind {fee} im Jahr.",
+            "hint": "Betrag pro Monat. Bei einem Jahresbeitrag bitte durch 12 teilen."
         },
         "no_admission_fee": {
             "label": "Keine Aufnahmegebühr"
@@ -611,7 +670,8 @@
             "label": "Anzahl an Sparten"
         },
         "number_of_members": {
-            "label": "Anzahl an Personen"
+            "label": "Personen pro Mitgliedschaft",
+            "help": "Gemeint ist eine einzelne Mitgliedschaft, nicht der ganze Verein: bei Einzelmitgliedern 1, bei Familien zum Beispiel 5."
         },
         "title": {
             "label": "Name",
@@ -868,6 +928,6 @@
         "open": "Offene Beiträge",
         "jubilee": "Geburtstage & Jubiläen",
         "donation": "Spenden",
-        "export": "Excel-Export"
+        "export": "Import / Export Excel"
     }
 }

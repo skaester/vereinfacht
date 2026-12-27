@@ -30,6 +30,7 @@ RUN mkdir ${DOCUMENT_ROOT}
 RUN apk update && apk add \
     bash \
     icu-dev \
+    icu-data-full \
     nginx \
     libzip-dev \
     zip \

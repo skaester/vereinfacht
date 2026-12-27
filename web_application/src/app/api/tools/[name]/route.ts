@@ -8,12 +8,14 @@ const reads: Record<string, string> = {
     transactions: 'transactions',
     reminder: 'reminder',
     divisions: 'divisions',
+    import: 'import',
 };
 const writes: Record<string, [string, number]> = {
     mail: ['mail', 3_000_000],
     'mail-file': ['mail-file', 11_600_000],
     paper: ['paper', 11_600_000],
     reminder: ['reminder', 20_000],
+    import: ['import', 1_000_000],
 };
 
 type Context = { params: Promise<{ name: string }> };

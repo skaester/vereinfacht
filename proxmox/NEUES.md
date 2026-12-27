@@ -2,6 +2,17 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.2.0
+
+- **Import aus Excel:** Mitgliederliste als .xlsx oder CSV einlesen, mit Vorschau, eigenen Mitgliedsnummern, abweichendem Kontoinhaber und Mandaten.
+- **Abgleich mit MitCOM:** zeigt, wer wo fehlt und was abweicht, und übernimmt Personen auf Wunsch. Beides unter „Import / Export Excel“.
+- **Mehr Angaben zum Mitglied:** Mitgliedsnummer, Titel, Mobil, Funktionen, Verbandsnummer und mehr. Alter, Dauer der Mitgliedschaft und Altersklasse (Flinte) werden berechnet.
+- **Abrechnungsturnus:** Datum im Kalender und Wiederholung auswählen. Die Lastschrift schlägt den Einzug passend dazu vor.
+- **Rollen umbenennen:** auch „Admin“ und „Kassenwart“. Der Kassenwart lässt sich löschen, wenn ihn niemand hat.
+- **Nur noch Deutsch:** keine Sprachumschaltung mehr. Texte, die nur auf Englisch eingetragen waren, sind jetzt die deutschen.
+- **Neues Menü:** Kommunikation, Finanzen und Werkzeuge sind getrennt.
+- Beschreibungen ohne Steuerzeichen, mit Text-Editor zum Bearbeiten. „Personen pro Mitgliedschaft“ ist erklärt.
+
 ## v1.1.0
 
 - Eigene Rollen: im Admin-Panel unter „Rollen“ anlegen, ändern und löschen. Pro Bereich legst du fest, was erlaubt ist.

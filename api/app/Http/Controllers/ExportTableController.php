@@ -42,7 +42,7 @@ class ExportTableController extends Controller
 
             $csvFilePath = $exporter->execute($resources, $resourceName);
 
-            return response()->download($csvFilePath)->deleteFileAfterSend(true);
+            return response()->download($csvFilePath, $exporter->getFileName($resourceName) . '.csv')->deleteFileAfterSend(true);
         } catch (\Throwable $th) {
             return response()->json([
                 'errors' => $th->getMessage(),

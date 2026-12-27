@@ -1,8 +1,8 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { TMembershipTypeDeserialized } from '@/types/resources';
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import TranslationField from '../../components/Fields/Form/TranslationField';
 import ActionForm from '../../components/Form/ActionForm';
 import FormField from '../../components/Form/FormField';
@@ -20,6 +20,8 @@ interface Props {
 
 export default function CreateForm({ data, action }: Props) {
     const t = useTranslations();
+    const locale = useLocale();
+    const [monthlyFee, setMonthlyFee] = useState(Number(data?.monthlyFee ?? 0));
 
     const [formState, formAction] = useActionState<FormActionState, FormData>(
         action,
@@ -72,6 +74,7 @@ export default function CreateForm({ data, action }: Props) {
                         label={t('membership_type.description.label')}
                         help=""
                         defaultValue={defaultDescriptionValue}
+                        richText
                         required
                     />
                 </FormField>
@@ -90,9 +93,12 @@ export default function CreateForm({ data, action }: Props) {
                             type="number"
                             min="0"
                             step="1"
-                            label={t('membership_type.minimum_number_of_members.label',
+                            label={t(
+                                'membership_type.minimum_number_of_members.label',
                             )}
-                            defaultValue={data?.minimumNumberOfMembers?.toString()}
+                            defaultValue={(
+                                data?.minimumNumberOfMembers ?? 1
+                            ).toString()}
                             required
                         />
                     </FormField>
@@ -105,9 +111,13 @@ export default function CreateForm({ data, action }: Props) {
                             type="number"
                             min="0"
                             step="1"
-                            label={t('membership_type.maximum_number_of_members.label',
+                            label={t(
+                                'membership_type.maximum_number_of_members.label',
                             )}
-                            defaultValue={data?.maximumNumberOfMembers?.toString()}
+                            defaultValue={(
+                                data?.maximumNumberOfMembers ?? 1
+                            ).toString()}
+                            help={t('membership_type.number_of_members.help')}
                             required
                         />
                     </FormField>
@@ -127,7 +137,8 @@ export default function CreateForm({ data, action }: Props) {
                             type="number"
                             min="0"
                             step="1"
-                            label={t('membership_type.minimum_number_of_divisions.label',
+                            label={t(
+                                'membership_type.minimum_number_of_divisions.label',
                             )}
                             defaultValue={
                                 data?.minimumNumberOfDivisions?.toString() || ''
@@ -143,7 +154,8 @@ export default function CreateForm({ data, action }: Props) {
                             type="number"
                             min="0"
                             step="1"
-                            label={t('membership_type.maximum_number_of_divisions.label',
+                            label={t(
+                                'membership_type.maximum_number_of_divisions.label',
                             )}
                             defaultValue={
                                 data?.maximumNumberOfDivisions?.toString() || ''
@@ -159,6 +171,22 @@ export default function CreateForm({ data, action }: Props) {
                         step="0.01"
                         label={t('membership_type.monthly_fee.label')}
                         defaultValue={data?.monthlyFee?.toString()}
+                        onChange={(event) =>
+                            setMonthlyFee(Number(event.target.value))
+                        }
+                        help={
+                            monthlyFee > 0
+                                ? t('membership_type.monthly_fee.per_year', {
+                                      fee: (monthlyFee * 12).toLocaleString(
+                                          locale,
+                                          {
+                                              style: 'currency',
+                                              currency: 'EUR',
+                                          },
+                                      ),
+                                  })
+                                : t('membership_type.monthly_fee.hint')
+                        }
                         required
                     />
                 </FormField>
@@ -176,12 +204,14 @@ export default function CreateForm({ data, action }: Props) {
                     <TextInput
                         id="minimumNumberOfMonths"
                         name="minimumNumberOfMonths"
-                        help={t('membership_type.minimum_number_of_months.help',
+                        help={t(
+                            'membership_type.minimum_number_of_months.help',
                         )}
                         type="number"
                         min="0"
                         max="24"
-                        label={t('membership_type.minimum_number_of_months.label',
+                        label={t(
+                            'membership_type.minimum_number_of_months.label',
                         )}
                         defaultValue={data?.minimumNumberOfMonths?.toString()}
                         required

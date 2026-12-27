@@ -59,6 +59,12 @@ class ExportMembershipResource extends ExportResourceCsv
                     return $membership->paymentPeriod?->title ?? '';
                 },
             ],
+            'payment_period_first_date' => [
+                'header' => 'Payment Period First Date',
+                'callback' => function ($membership) {
+                    return $membership->paymentPeriod?->first_date?->format('Y-m-d') ?? '';
+                },
+            ],
             'status' => [
                 'header' => 'Status',
                 'attribute' => 'status',

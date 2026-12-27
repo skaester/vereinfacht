@@ -22,6 +22,14 @@ function proxy(request: NextRequestWithAuth) {
 
     const locale = pathname.split('/')[1];
 
+    // This edition is German only, old English links keep working
+    if (locale === 'en') {
+        const url = request.nextUrl.clone();
+        url.pathname = `/${routing.defaultLocale}${pathname.slice(3)}`;
+
+        return NextResponse.redirect(url);
+    }
+
     if (!hasLocale(routing.locales, locale)) {
         return handleI18nRouting(request);
     }

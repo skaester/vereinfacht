@@ -7,7 +7,7 @@ export const userAttributesSchema = z.object({
     name: z.string().min(2).max(255),
     email: z.email().max(255),
     password: passwordSchema,
-    preferredLocale: z.enum(preferredLocale),
+    preferredLocale: z.enum(preferredLocale).optional(),
 });
 
 export const userRelationshipsSchema = z.object({

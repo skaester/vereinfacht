@@ -1,7 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
 
-import LanguageSelector from '@/app/components/LanguageSelector';
 import IconMenu from '/public/svg/menu.svg';
 import IconClose from '/public/svg/close_new.svg';
 import { useMenu } from './MenuProvider';
@@ -30,8 +29,6 @@ export default function TopBar({
             </div>
 
             <div className="text-textSecondary flex items-center px-4">
-                <LanguageSelector showLang={true} showArrow={true} />
-
                 <ProfileMenu userName={userName} showArrow={true} />
 
                 <div className="flex items-center md:hidden">

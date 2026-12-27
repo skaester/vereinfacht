@@ -142,6 +142,8 @@ Route::middleware(['auth:sanctum'])
         Route::get('tools/transactions', [\App\Http\Controllers\ToolsController::class, 'transactions']);
         Route::get('tools/divisions', [\App\Http\Controllers\ToolsController::class, 'divisions']);
         Route::post('tools/paper', [\App\Http\Controllers\ToolsController::class, 'paper']);
+        Route::get('tools/import', [\App\Http\Controllers\ToolsImportController::class, 'show']);
+        Route::post('tools/import', [\App\Http\Controllers\ToolsImportController::class, 'store']);
         Route::get('tools/reminder', [\App\Http\Controllers\ToolsController::class, 'reminder']);
         Route::post('tools/reminder', [\App\Http\Controllers\ToolsController::class, 'saveReminder']);
     });

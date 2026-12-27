@@ -117,14 +117,6 @@ class ClubResource extends Resource
     public static function settingsFields()
     {
         return [
-            Select::make('preferred_locale')
-                ->label(__('club.preferred_locale'))
-                ->options([
-                    'de' => __('general.german'),
-                    'en' => __('general.english'),
-                ])
-                ->required()
-                ->rules(['max:5']),
             ColorPicker::make('primary_color')
                 ->label(__('club.primary_color'))
                 ->required(),

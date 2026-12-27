@@ -83,6 +83,70 @@ class ExportMemberResource extends ExportResourceCsv
                 'header' => 'Phone Number',
                 'attribute' => 'phone_number',
             ],
+            'member_number' => [
+                'header' => 'Member Number',
+                'attribute' => 'member_number',
+            ],
+            'title' => [
+                'header' => 'Title',
+                'attribute' => 'title',
+            ],
+            'company' => [
+                'header' => 'Company',
+                'attribute' => 'company',
+            ],
+            'mobile_number' => [
+                'header' => 'Mobile Number',
+                'attribute' => 'mobile_number',
+            ],
+            'work_phone_number' => [
+                'header' => 'Work Phone Number',
+                'attribute' => 'work_phone_number',
+            ],
+            'fax_number' => [
+                'header' => 'Fax Number',
+                'attribute' => 'fax_number',
+            ],
+            'nationality' => [
+                'header' => 'Nationality',
+                'attribute' => 'nationality',
+            ],
+            'functions' => [
+                'header' => 'Functions',
+                'attribute' => 'functions',
+            ],
+            'hunting_license' => [
+                'header' => 'Hunting License',
+                'attribute' => 'hunting_license',
+            ],
+            'association_number' => [
+                'header' => 'Association Number',
+                'attribute' => 'association_number',
+            ],
+            'association_card_number' => [
+                'header' => 'Association Card Number',
+                'attribute' => 'association_card_number',
+            ],
+            'association_joined_at' => [
+                'header' => 'Association Joined At',
+                'attribute' => 'association_joined_at',
+            ],
+            'state_association_joined_at' => [
+                'header' => 'State Association Joined At',
+                'attribute' => 'state_association_joined_at',
+            ],
+            'age' => [
+                'header' => 'Age',
+                'attribute' => 'age',
+            ],
+            'age_class' => [
+                'header' => 'Age Class',
+                'attribute' => 'age_class',
+            ],
+            'membership_years' => [
+                'header' => 'Membership Years',
+                'attribute' => 'membership_years',
+            ],
             'preferred_locale' => [
                 'header' => 'Preferred Locale',
                 'attribute' => 'preferred_locale',

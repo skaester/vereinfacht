@@ -30,7 +30,8 @@ function getTitleForCurrentPage(
     // Helper function to safely get translation
     const safeTranslate = (key: string, options?: any) => {
         try {
-            return t(key, options);
+            // Missing keys do not throw, they come back as the title
+            return t.has(key) ? t(key, options) : null;
         } catch {
             return null;
         }

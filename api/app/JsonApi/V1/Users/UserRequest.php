@@ -37,7 +37,7 @@ class UserRequest extends ResourceRequest
                     'min:8',
                     'max:255'
                 ],
-            'preferredLocale' => ['required', 'string', 'max:2', 'in:en,de'],
+            'preferredLocale' => ['sometimes', 'string', 'max:2', 'in:en,de'],
             'club' => [$this->isCreating() ? 'required' : 'nullable', JsonApiRule::toOne()],
             'roles' => [
                 'required',

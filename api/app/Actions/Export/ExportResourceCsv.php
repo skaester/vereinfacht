@@ -23,18 +23,16 @@ class ExportResourceCsv
     {
         $tempDir = storage_path('app/tmp');
 
-        if (!is_dir($tempDir)) {
-            mkdir($tempDir, 0777, true);
-        }
-
-        $csvFileName = $this->getFileName($resourceName) . '.csv';
-        $csvFile = fopen($tempDir . '/' . $csvFileName, 'w');
+        // Exports may run at the same time: another one can create the directory first
+        \Illuminate\Support\Facades\File::ensureDirectoryExists($tempDir);
+        $csvPath = $tempDir . '/' . \Illuminate\Support\Str::uuid() . '.csv';
+        $csvFile = fopen($csvPath, 'w');
 
         $this->writeCsvData($csvFile, $resources);
 
         fclose($csvFile);
 
-        return $tempDir . '/' . $csvFileName;
+        return $csvPath;
     }
 
     public function getFileName(string $resourceName): string

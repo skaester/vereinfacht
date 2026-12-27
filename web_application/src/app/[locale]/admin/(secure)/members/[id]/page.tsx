@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { memberExtraFields } from '@/actions/members/extra-fields';
 import { getMember } from '@/actions/members/get';
 import { ResourceName } from '@/resources/resource';
 import { ShowPageParams } from '@/types/params';
@@ -32,7 +33,19 @@ export default async function MemberShowPage({ params }: Props) {
                   ?.fullName ?? '');
 
     const t = await getTranslations();
+    // Fields of this edition are not part of the generated types
+    const values = member as Record<string, any>;
     const fields = [
+        {
+            attribute: 'memberNumber',
+            label: t('member.member_number.label'),
+            value: values.memberNumber,
+        },
+        {
+            attribute: 'title',
+            label: t('member.title_field.label'),
+            value: values.title,
+        },
         {
             attribute: 'name',
             label: t('member.name.label'),
@@ -55,6 +68,28 @@ export default async function MemberShowPage({ params }: Props) {
             label: t('member.birthday.label'),
             type: 'date',
             value: member?.birthday,
+        },
+        {
+            attribute: 'age',
+            label: t('member.age.label'),
+            value: values.age,
+        },
+        {
+            attribute: 'ageClass',
+            label: t('member.age_class.label'),
+            value: values.ageClass,
+            help: t('member.age_class.help'),
+        },
+        {
+            attribute: 'membershipYears',
+            label: t('member.membership_years.label'),
+            value:
+                values.membershipYears === null ||
+                values.membershipYears === undefined
+                    ? undefined
+                    : t('member.membership_years.value', {
+                          count: values.membershipYears,
+                      }),
         },
         {
             attribute: 'email',
@@ -86,11 +121,14 @@ export default async function MemberShowPage({ params }: Props) {
             attribute: 'country',
             value: member?.country,
         },
-        {
-            label: t('member.preferred_locale.label'),
-            attribute: 'preferredLocale',
-            value: member?.preferredLocale,
-        },
+        ...[...memberExtraFields.more, ...memberExtraFields.association].map(
+            (field) => ({
+                label: t(field.label),
+                attribute: field.name,
+                type: 'type' in field ? field.type : undefined,
+                value: values[field.name],
+            }),
+        ),
         {
             label: t('member.has_consented_media_publication.label'),
             attribute: 'hasConsentedMediaPublication',

@@ -11,6 +11,7 @@ use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use App\Http\Middleware\ApplyTenantScopes;
 use Filament\Http\Middleware\Authenticate;
+use LaraZeus\SpatieTranslatable\Actions\LocaleSwitcher;
 use App\Http\Middleware\UsePreferredLocale;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -25,6 +26,14 @@ use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 
 class AdminPanelProvider extends PanelProvider
 {
+    public function boot(): void
+    {
+        // Nothing to switch with a single language
+        LocaleSwitcher::configureUsing(
+            fn(LocaleSwitcher $action) => $action->hidden(count(config('app.supported_locales')) < 2)
+        );
+    }
+
     public function panel(Panel $panel): Panel
     {
         return $panel

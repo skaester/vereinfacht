@@ -45,10 +45,6 @@ export default async function UserShowPage({ params }: Props) {
             attribute: 'email',
         },
         {
-            label: t('user.preferred_locale.label'),
-            attribute: 'preferredLocale',
-        },
-        {
             label: t('general.created_at'),
             attribute: 'createdAt',
             type: 'date',

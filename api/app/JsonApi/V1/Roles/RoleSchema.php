@@ -28,6 +28,7 @@ class RoleSchema extends Schema
         return [
             ID::make(),
             Str::make('name')->sortable(),
+            Str::make('displayName')->sortable()->readOnly(),
             DateTime::make('createdAt')->sortable()->readOnly(),
             DateTime::make('updatedAt')->sortable()->readOnly(),
             HasMany::make('permissions')->type('permissions'),
@@ -41,7 +42,7 @@ class RoleSchema extends Schema
     {
         return [
             WhereIdIn::make($this),
-            QueryFilter::make('query', ['name']),
+            QueryFilter::make('query', ['name', 'display_name']),
         ];
     }
 

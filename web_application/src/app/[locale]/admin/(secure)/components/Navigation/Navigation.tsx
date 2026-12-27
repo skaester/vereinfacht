@@ -12,6 +12,17 @@ import DivisionsIcon from '/public/svg/divisions.svg';
 import MembershipTypeIcon from '/public/svg/membership_type.svg';
 import TaxAccountsIcon from '/public/svg/tax_accounts.svg';
 import UsersIcon from '/public/svg/users.svg';
+import {
+    AlarmClockIcon,
+    CakeIcon,
+    DatabaseBackupIcon,
+    FileSpreadsheetIcon,
+    HeartHandshakeIcon,
+    LandmarkIcon,
+    MailIcon,
+    PrinterIcon,
+    RefreshCwIcon,
+} from 'lucide-react';
 import Menu from './Menu';
 import { getPermissions } from '@/tools/access';
 import { mayOpen } from '@/utils/may';
@@ -26,6 +37,9 @@ import DivisionsFilledIcon from '/public/svg/divisions_filled.svg';
 import MembershipTypeFilledIcon from '/public/svg/membership_type_filled.svg';
 import TaxAccountsFilledIcon from '/public/svg/tax_accounts_filled.svg';
 import UsersFilledIcon from '/public/svg/users_filled.svg';
+
+const outline = { size: 20, strokeWidth: 1.5 };
+const bold = { size: 20, strokeWidth: 2.25 };
 
 export default async function Navigation() {
     const t = await getTranslations();
@@ -60,6 +74,29 @@ export default async function Navigation() {
             ],
         },
         {
+            title: t('admin.communication'),
+            items: [
+                {
+                    href: '/admin/tools/emails',
+                    title: t('tool.emails'),
+                    icon: <MailIcon {...outline} />,
+                    activeIcon: <MailIcon {...bold} />,
+                },
+                {
+                    href: '/admin/tools/letters',
+                    title: t('tool.letters'),
+                    icon: <PrinterIcon {...outline} />,
+                    activeIcon: <PrinterIcon {...bold} />,
+                },
+                {
+                    href: '/admin/tools/jubilee',
+                    title: t('tool.jubilee'),
+                    icon: <CakeIcon {...outline} />,
+                    activeIcon: <CakeIcon {...bold} />,
+                },
+            ],
+        },
+        {
             title: t('admin.finances'),
             items: [
                 {
@@ -80,64 +117,46 @@ export default async function Navigation() {
                     icon: <ContactsIcon />,
                     activeIcon: <ContactsFilledIcon />,
                 },
+                {
+                    href: '/admin/tools/debit',
+                    title: t('tool.debit'),
+                    icon: <LandmarkIcon {...outline} />,
+                    activeIcon: <LandmarkIcon {...bold} />,
+                },
+                {
+                    href: '/admin/tools/open',
+                    title: t('tool.open'),
+                    icon: <AlarmClockIcon {...outline} />,
+                    activeIcon: <AlarmClockIcon {...bold} />,
+                },
+                {
+                    href: '/admin/tools/donation',
+                    title: t('tool.donation'),
+                    icon: <HeartHandshakeIcon {...outline} />,
+                    activeIcon: <HeartHandshakeIcon {...bold} />,
+                },
             ],
         },
         {
             title: t('admin.tools'),
             items: [
                 {
-                    href: '/admin/tools/letters',
-                    title: t('tool.letters'),
-                    icon: <StatementsIcon />,
-                    activeIcon: <StatementsFilledIcon />,
-                },
-                {
-                    href: '/admin/tools/emails',
-                    title: t('tool.emails'),
-                    icon: <ContactsIcon />,
-                    activeIcon: <ContactsFilledIcon />,
-                },
-                {
-                    href: '/admin/tools/debit',
-                    title: t('tool.debit'),
-                    icon: <ReceiptesIcon />,
-                    activeIcon: <ReceiptesFilledIcon />,
-                },
-                {
-                    href: '/admin/tools/open',
-                    title: t('tool.open'),
-                    icon: <TaxAccountsIcon />,
-                    activeIcon: <TaxAccountsFilledIcon />,
-                },
-                {
-                    href: '/admin/tools/jubilee',
-                    title: t('tool.jubilee'),
-                    icon: <MembershipsIcon />,
-                    activeIcon: <MembershipsFilledIcon />,
-                },
-                {
-                    href: '/admin/tools/donation',
-                    title: t('tool.donation'),
-                    icon: <MembershipTypeIcon />,
-                    activeIcon: <MembershipTypeFilledIcon />,
-                },
-                {
                     href: '/admin/tools/export',
                     title: t('tool.export'),
-                    icon: <MembersIcon />,
-                    activeIcon: <MembersFilledIcon />,
+                    icon: <FileSpreadsheetIcon {...outline} />,
+                    activeIcon: <FileSpreadsheetIcon {...bold} />,
                 },
                 {
                     href: '/admin/backup',
                     title: t('admin.backup'),
-                    icon: <DivisionsIcon />,
-                    activeIcon: <DivisionsFilledIcon />,
+                    icon: <DatabaseBackupIcon {...outline} />,
+                    activeIcon: <DatabaseBackupIcon {...bold} />,
                 },
                 {
                     href: '/admin/update',
                     title: t('admin.update'),
-                    icon: <StatementsIcon />,
-                    activeIcon: <StatementsFilledIcon />,
+                    icon: <RefreshCwIcon {...outline} />,
+                    activeIcon: <RefreshCwIcon {...bold} />,
                 },
             ],
         },

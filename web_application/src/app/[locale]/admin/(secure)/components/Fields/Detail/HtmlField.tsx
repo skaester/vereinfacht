@@ -11,8 +11,9 @@ export default function HtmlField({ value }: Props) {
     }
 
     return (
-        <Text className="hyphens-auto whitespace-break-spaces">
-            <span
+        <Text tag="div" className="hyphens-auto">
+            <div
+                className="[&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-6"
                 dangerouslySetInnerHTML={{
                     __html: value,
                 }}

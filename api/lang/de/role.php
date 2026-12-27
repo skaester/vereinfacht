@@ -2,11 +2,8 @@
 
 return [
     'label' => 'Rolle|Rollen',
-    'names' => [
-        'club admin' => 'Admin',
-        'club treasurer' => 'Kassenwart',
-    ],
     'name_help' => 'Zum Beispiel Schriftführung. Die Zeichen | . , sind nicht erlaubt.',
+    'name_taken' => 'Eine Rolle mit diesem Namen gibt es schon.',
     'users_count' => 'Benutzer',
     'areas' => [
         'members' => 'Mitglieder',
@@ -20,7 +17,7 @@ return [
         'members' => 'Namen, Anschrift, E-Mail und Geburtstag. Bearbeiten schließt das Ansehen der Mitgliedschaften ein.',
         'memberships' => 'Beiträge und Bankverbindung (IBAN), dazu die Mitglieder.',
         'finances' => 'Umsätze, Buchungen, Kontakte und Konten des Vereins.',
-        'tools' => 'Serienbriefe, E-Mails, Lastschrift, Spenden und Excel-Export. Erlaubt auch das Einziehen von Beiträgen und zeigt Bankdaten.',
+        'tools' => 'Alles unter „Kommunikation“, dazu Lastschrift, Offene Beiträge, Spenden und Import / Export Excel. Erlaubt auch das Einziehen von Beiträgen und zeigt Bankdaten.',
         'settings' => 'Vereinsdaten, Sparten, Mitgliedschaftsarten und Steuerkonten.',
         'users' => 'Vorsicht: Wer Benutzer verwaltet, kann jede Rolle vergeben, auch Admin.',
     ],

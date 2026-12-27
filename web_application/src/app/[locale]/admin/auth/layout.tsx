@@ -2,16 +2,13 @@ import { useTranslations } from 'next-intl';
 import { PropsWithChildren } from 'react';
 import Text from '@/app/components/Text/Text';
 import Footer from '@/app/components/Footer';
-import LanguageSelector from '@/app/components/LanguageSelector';
 
 export default function AuthLayout({ children }: PropsWithChildren) {
     const t = useTranslations();
 
     return (
         <div className="flex min-h-screen flex-col items-center px-6">
-            <div className="flex h-20 w-full items-center justify-end">
-                <LanguageSelector showLang={true} />
-            </div>
+            <div className="h-20" />
             <div className="flex w-full flex-1 flex-col items-center gap-y-6">
                 <img
                     src="/svg/vereinfacht_logo.svg"

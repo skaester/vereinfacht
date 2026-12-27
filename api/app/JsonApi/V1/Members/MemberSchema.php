@@ -11,6 +11,7 @@ use LaravelJsonApi\Eloquent\Contracts\Paginator;
 use LaravelJsonApi\Eloquent\Fields\Boolean;
 use LaravelJsonApi\Eloquent\Fields\DateTime;
 use LaravelJsonApi\Eloquent\Fields\ID;
+use LaravelJsonApi\Eloquent\Fields\Number;
 use LaravelJsonApi\Eloquent\Fields\Relations\BelongsTo;
 use LaravelJsonApi\Eloquent\Fields\Relations\BelongsToMany;
 use LaravelJsonApi\Eloquent\Fields\Relations\HasMany;
@@ -27,6 +28,9 @@ class MemberSchema extends Schema
     public static string $model = Member::class;
 
     protected $defaultSort = '-startedAt';
+
+    /** Needed for the age class and the years of membership. */
+    protected array $with = ['membership.membershipType'];
 
     /**
      * Get the resource fields.
@@ -48,6 +52,22 @@ class MemberSchema extends Schema
             Str::make('phoneNumber'),
             Str::make('email'),
             Str::make('status'),
+            Number::make('memberNumber')->sortable(),
+            Str::make('title'),
+            Str::make('company'),
+            Str::make('mobileNumber'),
+            Str::make('workPhoneNumber'),
+            Str::make('faxNumber'),
+            Str::make('nationality'),
+            Str::make('functions'),
+            Str::make('huntingLicense'),
+            Str::make('associationNumber'),
+            Str::make('associationCardNumber'),
+            Str::make('associationJoinedAt')->serializeUsing(static fn ($value) => $value?->format('Y-m-d')),
+            Str::make('stateAssociationJoinedAt')->serializeUsing(static fn ($value) => $value?->format('Y-m-d')),
+            Number::make('age')->readOnly(),
+            Str::make('ageClass')->readOnly(),
+            Number::make('membershipYears')->readOnly(),
             Str::make('membershipTypeId')->readOnly(),
             Boolean::make('hasConsentedMediaPublication', 'consented_media_publication_at')->fillUsing(
                 static function ($model, $column, $value) {

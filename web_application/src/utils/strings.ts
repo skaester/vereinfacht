@@ -56,3 +56,25 @@ export function toCamelCase(string: string) {
 export function getI18nNamespace(resourceName: string) {
     return kebabToSnakeCase(camelCaseToSnakeCase(singularize(resourceName)));
 }
+
+/** Readable text of an HTML snippet, for places without formatting. */
+export function htmlToText(html: string | null | undefined, maxLength = 140) {
+    const entities: Record<string, string> = {
+        nbsp: ' ',
+        lt: '<',
+        gt: '>',
+        quot: '"',
+        amp: '&',
+    };
+    const text = String(html ?? '')
+        .replace(/<br\s*\/?>|<\/(p|li|div|h\d|tr)>/gi, ' ')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(+code))
+        .replace(/&(nbsp|lt|gt|quot|amp);/g, (_, name) => entities[name])
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    return text.length > maxLength
+        ? `${text.slice(0, maxLength).replace(/\s+\S*$/, '')} …`
+        : text;
+}

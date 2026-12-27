@@ -150,7 +150,7 @@ function PaginationPrevious({
 
     return (
         <PaginationLink
-            aria-label="Go to previous page"
+            aria-label={t('general.pagination.previous')}
             size={isMobile ? 'iconSm' : 'sm'}
             variant="secondary"
             className={cn('gap-1', className)}
@@ -172,7 +172,7 @@ function PaginationNext({
 
     return (
         <PaginationLink
-            aria-label="Go to next page"
+            aria-label={t('general.pagination.next')}
             size={isMobile ? 'iconSm' : 'sm'}
             variant="secondary"
             className={cn('gap-1', className)}

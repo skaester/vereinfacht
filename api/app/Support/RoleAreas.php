@@ -8,7 +8,7 @@ namespace App\Support;
  */
 class RoleAreas
 {
-    /** Roles that migrations refer to by name. They must keep their name and cannot be deleted. */
+    /** Roles that migrations refer to by name, so only the name to display changes. */
     public const BUILT_IN = ['club admin', 'club treasurer'];
 
     /** The role that must always keep all permissions. */

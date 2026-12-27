@@ -75,7 +75,7 @@ Die Backups dieser Befehle liegen im Container unter `/opt/vereinfacht/backups`.
 
 ## Werkzeuge
 
-In der Web-Anwendung links im Menü unter **Werkzeuge** stehen **Serienbriefe**, **Serien-E-Mails**, **Lastschrift**, **Offene Beiträge**, **Geburtstage & Jubiläen**, **Spenden** und **Excel-Export**, für Super-Administratoren außerdem nutzbar: **Backup & Wiederherstellung**. Mitglieder und Mitgliedschaften werden direkt geladen, ein Export ist nicht nötig. Alle Eingaben werden automatisch auf dem Server gespeichert, getrennt je Verein, und sind im Backup enthalten. Benutzen kann sie, wer in seiner [Rolle](#benutzer-und-rollen) den Bereich **Werkzeuge** hat, also Admins, der Kassenwart und selbst angelegte Rollen mit diesem Recht.
+In der Web-Anwendung stehen links im Menü unter **Kommunikation** die **Serien-E-Mails**, **Serienbriefe** und **Geburtstage & Jubiläen**, unter **Finanzen** **Lastschrift**, **Offene Beiträge** und **Spenden** und unter **Werkzeuge** **Import / Export Excel**, für Super-Administratoren außerdem **Backup & Wiederherstellung** und **Update**. Mitglieder und Mitgliedschaften werden direkt geladen, ein Export ist nicht nötig. Alle Eingaben werden automatisch auf dem Server gespeichert, getrennt je Verein, und sind im Backup enthalten. Benutzen kann sie, wer in seiner [Rolle](#benutzer-und-rollen) den Bereich **Werkzeuge** hat, also Admins, der Kassenwart und selbst angelegte Rollen mit diesem Recht.
 
 - **Serienbriefe und Serien-E-Mails:** Text, Vorlagen und Empfängerauswahl gelten für beide, du schreibst also nur einmal. Unter **Serien-E-Mails** stehen alle mit E-Mail-Adresse, unter **Serienbriefe** alle übrigen. Einzelne Personen kannst du in der Liste umstellen. Sollen alle einen Brief bekommen, wähle das unter **Serienbriefe → Wer bekommt einen Brief?**
   - Vorher muss der [E-Mail-Versand](#e-mail-versand) eingerichtet sein. Prüfe ihn mit **Test-E-Mail an mich**.
@@ -90,7 +90,13 @@ In der Web-Anwendung links im Menü unter **Werkzeuge** stehen **Serienbriefe**,
 - **Offene Beiträge:** Rücklastschriften und passende Zahlungen werden aus den importierten Kontoauszügen vorgeschlagen, du bestätigst jeden Vorschlag. Beiträge von Mitgliedern ohne SEPA-Mandat trägst du gesammelt ein, alles andere einzeln. Die Zahlungserinnerung geht per E-Mail oder Brief raus, das Datum wird vermerkt. Neue Umsätze erscheinen erst, wenn du den Kontoauszug in vereinfacht importiert hast.
 - **Geburtstage & Jubiläen:** Listen für jedes Jahr, mit Glückwunsch per E-Mail oder Brief. Auf Wunsch erinnert der Server den Verein vorher per E-Mail. Dafür muss der [E-Mail-Versand](#e-mail-versand) eingerichtet sein und der Dienst `vereinfacht-sicherung` laufen. Geprüft wird täglich ab 7 Uhr. War der Server aus, wird es nachgeholt, solange der Tag noch nicht vorbei ist.
 - **Spenden:** Bescheinigungen für Geldspenden, einzeln oder als Sammelbestätigung, nach dem [amtlichen Muster](https://www.lfst.bayern.de/formulare/weitere-themen-a-bis-z/spenden). Trage zuerst die Angaben aus dem Bescheid des Finanzamts ein. Eine eigene Word-Vorlage ist möglich, muss aber den amtlichen Wortlaut enthalten. Jede Bescheinigung von Hand unterschreiben und ein Doppel aufheben. Sachspenden und Mitgliedsbeiträge sind nicht vorgesehen.
-- **Excel-Export:** Alle Mitglieder und Mitgliedschaften in einer Excel-Datei, auf Wunsch mit Bankdaten und Mandaten. Die Datei ist nicht verschlüsselt.
+- **Export nach Excel:** Alle Mitglieder und Mitgliedschaften in einer Excel-Datei, auf Wunsch mit Bankdaten und Mandaten. Die Datei ist nicht verschlüsselt.
+- **Import aus Excel** (unter **Import / Export Excel**): Mitgliederliste als .xlsx oder .csv hochladen, die Vorschau prüfen und dann bestätigen. Lege vorher die passenden Mitgliedschaftsarten an, zum Beispiel „Aktiv“ und „Passiv“.
+  - Mitgliedsnummern bleiben erhalten, führende Nullen entfallen. Hat schon jemand anderes die Nummer, bekommt diese Person eine neue.
+  - Ein abweichender Kontoinhaber steht in der Spalte **Kontoinhaber**. Ist sie leer, gilt das Mitglied selbst. **MandatsNr** und **Mandatsdatum** landen bei der Lastschrift.
+  - Ungültige IBANs, E-Mail-Adressen und Daten werden gemeldet und weggelassen. Vorhandene Mitglieder ändern sich nur, wenn du sie ankreuzt. Gelöscht wird nie jemand.
+- **Abgleich mit MitCOM** (ebenfalls dort): Lade den kompletten Mitglieder-Export aus MitCOM. Du siehst, wer in vereinfacht fehlt, wer in MitCOM fehlt und welche Angaben abweichen, und entscheidest jeweils selbst. In MitCOM ändert sich dadurch nichts. Importiere zuerst deine Excel-Liste.
+- **Alter, Altersklasse und Dauer der Mitgliedschaft** berechnet vereinfacht selbst. Die Altersklasse (Flinte, laufendes Sportjahr) erscheint bei aktiven Mitgliedern, nicht bei Mitgliedschaftsarten mit „Passiv“ oder „Förder“ im Namen.
 - Hast du schon mit der Einzeldatei gearbeitet, lade deine `sepa-daten.json` einmal unter **Sicherungsdatei laden oder herunterladen**.
 - Die Werkzeuge gehören nicht zum offiziellen vereinfacht. Neuerungen von dort werden erst übernommen, wenn sie mit den Werkzeugen zusammen geprüft sind.
 
@@ -132,7 +138,7 @@ Ohne Netzlaufwerk: die Datei `vereinfacht-….tar.gpg` in den Container nach `/o
 
 Rollen legst du im Admin-Panel unter **Rollen** an, ändern und löschen kannst du sie dort auch. Für jeden Bereich wählst du **Kein Zugriff**, **Ansehen** oder **Bearbeiten**. Zugewiesen wird eine Rolle im Admin-Panel unter **Benutzer** oder in der Web-Anwendung unter **Benutzer**.
 
-- **Feste Rollen:** **Admin** darf alles und lässt sich nicht ändern. Beim **Kassenwart** kannst du die Rechte ändern. Löschen lassen sich beide nicht, weil vereinfacht sie bei Updates braucht.
+- **Mitgelieferte Rollen:** **Admin** darf alles. Umbenennen geht, löschen nicht, weil vereinfacht die Rolle bei Updates braucht. Den **Kassenwart** kannst du umbenennen, ändern und löschen.
 - **Löschen** geht erst, wenn niemand mehr die Rolle hat. Gib den Betroffenen vorher eine andere.
 - **Bankdaten** sieht, wer **Mitgliedschaften**, **Finanzen** oder **Werkzeuge** hat. Wer nur **Mitglieder** ansehen darf, sieht keine IBAN.
 - **Benutzer verwalten** ist fast so viel wie Admin: Wer das darf, kann jede Rolle vergeben, auch sich selbst.
@@ -145,12 +151,12 @@ Rollen legst du im Admin-Panel unter **Rollen** an, ändern und löschen kannst 
 - **Schlüssel gut aufheben:** Er steht in `/opt/vereinfacht/api.env` (`APP_KEY`) und `web.env` (`TOOLS_DATA_KEY`) und ist im Backup `config-…` enthalten. Ändere ihn nie: Ohne ihn sind alle IBANs verloren. Zum Wiederherstellen gehören deshalb `db-…` und `config-…` zusammen. Willst du Backups weitergeben oder auslagern, bewahre `config-…` getrennt auf.
 - **Alte Backups:** Backups von vor dieser Umstellung enthalten die IBANs noch im Klartext. Sie verschwinden nach 14 neuen Backups oder wenn du sie löschst.
 - **Weiterhin lesbar** sind IBANs in Export-Dateien, SEPA-Dateien und manchmal im Verwendungszweck von Umsätzen. In E-Mails zu Mitgliedsanträgen stehen nur die letzten vier Stellen.
-- **Alte Mandate löschen:** Unter **Werkzeuge → Lastschrift** ganz unten stehen Mandate, deren Mitgliedschaft beendet oder gelöscht ist. Vorausgewählt sind nur solche, deren letzter Einzug über 14 Monate her ist oder die nie genutzt wurden. Am besten einmal im Jahr durchsehen.
+- **Alte Mandate löschen:** Unter **Finanzen → Lastschrift** ganz unten stehen Mandate, deren Mitgliedschaft beendet oder gelöscht ist. Vorausgewählt sind nur solche, deren letzter Einzug über 14 Monate her ist oder die nie genutzt wurden. Am besten einmal im Jahr durchsehen.
 - **Was dabei nicht gelöscht wird:** Backups (die letzten 14 bleiben), das unterschriebene Mandat auf Papier, heruntergeladene Dateien und bei aktiver Bankanbindung die in Hibiscus gespeicherten Einzüge.
 
 ## An die Bank senden (Hibiscus)
 
-Freiwillig. Damit schickst du Lastschriften direkt aus **Werkzeuge → Lastschrift** an die Bank, statt die SEPA-Datei selbst hochzuladen. Hibiscus läuft dafür in einem eigenen Docker-Container neben vereinfacht.
+Freiwillig. Damit schickst du Lastschriften direkt aus **Finanzen → Lastschrift** an die Bank, statt die SEPA-Datei selbst hochzuladen. Hibiscus läuft dafür in einem eigenen Docker-Container neben vereinfacht.
 
 **Du brauchst:** die Bankleitzahl, deinen Anmeldenamen und die PIN fürs Online-Banking, einen Zugang mit FinTS/HBCI (im Zweifel die Bank fragen) und die Freischaltung für Lastschriften. Der Container braucht dafür etwa 1 GB RAM zusätzlich.
 

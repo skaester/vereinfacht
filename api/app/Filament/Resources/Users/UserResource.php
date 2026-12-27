@@ -10,7 +10,6 @@ use Filament\Actions\BulkAction;
 use Filament\Actions\EditAction;
 use Filament\Resources\Resource;
 use Illuminate\Support\Facades\Hash;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use App\Actions\User\WelcomeClubAdmin;
 use Filament\Tables\Columns\IconColumn;
@@ -49,14 +48,6 @@ class UserResource extends Resource
                 TextInput::make('name')
                     ->required()
                     ->rules(['max:255']),
-                Select::make('preferred_locale')
-                    ->label(__('member.preferred_locale'))
-                    ->options([
-                        'de' => __('general.german'),
-                        'en' => __('general.english'),
-                    ])
-                    ->required()
-                    ->rules(['max:5']),
                 TextInput::make('email')
                     ->type('email')
                     ->required()
