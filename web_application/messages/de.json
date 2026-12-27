@@ -68,7 +68,7 @@
                 "billing": "Zahlung",
                 "contact": "Kontakt",
                 "membership_fee": "Beitrag „{title}“",
-                "monthly_fee": "Monatliche Kosten",
+                "monthly_fee": "Kosten",
                 "one_time_fee": "Einmalige Kosten",
                 "persons": "Personen",
                 "start_of_membership": "Beginn der Mitgliedschaft",
@@ -77,7 +77,7 @@
                 "your_membership": "Deine Mitgliedschaft"
             }
         },
-        "total_division_costs": "Zusätzliche monatliche Kosten durch Spartenauswahl"
+        "total_division_costs": "Zusätzliche Kosten durch Spartenauswahl"
     },
     "auth": {
         "login": "Login",
@@ -594,7 +594,7 @@
         "minimum_month_count": "{count, plural, one {Minimale Laufzeit von <tag0>{count}</tag0> Monat} other {Minimale Laufzeit von <tag0>{count}</tag0> Monaten}}",
         "monthly_fee": {
             "help": "Inklusive aller Spartenbeiträge und ggf. freiwilliger Zusatzbeiträge",
-            "label": "Monatlicher Beitrag"
+            "label": "Beitrag"
         },
         "notes": {
             "help": "Angaben der antragestellenden Person",
@@ -605,7 +605,6 @@
             "label": "Inhaber*in"
         },
         "owner_email": "Inhaber*in-E-Mail",
-        "per_month": "pro Monat",
         "person_count": "{count, plural, one {Für <tag0>eine</tag0> Person} other {Für <tag0>{count}</tag0> Personen}}",
         "person_count_range": "Für <tag0>{minimum}</tag0> bis <tag0>{maximum}</tag0> Personen",
         "show": "Anzeigen",
@@ -630,6 +629,12 @@
         "voluntary_contribution": {
             "help": "Ein freiwilliger Zusatzbeitrag, der zusätzlich zum Mitgliedsbeitrag erhoben wird. Wird nur hinzugerechnet, sofern der Verein diese Funktion aktiviert hat.",
             "label": "Freiwilliger Zusatzbeitrag"
+        },
+        "per": {
+            "1": "pro Monat",
+            "3": "pro Quartal",
+            "6": "pro Halbjahr",
+            "12": "pro Jahr"
         }
     },
     "membership_type": {
@@ -659,9 +664,8 @@
             "label": "Minimale Laufzeit"
         },
         "monthly_fee": {
-            "label": "Monatlicher Beitrag",
-            "per_year": "Das sind {fee} im Jahr.",
-            "hint": "Betrag pro Monat. Bei einem Jahresbeitrag bitte durch 12 teilen."
+            "label": "Beitrag",
+            "per_year": "Das sind {fee} im Jahr."
         },
         "no_admission_fee": {
             "label": "Keine Aufnahmegebühr"
@@ -677,6 +681,10 @@
             "label": "Name",
             "one": "Mitgliedschaftsart",
             "other": "Mitgliedschaftsarten"
+        },
+        "fee_months": {
+            "label": "Beitrag gilt",
+            "help": "Gilt auch für die zusätzlichen Kosten der Sparten und den freiwilligen Beitrag. Wann eingezogen wird, bestimmt der Abrechnungsturnus."
         }
     },
     "notification": {

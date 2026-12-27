@@ -138,8 +138,9 @@ class MembershipResource extends Resource
                 TextColumn::make('monthly_fee')
                     ->label(__('membership.sum'))
                     ->money('EUR')
+                    ->description(fn (Membership $record): string => __('membership-type.per.' . $record->getFeeMonths()))
                     ->state(function (Membership $record): float {
-                        return $record->getMonthlyFee();
+                        return $record->getFee();
                     })
                     ->sortable(),
             ])

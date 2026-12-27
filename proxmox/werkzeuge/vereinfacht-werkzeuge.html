@@ -106,7 +106,7 @@ ul{margin:6px 0;padding-left:20px}
  <label>Verwendungszweck<input id="purpose" maxlength="140"><span class="hint soft">Platzhalter: {jahr}, {monat}, {name}, {nr}, {mandat}</span></label>
 </div>
 <h2 style="margin-top:14px">Welche Zahler sind dran?</h2>
-<p class="soft">Der Betrag ist der Monatsbeitrag mal Anzahl der Monate. Vorgeschlagen wird monatlich immer, vierteljährlich im Januar, April, Juli und Oktober, jährlich im Januar.</p>
+<p class="soft">Der Betrag ist der Beitrag für die angegebene Zahl von Monaten, zum Beispiel bei „jährlich“ ein ganzer Jahresbeitrag. Vorgeschlagen wird monatlich immer, vierteljährlich im Januar, April, Juli und Oktober, jährlich im Januar.</p>
 <div id="periods" class="soft">Zuerst den Export laden.</div></section>
 
 <section><h2>4. Mandate und Beträge prüfen</h2>
@@ -438,7 +438,7 @@ function loadMemberships(text) {
   const missing = need.filter(h => !head.includes(h));
   if (missing.length) throw Error(head.includes('First Name') ? 'Das ist der Export der Mitglieder. Bitte unter „Mitgliedschaften“ exportieren.' : 'Das ist kein Export der Mitgliedschaften (es fehlt: ' + missing.join(', ') + ').');
   rows = list.map(r => ({ id: r['ID'], owner: r['Owner Member ID'], name: r['Owner Name'], holder: r['Bank Account Holder'], iban: clean(r['Bank IBAN']), period: r['Payment Period'] || '(kein Turnus)', status: r['Status'].toLowerCase(),
-    start: fromExport(r['Started At']), end: fromExport(r['Ended At']), fee: Math.round(parseFloat(r['Monthly Fee']) * 100), pick: null, amount: null, raw: r }));
+    start: fromExport(r['Started At']), end: fromExport(r['Ended At']), fee: parseFloat(r['Monthly Fee']) * 100, pick: null, amount: null, raw: r }));
   periods = [...new Set(rows.map(r => r.period))].map(title => ({ title, months: monthsOf(title), first: rows.find(r => r.period === title).raw['Payment Period First Date'] || '', on: null, count: rows.filter(r => r.period === title).length }));
   periods.sort((a, b) => a.months - b.months);
   suggestDue(); drawPeriods(); drawRows(); refresh();
@@ -457,6 +457,8 @@ function suggestDue() {
   if (dueSet) return; const next = periods.filter(p => p.first && rows.some(r => r.period === p.title && r.status === 'active')).map(p => nextOn(p, addDays(today(), 15))).sort()[0];
   if (next) $('due').value = nextBankDay(next);
 }
+// Beitrag für so viele Monate; erst hier wird auf Cent gerundet, damit z. B. aus 100 € im Jahr genau 100 € werden
+const feeFor = (r, months) => Math.round(r.fee * months + 1e-6);
 function periodOn(p) {
   if (p.on !== null) return p.on;
   return dueOn(p, $('due').value);
@@ -464,7 +466,7 @@ function periodOn(p) {
 // Ergebnis: skip = nicht dran, err = Angaben fehlen, warn = bitte ansehen
 function check(r, dupRefs) {
   const p = periods.find(x => x.title === r.period), due = $('due').value, m = data.mandates[r.id] || {}, err = [], warn = [];
-  const cents = r.amount ?? (r.fee * p.months);
+  const cents = r.amount ?? feeFor(r, p.months);
   let skip = '';
   if (!periodOn(p)) skip = 'Turnus nicht dran';
   else if (r.status !== 'active' && !(r.status === 'cancelled' && r.end)) skip = { applied: 'Antrag noch offen', cancelled: 'Gekündigt' }[r.status] || 'Nicht aktiv';
@@ -495,7 +497,7 @@ function drawPeriods() {
   $('periods').replaceChildren(...periods.map(p => {
     p.box = el('input', { type: 'checkbox', onchange: e => { p.on = e.target.checked; refresh(); } });
     const num = el('input', { type: 'number', min: 1, max: 60, value: p.months || '', ariaLabel: 'Monate für ' + p.title, onchange: e => { p.months = Math.max(0, Math.floor(+e.target.value || 0)); rows.filter(r => r.period === p.title).forEach(r => r.amount = null); refresh(); } });
-    return el('div', { className: 'period' }, el('label', {}, p.box, p.title + ' (' + p.count + ')'), num, 'Monatsbeiträge' + (p.first ? ', nächster Termin: ' + de(nextOn(p, today())) : ''));
+    return el('div', { className: 'period' }, el('label', {}, p.box, p.title + ' (' + p.count + ')'), num, (p.months === 1 ? 'Monat' : 'Monate') + ' Beitrag' + (p.first ? ', nächster Termin: ' + de(nextOn(p, today())) : ''));
   }));
 }
 function drawRows() {
@@ -1238,7 +1240,7 @@ const nameOf = c => { const r = rows.find(r => r.id === c.mid); return r ? r.nam
 function addClaim(r, cents, why, due, fee = 0, from = '') { data.claims.push({ id: uuid(), mid: r.id, name: r.name, cents, fee, why, due, from, status: 'open', reminders: [], created: today() }); }
 function returnOf(t, r) {
   const run = r && [...data.runs].reverse().find(x => x.before?.[r.id] && x.due <= t.date && x.due > addMonths(t.date, -14)), p = r && periods.find(p => p.title === r.period);
-  const cents = run?.items?.[r.id] ?? (r ? r.fee * (p?.months || 1) : 0), rest = Math.abs(t.cents) - cents;
+  const cents = run?.items?.[r.id] ?? (r ? feeFor(r, p?.months || 1) : 0), rest = Math.abs(t.cents) - cents;
   return { run, cents, fee: cents && rest > 0 && rest <= 2500 ? rest : 0 };
 }
 function payers(t) { // offene Beträge, die zu einem Zahlungseingang passen
@@ -1278,7 +1280,7 @@ function drawMake() {
 }
 $('oDue').onchange = () => { openOn = {}; drawMake(); };
 $('oMake').onclick = () => {
-  const list = toMake(), d = $('oDue').value, fee = r => r.fee * periods.find(p => p.title === r.period).months, sum = list.reduce((a, r) => a + fee(r), 0);
+  const list = toMake(), d = $('oDue').value, fee = r => feeFor(r, periods.find(p => p.title === r.period).months), sum = list.reduce((a, r) => a + fee(r), 0);
   if (!list.length || !confirm('Für ' + list.length + (list.length === 1 ? ' Mitgliedschaft' : ' Mitgliedschaften') + ' ohne Mandat zusammen ' + euro(sum) + ' € als offen eintragen, fällig am ' + de(d) + '?')) return;
   list.forEach(r => addClaim(r, fee(r), 'Mitgliedsbeitrag ' + (periods.find(p => p.title === r.period).months === 12 ? d.slice(0, 4) : d.slice(5, 7) + '/' + d.slice(0, 4)), d, 0, 'fee')); touch(); refresh(); say('oMakeMsg', list.length + ' eingetragen.', 'good');
 };
@@ -1463,8 +1465,8 @@ $('xGo').onclick = async () => {
     const divs = await api('divisions'), list = chosenX(), bank = $('xBank').checked, by = new Map(rows.map(r => [r.id, r])), ids = new Set(list.map(m => m.mship)), day = v => fromExport(v);
     const person = { name: 'Mitglieder', head: [['Mitgliedsnummer', 'n'], ['Titel', ''], ['Vorname', ''], ['Nachname', ''], ['Geschlecht', ''], ['Geburtstag', 'd'], ['Alter', 'n'], ['Altersklasse', ''], ['Straße', ''], ['PLZ', ''], ['Ort', ''], ['Land', ''], ['E-Mail', ''], ['Telefon', ''], ['Mobil', ''], ['Telefon (geschäftlich)', ''], ['Fax', ''], ['Firma', ''], ['Nationalität', ''], ['Funktionen', ''], ['Jagdschein', ''], ['Status', ''], ['Sparten', ''], ['Mitgliedschaft Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Eintritt', 'd'], ['Austritt', 'd'], ['Mitgliedsjahre', 'n'], ['Zahlungsturnus', ''], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandatsdatum', 'd']] : []), ['Verbandsnummer', ''], ['Ausweisnummer', ''], ['Eintritt DSB', 'd'], ['Eintritt Landesverband', 'd'], ['Foto-Einwilligung am', 'd'], ['Angelegt am', 'd'], ['Geändert am', 'd']],
       rows: list.map(m => { const r = by.get(m.mship), w = m.raw, own = r && r.owner === m.id, md = (own && data.mandates[r.id]) || {}; return [m.number || m.id, m.title, m.first, m.last, SEX[m.gender] || m.gender, m.birthday, m.age, m.klass, m.street, m.zip, m.city, m.country, m.email, m.phone, m.mobile, w['Work Phone Number'], w['Fax Number'], w['Company'], w['Nationality'], m.functions, w['Hunting License'], STATE[m.status] || m.status, (divs[m.id] || []).join(', '), m.mship, m.type, r?.start, r?.end, m.years, r?.raw['Payment Period'], ...(bank ? [own ? r.holder : '', own ? r.iban : '', md.ref, md.signed] : []), m.federal, w['Association Card Number'], (w['Association Joined At'] || '').slice(0, 10), (w['State Association Joined At'] || '').slice(0, 10), day(m.raw['Media Consent At']), day(m.raw['Created At']), day(m.raw['Updated At'])]; }) };
-    const mine = rows.filter(r => !$('xWho').value || ids.has(r.id)), ship = { name: 'Mitgliedschaften', head: [['Nr.', 'n'], ['Hauptmitglied', ''], ['Hauptmitglied Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Status', ''], ['Beginn', 'd'], ['Ende', 'd'], ['Zahlungsturnus', ''], ['Monatsbeitrag', 'e'], ['Freiwilliger Beitrag', 'e'], ['Anzahl Mitglieder', 'n'], ['Notizen', ''], ['Angelegt am', 'd'], ['Geändert am', 'd'], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandat unterschrieben am', 'd'], ['Letzter Einzug', 'd']] : [])],
-      rows: mine.map(r => { const m = data.mandates[r.id] || {}, w = r.raw; return [r.id, r.name, numberOf(r), w['Membership Type'], STATE[r.status] || r.status, r.start, r.end, r.period, r.fee / 100, w['Voluntary Contribution'], w['Members Count'], w['Notes'], day(w['Created At']), day(w['Updated At']), ...(bank ? [r.holder, r.iban, m.ref, m.signed, m.last] : [])]; }) };
+    const mine = rows.filter(r => !$('xWho').value || ids.has(r.id)), ship = { name: 'Mitgliedschaften', head: [['Nr.', 'n'], ['Hauptmitglied', ''], ['Hauptmitglied Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Status', ''], ['Beginn', 'd'], ['Ende', 'd'], ['Zahlungsturnus', ''], ['Beitrag', 'e'], ['Beitrag gilt', ''], ['Freiwilliger Beitrag', 'e'], ['Anzahl Mitglieder', 'n'], ['Notizen', ''], ['Angelegt am', 'd'], ['Geändert am', 'd'], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandat unterschrieben am', 'd'], ['Letzter Einzug', 'd']] : [])],
+      rows: mine.map(r => { const m = data.mandates[r.id] || {}, w = r.raw; return [r.id, r.name, numberOf(r), w['Membership Type'], STATE[r.status] || r.status, r.start, r.end, r.period, w['Fee'] || r.fee / 100, { 1: 'pro Monat', 3: 'pro Quartal', 6: 'pro Halbjahr', 12: 'pro Jahr' }[w['Fee Months'] || 1], w['Voluntary Contribution'], w['Members Count'], w['Notes'], day(w['Created At']), day(w['Updated At']), ...(bank ? [r.holder, r.iban, m.ref, m.signed, m.last] : [])]; }) };
     await saveXlsx('mitglieder-' + today() + '.xlsx', [person, ship]); say('xInfo', 'Fertig: ' + list.length + ' Mitglieder und ' + mine.length + ' Mitgliedschaften.', 'good');
   } catch (e) { say('xInfo', e.message, 'err'); }
   $('xGo').disabled = false;

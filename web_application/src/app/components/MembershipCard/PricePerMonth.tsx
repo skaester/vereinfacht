@@ -4,10 +4,12 @@ import Text from '../Text/Text';
 
 interface Props {
     price: number;
+    /** Number of months the price covers */
+    months?: number;
     duration?: number;
 }
 
-export default function PricePerMonth({ price, duration }: Props) {
+export default function PricePerMonth({ price, months, duration }: Props) {
     const t = useTranslations();
     const { getValue, getSymbol } = useCurrency();
     const priceValue = getValue(price);
@@ -16,7 +18,9 @@ export default function PricePerMonth({ price, duration }: Props) {
     return (
         <div className="flex items-end text-4xl">
             <div className="dark-primary:text-slate-900/60 mr-[1em] mb-[0.28em] text-right text-[0.4em] text-white/80">
-                <Text preset="label">{t('membership.per_month')}</Text>
+                <Text preset="label">
+                    {t(`membership.per.${months || 1}` as 'membership.per.1')}
+                </Text>
 
                 {Boolean(duration) && (
                     <Text className="text-xs">

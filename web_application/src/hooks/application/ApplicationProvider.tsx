@@ -95,6 +95,7 @@ function getInitialApplication(club: Club): Application {
                 description: '',
                 admissionFee: null,
                 monthlyFee: 0,
+                feeMonths: 1,
                 minimumNumberOfMonths: 0,
                 minimumNumberOfMembers: 0,
                 maximumNumberOfMembers: 0,

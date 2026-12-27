@@ -60,7 +60,9 @@ export interface MembershipType extends ResourceModel {
     description: string;
     descriptionTranslations?: TranslatableAttribute;
     admissionFee: number | null;
+    /** Amount for the number of months given by feeMonths */
     monthlyFee: number;
+    feeMonths?: number;
     minimumNumberOfMonths: number;
     minimumNumberOfMembers: number;
     maximumNumberOfMembers: number;

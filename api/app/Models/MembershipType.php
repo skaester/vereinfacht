@@ -16,6 +16,16 @@ use Spatie\Translatable\HasTranslations;
 
 class MembershipType extends Model implements Sortable
 {
+    /**
+     * The fee, the fees of the divisions and the voluntary contribution are all
+     * amounts for this many months, despite the column name "monthly_fee".
+     */
+    public const FEE_MONTHS = [1, 3, 6, 12];
+
+    protected $attributes = [
+        'fee_months' => 1,
+    ];
+
     use HasFactory;
     use HasTranslations;
     use SortableTrait;
@@ -30,6 +40,7 @@ class MembershipType extends Model implements Sortable
         'description',
         'admission_fee',
         'monthly_fee',
+        'fee_months',
         'minimum_number_of_months',
         'minimum_number_of_members',
         'maximum_number_of_members',
@@ -48,7 +59,14 @@ class MembershipType extends Model implements Sortable
         return [
             'admission_fee' => MoneyCast::class,
             'monthly_fee' => MoneyCast::class,
+            'fee_months' => 'integer',
         ];
+    }
+
+    /** @return array<int, string> e.g. [12 => 'pro Jahr'] */
+    public static function feeMonthsOptions(): array
+    {
+        return array_combine(self::FEE_MONTHS, array_map(fn (int $months) => __("membership-type.per.$months"), self::FEE_MONTHS));
     }
 
     /**

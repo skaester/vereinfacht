@@ -77,10 +77,10 @@ export default async function MembershipShowPage({ params }: Props) {
             value: membership.bankIban,
         },
         {
-            attribute: 'monthlyFee',
-            label: t('membership.monthly_fee.label'),
+            attribute: 'fee',
+            label: `${t('membership.monthly_fee.label')} ${t(`membership.per.${membership?.feeMonths || 1}` as 'membership.per.1')}`,
             type: 'currency',
-            value: membership?.monthlyFee,
+            value: membership?.fee,
         },
         {
             attribute: 'voluntaryContribution',

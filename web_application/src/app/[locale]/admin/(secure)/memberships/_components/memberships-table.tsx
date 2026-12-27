@@ -95,13 +95,20 @@ export default function MembershipsTable({
             cell: ({ row }) => <DateField value={row.getValue('startedAt')} />,
         },
         {
-            accessorKey: 'monthlyFee',
+            accessorKey: 'fee',
             header: t('membership.monthly_fee.label'),
             meta: {
                 mobileLabel: t('membership.monthly_fee.label'),
             } as any,
             cell: ({ row }) => (
-                <CurrencyCell value={row.getValue('monthlyFee')} />
+                <>
+                    <CurrencyCell value={row.getValue('fee')} />
+                    <TextCell>
+                        {t(
+                            `membership.per.${row.original.feeMonths || 1}` as 'membership.per.1',
+                        )}
+                    </TextCell>
+                </>
             ),
         },
         {

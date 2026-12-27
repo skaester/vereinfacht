@@ -5,13 +5,14 @@ import PricePerMonth from './PricePerMonth';
 
 interface Props extends Pick<
     MembershipType,
-    'monthlyFee' | 'title' | 'minimumNumberOfMonths'
+    'monthlyFee' | 'feeMonths' | 'title' | 'minimumNumberOfMonths'
 > {
     index: number;
 }
 
 export default function MembershipCardCompact({
     monthlyFee,
+    feeMonths,
     title,
     index,
     minimumNumberOfMonths,
@@ -32,6 +33,7 @@ export default function MembershipCardCompact({
                 <div className="self-end">
                     <PricePerMonth
                         price={monthlyFee}
+                        months={feeMonths}
                         duration={minimumNumberOfMonths}
                     />
                 </div>

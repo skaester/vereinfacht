@@ -48,7 +48,7 @@ export default async function MembershipTypeShowPage({ params }: Props) {
         {
             attribute: 'monthlyFee',
             type: 'currency',
-            label: t('membership_type.monthly_fee.label'),
+            label: `${t('membership_type.monthly_fee.label')} ${t(`membership.per.${membershipType?.feeMonths || 1}` as 'membership.per.1')}`,
             value: membershipType?.monthlyFee,
         },
         {
@@ -133,7 +133,7 @@ export default async function MembershipTypeShowPage({ params }: Props) {
                             name="monthlyFee"
                             type="number"
                             step="0.01"
-                            label={t('membership_type.monthly_fee.label')}
+                            label={`${t('membership_type.monthly_fee.label')} ${t(`membership.per.${membershipType?.feeMonths || 1}` as 'membership.per.1')}`}
                             required
                         />
                     </AttachResourceModal>

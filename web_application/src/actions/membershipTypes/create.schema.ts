@@ -27,6 +27,7 @@ export const membershipTypeAttributesSchema = z
         titleTranslations: translationSchema,
         descriptionTranslations: translationSchema,
         monthlyFee: z.coerce.number().min(0),
+        feeMonths: z.coerce.number().int().min(1).max(12).optional(),
         admissionFee: z.coerce.number().min(0).nullable().optional(),
         minimumNumberOfMonths: z.coerce.number().min(0).max(24),
         minimumNumberOfMembers: z.coerce.number().min(1),

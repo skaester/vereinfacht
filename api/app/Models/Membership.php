@@ -81,7 +81,23 @@ class Membership extends Model
         ]);
     }
 
+    /**
+     * Not rounded, so that e.g. twelve months of a yearly fee add up exactly.
+     */
     public function getMonthlyFee(): mixed
+    {
+        return $this->getFee() / $this->getFeeMonths();
+    }
+
+    public function getFeeMonths(): int
+    {
+        return $this->membershipType?->fee_months ?: 1;
+    }
+
+    /**
+     * Everything to be paid for the months given by getFeeMonths().
+     */
+    public function getFee(): mixed
     {
         $membershipTypeFee = $this->membershipType?->monthly_fee ?? 0;
 

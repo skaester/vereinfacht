@@ -36,6 +36,19 @@ class MembershipTest extends TestCase
         );
     }
 
+    public function test_yearly_fee_adds_up_exactly(): void
+    {
+        $club = Club::factory()->create();
+        $type = MembershipType::factory()->for($club)->create(['monthly_fee' => 100, 'fee_months' => 12]);
+        $membership = Membership::factory()->for($club)->for($type)->create(['voluntary_contribution' => null]);
+
+        $this->assertEquals(100, $membership->getFee());
+        $this->assertSame(12, $membership->getFeeMonths());
+        $this->assertEquals(100.0, round($membership->getMonthlyFee() * 12, 2));
+        $this->assertEquals(25.0, round($membership->getMonthlyFee() * 3, 2));
+        $this->assertStringContainsString('pro Jahr', view('emails.components.cost-summary', ['membership' => $membership])->render());
+    }
+
     public function test_membership_monthly_fee_excludes_membership_type_admission_fee(): void
     {
         $membershipTypeFee = 10;

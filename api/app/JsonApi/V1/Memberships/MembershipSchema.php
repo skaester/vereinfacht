@@ -44,6 +44,12 @@ class MembershipSchema extends Schema
             Str::make('monthlyFee')->extractUsing(
                 static fn($model) => $model->getMonthlyFee()
             )->readOnly(),
+            Number::make('fee')->extractUsing(
+                static fn($model) => $model->getFee()
+            )->readOnly(),
+            Number::make('feeMonths')->extractUsing(
+                static fn($model) => $model->getFeeMonths()
+            )->readOnly(),
             Number::make('voluntaryContribution'),
             DateTime::make('startedAt')->sortable(),
             DateTime::make('endedAt')->sortable(),

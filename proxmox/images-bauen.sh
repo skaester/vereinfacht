@@ -11,6 +11,7 @@ docker build -q -t vereinfacht-tooling:bau -f docker/tooling/tooling.Dockerfile 
 docker run --rm -e COMPOSER_ALLOW_SUPERUSER=1 -v "$PWD/api:/var/www/html" -w /var/www/html vereinfacht-tooling:bau bash -ec '
   composer install --no-dev --optimize-autoloader --no-interaction --no-progress
   php artisan filament:assets
+  php artisan vendor:publish --tag=livewire:assets --force  # die Fassung im Quellcode ist veraltet und passt nicht zu Filament
   npm ci --no-audit --no-fund
   npm run build
   rm -rf node_modules'

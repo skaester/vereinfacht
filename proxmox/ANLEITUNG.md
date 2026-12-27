@@ -96,6 +96,7 @@ In der Web-Anwendung stehen links im Menü unter **Kommunikation** die **Serien-
   - Ein abweichender Kontoinhaber steht in der Spalte **Kontoinhaber**. Ist sie leer, gilt das Mitglied selbst. **MandatsNr** und **Mandatsdatum** landen bei der Lastschrift.
   - Ungültige IBANs, E-Mail-Adressen und Daten werden gemeldet und weggelassen. Vorhandene Mitglieder ändern sich nur, wenn du sie ankreuzt. Gelöscht wird nie jemand.
 - **Abgleich mit MitCOM** (ebenfalls dort): Lade den kompletten Mitglieder-Export aus MitCOM. Du siehst, wer in vereinfacht fehlt, wer in MitCOM fehlt und welche Angaben abweichen, und entscheidest jeweils selbst. In MitCOM ändert sich dadurch nichts. Importiere zuerst deine Excel-Liste.
+- **Beiträge** trägst du bei der Mitgliedschaftsart ein, wahlweise pro Monat, Quartal, Halbjahr oder Jahr. Der Zeitraum gilt auch für die zusätzlichen Kosten der Sparten und den freiwilligen Beitrag. Stellst du ihn um, passe die Beträge an. Wann eingezogen wird, bestimmt der **Abrechnungsturnus**.
 - **Alter, Altersklasse und Dauer der Mitgliedschaft** berechnet vereinfacht selbst. Die Altersklasse (Flinte, laufendes Sportjahr) erscheint bei aktiven Mitgliedern, nicht bei Mitgliedschaftsarten mit „Passiv“ oder „Förder“ im Namen.
 - Hast du schon mit der Einzeldatei gearbeitet, lade deine `sepa-daten.json` einmal unter **Sicherungsdatei laden oder herunterladen**.
 - Die Werkzeuge gehören nicht zum offiziellen vereinfacht. Neuerungen von dort werden erst übernommen, wenn sie mit den Werkzeugen zusammen geprüft sind.

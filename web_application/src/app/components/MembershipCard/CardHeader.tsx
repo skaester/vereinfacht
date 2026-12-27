@@ -3,12 +3,16 @@ import { MembershipType } from '@/types/models';
 import PricePerMonth from './PricePerMonth';
 import Text from '../Text/Text';
 
-interface Props extends Pick<MembershipType, 'monthlyFee' | 'title'> {
+interface Props extends Pick<
+    MembershipType,
+    'monthlyFee' | 'feeMonths' | 'title'
+> {
     index: number;
 }
 
 export default function MembershipCardHeader({
     monthlyFee,
+    feeMonths,
     title,
     index,
 }: Props) {
@@ -17,7 +21,7 @@ export default function MembershipCardHeader({
     return (
         <div className="dark-primary:text-slate-900 relative h-56 w-full pb-12 text-white">
             <div className="flex min-h-40 flex-col items-end justify-between gap-5 px-8 pt-8">
-                <PricePerMonth price={monthlyFee} />
+                <PricePerMonth price={monthlyFee} months={feeMonths} />
                 <Text
                     preset="display"
                     className="drop-shadow-display dark-primary:drop-shadow-none line-clamp-2 self-start"

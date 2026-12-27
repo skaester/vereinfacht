@@ -83,6 +83,7 @@ function CostSummary({ allowVoluntaryContribution, handleInputChange }: Props) {
         <>
             <MembershipCardCompact
                 monthlyFee={getTotalFee(monthlyFeeItems)}
+                feeMonths={membershipType.feeMonths}
                 title={membershipType.title}
                 minimumNumberOfMonths={membershipType.minimumNumberOfMonths}
                 index={0}
@@ -104,7 +105,7 @@ function CostSummary({ allowVoluntaryContribution, handleInputChange }: Props) {
             )}
             {monthlyFeeItems.length > 0 && (
                 <FeeSummary
-                    label={t('application.summary.label.monthly_fee')}
+                    label={`${t('application.summary.label.monthly_fee')} ${t(`membership.per.${membershipType.feeMonths || 1}` as 'membership.per.1')}`}
                     items={monthlyFeeItems}
                 />
             )}

@@ -9,7 +9,9 @@ use Filament\Actions\EditAction;
 use Filament\Resources\Resource;
 use Illuminate\Support\Number;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\DateTimePicker;
 use LaraZeus\SpatieTranslatable\Resources\Concerns\Translatable;
@@ -59,6 +61,14 @@ class MembershipTypeResource extends Resource
                     ->step(0.01)
                     ->prefix('€')
                     ->rules(['nullable', 'numeric', 'min:0']),
+                Select::make('fee_months')
+                    ->label(__('membership-type.fee_months'))
+                    ->options(fn (): array => MembershipType::feeMonthsOptions())
+                    ->default(12)
+                    ->selectablePlaceholder(false)
+                    ->required()
+                    ->live()
+                    ->helperText(__('membership-type.fee_months_help')),
                 TextInput::make('monthly_fee')
                     ->label(__('membership-type.monthly_fee'))
                     ->numeric()
@@ -66,9 +76,9 @@ class MembershipTypeResource extends Resource
                     ->prefix('€')
                     ->required()
                     ->live(debounce: 500)
-                    ->helperText(fn(mixed $state): string => is_numeric($state) && $state > 0
-                        ? __('membership-type.monthly_fee_year', ['year' => Number::currency($state * 12, 'EUR', 'de')])
-                        : __('membership-type.monthly_fee_help'))
+                    ->helperText(fn (mixed $state, Get $get): ?string => is_numeric($state) && $state > 0 && $get('fee_months') && $get('fee_months') < 12
+                        ? __('membership-type.monthly_fee_year', ['year' => Number::currency($state * 12 / $get('fee_months'), 'EUR', 'de')])
+                        : null)
                     ->rules(['numeric', 'min:0']),
                 TextInput::make('minimum_number_of_months')
                     ->label(__('membership-type.minimum_number_of_months'))
@@ -127,6 +137,7 @@ class MembershipTypeResource extends Resource
                 TextColumn::make('monthly_fee')
                     ->label(__('membership-type.monthly_fee'))
                     ->money('EUR')
+                    ->description(fn (MembershipType $record): string => __('membership-type.per.' . $record->fee_months))
                     ->sortable(),
                 TextColumn::make('minimum_number_of_months')
                     ->label(__('membership-type.minimum_number_of_months'))

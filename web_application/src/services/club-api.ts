@@ -27,6 +27,13 @@ export class MembershipApplicationError extends Error {
 class ClubApi {
     private baseUrl = `${process.env.API_DOMAIN}${process.env.API_PATH}/public`;
 
+    /**
+     * Keeps a club for a few seconds, so that many visitors do not hit the rate
+     * limit of the API. The cache of Next.js is not used: it hands out the old
+     * version once more after it has expired, i.e. possibly outdated fees.
+     */
+    private recent = new Map<string, { club: unknown; until: number }>();
+
     private headers(locale: string, accept: string): HeadersInit {
         return {
             Accept: accept,
@@ -41,11 +48,18 @@ class ClubApi {
      * Returns null if the club does not exist (or cannot be accessed).
      */
     async findClubBySlug<T>(slug: string, locale: string): Promise<T | null> {
+        const key = `${locale}/${slug}`;
+        const recent = this.recent.get(key);
+
+        if (recent && recent.until > Date.now()) {
+            return recent.club as T;
+        }
+
         const response = await fetch(
             `${this.baseUrl}/clubs/${encodeURIComponent(slug)}`,
             {
                 headers: this.headers(locale, 'application/vnd.api+json'),
-                next: { revalidate: 60 * 5, tags: ['clubs'] },
+                cache: 'no-store',
             },
         );
 
@@ -65,7 +79,10 @@ class ClubApi {
             throw new Error(response.statusText);
         }
 
-        return await response.json();
+        const club = await response.json();
+        this.recent.set(key, { club, until: Date.now() + 10_000 });
+
+        return club;
     }
 
     async applyForMembership(

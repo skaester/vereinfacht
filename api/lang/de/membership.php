@@ -9,7 +9,7 @@ return [
     'start' => 'Start',
     'costs' => 'Kostenaufstellung',
     'fee' => 'Beitrag „:title“',
-    'sum' => 'Summe (monatlich)',
+    'sum' => 'Summe',
     'payment' => 'Zahlung',
     'bank_iban' => 'IBAN',
     'bank_account_holder' => 'Kontoinhaber:in',

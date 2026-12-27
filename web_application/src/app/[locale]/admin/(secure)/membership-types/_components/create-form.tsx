@@ -7,6 +7,7 @@ import TranslationField from '../../components/Fields/Form/TranslationField';
 import ActionForm from '../../components/Form/ActionForm';
 import FormField from '../../components/Form/FormField';
 import type { FormActionState } from '@/types/form-actions';
+import SelectInput from '@/app/components/Input/SelectInput';
 import TextInput from '@/app/components/Input/TextInput';
 import InputLabel from '@/app/components/Input/InputLabel';
 
@@ -22,6 +23,9 @@ export default function CreateForm({ data, action }: Props) {
     const t = useTranslations();
     const locale = useLocale();
     const [monthlyFee, setMonthlyFee] = useState(Number(data?.monthlyFee ?? 0));
+    const [feeMonths, setFeeMonths] = useState(
+        data ? Number(data.feeMonths ?? 1) : 12,
+    );
 
     const [formState, formAction] = useActionState<FormActionState, FormData>(
         action,
@@ -163,6 +167,23 @@ export default function CreateForm({ data, action }: Props) {
                         />
                     </FormField>
                 </fieldset>
+                <FormField errors={formState.errors?.['feeMonths']}>
+                    <SelectInput
+                        id="feeMonths"
+                        name="feeMonths"
+                        label={t('membership_type.fee_months.label')}
+                        help={t('membership_type.fee_months.help')}
+                        defaultValue={feeMonths}
+                        handleChange={(event) =>
+                            setFeeMonths(Number(event.target.value))
+                        }
+                        options={([1, 3, 6, 12] as const).map((months) => ({
+                            value: months,
+                            label: t(`membership.per.${months}`),
+                        }))}
+                        required
+                    />
+                </FormField>
                 <FormField errors={formState.errors?.['monthlyFee']}>
                     <TextInput
                         id="monthlyFee"
@@ -175,17 +196,17 @@ export default function CreateForm({ data, action }: Props) {
                             setMonthlyFee(Number(event.target.value))
                         }
                         help={
-                            monthlyFee > 0
+                            monthlyFee > 0 && feeMonths < 12
                                 ? t('membership_type.monthly_fee.per_year', {
-                                      fee: (monthlyFee * 12).toLocaleString(
-                                          locale,
-                                          {
-                                              style: 'currency',
-                                              currency: 'EUR',
-                                          },
-                                      ),
+                                      fee: (
+                                          (monthlyFee * 12) /
+                                          feeMonths
+                                      ).toLocaleString(locale, {
+                                          style: 'currency',
+                                          currency: 'EUR',
+                                      }),
                                   })
-                                : t('membership_type.monthly_fee.hint')
+                                : undefined
                         }
                         required
                     />

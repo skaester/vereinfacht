@@ -3114,6 +3114,8 @@ export interface components {
                  * @example 3
                  */
                 monthlyFee?: number;
+                /** feeMonths */
+                feeMonths?: number;
                 /**
                  * minimumNumberOfMonths
                  * @example 1
@@ -3241,6 +3243,8 @@ export interface components {
                  * @example 3
                  */
                 monthlyFee?: number;
+                /** feeMonths */
+                feeMonths?: number;
                 /**
                  * minimumNumberOfMonths
                  * @example 1
@@ -3370,6 +3374,8 @@ export interface components {
                  * @example 3
                  */
                 monthlyFee?: number;
+                /** feeMonths */
+                feeMonths?: number;
                 /**
                  * minimumNumberOfMonths
                  * @example 1
@@ -3491,6 +3497,10 @@ export interface components {
                 status?: string;
                 /** monthlyFee */
                 readonly monthlyFee?: string;
+                /** fee */
+                readonly fee?: number;
+                /** feeMonths */
+                readonly feeMonths?: number;
                 /**
                  * voluntaryContribution
                  * @example 0
@@ -3627,6 +3637,10 @@ export interface components {
                 status?: string;
                 /** monthlyFee */
                 readonly monthlyFee?: string;
+                /** fee */
+                readonly fee?: number;
+                /** feeMonths */
+                readonly feeMonths?: number;
                 /**
                  * voluntaryContribution
                  * @example 0
@@ -3760,6 +3774,10 @@ export interface components {
                 status?: string;
                 /** monthlyFee */
                 readonly monthlyFee?: string;
+                /** fee */
+                readonly fee?: number;
+                /** feeMonths */
+                readonly feeMonths?: number;
                 /**
                  * voluntaryContribution
                  * @example 0

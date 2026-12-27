@@ -95,6 +95,18 @@ class ExportMembershipResource extends ExportResourceCsv
                     return $membership->getMonthlyFee();
                 },
             ],
+            'fee' => [
+                'header' => 'Fee',
+                'callback' => function ($membership) {
+                    return $membership->getFee();
+                },
+            ],
+            'fee_months' => [
+                'header' => 'Fee Months',
+                'callback' => function ($membership) {
+                    return $membership->getFeeMonths();
+                },
+            ],
             'members_count' => [
                 'header' => 'Members Count',
                 'callback' => function ($membership) {

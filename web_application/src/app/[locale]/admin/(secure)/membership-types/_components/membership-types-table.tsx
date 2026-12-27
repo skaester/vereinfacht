@@ -79,14 +79,17 @@ export default function MembershipTypesTable({
                 mobileLabel: t('membership_type.monthly_fee.label'),
             } as any,
             header: t('membership_type.monthly_fee.label'),
-            cell: ({ getValue }) => {
+            cell: ({ getValue, row }) => {
                 const monthlyFee = getValue() as number;
                 return (
                     <TextCell>
                         {monthlyFee.toLocaleString(locale, {
                             style: 'currency',
                             currency: 'EUR',
-                        })}
+                        })}{' '}
+                        {t(
+                            `membership.per.${row.original.feeMonths || 1}` as 'membership.per.1',
+                        )}
                     </TextCell>
                 );
             },

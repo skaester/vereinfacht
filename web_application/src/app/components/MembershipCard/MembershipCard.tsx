@@ -11,11 +11,16 @@ interface Props {
 }
 
 export default function MembershipCard({ index, ...props }: Props) {
-    const { monthlyFee, title } = props.membershipType;
+    const { monthlyFee, feeMonths, title } = props.membershipType;
 
     return (
         <div className="flex h-full flex-col">
-            <CardHeader monthlyFee={monthlyFee} title={title} index={index} />
+            <CardHeader
+                monthlyFee={monthlyFee}
+                feeMonths={feeMonths}
+                title={title}
+                index={index}
+            />
             <CardContent {...props} />
             <CardFooter membershipType={props.membershipType} />
         </div>

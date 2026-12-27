@@ -40,8 +40,12 @@ class ExportMembershipTypeResource extends ExportResourceCsv
                 'attribute' => 'admission_fee',
             ],
             'monthly_fee' => [
-                'header' => 'Monthly Fee',
+                'header' => 'Fee',
                 'attribute' => 'monthly_fee',
+            ],
+            'fee_months' => [
+                'header' => 'Fee Months',
+                'attribute' => 'fee_months',
             ],
             'minimum_number_of_members' => [
                 'header' => 'Minimum Number of Members',

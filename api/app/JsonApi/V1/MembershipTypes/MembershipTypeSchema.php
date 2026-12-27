@@ -46,6 +46,7 @@ class MembershipTypeSchema extends Schema
             ),
             Number::make('admissionFee'),
             Number::make('monthlyFee'),
+            Number::make('feeMonths'),
             Number::make('minimumNumberOfMonths'),
             Number::make('minimumNumberOfMembers'),
             Number::make('maximumNumberOfMembers'),
