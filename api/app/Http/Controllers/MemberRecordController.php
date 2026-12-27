@@ -64,6 +64,11 @@ class MemberRecordController extends Controller
                     'divisions' => $type->divisions()->withoutGlobalScopes()->get()
                         ->map(fn (Division $division) => ['id' => (string) $division->id, 'title' => (string) $division->title]),
                 ]),
+            'ageClasses' => [
+                'year' => AgeClass::today()->year,
+                'disabled' => Club::disabledAgeClasses($clubId),
+                'classes' => collect(AgeClass::keys())->map(fn (string $key) => ['key' => $key, 'from' => AgeClass::ages($key)[0], 'men' => AgeClass::name($key, 'male'), 'women' => AgeClass::name($key, 'female')]),
+            ],
             'periods' => Club::withoutGlobalScopes()->findOrFail($clubId)->paymentPeriods()->withoutGlobalScopes()->get()
                 ->map(fn (PaymentPeriod $period) => ['id' => (string) $period->id, 'title' => $period->title]),
         ]);
@@ -95,9 +100,10 @@ class MemberRecordController extends Controller
 
         DB::transaction(function () use ($request, $member, $membership, $withMembership, $data, $clubId) {
             $member->fill([
-                ...collect(Arr::only($data, ['firstName', 'lastName', 'gender', 'email', 'functions', ...self::TEXTS, ...self::DATES]))
+                ...collect(Arr::only($data, ['firstName', 'lastName', 'gender', 'email', 'functions', 'chosenAgeClass', ...self::TEXTS, ...self::DATES]))
                     ->mapWithKeys(fn ($value, $name) => [str($name)->snake()->value() => $value]),
                 ...Arr::has($data, 'hasHuntingLicense') ? ['has_hunting_license' => (bool) $data['hasHuntingLicense']] : [],
+                ...Arr::has($data, 'isRangeSupervisor') ? ['is_range_supervisor' => (bool) $data['isRangeSupervisor']] : [],
             ]);
             if (Arr::has($data, 'hasConsentedMediaPublication')) {
                 $consents = (bool) $data['hasConsentedMediaPublication'];
@@ -138,6 +144,8 @@ class MemberRecordController extends Controller
             ...array_fill_keys(self::TEXTS, ['nullable', 'string', 'max:255']),
             ...array_fill_keys(self::DATES, $date),
             'hasHuntingLicense' => ['nullable', 'boolean'],
+            'isRangeSupervisor' => ['nullable', 'boolean'],
+            'chosenAgeClass' => ['nullable', Rule::in(AgeClass::keys())],
             'hasConsentedMediaPublication' => ['nullable', 'boolean'],
             'divisions' => ['nullable', 'array'],
             'divisions.*' => [Rule::in($divisions)],
@@ -229,7 +237,7 @@ class MemberRecordController extends Controller
 
         $members = Member::withoutGlobalScopes()->where('club_id', $clubId)
             ->whereHas('membership', fn ($query) => $query->withoutGlobalScopes()->where('status', MembershipStatusEnum::ACTIVE->value))
-            ->with('membership:id,membership_type_id')->get(['id', 'club_id', 'membership_id', 'gender', 'birthday', 'has_hunting_license']);
+            ->with('membership:id,membership_type_id,status')->get(['id', 'club_id', 'status', 'membership_id', 'gender', 'birthday', 'has_hunting_license', 'chosen_age_class']);
 
         Membership::followDates($clubId);
         $types = MembershipType::withoutGlobalScopes()->where('club_id', $clubId)->orderBy('sort_order')->get();
@@ -246,7 +254,7 @@ class MemberRecordController extends Controller
                 default => 'other',
             };
             $side = ($passive[$type] ?? false) ? 'passive' : 'active';
-            $class = AgeClass::for($member->birthday, null, $year);
+            $class = $member->start_age_class;
             $key = $class && in_array($member->gender, ['male', 'female'], true) ? "$side.$member->gender" : $side;
             $class = str_contains($key, '.') ? $class : '';
             $ages[$class][$key] = ($ages[$class][$key] ?? 0) + 1;
@@ -260,8 +268,8 @@ class MemberRecordController extends Controller
             'types' => $types->map(fn ($type) => ['id' => (string) $type->id, 'title' => (string) $type->title]),
             'rows' => array_map(fn (array $row) => ['types' => (object) $row, 'total' => array_sum($row)], $rows),
             // Those without a class (or neither male nor female) come last, without a name
-            'ages' => collect([...AgeClass::names(), ''])->filter(fn (string $name) => isset($ages[$name]))
-                ->map(fn (string $name) => ['name' => $name, ...$ages[$name], 'total' => array_sum($ages[$name])])->values(),
+            'ages' => collect([...AgeClass::keys(), ''])->filter(fn (string $key) => isset($ages[$key]))
+                ->map(fn (string $key) => ['name' => $key ? AgeClass::name($key) : '', ...$ages[$key], 'total' => array_sum($ages[$key])])->values(),
             'moved' => !$request->user()->can('view memberships') ? [] : Membership::withoutGlobalScopes()->where('club_id', $clubId)
                 ->whereYear('moved_on_at', $year)->with(['owner' => fn ($query) => $query->withoutGlobalScopes(), 'membershipType'])->get()
                 ->filter(fn (Membership $item) => $item->owner)

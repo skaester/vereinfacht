@@ -6,6 +6,8 @@ use App\JsonApi\Filters\MemberMembershipFilter;
 use App\JsonApi\Filters\MemberNotesFilter;
 use App\JsonApi\Filters\MemberSearchFilter;
 use App\JsonApi\Filters\MembershipStatusFilter;
+use App\JsonApi\Filters\MemberStartsUpFilter;
+use App\JsonApi\Filters\MemberSupervisorFilter;
 use App\JsonApi\Sorting\FullNameSort;
 use App\JsonApi\Sorting\MemberStartedAtSort;
 use App\JsonApi\V1\PagePagination;
@@ -64,12 +66,17 @@ class MemberSchema extends Schema
             Str::make('nationality'),
             Str::make('functions'),
             Boolean::make('hasHuntingLicense'),
+            Boolean::make('isRangeSupervisor'),
+            Boolean::make('hasSupervisorProof')->readOnly(),
             Str::make('associationNumber'),
             Str::make('associationCardNumber'),
             Str::make('associationJoinedAt')->serializeUsing(static fn ($value) => $value?->format('Y-m-d')),
             Str::make('stateAssociationJoinedAt')->serializeUsing(static fn ($value) => $value?->format('Y-m-d')),
             Number::make('age')->readOnly(),
             Str::make('ageClass')->readOnly(),
+            Str::make('ageClassByBirth')->readOnly(),
+            Str::make('chosenAgeClass')->readOnly(),
+            Boolean::make('startsUp')->readOnly(),
             Number::make('membershipYears')->readOnly(),
             Str::make('membershipTypeId')->readOnly(),
             Boolean::make('hasConsentedMediaPublication', 'consented_media_publication_at')->fillUsing(
@@ -104,6 +111,8 @@ class MemberSchema extends Schema
             MembershipStatusFilter::make('membershipStatus'),
             MemberMembershipFilter::make('membershipId'),
             MemberNotesFilter::make('hasNotes'),
+            MemberStartsUpFilter::make('startsUp'),
+            MemberSupervisorFilter::make('supervisor'),
         ];
     }
 

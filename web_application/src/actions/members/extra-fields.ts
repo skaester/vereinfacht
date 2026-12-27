@@ -12,6 +12,11 @@ export const memberExtraFields = {
             label: 'member.has_hunting_license.label',
             type: 'boolean',
         },
+        {
+            name: 'isRangeSupervisor',
+            label: 'supervisor.short',
+            type: 'boolean',
+        },
     ],
     association: [
         { name: 'associationNumber', label: 'member.association_number.label' },

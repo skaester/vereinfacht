@@ -10,6 +10,7 @@ import MembershipStatusBadge from '@/app/components/Table/MembershipStatusBadge'
 import TableSearch from '@/app/components/Table/TableSearch';
 import HeaderSort from '@/app/components/Table/HeaderSort';
 import TextCell from '@/app/components/Table/TextCell';
+import AgeClassCell from '@/app/components/Table/AgeClassCell';
 import { ResourceName } from '@/resources/resource';
 import { TDivisionDeserialized, TMemberDeserialized } from '@/types/resources';
 import { createDeleteFormAction } from '@/utils/deleteActions';
@@ -18,9 +19,9 @@ import { ColumnDef } from '@tanstack/react-table';
 import TableToolbarActions from '../../components/TableToolbarActions';
 import { useBulkEdit } from '../../components/BulkEdit/use-bulk-edit';
 import { may } from '@/utils/may';
-import { StickyNote } from 'lucide-react';
+import { ShieldCheck, StickyNote } from 'lucide-react';
 import { useAccess } from '../../components/AccessProvider';
-import NotesFilter from './notes-filter';
+import CheckboxFilter from './checkbox-filter';
 import LinkCell from '@/app/components/Table/LinkCell';
 
 interface Props {
@@ -43,6 +44,8 @@ export default function MembersTable({
         query: listMemberSearchParams.query,
         status: listMemberSearchParams.status,
         notes: listMemberSearchParams.notes,
+        startsUp: listMemberSearchParams.startsUp,
+        supervisor: listMemberSearchParams.supervisor,
     });
     const bulk = useBulkEdit({
         area: 'members',
@@ -95,6 +98,20 @@ export default function MembersTable({
                             href={`/admin/members/${member.id}`}
                             title={member.fullName}
                         />
+                        {(member as any).isRangeSupervisor && (
+                            <ShieldCheck
+                                role="img"
+                                aria-label={t('supervisor.short')}
+                                className={`h-4 w-4 shrink-0 ${(member as any).hasSupervisorProof ? 'text-green-700' : 'text-amber-600'}`}
+                                data-cy="is-supervisor"
+                            >
+                                <title>
+                                    {(member as any).hasSupervisorProof
+                                        ? t('supervisor.short')
+                                        : `${t('supervisor.short')}: ${t('supervisor.no_files')}`}
+                                </title>
+                            </ShieldCheck>
+                        )}
                         {notes && (
                             <span
                                 role="img"
@@ -161,9 +178,7 @@ export default function MembersTable({
             accessorKey: 'ageClass',
             meta: { mobileLabel: t('member.age_class.label') } as any,
             header: t('member.age_class.label'),
-            cell: ({ row }) => (
-                <TextCell>{row.getValue('ageClass') ?? '–'}</TextCell>
-            ),
+            cell: ({ row }) => <AgeClassCell member={row.original} />,
         },
         ...(hasDivisions ? [divisionsColumn] : []),
     ];
@@ -174,7 +189,22 @@ export default function MembersTable({
                 <>
                     <TableToolbarActions createHref="/admin/members/create" />
                     <TableSearch placeholder={t('member.search')} />
-                    {may(access, 'view memberships') && <NotesFilter />}
+                    <div className="col-span-2 mb-2 flex flex-wrap gap-x-8 gap-y-2">
+                        {may(access, 'view memberships') && (
+                            <CheckboxFilter
+                                name="notes"
+                                label={t('membership.notes.has')}
+                            />
+                        )}
+                        <CheckboxFilter
+                            name="startsUp"
+                            label={t('member.age_class.filter')}
+                        />
+                        <CheckboxFilter
+                            name="supervisor"
+                            label={t('supervisor.filter')}
+                        />
+                    </div>
                 </>
             )}
             <DataTable

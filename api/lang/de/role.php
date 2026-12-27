@@ -8,6 +8,7 @@ return [
     'areas' => [
         'members' => 'Mitglieder',
         'memberships' => 'Mitgliedschaften',
+        'supervisors' => 'Aufsichten',
         'finances' => 'Finanzen',
         'tools' => 'Werkzeuge',
         'settings' => 'Vereinseinstellungen',
@@ -16,6 +17,7 @@ return [
     'areas_help' => [
         'members' => 'Namen, Anschrift, E-Mail und Geburtstag. Bearbeiten schließt das Ansehen der Mitgliedschaften ein.',
         'memberships' => 'Beiträge und Bankverbindung (IBAN), dazu die Mitglieder.',
+        'supervisors' => 'Nur die Seite „Aufsichten“: Name, Mitgliedsnummer, Daten der Bescheinigung und das Dokument. Keine Anschrift, keine Beiträge, keine Bankdaten. Wer Mitglieder ansehen oder bearbeiten darf, darf das hier auch.',
         'finances' => 'Umsätze, Buchungen, Geschäftspartner und Konten des Vereins.',
         'tools' => 'Alles unter „Kommunikation“, dazu Lastschrift, Offene Beiträge, Spenden und Import / Export Excel. Erlaubt auch das Einziehen von Beiträgen und zeigt Bankdaten.',
         'settings' => 'Vereinsdaten, Sparten, Mitgliedschaftsarten und Steuerkonten.',

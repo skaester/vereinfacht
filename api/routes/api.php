@@ -146,8 +146,16 @@ Route::middleware(['auth:sanctum'])
         Route::get('member-records/statistics', [\App\Http\Controllers\MemberRecordController::class, 'statistics']);
         Route::post('member-records/bulk', \App\Http\Controllers\MemberBulkController::class);
         Route::post('member-records/type-order', \App\Http\Controllers\MembershipTypeOrderController::class);
+        Route::get('member-records/age-classes', [\App\Http\Controllers\AgeClassController::class, 'show']);
+        Route::post('member-records/age-classes', [\App\Http\Controllers\AgeClassController::class, 'update']);
         Route::post('member-records', [\App\Http\Controllers\MemberRecordController::class, 'store']);
         Route::post('member-records/{id}', [\App\Http\Controllers\MemberRecordController::class, 'update'])->whereNumber('id');
+        Route::get('supervisors', [\App\Http\Controllers\SupervisorController::class, 'index']);
+        Route::get('supervisors/{id}', [\App\Http\Controllers\SupervisorController::class, 'show'])->whereNumber('id');
+        Route::post('supervisors/{id}', [\App\Http\Controllers\SupervisorController::class, 'update'])->whereNumber('id');
+        Route::post('supervisors/{id}/proofs', [\App\Http\Controllers\SupervisorController::class, 'upload'])->whereNumber('id');
+        Route::get('supervisors/{id}/proofs/{media}', [\App\Http\Controllers\SupervisorController::class, 'download'])->whereNumber(['id', 'media']);
+        Route::delete('supervisors/{id}/proofs/{media}', [\App\Http\Controllers\SupervisorController::class, 'destroy'])->whereNumber(['id', 'media']);
         Route::post('member-records/{id}/number', [\App\Http\Controllers\MemberRecordController::class, 'number'])->whereNumber('id');
         Route::get('tools/divisions', [\App\Http\Controllers\ToolsController::class, 'divisions']);
         Route::post('tools/paper', [\App\Http\Controllers\ToolsController::class, 'paper']);

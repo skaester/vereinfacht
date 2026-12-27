@@ -175,6 +175,10 @@ export const listMemberSearchParams = {
             shallow: false,
         }),
     notes: parseAsBoolean.withDefault(false).withOptions({ shallow: false }),
+    startsUp: parseAsBoolean.withDefault(false).withOptions({ shallow: false }),
+    supervisor: parseAsBoolean
+        .withDefault(false)
+        .withOptions({ shallow: false }),
     media: parseAsBoolean.withOptions({ shallow: false }),
 };
 

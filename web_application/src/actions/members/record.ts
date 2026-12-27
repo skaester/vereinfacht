@@ -18,6 +18,25 @@ export type RecordOptions = {
         divisions: { id: string; title: string }[];
     }[];
     periods: { id: string; title: string }[];
+    ageClasses?: {
+        year: number;
+        disabled: string[];
+        classes: { key: string; from: number; men: string; women: string }[];
+    };
+};
+
+export type AgeClassSettings = {
+    year: number;
+    classes: {
+        key: string;
+        men: string;
+        women: string;
+        from: number;
+        to: number | null;
+        isOn: boolean;
+        members: number;
+        starters: number;
+    }[];
 };
 
 type StatisticsRow = { types: Record<string, number>; total: number };
@@ -95,6 +114,26 @@ export async function getMemberStatistics(): Promise<MemberStatistics | null> {
     return status === 200 ? data : null;
 }
 
+export async function getAgeClasses(): Promise<
+    AgeClassSettings | { error: string }
+> {
+    const { status, data } = await request('/age-classes');
+
+    return status === 200 ? data : { error: failure(status) };
+}
+
+export async function saveAgeClasses(
+    disabled: string[],
+): Promise<AgeClassSettings | { error: string }> {
+    const { status, data } = await request('/age-classes', { disabled });
+    if (status !== 200) {
+        return { error: (status === 422 && data?.message) || failure(status) };
+    }
+    revalidatePath('/', 'layout');
+
+    return data;
+}
+
 const memberTexts = [
     'title',
     'firstName',
@@ -102,6 +141,7 @@ const memberTexts = [
     'gender',
     'email',
     'birthday',
+    'chosenAgeClass',
     'phoneNumber',
     'address',
     'zipCode',
@@ -134,6 +174,7 @@ export async function saveRecord(
 ): Promise<FormActionState> {
     const body: Record<string, unknown> = {
         hasHuntingLicense: form.get('hasHuntingLicense') === 'true',
+        isRangeSupervisor: form.get('isRangeSupervisor') === 'true',
         hasConsentedMediaPublication:
             form.get('hasConsentedMediaPublication') === 'true',
         media:
@@ -208,6 +249,8 @@ export type BulkOrder = {
         status?: string[];
         paymentPeriod?: string[];
         notes?: boolean;
+        startsUp?: boolean;
+        supervisor?: boolean;
     };
     changes: Record<string, string | boolean | null>;
 };

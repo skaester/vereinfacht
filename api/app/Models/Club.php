@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Classes\Sanitizer;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use Filament\Models\Contracts\HasName;
@@ -70,6 +71,24 @@ class Club extends Authenticatable implements HasAvatar, HasLocalePreference, Ha
             // currently setting tax_account_chart_id to the first TaxAccountChart
             $club->tax_account_chart_id = TaxAccountChart::first()?->id ?? null;
         });
+    }
+
+    /** @return list<string> Keys of the age classes the club does not use, see AgeClass. */
+    public static function disabledAgeClasses(int $clubId): array
+    {
+        $find = static fn () => json_decode((string) DB::table('clubs')->where('id', $clubId)->value('disabled_age_classes'), true) ?: [];
+        if (app()->runningInConsole()) {
+            return $find();
+        }
+        $known = request()->attributes;
+        $known->has("age-classes-$clubId") || $known->set("age-classes-$clubId", $find());
+
+        return $known->get("age-classes-$clubId");
+    }
+
+    public static function forgetAgeClasses(int $clubId): void
+    {
+        request()->attributes->remove("age-classes-$clubId");
     }
 
     /**

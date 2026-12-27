@@ -22,6 +22,8 @@ import {
     MailIcon,
     PrinterIcon,
     RefreshCwIcon,
+    ShieldCheckIcon,
+    TrophyIcon,
 } from 'lucide-react';
 import Menu from './Menu';
 import { getPermissions } from '@/tools/access';
@@ -64,6 +66,12 @@ export default async function Navigation() {
                     title: t('member.title.other'),
                     icon: <MembersIcon />,
                     activeIcon: <MembersFilledIcon />,
+                },
+                {
+                    href: '/admin/supervisors',
+                    title: t('supervisor.title'),
+                    icon: <ShieldCheckIcon {...outline} />,
+                    activeIcon: <ShieldCheckIcon {...bold} />,
                 },
             ],
         },
@@ -145,6 +153,12 @@ export default async function Navigation() {
                     title: t('tool.export'),
                     icon: <FileSpreadsheetIcon {...outline} />,
                     activeIcon: <FileSpreadsheetIcon {...bold} />,
+                },
+                {
+                    href: '/admin/age-classes',
+                    title: t('tool.age_classes'),
+                    icon: <TrophyIcon {...outline} />,
+                    activeIcon: <TrophyIcon {...bold} />,
                 },
                 {
                     href: '/admin/backup',

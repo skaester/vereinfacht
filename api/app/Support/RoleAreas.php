@@ -33,6 +33,10 @@ class RoleAreas
                 'view' => self::MEMBERSHIPS,
                 'edit' => ['delete memberships', 'create memberships', 'update memberships', 'create members', ...self::MEMBERSHIPS],
             ],
+            'supervisors' => [
+                'view' => ['view supervisors'],
+                'edit' => ['update supervisors', 'view supervisors'],
+            ],
             'finances' => [
                 'view' => self::FINANCES,
                 'edit' => ['delete receipts', ...self::all(['statements', 'transactions', 'receipts', 'financeContacts', 'financeAccounts', 'media']), ...self::FINANCES],

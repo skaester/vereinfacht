@@ -1,10 +1,13 @@
 import { memberExtraFields } from '@/actions/members/extra-fields';
+import { getSupervisor } from '@/actions/supervisors';
 import { getMember } from '@/actions/members/get';
 import FeeCell from '@/app/components/Table/FeeCell';
 import MembershipStatusBadge from '@/app/components/Table/MembershipStatusBadge';
 import Text from '@/app/components/Text/Text';
 import { ResourceName } from '@/resources/resource';
 import { getPermissions } from '@/tools/access';
+import { readData } from '@/tools/server';
+import { auth } from '@/utils/auth';
 import { ShowPageParams } from '@/types/params';
 import { today } from '@/utils/dates';
 import { may } from '@/utils/may';
@@ -14,6 +17,7 @@ import { notFound } from 'next/navigation';
 import { ReactNode } from 'react';
 import EditButton from '../../components/EditButton';
 import DetailField from '../../components/Fields/DetailField';
+import SupervisorDetails from '../../supervisors/supervisor-details';
 import NumberChange from '../_components/number-change';
 
 interface Props {
@@ -87,7 +91,17 @@ export default async function MemberShowPage({ params }: Props) {
             <ul className="flex flex-col gap-2">{content}</ul>
         </section>
     );
+    const supervisor = await getSupervisor(id);
     const years = values.membershipYears;
+    // Kept by the direct debit, encrypted
+    const session = await auth();
+    const mandate =
+        membership && seesMembership && !isShared && may(access, 'view tools')
+            ? ((
+                  (await readData(String(session?.club_id)).catch(() => null))
+                      ?.data as any
+              )?.mandates?.[membership.id] ?? {})
+            : null;
 
     return (
         <div className="col-span-2 container flex flex-col gap-8">
@@ -142,7 +156,9 @@ export default async function MemberShowPage({ params }: Props) {
                         {
                             name: 'ageClass',
                             label: t('member.age_class.label'),
-                            value: values.ageClass,
+                            value: values.startsUp
+                                ? `${values.ageClass} · ${t('member.age_class.starts_up')} (${t('member.age_class.by_birth', { name: values.ageClassByBirth })})`
+                                : values.ageClass,
                             help: t('member.age_class.help'),
                         },
                         {
@@ -251,6 +267,28 @@ export default async function MemberShowPage({ params }: Props) {
                                         label: t('membership.bank_iban.label'),
                                         value: membership.bankIban,
                                     },
+                                    ...(mandate
+                                        ? [
+                                              {
+                                                  name: 'mandateReference',
+                                                  label: t(
+                                                      'membership.mandate.reference',
+                                                  ),
+                                                  value: mandate.ref,
+                                              },
+                                              {
+                                                  name: 'mandateSignedAt',
+                                                  label: t(
+                                                      'membership.mandate.signed_at',
+                                                  ),
+                                                  type: 'date',
+                                                  value: mandate.signed || null,
+                                                  help: t(
+                                                      'membership.mandate.help',
+                                                  ),
+                                              },
+                                          ]
+                                        : []),
                                     {
                                         name: 'admissionFeeState',
                                         label: t(
@@ -289,16 +327,37 @@ export default async function MemberShowPage({ params }: Props) {
                     {section(
                         t(`member.${name}`),
                         list(
-                            memberExtraFields[name].map((field) => ({
-                                name: field.name,
-                                label: t(field.label),
-                                type: 'type' in field ? field.type : undefined,
-                                value: values[field.name],
-                            })),
+                            memberExtraFields[name]
+                                .filter(
+                                    (field) =>
+                                        field.name !== 'isRangeSupervisor',
+                                )
+                                .map((field) => ({
+                                    name: field.name,
+                                    label: t(field.label),
+                                    type:
+                                        'type' in field
+                                            ? field.type
+                                            : undefined,
+                                    value: values[field.name],
+                                })),
                         ),
                     )}
                 </div>
             ))}
+            {supervisor &&
+                !('error' in supervisor) &&
+                section(
+                    t('supervisor.short'),
+                    <SupervisorDetails
+                        initial={supervisor}
+                        mayChange={
+                            may(access, 'update members') ||
+                            may(access, 'update supervisors')
+                        }
+                        showsSwitch
+                    />,
+                )}
             {section(
                 t('member.other'),
                 <>
@@ -322,7 +381,10 @@ export default async function MemberShowPage({ params }: Props) {
                             name: 'media',
                             label: t('media.title.one'),
                             type: 'media',
-                            value: values.media,
+                            value: values.media?.filter(
+                                (file: any) =>
+                                    file.collectionName !== 'supervisor_proofs',
+                            ),
                         },
                     ])}
                 </>,

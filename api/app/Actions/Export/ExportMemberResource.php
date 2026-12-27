@@ -123,6 +123,18 @@ class ExportMemberResource extends ExportResourceCsv
                 'header' => 'Hunting License',
                 'callback' => fn ($member) => $member->has_hunting_license ? 'ja' : 'nein',
             ],
+            'range_supervisor' => [
+                'header' => 'Range Supervisor',
+                'callback' => fn ($member) => $member->is_range_supervisor ? 'ja' : 'nein',
+            ],
+            'supervisor_issued_at' => [
+                'header' => 'Supervisor Issued At',
+                'callback' => fn ($member) => $member->supervisor_issued_at?->format('Y-m-d'),
+            ],
+            'supervisor_valid_until' => [
+                'header' => 'Supervisor Valid Until',
+                'callback' => fn ($member) => $member->supervisor_valid_until?->format('Y-m-d'),
+            ],
             'association_number' => [
                 'header' => 'Association Number',
                 'attribute' => 'association_number',
@@ -146,6 +158,10 @@ class ExportMemberResource extends ExportResourceCsv
             'age_class' => [
                 'header' => 'Age Class',
                 'attribute' => 'age_class',
+            ],
+            'age_class_by_birth' => [
+                'header' => 'Age Class By Birth',
+                'attribute' => 'age_class_by_birth',
             ],
             'membership_years' => [
                 'header' => 'Membership Years',

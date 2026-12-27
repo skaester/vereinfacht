@@ -26,6 +26,8 @@ export const listMembersSchema = z.object({
                 .optional(),
             media: z.boolean().optional(),
             hasNotes: z.boolean().optional(),
+            startsUp: z.boolean().optional(),
+            supervisor: z.boolean().optional(),
             membershipId: z.string().optional(),
         })
         .optional(),

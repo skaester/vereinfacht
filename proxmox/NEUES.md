@@ -2,6 +2,15 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.6.0
+
+- **Aufsichten:** neuer Punkt unter „Allgemein“. Beim Mitglied trägst du ein, ob es Aufsicht ist, dazu Ausstellungsdatum, Gültigkeit und die Bescheinigung als PDF oder Bild. Fehlende und ablaufende Bescheinigungen sind markiert.
+- **Eigenes Zugriffsrecht „Aufsichten“:** Eine Rolle nur mit diesem Recht sieht Name, Mitgliedsnummer, Daten der Bescheinigung und das Dokument, sonst nichts über die Mitglieder.
+- **Altersklassen einstellen:** Unter „Werkzeuge → Altersklassen“ schaltest du Klassen ab. Die Mitglieder starten dann in der nächsten aktiven Klasse und sind als „Hochstarter“ markiert. Beim Mitglied kannst du auch eine Klasse fest auswählen.
+- **Mandatsdaten gesammelt eintragen:** In der Lastschrift bei „Anzeigen“ den Eintrag „Mandat unvollständig“ wählen. Mandatsreferenz und Unterschriftsdatum stehen jetzt auch beim Mitglied.
+- **Teilnehmerliste für das Turnierprogramm:** unter „Import / Export Excel“, mit der Altersklasse von Hochstartern.
+- **Dashboard:** Trennlinien zwischen Aktiv, Passiv und Gesamt.
+
 ## v1.5.0
 
 - **Lastschrift:** Mitgliedsbeitrag und Aufnahmegebühr lassen sich je Mitglied abschalten. Beim Beitrag gilt das für das laufende Kalenderjahr, bei der Aufnahmegebühr dauerhaft. Neue Mitglieder kannst du auch ohne Einzug aufnehmen. Hinweise auf anteilige Beiträge entfallen.

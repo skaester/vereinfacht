@@ -93,6 +93,7 @@ class MemberRequest extends ResourceRequest
                 'associationNumber', 'associationCardNumber',
             ], $text),
             'hasHuntingLicense' => [$text[0], JsonApiRule::boolean()],
+            'isRangeSupervisor' => [$text[0], JsonApiRule::boolean()],
             'functions' => [$text[0], 'string', 'max:2000'],
             'associationJoinedAt' => [$text[0], 'date'],
             'stateAssociationJoinedAt' => [$text[0], 'date'],

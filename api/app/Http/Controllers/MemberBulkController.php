@@ -8,6 +8,8 @@ use App\JsonApi\Filters\MemberNotesFilter;
 use App\JsonApi\Filters\MemberSearchFilter;
 use App\JsonApi\Filters\MembershipQueryFilter;
 use App\JsonApi\Filters\MembershipStatusFilter;
+use App\JsonApi\Filters\MemberStartsUpFilter;
+use App\JsonApi\Filters\MemberSupervisorFilter;
 use App\JsonApi\Filters\PaymentPeriodFilter;
 use App\Models\Member;
 use App\Models\Membership;
@@ -24,7 +26,7 @@ use Illuminate\Validation\ValidationException;
  */
 class MemberBulkController extends Controller
 {
-    private const MEMBER = ['gender', 'zipCode', 'city', 'country', 'nationality', 'functions', 'hasHuntingLicense', 'associationJoinedAt', 'stateAssociationJoinedAt'];
+    private const MEMBER = ['gender', 'zipCode', 'city', 'country', 'nationality', 'functions', 'hasHuntingLicense', 'isRangeSupervisor', 'associationJoinedAt', 'stateAssociationJoinedAt'];
 
     private const MEMBERSHIP = [
         'membershipType' => 'membership_type_id',
@@ -46,6 +48,8 @@ class MemberBulkController extends Controller
             'filter' => ['array'],
             'filter.query' => ['nullable', 'string', 'max:200'],
             'filter.notes' => ['nullable', 'boolean'],
+            'filter.startsUp' => ['nullable', 'boolean'],
+            'filter.supervisor' => ['nullable', 'boolean'],
             'filter.status' => ['nullable', 'array'],
             'filter.status.*' => ['string'],
             'filter.paymentPeriod' => ['nullable', 'array'],
@@ -101,6 +105,7 @@ class MemberBulkController extends Controller
                 ...array_fill_keys(['zipCode', 'city', 'country', 'nationality'], ['nullable', 'string', 'max:255']),
                 'functions' => ['nullable', 'string', 'max:2000'],
                 'hasHuntingLicense' => ['sometimes', 'required', 'boolean'],
+                'isRangeSupervisor' => ['sometimes', 'required', 'boolean'],
                 'associationJoinedAt' => ['nullable', ...$date],
                 'stateAssociationJoinedAt' => ['nullable', ...$date],
             ] : [
@@ -136,6 +141,12 @@ class MemberBulkController extends Controller
         }
         if ($isMembers && ($filter['notes'] ?? false)) {
             MemberNotesFilter::make('hasNotes')->apply($query, true);
+        }
+        if ($isMembers && ($filter['startsUp'] ?? false)) {
+            MemberStartsUpFilter::make('startsUp')->apply($query, true);
+        }
+        if ($isMembers && ($filter['supervisor'] ?? false)) {
+            MemberSupervisorFilter::make('supervisor')->apply($query, true);
         }
         if (!$isMembers && $periods = $filter['paymentPeriod'] ?? []) {
             PaymentPeriodFilter::make('paymentPeriod')->apply($query, $periods);

@@ -44,6 +44,7 @@ return [
     'nationality' => 'Nationalität',
     'functions' => 'Funktionen im Verein',
     'has_hunting_license' => 'Jagdschein',
+    'is_range_supervisor' => 'Aufsicht',
     'association' => 'Schützenverband',
     'association_number' => 'Verbandsnummer',
     'association_card_number' => 'Ausweisnummer',

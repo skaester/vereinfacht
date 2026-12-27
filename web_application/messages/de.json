@@ -32,7 +32,9 @@
         "tools": "Werkzeuge",
         "backup": "Backup & Wiederherstellung",
         "update": "Update",
-        "communication": "Kommunikation"
+        "communication": "Kommunikation",
+        "supervisors": "Aufsichten",
+        "age-classes": "Altersklassen"
     },
     "application": {
         "add_person": "Person hinzufügen",
@@ -539,7 +541,12 @@
         },
         "age_class": {
             "label": "Altersklasse",
-            "help": "Flinte, für das laufende Sportjahr. Nur bei Mitgliedschaftsstatus „Aktiv“."
+            "help": "Flinte, für das laufende Sportjahr. Nur bei Mitgliedschaftsstatus „Aktiv“.",
+            "starts_up": "Hochstarter",
+            "by_birth": "laut Jahrgang: {name}",
+            "filter": "Nur Hochstarter",
+            "automatic": "Automatisch",
+            "choose_help": "„Automatisch“ richtet sich nach dem Jahrgang und den aktiven Klassen. Eine eigene Auswahl gilt, bis du sie änderst."
         },
         "membership_years": {
             "label": "Dauer der Mitgliedschaft",
@@ -684,6 +691,11 @@
             "collect": "wird eingezogen",
             "year": "{year} vom Beitrag befreit",
             "help": "Gilt nur für das gewählte Kalenderjahr. Danach wird der Beitrag wieder eingezogen."
+        },
+        "mandate": {
+            "reference": "SEPA-Mandatsreferenz",
+            "signed_at": "SEPA-Mandat unterschrieben am",
+            "help": "Zum Ändern: Finanzen → Lastschrift, Abschnitt 4."
         }
     },
     "membership_type": {
@@ -998,7 +1010,8 @@
         "open": "Offene Beiträge",
         "jubilee": "Geburtstage & Jubiläen",
         "donation": "Spenden",
-        "export": "Import / Export Excel"
+        "export": "Import / Export Excel",
+        "age_classes": "Altersklassen"
     },
     "dashboard": {
         "members": {
@@ -1020,8 +1033,9 @@
             "female": "Damen",
             "none": "ohne Altersklasse",
             "total": "Gesamt",
-            "hint": "Klassen für Flinte, gerechnet für das ganze Jahr. „Ohne Altersklasse“: Geburtstag oder Geschlecht fehlt, „divers“ oder unter 10.",
-            "moved": "Seit dem 1. Januar {year} automatisch gewechselt"
+            "hint": "Klassen für Flinte, gerechnet für das ganze Jahr. Gezählt wird, in welcher Klasse jemand startet.",
+            "moved": "Seit dem 1. Januar {year} automatisch gewechselt",
+            "none_hint": "„Ohne Altersklasse“: Geburtstag oder Geschlecht fehlt, „divers“ oder unter 10."
         }
     },
     "order": {
@@ -1063,5 +1077,44 @@
         "failed": "{count, plural, one {Bei einer Person hat es nicht geklappt:} other {Bei # Personen hat es nicht geklappt:}}",
         "unchanged_rest": "Alles andere bleibt unverändert.",
         "fee_waiver": "Mitgliedsbeitrag"
+    },
+    "age_classes": {
+        "title": "Altersklassen (Flinte), Sportjahr {year}",
+        "intro": "Nimm den Haken weg, wenn ihr eine Klasse nicht verwendet. Die Mitglieder starten dann in der nächsten aktiven Klasse Richtung Herren I / Damen I und gelten als Hochstarter.",
+        "class": "Altersklasse",
+        "age": "Alter im Sportjahr",
+        "from": "ab {age}",
+        "members": "Mitglieder laut Jahrgang",
+        "starters": "Starten hier",
+        "hint": "Beim Bearbeiten eines Mitglieds kannst du auch eine eigene Klasse auswählen. Beiträge und der Wechsel der Junioren richten sich weiter nur nach dem Alter.",
+        "show": "Alle Hochstarter anzeigen",
+        "saved": "Gespeichert."
+    },
+    "supervisor": {
+        "title": "Aufsichten",
+        "short": "Aufsicht",
+        "is": "Ist Aufsicht",
+        "filter": "Nur Aufsichten",
+        "count": "{count, plural, =0 {Noch keine Aufsichten} one {1 Aufsicht} other {# Aufsichten}}",
+        "add": "Eine neue Aufsicht trägst du beim Mitglied ein, im Abschnitt „Aufsicht“.",
+        "to_members": "Zu den Mitgliedern",
+        "to_member": "Zum Mitglied",
+        "number": "Nr. {number}",
+        "issuedAt": "Ausgestellt am",
+        "validUntil": "Gültig bis (falls befristet)",
+        "no_files": "Bescheinigung fehlt",
+        "upload": "Bescheinigung hochladen (PDF oder Bild)",
+        "delete": "{name} löschen",
+        "delete_confirm": "„{name}“ endgültig löschen?",
+        "too_big": "Die Datei darf höchstens 10 MB groß sein.",
+        "failed": "Das Hochladen hat nicht geklappt. Bitte noch einmal versuchen.",
+        "saving": "Wird gespeichert …",
+        "saved": "Gespeichert.",
+        "state": {
+            "fine": "Bescheinigung liegt vor",
+            "missing": "Bescheinigung fehlt",
+            "ending": "Läuft bald ab",
+            "expired": "Abgelaufen"
+        }
     }
 }

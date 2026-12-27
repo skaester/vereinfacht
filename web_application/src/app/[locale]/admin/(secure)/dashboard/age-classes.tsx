@@ -13,8 +13,8 @@ export default async function AgeClasses({
     statistics: MemberStatistics;
 }) {
     const t = await getTranslations('dashboard.ages');
-    const cell = 'px-4 py-2.5 text-right tabular-nums';
-    const edge = 'border-l border-slate-300';
+    const cell = 'px-4 py-2.5 text-center tabular-nums';
+    const edge = 'border-l border-slate-400';
     const sum = (key: Exclude<keyof (typeof ages)[number], 'name'>) =>
         ages.reduce((total, row) => total + (row[key] ?? 0), 0);
 
@@ -127,6 +127,7 @@ export default async function AgeClasses({
             </div>
             <Text preset="body-sm" className="mt-3">
                 {t('hint')}
+                {ages.some(({ name }) => !name) && ` ${t('none_hint')}`}
             </Text>
             {moved.length > 0 && (
                 <div className="mt-4" data-cy="moved-members">

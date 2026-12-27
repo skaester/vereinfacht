@@ -52,6 +52,7 @@ textarea{font:inherit;color:inherit;font-weight:400;width:100%;padding:8px;borde
 @media(max-width:760px){.meaning{grid-template-columns:1fr}.versus{grid-template-columns:1fr}.versus>.cap:not(.key){display:none}}
 .fix{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0}.fix label{font-weight:400}.fix select{padding:5px 6px;min-width:170px}#iFix{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:12px 14px;margin-top:12px}
 button.link{border:0;background:none;padding:0;font-weight:400;font-size:.87rem;text-decoration:underline}
+table.mand :is(th,td):is(:nth-child(1),:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(6)){display:none}
 .inline{display:flex;gap:8px;align-items:center;font-weight:400}
 #mRows td{padding:6px 8px}.scroll{max-height:420px;overflow:auto;margin-top:12px}.scroll table{min-width:760px}
 .scroll th{position:sticky;top:0;background:#fff}
@@ -126,10 +127,13 @@ ul{margin:6px 0;padding-left:20px}
 <div class="row">
  <button id="bTpl" disabled>Mandatsliste für Excel speichern</button>
  <button id="bImp" disabled>Ausgefüllte Mandatsliste einlesen</button><input type="file" id="fMand" accept=".csv" hidden>
- <label style="display:flex;gap:8px;align-items:center;font-weight:400">Anzeigen<select id="view" style="width:auto"><option value="due">Alle, die dran sind</option><option value="sel">Nur ausgewählte</option><option value="err">Nur mit fehlenden Angaben</option><option value="free" id="vFree">Vom Einzug befreit</option><option value="all">Alle Mitgliedschaften</option></select></label>
+ <label style="display:flex;gap:8px;align-items:center;font-weight:400">Anzeigen<select id="view" style="width:auto"><option value="due">Alle, die dran sind</option><option value="sel">Nur ausgewählte</option><option value="mand" id="vMand">Mandat unvollständig</option><option value="err">Nur mit fehlenden Angaben</option><option value="free" id="vFree">Vom Einzug befreit</option><option value="all">Alle Mitgliedschaften</option></select></label>
 </div>
 <p class="soft srv">Unter dem Betrag schaltest du ab, was nicht eingezogen werden soll. Der Mitgliedsbeitrag ist dann nur in diesem Kalenderjahr ausgesetzt, auf die Aufnahmegebühr wird dauerhaft verzichtet.</p>
 <p id="mMsg" role="status" style="margin-top:8px"></p>
+<div id="mdBox" hidden><b>Mandatsdaten für mehrere eintragen</b><p class="soft" style="margin:4px 0 8px">Kreuze unten in der Spalte „Mitglied“ an, wer gemeint ist. Trage nur ein, was wirklich auf den unterschriebenen Mandaten steht. Einzeln geht es am schnellsten in der Spalte „Unterschrieben am“: Mit Enter springst du zum nächsten fehlenden Datum.</p>
+<div class="grid"><label>Unterschrieben am<input type="date" id="mdDay"></label><label>Mandatsreferenz<input id="mdRef" maxlength="35" placeholder="leer lassen: nicht ändern"><span class="hint soft">{nr} steht für die Mitgliedsnummer, zum Beispiel MITGLIED-{nr}</span></label></div>
+<div class="row"><button id="mdAll">Alle angezeigten ankreuzen</button><button id="mdNone">Keine ankreuzen</button><button class="main" id="mdGo" disabled>Eintragen</button></div></div>
 <div class="wrap"><table><thead><tr><th>Einziehen</th><th>Mitglied</th><th>Kontoinhaber</th><th>IBAN</th><th>Turnus</th><th>Betrag €</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="newBox" hidden><h3>Neue Anträge</h3>
 <p class="soft">Diese Personen haben die Mitgliedschaft beantragt. Hake an, wer aufgenommen ist: Am Tag des Einzugs wird der Mitgliedschaftsstatus automatisch „Aktiv“.</p>
@@ -304,6 +308,12 @@ ul{margin:6px 0;padding-left:20px}
 <p class="soft">Buchungen, Geschäftspartner und Umsätze stehen in einer Datei auf je einem Blatt. Ohne Zeitraum kommt alles hinein.</p>
 <div class="grid"><label>Von<input type="date" id="fFrom"></label><label>Bis<input type="date" id="fTo"></label></div>
 <div class="row"><button class="main" id="fGo">Excel-Datei erstellen</button></div><p id="fMsg" role="status" style="margin-top:12px"></p></section>
+<section><h2>Teilnehmerliste für das Turnierprogramm</h2>
+<p>Wähle aus, wer mitschießt. Die Datei liest du im Turnierprogramm unter Einstellungen → „Teilnehmerliste importieren“ ein. Sie enthält nur Anrede, Name, Jahrgang, Verein und bei Hochstartern die Altersklasse.</p>
+<div class="grid"><label>Mitgliedschaftsart<select id="pType"></select></label><label>Altersklasse<select id="pClass"></select></label><label>Name suchen<input id="pFind" autocomplete="off"></label></div>
+<div class="row"><button id="pAll">Alle angezeigten auswählen</button><button id="pNone">Keine auswählen</button></div>
+<div class="scroll"><table><thead><tr><th></th><th>Name</th><th>Jahrgang</th><th>Altersklasse</th><th>Hinweis</th></tr></thead><tbody id="pRows"></tbody></table></div>
+<div class="row"><button class="main" id="pGo" disabled>Teilnehmerliste erstellen</button></div><p id="pMsg" role="status" style="margin-top:12px"></p></section>
 <section><h2>Mitglieder aus Excel importieren</h2>
 <p>Lies eine Mitgliederliste als Excel-Datei (.xlsx) oder CSV ein. Du siehst zuerst eine Vorschau, gespeichert wird erst nach deiner Bestätigung. Gelöscht wird dabei nie jemand.</p>
 <div class="grid"><label>Mitgliederliste (.xlsx oder .csv)<input type="file" id="fImport" accept=".xlsx,.csv,.txt"></label></div>
@@ -601,14 +611,24 @@ function drawRows() {
       pick: el('input', { type: 'checkbox', ariaLabel: r.name + ' einziehen', onchange: e => { r.pick = e.target.checked; refresh(); } }),
       amount: el('input', { className: 'amount', inputMode: 'decimal', ariaLabel: 'Betrag ' + r.name, onchange: e => { const c = parseCents(e.target.value); r.amount = isNaN(c) ? 0 : c; refresh(); } }),
       ref: el('input', { value: m.ref || '', maxLength: 35, ariaLabel: 'Mandatsreferenz ' + r.name, onchange: e => set('ref', e.target.value.trim()) }),
-      signed: el('input', { type: 'date', value: m.signed || '', ariaLabel: 'Unterschrieben am ' + r.name, onchange: e => set('signed', e.target.value) }),
+      signed: el('input', { type: 'date', value: m.signed || '', ariaLabel: 'Unterschrieben am ' + r.name, onchange: e => set('signed', e.target.value), onkeydown: e => { if (e.key === 'Enter') nextMissing(e); } }),
+      mark: el('input', { type: 'checkbox', checked: !!r.mark, ariaLabel: r.name + ' für die Mandatsdaten ankreuzen', onchange: e => { r.mark = e.target.checked; drawMand(); } }),
       note: el('td', {}),
     };
     const u = r.ui;
-    return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, r.name + ' (Nr. ' + numberOf(r) + ')'), el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), el('td', {}, r.period), el('td', {}, u.amount, u.sum = el('div', { className: 'soft' }), u.fees = el('div')), el('td', {}, u.ref), el('td', {}, u.signed), u.note);
+    return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, u.markBox = el('label', { className: 'inline', hidden: true }, u.mark, 'ankreuzen'), r.name + ' (Nr. ' + numberOf(r) + ')'), el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), el('td', {}, r.period), el('td', {}, u.amount, u.sum = el('div', { className: 'soft' }), u.fees = el('div')), el('td', {}, u.ref), el('td', {}, u.signed), u.note);
   });
   $('rows').replaceChildren(...table.filter((_, i) => !isApplied(rows[i]))); $('newRows').replaceChildren(...table.filter((_, i) => isApplied(rows[i])));
 }
+// Wer ein Mandat braucht, aber noch keine Referenz oder kein Unterschriftsdatum hat
+const lacksMandate = r => { const m = data.mandates[r.id] || {}; return (!m.ref || !m.signed) && !['inactive', 'deceased'].includes(r.status) && !(r.end && r.end < today()) && !(r.status === 'cancelled' && !r.end); };
+function nextMissing(e) {
+  e.preventDefault(); const all = [...$('rows').children, ...$('newRows').children].filter(tr => !tr.hidden), list = all.map(tr => rows.find(r => r.ui.tr === tr)), at = list.findIndex(r => r.ui.signed === e.target);
+  if (!e.target.value) return; const next = [...list.slice(at + 1), ...list.slice(0, at)].find(r => !data.mandates[r.id]?.signed); e.target.blur(); if (next) next.ui.signed.focus(); else say('mMsg', 'In dieser Ansicht fehlt kein Unterschriftsdatum mehr.', 'good');
+}
+const marked = () => rows.filter(r => r.mark && !r.ui.tr.hidden);
+function drawMand() { const n = marked().length; $('mdGo').disabled = !n || !($('mdDay').value || $('mdRef').value.trim()); $('mdGo').textContent = n ? 'Bei ' + n + (n === 1 ? ' Mitglied' : ' Mitgliedern') + ' eintragen' : 'Eintragen'; }
+function markAll(on) { rows.forEach(r => { r.mark = on && !r.ui.tr.hidden && !r.ui.markBox.hidden; r.ui.mark.checked = r.mark; }); drawMand(); }
 const numberOf = r => members.find(m => m.id === r.owner)?.number || r.id;
 let current = [];
 function general() {
@@ -625,7 +645,7 @@ function refresh() {
   const bad = general(), seen = new Set(), dup = new Set(), view = $('view').value;
   for (const id in data.mandates) { const x = (data.mandates[id].ref || '').toUpperCase(); if (x) { if (seen.has(x)) dup.add(x); seen.add(x); } }
   periods.forEach(p => p.box.checked = periodOn(p));
-  current = []; let sum = 0, missing = 0;
+  current = []; let sum = 0, missing = 0, open = 0;
   for (const r of rows) {
     const c = check(r, dup), u = r.ui;
     u.pick.checked = c.sel; u.pick.disabled = !!c.skip || c.err.length > 0;
@@ -634,10 +654,12 @@ function refresh() {
     u.tr.className = c.skip ? 'off' : '';
     const line = (cls, t) => el('div', { className: cls }, t);
     u.note.replaceChildren(...(c.skip ? [line('', c.skip)] : [...c.err.map(t => line('err', t)), ...c.warn.map(t => line('warn', t)), ...(!c.err.length && !c.warn.length ? [line('good', 'In Ordnung')] : [])]));
-    u.tr.hidden = isApplied(r) ? false : view === 'free' ? !freed(r, $('due').value) : view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'err' ? !!c.skip || !c.err.length : false;
+    u.tr.hidden = isApplied(r) ? false : view === 'free' ? !freed(r, $('due').value) : view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'mand' ? !lacksMandate(r) : view === 'err' ? !!c.skip || !c.err.length : false;
+    u.markBox.hidden = view !== 'mand' || !lacksMandate(r); if (lacksMandate(r)) open++;
     if (c.sel) { current.push({ r, c, m: data.mandates[r.id] }); sum += c.cents; }
     if (!c.skip && c.err.length && !isApplied(r)) missing++;
   }
+  $('vMand').textContent = 'Mandat unvollständig (' + open + ')'; $('mdBox').hidden = view !== 'mand' || !open; for (const id of ['rows', 'newRows']) $(id).parentNode.classList.toggle('mand', view === 'mand'); drawMand();
   $('newBox').hidden = !rows.some(isApplied);
   $('total').textContent = current.length ? current.length + (current.length === 1 ? ' Lastschrift, ' : ' Lastschriften, ') + euro(sum) + ' €' : 'Noch nichts ausgewählt';
   $('open').replaceChildren(...[bad.length && el('p', { className: 'err' }, 'Noch offen: ' + bad.join(', ')), missing && el('p', { className: 'warn' }, missing + ' Mitgliedschaft(en) wären dran, werden wegen fehlender Angaben aber nicht eingezogen.')].filter(Boolean));
@@ -726,6 +748,16 @@ onFile('fMand', 'mMsg', t => {
   dirty = true; drawRows(); refresh();
   return n + ' Mandate übernommen' + (bad.length ? '. Nicht übernommen (unbekannte Nummer oder ungültiges Datum): Nr. ' + bad.join(', ') : '');
 });
+$('mdAll').onclick = () => markAll(true); $('mdNone').onclick = () => markAll(false); $('mdDay').onchange = $('mdDay').oninput = $('mdRef').oninput = drawMand;
+$('mdGo').onclick = () => {
+  const day = $('mdDay').value, pattern = $('mdRef').value.trim(), list = marked(); if (day > today()) return say('mMsg', 'Das Unterschriftsdatum liegt in der Zukunft.', 'err');
+  if (pattern && list.length > 1 && !pattern.includes('{nr}')) return say('mMsg', 'Jede Mandatsreferenz darf nur einmal vorkommen. Bei mehreren Mitgliedern muss deshalb {nr} darin stehen.', 'err');
+  const refOf = r => pattern.replaceAll('{nr}', numberOf(r)), wrong = pattern && list.find(r => refOf(r).length > 35 || sepa(refOf(r), 99) !== refOf(r)); if (wrong) return say('mMsg', 'Die Mandatsreferenz enthält unerlaubte Zeichen oder ist länger als 35 Zeichen: ' + refOf(wrong), 'err');
+  const other = list.filter(r => { const m = data.mandates[r.id] || {}; return (day && m.signed && m.signed !== day) || (pattern && m.ref && m.ref !== refOf(r)); });
+  const replace = other.length > 0 && confirm('Bei ' + other.length + (other.length === 1 ? ' Mitglied' : ' Mitgliedern') + ' steht schon etwas anderes. Auch dort ersetzen?\n\n„Abbrechen“ lässt Vorhandenes stehen und ergänzt nur, was fehlt.');
+  let n = 0; for (const r of list) { const m = mandate(r.id), before = m.ref + '|' + m.signed; if (day && (!m.signed || replace)) m.signed = day; if (pattern && (!m.ref || replace)) m.ref = refOf(r); if (m.ref + '|' + m.signed !== before) n++; r.mark = false; }
+  dirty = true; drawRows(); refresh(); say('mMsg', 'Bei ' + n + (n === 1 ? ' Mitglied' : ' Mitgliedern') + ' eingetragen.', 'good');
+};
 $('bImp').onclick = () => $('fMand').click();
 $('bTpl').onclick = () => download('mandatsliste.csv', toCsv([['Nr', 'Mitglied', 'Kontoinhaber', 'Mandatsreferenz', 'Unterschrieben am'], ...rows.map(r => { const m = data.mandates[r.id] || {}; return [r.id, r.name, r.holder, m.ref, de(m.signed)]; })]), 'text/csv');
 $('bNote').onclick = () => download('ankuendigung-' + $('due').value + '.csv', toCsv([['Nr', 'Mitglied', 'Kontoinhaber', 'IBAN (Ende)', 'Betrag', 'Einzugsdatum', 'Mandatsreferenz', 'Gläubiger-ID', 'Verwendungszweck'], ...current.map(i => [i.r.id, i.r.name, i.r.holder, i.r.iban.slice(-4), euro(i.c.cents) + ' EUR' + (i.c.adm ? ' (' + splitText(i.c) + ')' : ''), de($('due').value), i.m.ref, clean(data.club.id), purposeFor(i)])]), 'text/csv');
@@ -849,7 +881,7 @@ function loadMembers(text) {
   const need = ['ID', 'First Name', 'Last Name', 'Membership Type', 'Status', 'Gender', 'Address', 'Zip Code', 'City', 'Country'];
   const missing = need.filter(h => !head.includes(h));
   if (missing.length) throw Error(head.includes('Bank IBAN') ? 'Das ist der Export der Mitgliedschaften. Bitte unter „Mitglieder“ exportieren.' : 'Das ist kein Export der Mitglieder (es fehlt: ' + missing.join(', ') + ').');
-  members = list.map(m => ({ id: m['ID'], first: m['First Name'], last: m['Last Name'], type: m['Membership Type'], status: m['Status'].toLowerCase(), ms: (m['Membership Status'] || '').toLowerCase(), gender: m['Gender'].toLowerCase(), birthday: (m['Birthday'] || '').slice(0, 10), street: m['Address'], zip: m['Zip Code'], city: m['City'], country: m['Country'], email: m['Email'] || '', phone: m['Phone Number'] || '', number: m['Member Number'] || '', title: m['Title'] || '', mobile: m['Mobile Number'] || '', functions: m['Functions'] || '', age: m['Age'] || '', klass: m['Age Class'] || '', years: m['Membership Years'] || '', federal: m['Association Number'] || '', mship: m['Membership ID'] || '', raw: m, off: (m['Membership Status'] || '').toLowerCase() === 'deceased' }));
+  members = list.map(m => ({ id: m['ID'], first: m['First Name'], last: m['Last Name'], type: m['Membership Type'], status: m['Status'].toLowerCase(), ms: (m['Membership Status'] || '').toLowerCase(), gender: m['Gender'].toLowerCase(), birthday: (m['Birthday'] || '').slice(0, 10), street: m['Address'], zip: m['Zip Code'], city: m['City'], country: m['Country'], email: m['Email'] || '', phone: m['Phone Number'] || '', number: m['Member Number'] || '', title: m['Title'] || '', mobile: m['Mobile Number'] || '', functions: m['Functions'] || '', age: m['Age'] || '', klass: m['Age Class'] || '', bornClass: m['Age Class By Birth'] || '', years: m['Membership Years'] || '', federal: m['Association Number'] || '', mship: m['Membership ID'] || '', raw: m, off: (m['Membership Status'] || '').toLowerCase() === 'deceased' }));
   members.sort((a, b) => a.last.localeCompare(b.last, 'de') || a.first.localeCompare(b.first, 'de'));
   $('lType').replaceChildren(el('option', { value: '' }, 'Alle'), ...[...new Set(members.map(m => m.type).filter(Boolean))].sort().map(t => el('option', { value: t }, t)));
   if (rows.length) { drawRows(); refresh(); } else drawLetters();
@@ -1579,20 +1611,42 @@ $('dXlsx').onclick = () => saveXlsx('spenden-' + $('dYear').value + '.xlsx', [do
 
 /* ---------- Excel-Export ---------- */
 const STATE = { applied: 'Beantragt', active: 'Aktiv', inactive: 'Inaktiv', cancelled: 'Gekündigt', deceased: 'Verstorben' }, ADM_STATE = { open: 'offen', collected: 'eingezogen', paid: 'bezahlt', waived: 'verzichtet', done: 'erledigt', exempt: 'entfällt (Eintritt unter 21)' }, SEX = { male: 'männlich', female: 'weiblich', other: 'divers' };
+const startsUp = m => !!m.bornClass && m.klass !== m.bornClass;
 const chosenX = () => { const w = $('xWho').value; return members.filter(m => !w || (w === 'active' ? (m.ms || m.status) === 'active' : m.status !== 'inactive')); };
-function drawExport() { if (!SERVER) return; const n = chosenX().length; $('xGo').disabled = !n; say('xInfo', n ? n + ' Mitglieder und ' + rows.length + ' Mitgliedschaften' : 'Keine Mitglieder geladen', 'soft'); }
+function drawExport() { if (!SERVER) return; drawStarters(); const n = chosenX().length; $('xGo').disabled = !n; say('xInfo', n ? n + ' Mitglieder und ' + rows.length + ' Mitgliedschaften' : 'Keine Mitglieder geladen', 'soft'); }
 $('xWho').onchange = drawExport; $('xReload').onclick = async () => { await Promise.all([pull1(), pull2()]); drawExport(); };
 $('xGo').onclick = async () => {
   $('xGo').disabled = true;
   try {
     const divs = await api('divisions'), list = chosenX(), bank = $('xBank').checked, by = new Map(rows.map(r => [r.id, r])), ids = new Set(list.map(m => m.mship)), day = v => fromExport(v);
-    const person = { name: 'Mitglieder', head: [['Mitgliedsnummer', 'n'], ['Titel', ''], ['Vorname', ''], ['Nachname', ''], ['Geschlecht', ''], ['Geburtstag', 'd'], ['Alter', 'n'], ['Altersklasse', ''], ['Straße', ''], ['PLZ', ''], ['Ort', ''], ['Land', ''], ['E-Mail', ''], ['Telefon', ''], ['Mobil', ''], ['Telefon (geschäftlich)', ''], ['Fax', ''], ['Firma', ''], ['Nationalität', ''], ['Funktionen', ''], ['Jagdschein', ''], ['Mitgliedschaftsstatus', ''], ['Sparten', ''], ['Mitgliedschaft Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Eintritt', 'd'], ['Austritt', 'd'], ['Mitgliedsjahre', 'n'], ['Zahlungsturnus', ''], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandatsdatum', 'd']] : []), ['Verbandsnummer', ''], ['Ausweisnummer', ''], ['Eintritt DSB', 'd'], ['Eintritt Landesverband', 'd'], ['Foto-Einwilligung am', 'd'], ['Angelegt am', 'd'], ['Geändert am', 'd']],
-      rows: list.map(m => { const r = by.get(m.mship), w = m.raw, own = r && r.owner === m.id, md = (own && data.mandates[r.id]) || {}; return [m.number || m.id, m.title, m.first, m.last, SEX[m.gender] || m.gender, m.birthday, m.age, m.klass, m.street, m.zip, m.city, m.country, m.email, m.phone, m.mobile, w['Work Phone Number'], w['Fax Number'], w['Company'], w['Nationality'], m.functions, w['Hunting License'], STATE[m.ms] || '', (divs[m.id] || []).join(', '), m.mship, m.type, r?.start, r?.end, m.years, r?.raw['Payment Period'], ...(bank ? [own ? r.holder : '', own ? r.iban : '', md.ref, md.signed] : []), m.federal, w['Association Card Number'], (w['Association Joined At'] || '').slice(0, 10), (w['State Association Joined At'] || '').slice(0, 10), day(m.raw['Media Consent At']), day(m.raw['Created At']), day(m.raw['Updated At'])]; }) };
+    const person = { name: 'Mitglieder', head: [['Mitgliedsnummer', 'n'], ['Titel', ''], ['Vorname', ''], ['Nachname', ''], ['Geschlecht', ''], ['Geburtstag', 'd'], ['Alter', 'n'], ['Altersklasse', ''], ['Hochstarter', ''], ['Straße', ''], ['PLZ', ''], ['Ort', ''], ['Land', ''], ['E-Mail', ''], ['Telefon', ''], ['Mobil', ''], ['Telefon (geschäftlich)', ''], ['Fax', ''], ['Firma', ''], ['Nationalität', ''], ['Funktionen', ''], ['Jagdschein', ''], ['Aufsicht', ''], ['Aufsicht seit', 'd'], ['Aufsicht gültig bis', 'd'], ['Mitgliedschaftsstatus', ''], ['Sparten', ''], ['Mitgliedschaft Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Eintritt', 'd'], ['Austritt', 'd'], ['Mitgliedsjahre', 'n'], ['Zahlungsturnus', ''], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandatsdatum', 'd']] : []), ['Verbandsnummer', ''], ['Ausweisnummer', ''], ['Eintritt DSB', 'd'], ['Eintritt Landesverband', 'd'], ['Foto-Einwilligung am', 'd'], ['Angelegt am', 'd'], ['Geändert am', 'd']],
+      rows: list.map(m => { const r = by.get(m.mship), w = m.raw, own = r && r.owner === m.id, md = (own && data.mandates[r.id]) || {}; return [m.number || m.id, m.title, m.first, m.last, SEX[m.gender] || m.gender, m.birthday, m.age, m.klass, startsUp(m) ? 'ja' : m.klass ? 'nein' : '', m.street, m.zip, m.city, m.country, m.email, m.phone, m.mobile, w['Work Phone Number'], w['Fax Number'], w['Company'], w['Nationality'], m.functions, w['Hunting License'], w['Range Supervisor'], (w['Supervisor Issued At'] || '').slice(0, 10), (w['Supervisor Valid Until'] || '').slice(0, 10), STATE[m.ms] || '', (divs[m.id] || []).join(', '), m.mship, m.type, r?.start, r?.end, m.years, r?.raw['Payment Period'], ...(bank ? [own ? r.holder : '', own ? r.iban : '', md.ref, md.signed] : []), m.federal, w['Association Card Number'], (w['Association Joined At'] || '').slice(0, 10), (w['State Association Joined At'] || '').slice(0, 10), day(m.raw['Media Consent At']), day(m.raw['Created At']), day(m.raw['Updated At'])]; }) };
     const mine = rows.filter(r => !$('xWho').value || ids.has(r.id)), ship = { name: 'Mitgliedschaften', head: [['Nr.', 'n'], ['Hauptmitglied', ''], ['Hauptmitglied Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Mitgliedschaftsstatus', ''], ['Beginn', 'd'], ['Ende', 'd'], ['Zahlungsturnus', ''], ['Beitrag', 'e'], ['Beitrag gilt', ''], ['Freiwilliger Beitrag', 'e'], ['Aufnahmegebühr', 'e'], ['Stand der Aufnahmegebühr', ''], ['Grund für den Verzicht', ''], ['Vom Beitrag befreit', 'n'], ['Anzahl Mitglieder', 'n'], ['Vermerk', ''], ['Angelegt am', 'd'], ['Geändert am', 'd'], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandat unterschrieben am', 'd'], ['Letzter Einzug', 'd']] : [])],
       rows: mine.map(r => { const m = data.mandates[r.id] || {}, w = r.raw; return [r.id, r.name, numberOf(r), w['Membership Type'], STATE[r.status] || r.status, r.start, r.end, r.period, w['Fee'] || r.fee / 100, { 1: 'pro Monat', 3: 'pro Quartal', 6: 'pro Halbjahr', 12: 'pro Jahr' }[w['Fee Months'] || 1], w['Voluntary Contribution'], r.adm / 100, r.adm || r.admState === 'waived' ? ADM_STATE[r.admState] : '', r.admNote, r.feeOff || '', w['Members Count'], w['Notes'], day(w['Created At']), day(w['Updated At']), ...(bank ? [r.holder, r.iban, m.ref, m.signed, m.last] : [])]; }) };
     await saveXlsx('mitglieder-' + today() + '.xlsx', [person, ship]); say('xInfo', 'Fertig: ' + list.length + ' Mitglieder und ' + mine.length + ' Mitgliedschaften.', 'good');
   } catch (e) { say('xInfo', e.message, 'err'); }
   $('xGo').disabled = false;
+};
+
+/* ---------- Teilnehmerliste für das Turnierprogramm ---------- */
+const starters = new Set(), canStart = m => (m.ms || m.status) === 'active', shownP = () => { const q = $('pFind').value.trim().toLowerCase(), t = $('pType').value, k = $('pClass').value; return members.filter(m => canStart(m) && (!t || m.type === t) && (!k || (k === '^' ? startsUp(m) : k === '-' ? !m.klass : m.klass === k)) && (!q || (m.first + ' ' + m.last + ' ' + m.first).toLowerCase().includes(q))); };
+const gapsP = m => [!m.birthday && 'Geburtstag fehlt', !['male', 'female'].includes(m.gender) && (m.gender === 'other' ? 'divers' : 'Geschlecht fehlt')].filter(Boolean);
+function drawStarters() {
+  if (!SERVER) return; const able = members.filter(canStart), fill = (id, first, list) => { const old = $(id).value; $(id).replaceChildren(...first, ...list.map(t => option(t, t))); $(id).value = old; if (!$(id).value) $(id).value = ''; };
+  fill('pType', [option('', 'Alle')], [...new Set(able.map(m => m.type).filter(Boolean))].sort()); fill('pClass', [option('', 'Alle'), option('^', 'Nur Hochstarter'), option('-', 'Ohne Altersklasse')], [...new Set(able.map(m => m.klass).filter(Boolean))].sort());
+  for (const id of starters) if (!able.some(m => m.id === id)) starters.delete(id);
+  $('pRows').replaceChildren(...shownP().map(m => el('tr', {}, el('td', {}, el('input', { type: 'checkbox', checked: starters.has(m.id), ariaLabel: m.first + ' ' + m.last + ' auswählen', onchange: e => { starters[e.target.checked ? 'add' : 'delete'](m.id); countP(); } })), el('td', {}, m.last + ', ' + m.first), el('td', {}, m.birthday.slice(0, 4) || '–'), el('td', {}, (m.klass || '–') + (startsUp(m) ? ' · Hochstarter' : '')), el('td', { className: 'warn' }, gapsP(m).join(', '))))); countP();
+}
+function countP() { $('pGo').disabled = !starters.size; $('pGo').textContent = starters.size ? 'Teilnehmerliste erstellen (' + starters.size + ')' : 'Teilnehmerliste erstellen'; }
+for (const id of ['pType', 'pClass']) $(id).onchange = drawStarters; $('pFind').oninput = drawStarters;
+$('pAll').onclick = () => { shownP().forEach(m => starters.add(m.id)); drawStarters(); }; $('pNone').onclick = () => { starters.clear(); drawStarters(); };
+$('pGo').onclick = async () => {
+  const list = members.filter(m => starters.has(m.id)), gaps = list.filter(m => gapsP(m).length);
+  if (gaps.length && !confirm('Bei ' + gaps.length + ' von ' + list.length + ' fehlt Geburtstag oder Geschlecht. Das Turnierprogramm nimmt dann die Klasse I oder „Herren“ an. Trotzdem erstellen?')) return;
+  try {
+    await saveXlsx('teilnehmer-' + today() + '.xlsx', [{ name: 'Teilnehmer', head: [['Anrede', ''], ['Vorname', ''], ['Name', ''], ['Jahrgang', 'n'], ['Verein', ''], ['Altersklasse', '']], rows: list.map(m => [{ male: 'Herr', female: 'Frau' }[m.gender] || '', m.first, m.last, m.birthday.slice(0, 4), data.club.name, startsUp(m) ? m.klass : '']) }]);
+    say('pMsg', 'Fertig: ' + list.length + ' Teilnehmer' + (list.some(startsUp) ? ', davon ' + list.filter(startsUp).length + ' Hochstarter' : '') + '. Startnummern vergibt das Turnierprogramm.', 'good');
+  } catch (e) { say('pMsg', e.message, 'err'); }
 };
 
 /* ---------- Finanzen als Excel-Datei ---------- */
@@ -1659,12 +1713,12 @@ const TARGETS = [
   ['gender', 'Geschlecht', 'geschlecht'], ['salutation', 'Anrede', 'anrede'], ['birthday', 'Geburtsdatum', 'geburtsdatum geburtstag gebdatum geboren geborenam'], ['address', 'Straße', 'strasse strassehausnummer strasseundhausnummer adresse anschrift'],
   ['zip_code', 'PLZ', 'plz postleitzahl'], ['city', 'Ort', 'ort wohnort stadt'], ['country', 'Land', 'landname land staat'], ['email', 'E-Mail', 'email emailadresse mail'], ['phone_number', 'Telefon', 'telefon telefonprivat telefonpriv festnetz tel'],
   ['mobile_number', 'Mobil', 'mobil handy mobiltelefon mobilnummer'], ['work_phone_number', 'Telefon (geschäftlich)', 'telefongeschaeftlich telefongesch telefondienstlich'], ['fax_number', 'Fax', 'fax telefax'], ['company', 'Firma', 'firma'], ['nationality', 'Nationalität', 'nationalitaet staatsangehoerigkeit'],
-  ['functions', 'Funktionen', 'funktionen funktion funktionenimverein'], ['has_hunting_license', 'Jagdschein', 'jagdschein'], ['type', 'Mitgliedschaftsart', 'mitgliedschaftsart beitragsart art'], ['status', 'Mitgliedschaftsstatus', 'mitgliedschaftsstatus mitgliedsstatus status'], ['started_at', 'Eintritt', 'eintritt eintrittsdatum mitgliedseit beginn'], ['ended_at', 'Austritt', 'austritt austrittsdatum ende'],
+  ['functions', 'Funktionen', 'funktionen funktion funktionenimverein'], ['has_hunting_license', 'Jagdschein', 'jagdschein'], ['is_range_supervisor', 'Aufsicht', 'aufsicht schiessaufsicht standaufsicht'], ['type', 'Mitgliedschaftsart', 'mitgliedschaftsart beitragsart art'], ['status', 'Mitgliedschaftsstatus', 'mitgliedschaftsstatus mitgliedsstatus status'], ['started_at', 'Eintritt', 'eintritt eintrittsdatum mitgliedseit beginn'], ['ended_at', 'Austritt', 'austritt austrittsdatum ende'],
   ['period', 'Zahlungsturnus', 'zahlungsturnus zahlungsweise turnus abrechnungsturnus'], ['holder', 'Kontoinhaber', 'kontoinhaber abweichenderkontoinhaber'], ['iban', 'IBAN', 'iban'], ['ref', 'Mandatsreferenz', 'mandatsreferenz mandatsnr mandatsnummer mandat'], ['signed', 'Mandatsdatum', 'mandatsdatum mandatunterschriebenam mandatvom unterschriftsdatum'],
   ['association_number', 'Verbandsnummer', 'verbandsnummer'], ['association_card_number', 'Ausweisnummer', 'ausweisnummer'], ['association_joined_at', 'Eintritt DSB', 'eintrittdsb'], ['state_association_joined_at', 'Eintritt Landesverband', 'eintrittlandesverband eintrittlv'],
 ].map(([key, label, names]) => ({ key, label, names: names.split(' ') }));
 const LABEL = Object.fromEntries(TARGETS.map(t => [t.key, t.label]));
-const PERSON = ['member_number', 'title', 'first_name', 'last_name', 'gender', 'birthday', 'address', 'zip_code', 'city', 'country', 'email', 'phone_number', 'mobile_number', 'work_phone_number', 'fax_number', 'company', 'nationality', 'functions', 'has_hunting_license', 'association_number', 'association_card_number', 'association_joined_at', 'state_association_joined_at'];
+const PERSON = ['member_number', 'title', 'first_name', 'last_name', 'gender', 'birthday', 'address', 'zip_code', 'city', 'country', 'email', 'phone_number', 'mobile_number', 'work_phone_number', 'fax_number', 'company', 'nationality', 'functions', 'has_hunting_license', 'is_range_supervisor', 'association_number', 'association_card_number', 'association_joined_at', 'state_association_joined_at'];
 const DAYS = ['birthday', 'started_at', 'ended_at', 'signed', 'association_joined_at', 'state_association_joined_at'];
 const HOME = { test: v => /^(|d|de|deu|brd|deutschland|germany)$/i.test(String(v ?? '').replace(/nordrhein[\s-]*westfalen|\bnrw\b|\bwestfalen\b/gi, '').replace(/[\s\/,;()-]+/g, ' ').trim()) };
 let base = null;
@@ -1673,7 +1727,8 @@ const genderOf = v => { const s = plainKey(v || ''); return /^(m|maennlich|mann|
 const statusOf = v => ({ beantragt: 'applied', aktiv: 'active', inaktiv: 'inactive', gekuendigt: 'cancelled', ausgetreten: 'cancelled', verstorben: 'deceased', applied: 'applied', active: 'active', inactive: 'inactive', cancelled: 'cancelled', deceased: 'deceased' })[plainKey(v || '')] || '';
 const anyDate = v => { const m = String(v).match(/^(\d{1,2})\.(\d{1,2})\.(\d{2})$/); if (m) { const y = 2000 + +m[3]; v = m[1] + '.' + m[2] + '.' + (y > +today().slice(0, 4) ? y - 100 : y); } return parseDate(String(v).replace(/^(\d{1,2}\.\d{1,2}\.\d{4}) .*/, '$1')); };
 const monthly = v => { const n = monthsOf(v); return n || ({ monat: 1, quartal: 3, jahr: 12, jaehrlich: 12, halbjaehrlich: 6, vierteljaehrlich: 3, monatlich: 1 })[plainKey(v)] || 0; };
-const shown2 = (k, v) => k === 'has_hunting_license' ? (v ? 'ja' : 'nein') : k === 'status' ? STATE[v] || '–' : v === '' || v == null ? '–' : DAYS.includes(k) ? de(String(v).slice(0, 10)) : k === 'gender' ? SEX[v] || v : k === 'type_id' ? base.types.find(t => t.id === v)?.title || '–' : k === 'period_id' ? base.periods.find(p => p.id === v)?.title || '–' : k === 'iban' ? v.replace(/(.{4})(?=.)/g, '$1 ') : String(v);
+const YESNO = ['has_hunting_license', 'is_range_supervisor'];
+const shown2 = (k, v) => YESNO.includes(k) ? (v ? 'ja' : 'nein') : k === 'status' ? STATE[v] || '–' : v === '' || v == null ? '–' : DAYS.includes(k) ? de(String(v).slice(0, 10)) : k === 'gender' ? SEX[v] || v : k === 'type_id' ? base.types.find(t => t.id === v)?.title || '–' : k === 'period_id' ? base.periods.find(p => p.id === v)?.title || '–' : k === 'iban' ? v.replace(/(.{4})(?=.)/g, '$1 ') : String(v);
 const flat = s => plainKey(String(s || '')).replace(/strasse/g, 'str');
 // Unterschiede in der Schreibweise, die keine Änderung sind
 const same = (k, a, b) => { a = String(a ?? '').trim(); b = String(b ?? '').trim(); if (a === b) return true;
@@ -1748,7 +1803,7 @@ function drawTypes() {
 function readRow(r) {
   const v = {}, warn = [], err = []; for (const t of TARGETS) v[t.key] = col(r, t.key);
   for (const k of DAYS) if (v[k]) { const d = /^0+[.\-/]0+/.test(v[k]) ? '' : anyDate(v[k]); if (!d || d < '1900-01-01') warn.push(LABEL[k] + ' „' + v[k] + '“ ist kein gültiges Datum und wird weggelassen'); v[k] = d >= '1900-01-01' ? d : ''; }
-  if (map.has_hunting_license >= 0) { const s = plainKey(v.has_hunting_license); v.has_hunting_license = !!s && !/^(nein|kein.*|n|no|false|0|falsch|ohne)$/.test(s) && /[a-z1]/.test(s); }
+  for (const k of YESNO) if (map[k] >= 0) { const s = plainKey(v[k]); v[k] = !!s && !/^(nein|kein.*|n|no|false|0|falsch|ohne)$/.test(s) && /[a-z1]/.test(s); }
   if (v.status) { const st = statusOf(v.status); if (!st) warn.push('Mitgliedschaftsstatus „' + v.status + '“ nicht erkannt'); v.status = st; }
   if (v.birthday > today()) { warn.push('Geburtsdatum liegt in der Zukunft und wird weggelassen'); v.birthday = ''; }
   if (v.gender && !genderOf(v.gender)) warn.push('Geschlecht „' + v.gender + '“ nicht erkannt'); v.gender = genderOf(v.gender) || genderOf(v.salutation); delete v.salutation;

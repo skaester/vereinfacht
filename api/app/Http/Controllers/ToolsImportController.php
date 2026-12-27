@@ -54,7 +54,7 @@ class ToolsImportController extends Controller
             'former' => DB::table('former_member_numbers')->where('club_id', $clubId)->pluck('number'),
             'members' => $members->map(fn (Member $member) => [
                 'id' => $member->id,
-                ...$member->only(['member_number', 'first_name', 'last_name', 'gender', 'email', 'functions', 'status', 'has_hunting_license', ...self::TEXTS]),
+                ...$member->only(['member_number', 'first_name', 'last_name', 'gender', 'email', 'functions', 'status', 'has_hunting_license', 'is_range_supervisor', ...self::TEXTS]),
                 ...collect(self::DATES)->mapWithKeys(fn ($name) => [$name => $member->$name?->format('Y-m-d')]),
                 'membership' => $member->membership ? [
                     'id' => $member->membership->id,
@@ -113,6 +113,7 @@ class ToolsImportController extends Controller
             'member.gender' => ['nullable', Rule::in(GenderOptionEnum::getAllValues())],
             'member.email' => ['nullable', 'email:rfc', 'max:255'],
             'member.has_hunting_license' => ['sometimes', 'boolean'],
+            'member.is_range_supervisor' => ['sometimes', 'boolean'],
             'member.functions' => ['nullable', 'string', 'max:2000'],
             ...array_fill_keys(array_map(fn ($name) => "member.$name", self::TEXTS), ['nullable', 'string', 'max:255']),
             ...array_fill_keys(array_map(fn ($name) => "member.$name", self::DATES), ['nullable', 'date_format:Y-m-d', 'after:1899-12-31']),

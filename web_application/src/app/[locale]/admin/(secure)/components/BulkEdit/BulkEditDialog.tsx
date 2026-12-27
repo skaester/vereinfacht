@@ -98,6 +98,13 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
                       options: yesNo,
                   },
                   {
+                      name: 'isRangeSupervisor',
+                      label: t('supervisor.short'),
+                      type: 'boolean',
+                      required: true,
+                      options: yesNo,
+                  },
+                  {
                       name: 'gender',
                       label: t('general.gender.label'),
                       type: 'select',

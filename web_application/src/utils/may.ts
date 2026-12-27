@@ -27,6 +27,10 @@ export function mayOpen(access: Permissions | null, href: string) {
     if (area === 'backup' || area === 'update')
         return !access || access.superAdmin;
     if (area === 'tools') return may(access, 'view tools');
+    if (area === 'age-classes')
+        return may(access, 'view tools') && may(access, 'view members');
+    if (area === 'supervisors')
+        return may(access, 'view supervisors') || may(access, 'view members');
     if (area === 'club') return may(access, 'update own club');
 
     return may(

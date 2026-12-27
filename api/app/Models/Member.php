@@ -27,6 +27,9 @@ class Member extends Model implements HasLocalePreference, HasMedia
     use InteractsWithMedia;
     use HasPreviewConversions;
 
+    /** Media collection of the certificates for range supervisors */
+    public const SUPERVISOR_PROOFS = 'supervisor_proofs';
+
     protected $fillable = [
         'first_name',
         'last_name',
@@ -51,14 +54,21 @@ class Member extends Model implements HasLocalePreference, HasMedia
         'nationality',
         'functions',
         'has_hunting_license',
+        'is_range_supervisor',
+        'supervisor_issued_at',
+        'supervisor_valid_until',
         'association_number',
         'association_card_number',
         'association_joined_at',
         'state_association_joined_at',
+        'chosen_age_class',
     ];
 
     protected $casts = [
         'has_hunting_license' => 'boolean',
+        'is_range_supervisor' => 'boolean',
+        'supervisor_issued_at' => 'date',
+        'supervisor_valid_until' => 'date',
         'member_number' => 'integer',
         'birthday' => 'date',
         'consented_media_publication_at' => 'datetime',
@@ -66,6 +76,12 @@ class Member extends Model implements HasLocalePreference, HasMedia
         'association_joined_at' => 'date',
         'state_association_joined_at' => 'date',
     ];
+
+    /** Only looked up for those who need one. */
+    public function getHasSupervisorProofAttribute(): bool
+    {
+        return $this->is_range_supervisor && $this->media()->where('collection_name', self::SUPERVISOR_PROOFS)->exists();
+    }
 
     public function registerMediaConversions(?Media $media = null): void
     {
@@ -107,15 +123,43 @@ class Member extends Model implements HasLocalePreference, HasMedia
         );
     }
 
-    /** For all current members, whatever their type of membership is. */
-    protected function ageClass(): Attribute
+    /** Key of the class by year of birth, for all current members whatever their type of membership is. */
+    protected function naturalAgeClass(): Attribute
     {
         return Attribute::make(get: function () {
             $isCurrent = $this->status !== MemberStatusEnum::INACTIVE->value
                 && in_array($this->membership?->status, [null, MembershipStatusEnum::ACTIVE->value], true);
 
-            return $isCurrent ? AgeClass::for($this->birthday, $this->gender) : null;
+            return $isCurrent ? AgeClass::natural($this->birthday) : null;
         });
+    }
+
+    /** Key of the class the member starts in. */
+    protected function startAgeClass(): Attribute
+    {
+        return Attribute::make(get: function () {
+            $natural = $this->natural_age_class;
+
+            return $natural ? AgeClass::start($natural, $this->chosen_age_class, Club::disabledAgeClasses((int) $this->club_id)) : null;
+        });
+    }
+
+    /** Name of the class the member starts in. */
+    protected function ageClass(): Attribute
+    {
+        return Attribute::make(get: fn () => ($key = $this->start_age_class) ? AgeClass::name($key, $this->gender) : null);
+    }
+
+    /** Name of the class by year of birth. */
+    protected function ageClassByBirth(): Attribute
+    {
+        return Attribute::make(get: fn () => ($key = $this->natural_age_class) ? AgeClass::name($key, $this->gender) : null);
+    }
+
+    /** "Hochstarter": starts in another class than that of the year of birth. */
+    protected function startsUp(): Attribute
+    {
+        return Attribute::make(get: fn () => $this->start_age_class !== $this->natural_age_class);
     }
 
     /** Full years since the membership has started. */

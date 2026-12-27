@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Club;
 use App\Models\Member;
+use App\Support\AgeClass;
 use App\Models\Membership;
 use App\Models\MembershipType;
 use App\Models\PaymentPeriod;
@@ -148,5 +149,50 @@ class JuniorMembersTest extends TestCase
         $this->assertSame(['smtp', 'smtps', 'verein@example.org'], [config('mail.default'), config('mail.mailers.smtp.scheme'), config('mail.from.address')]);
         MailSettings::forget();
         $this->assertSame($before, config('mail.default'));
+    }
+
+    public function test_members_of_a_disabled_age_class_start_up(): void
+    {
+        Carbon::setTestNow('2027-03-01 12:00:00');
+        $admin = $this->admin();
+        $member = fn (Membership $membership) => Member::withoutGlobalScopes()->where('membership_id', $membership->id)->firstOrFail();
+        $old = $member($this->add('A', 1950));
+        $young = $member($this->add('J', 2008));
+        $adult = $member($this->add('A', 1995));
+        $this->assertSame(['Herren V', false], [$old->age_class, $old->starts_up]);
+
+        $save = fn (array $disabled) => $this->actingAs($admin)->postJson('/api/v1/member-records/age-classes', ['disabled' => $disabled]);
+        $save(['HD5', 'HD4', 'JUN1'])->assertOk()->assertJsonPath('classes.8.isOn', false)
+            ->assertJsonPath('classes.8.members', 1)->assertJsonPath('classes.8.starters', 0)->assertJsonPath('classes.6.starters', 1);
+        $this->assertSame(['Herren III', 'Herren V', true], [$old->fresh()->age_class, $old->fresh()->age_class_by_birth, $old->fresh()->starts_up]);
+        $this->assertSame('Herren I', $young->fresh()->age_class);
+        $this->actingAs($admin)->jsonApi()->expects('members')->get('/api/v1/members?filter[startsUp]=true')->assertOk()->assertJsonCount(2, 'data');
+        $names = array_column($this->actingAs($admin)->getJson('/api/v1/member-records/statistics')->json('ages'), 'name');
+        $this->assertSame(['Herren/Damen I', 'Herren/Damen III'], $names);
+
+        // The main class looks upwards first
+        $save(['HD1'])->assertOk();
+        $this->assertSame('Herren II', $adult->fresh()->age_class);
+        $save(['HD1', 'HD2', 'HD3', 'HD4', 'HD5'])->assertOk();
+        $this->assertSame(['Junioren I', 'Junioren I'], [$adult->fresh()->age_class, $old->fresh()->age_class]);
+        $save(AgeClass::keys())->assertUnprocessable();
+        $save(['X'])->assertUnprocessable();
+        Carbon::setTestNow();
+    }
+
+    public function test_an_age_class_can_be_chosen_for_a_member(): void
+    {
+        Carbon::setTestNow('2027-03-01 12:00:00');
+        $member = Member::withoutGlobalScopes()->where('membership_id', $this->add('J', 2011, more: ['chosenAgeClass' => 'JUN1'])->id)->firstOrFail();
+        $this->assertSame(['Junioren I', 'Jugend', true], [$member->age_class, $member->age_class_by_birth, $member->starts_up]);
+        // Grown up to the class chosen, and out of it
+        Carbon::setTestNow('2030-03-01 12:00:00');
+        $this->assertSame(['Junioren I', false], [$member->fresh()->age_class, $member->fresh()->starts_up]);
+        Carbon::setTestNow('2032-03-01 12:00:00');
+        $this->assertSame(['Herren I', false], [$member->fresh()->age_class, $member->fresh()->starts_up]);
+
+        $senior = Member::withoutGlobalScopes()->where('membership_id', $this->add('A', 1960, more: ['chosenAgeClass' => 'HD1'])->id)->firstOrFail();
+        $this->assertSame(['Herren I', true], [$senior->age_class, $senior->starts_up]);
+        Carbon::setTestNow();
     }
 }

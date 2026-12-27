@@ -94,6 +94,7 @@ class MemberResource extends Resource
                     ...collect(['mobile_number', 'work_phone_number', 'fax_number', 'company', 'nationality', 'functions'])
                         ->map(fn(string $name) => TextInput::make($name)->label(__("member.$name"))->maxLength(255)),
                     Toggle::make('has_hunting_license')->label(__('member.has_hunting_license')),
+                    Toggle::make('is_range_supervisor')->label(__('member.is_range_supervisor')),
                 ]),
                 Fieldset::make(__('member.association'))->schema([
                     TextInput::make('association_number')->label(__('member.association_number'))->maxLength(255),
@@ -140,7 +141,8 @@ class MemberResource extends Resource
                 TextColumn::make('age')
                     ->label(__('member.age')),
                 TextColumn::make('age_class')
-                    ->label(__('member.age_class')),
+                    ->label(__('member.age_class'))
+                    ->formatStateUsing(fn (string $state, Member $record) => $record->starts_up ? "$state · Hochstarter" : $state),
                 TextColumn::make('membership.title')
                     ->label(trans_choice('membership.label', 1)),
                 TextColumn::make('membership.started_at')

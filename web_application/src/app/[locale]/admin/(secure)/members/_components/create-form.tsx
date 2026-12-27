@@ -92,6 +92,21 @@ export default function CreateForm({
 
     const year = Number(today.slice(0, 4));
     const type = options.types.find(({ id }) => id === typeId);
+    // Classes that are too young for the member cannot be chosen
+    const { ageClasses } = options;
+    const born = Number(day(values.birthday).slice(0, 4));
+    const natural = born
+        ? ageClasses?.classes.findLast(
+              ({ from }) => ageClasses.year - born >= from,
+          )
+        : undefined;
+    const chosenAgeClass = String(values.chosenAgeClass ?? '');
+    const ageClassOptions = (ageClasses?.classes ?? []).filter(
+        ({ key, from }) =>
+            key === chosenAgeClass ||
+            (!ageClasses?.disabled.includes(key) &&
+                !(natural && from < 21 && from < natural.from)),
+    );
     const money = (value: number) =>
         value.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
     const showsAdmissionFee =
@@ -182,6 +197,35 @@ export default function CreateForm({
                 {input('birthday', t('member.birthday.label'), {
                     type: 'date',
                 })}
+                {ageClasses && (
+                    <FormField errors={state.errors?.chosenAgeClass}>
+                        <SelectInput
+                            id="chosenAgeClass"
+                            name="chosenAgeClass"
+                            label={t('member.age_class.label')}
+                            help={t('member.age_class.choose_help')}
+                            defaultValue={chosenAgeClass}
+                            options={[
+                                {
+                                    value: '',
+                                    label: t('member.age_class.automatic'),
+                                },
+                                ...ageClassOptions.map(
+                                    ({ key, men, women }) => ({
+                                        value: key,
+                                        label:
+                                            (men === women
+                                                ? men
+                                                : `${men} / ${women}`) +
+                                            (natural && natural.key !== key
+                                                ? ` (${t('member.age_class.starts_up')})`
+                                                : ''),
+                                    }),
+                                ),
+                            ]}
+                        />
+                    </FormField>
+                )}
                 {input('email', t('general.email'), { type: 'email' })}
                 {input('phoneNumber', t('member.phone_number.label'))}
                 {input('mobileNumber', t('member.mobile_number.label'))}
@@ -442,7 +486,9 @@ export default function CreateForm({
                 <MediaInput
                     id="member-media"
                     label={t('member.media.label')}
-                    media={data?.media}
+                    media={data?.media?.filter(
+                        (file: any) => file.collectionName !== 'supervisor_proofs',
+                    )}
                     multiple={true}
                     collectionName="members"
                     accept={'.png, .jpg, .jpeg, .pdf'}
