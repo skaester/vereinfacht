@@ -5,6 +5,7 @@ namespace App\JsonApi\V1\Members;
 use App\Enums\GenderOptionEnum;
 use App\Enums\MemberStatusEnum;
 use App\Models\Club;
+use App\Models\Member;
 use App\Models\Membership;
 use App\Rules\ClaimableMedia;
 use App\Rules\MembershipHasCapacityRule;
@@ -73,14 +74,25 @@ class MemberRequest extends ResourceRequest
     /** What only the club itself fills in. */
     private function clubFields(int|string|null $clubId, array $text): array
     {
-        $number = Rule::unique('members', 'member_number')->where('club_id', $clubId);
+        // Changing a number needs a confirmation, see MemberRecordController
+        $number = function (string $attribute, mixed $value, \Closure $fail) use ($clubId) {
+            $member = $this->model();
+            if ((int) $value === $member?->member_number) {
+                return;
+            }
+            if ($member || Member::isFormerNumber((int) $clubId, (int) $value)
+                || Member::withoutGlobalScopes()->where('club_id', $clubId)->where('member_number', $value)->exists()) {
+                $fail(__('member.number_taken'));
+            }
+        };
 
         return [
-            'memberNumber' => [$text[0], 'integer', 'min:1', 'max:999999999999', $number->ignore($this->model()?->getKey())],
+            'memberNumber' => [$text[0], 'integer', 'min:1', 'max:999999999999', $number],
             ...array_fill_keys([
-                'title', 'company', 'mobileNumber', 'workPhoneNumber', 'faxNumber', 'nationality', 'huntingLicense',
+                'title', 'company', 'mobileNumber', 'workPhoneNumber', 'faxNumber', 'nationality',
                 'associationNumber', 'associationCardNumber',
             ], $text),
+            'hasHuntingLicense' => [$text[0], JsonApiRule::boolean()],
             'functions' => [$text[0], 'string', 'max:2000'],
             'associationJoinedAt' => [$text[0], 'date'],
             'stateAssociationJoinedAt' => [$text[0], 'date'],

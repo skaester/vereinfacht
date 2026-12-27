@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { listMembers } from '@/actions/members/list';
 import { listMembershipTypes } from '@/actions/membershipTypes/list';
+import { membershipStatusOptions } from '@/actions/memberships/list.schema';
 import ActionForm from '@/app/[locale]/admin/(secure)/components/Form/ActionForm';
 import FormField from '@/app/[locale]/admin/(secure)/components/Form/FormField';
 import type { FormActionState } from '@/types/form-actions';
@@ -36,7 +37,6 @@ export default function CreateForm({
     voluntaryContributionSettings,
 }: Props) {
     const t = useTranslations();
-    console.log('voluntaryContributionSettings', voluntaryContributionSettings);
     const [formState, formAction] = useActionState<FormActionState, FormData>(
         action,
         {
@@ -110,7 +110,8 @@ export default function CreateForm({
                     errors={
                         formState.errors?.membershipType
                             ? [
-                                  t('membership.validation.membership_type_required',
+                                  t(
+                                      'membership.validation.membership_type_required',
                                   ),
                               ]
                             : undefined
@@ -220,20 +221,10 @@ export default function CreateForm({
                         name="status"
                         label={t('membership.status.label')}
                         defaultValue={data?.status}
-                        options={[
-                            {
-                                value: 'active',
-                                label: t('membership.status.active'),
-                            },
-                            {
-                                value: 'applied',
-                                label: t('membership.status.applied'),
-                            },
-                            {
-                                value: 'cancelled',
-                                label: t('membership.status.cancelled'),
-                            },
-                        ]}
+                        options={membershipStatusOptions.map((value) => ({
+                            value,
+                            label: t(`membership.status.${value}`),
+                        }))}
                         required
                     />
                 </FormField>

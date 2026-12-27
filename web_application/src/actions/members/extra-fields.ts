@@ -7,7 +7,11 @@ export const memberExtraFields = {
         { name: 'faxNumber', label: 'member.fax_number.label' },
         { name: 'nationality', label: 'member.nationality.label' },
         { name: 'functions', label: 'member.functions.label' },
-        { name: 'huntingLicense', label: 'member.hunting_license.label' },
+        {
+            name: 'hasHuntingLicense',
+            label: 'member.has_hunting_license.label',
+            type: 'boolean',
+        },
     ],
     association: [
         { name: 'associationNumber', label: 'member.association_number.label' },
@@ -27,18 +31,3 @@ export const memberExtraFields = {
         },
     ],
 } as const;
-
-/** An empty input removes these values. */
-export const clearableMemberFields = [
-    'title',
-    'email',
-    'gender',
-    'birthday',
-    'phoneNumber',
-    'address',
-    'zipCode',
-    'city',
-    'country',
-    ...memberExtraFields.more.map(({ name }) => name),
-    ...memberExtraFields.association.map(({ name }) => name),
-];

@@ -9,6 +9,7 @@ const reads: Record<string, string> = {
     reminder: 'reminder',
     divisions: 'divisions',
     import: 'import',
+    finances: 'finances',
 };
 const writes: Record<string, [string, number]> = {
     mail: ['mail', 3_000_000],
@@ -16,18 +17,27 @@ const writes: Record<string, [string, number]> = {
     paper: ['paper', 11_600_000],
     reminder: ['reminder', 20_000],
     import: ['import', 1_000_000],
+    memberships: ['memberships', 200_000],
 };
 
 type Context = { params: Promise<{ name: string }> };
 
-export async function GET(_request: Request, { params }: Context) {
+export async function GET(request: Request, { params }: Context) {
     const access = await getAccess();
     if (!access) return json({}, 401);
     const { name } = await params;
 
-    return Object.hasOwn(reads, name)
-        ? callApi(access, reads[name])
-        : json({}, 404);
+    if (!Object.hasOwn(reads, name)) return json({}, 404);
+
+    // Only the period of an export is passed on
+    const given = new URL(request.url).searchParams;
+    const query = new URLSearchParams();
+    for (const key of ['from', 'to']) {
+        const day = given.get(key);
+        if (day && /^\d{4}-\d{2}-\d{2}$/.test(day)) query.set(key, day);
+    }
+
+    return callApi(access, reads[name] + (query.size ? `?${query}` : ''));
 }
 
 export async function POST(request: Request, { params }: Context) {

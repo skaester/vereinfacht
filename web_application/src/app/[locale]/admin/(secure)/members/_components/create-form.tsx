@@ -1,29 +1,23 @@
 'use client';
-import { useTranslations } from 'next-intl';
 
-import { listDivisions } from '@/actions/divisions/list';
-import { listMemberships } from '@/actions/memberships/list';
+import { memberExtraFields } from '@/actions/members/extra-fields';
+import type { RecordOptions } from '@/actions/members/record';
+import { membershipStatusOptions } from '@/actions/memberships/list.schema';
 import ActionForm from '@/app/[locale]/admin/(secure)/components/Form/ActionForm';
 import FormField from '@/app/[locale]/admin/(secure)/components/Form/FormField';
-import type { FormActionState } from '@/types/form-actions';
-import BelongsToSelectInput, {
-    itemsPerQuery,
-} from '@/app/components/Input/BelongsToSelectInput';
-import BelongsToMultiselectInput from '@/app/components/Input/BelongsToMultiselectInput';
 import Checkbox from '@/app/components/Input/Checkbox';
 import { MediaInput } from '@/app/components/Input/MediaInput';
 import SelectInput from '@/app/components/Input/SelectInput';
-import TextInput from '@/app/components/Input/TextInput';
-import {
-    TDivisionDeserialized,
-    TMemberDeserialized,
-    TMembershipDeserialized,
-} from '@/types/resources';
-import { Club } from '@/types/models';
-import { memberExtraFields } from '@/actions/members/extra-fields';
+import TextInput, { TextInputProps } from '@/app/components/Input/TextInput';
+import MessageBox from '@/app/components/MessageBox';
 import Text from '@/app/components/Text/Text';
-import { useState } from 'react';
-import { useActionState } from 'react';
+import type { FormActionState } from '@/types/form-actions';
+import { Club } from '@/types/models';
+import { TMemberDeserialized } from '@/types/resources';
+import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { PropsWithChildren, useActionState, useState } from 'react';
+import NumberChange from './number-change';
 
 interface Props {
     action: (
@@ -31,347 +25,399 @@ interface Props {
         payload: FormData,
     ) => Promise<FormActionState>;
     data?: TMemberDeserialized;
-    clubConsentSettings: Pick<
+    options: RecordOptions;
+    /** Whether the user may see and change fee, bank account and status. */
+    withMembership: boolean;
+    today: string;
+    club: Pick<
         Club,
         | 'hasConsentedMediaPublicationDefaultValue'
-        | 'hasConsentedMediaPublicationIsRequired'
+        | 'allowVoluntaryContribution'
     >;
+}
+
+const day = (value: unknown) => (value ? String(value).slice(0, 10) : '');
+
+function Section({ title, children }: PropsWithChildren<{ title: string }>) {
+    return (
+        <section className="flex flex-col gap-4">
+            <Text preset="headline" tag="h2">
+                {title}
+            </Text>
+            <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
+                {children}
+            </div>
+        </section>
+    );
 }
 
 export default function CreateForm({
     data,
     action,
-    clubConsentSettings,
+    options,
+    withMembership,
+    today,
+    club,
 }: Props) {
     const t = useTranslations();
-    const [loading, setLoading] = useState(false);
-    const [selectedMembershipId, setSelectedMembershipId] = useState<
-        string | undefined
-    >(data?.membership?.id);
-    const currentMembershipId = data?.membership?.id;
     // Fields of this edition are not part of the generated types
     const values = (data ?? {}) as Record<string, any>;
-    const birthdayDefaultValue = data?.birthday
-        ? data.birthday.toString().slice(0, 10)
-        : '';
+    const membership = (values.membership ?? null) as Record<
+        string,
+        any
+    > | null;
+    const isShared = Boolean(
+        membership?.id && membership.owner?.id !== values.id,
+    );
+    const only = <T extends { id: string }>(list: T[]) =>
+        list.length === 1 ? list[0].id : '';
 
-    const genderOptions = [
-        {
-            value: '',
-            label: t('general.gender.options.none'),
-        },
-        {
-            value: 'male',
-            label: t('general.gender.options.male'),
-        },
-        {
-            value: 'female',
-            label: t('general.gender.options.female'),
-        },
-        {
-            value: 'other',
-            label: t('general.gender.options.other'),
-        },
-    ];
-
-    const [formState, formAction] = useActionState<FormActionState, FormData>(
+    const [loading, setLoading] = useState(false);
+    const [number, setNumber] = useState<number | undefined>(
+        values.memberNumber,
+    );
+    const [typeId, setTypeId] = useState<string>(
+        String(membership?.membershipType?.id ?? only(options.types)),
+    );
+    const [status, setStatus] = useState<string>(
+        membership?.status ?? 'active',
+    );
+    const [isWaived, setIsWaived] = useState(
+        membership?.admissionFeeState === 'waived',
+    );
+    const [state, formAction] = useActionState<FormActionState, FormData>(
         action,
-        {
-            success: false,
-        },
+        { success: false },
+    );
+
+    const type = options.types.find(({ id }) => id === typeId);
+    const money = (value: number) =>
+        value.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+    const showsAdmissionFee =
+        Boolean(type?.admissionFee || isWaived) &&
+        ['open', 'waived'].includes(membership?.admissionFeeState ?? 'open');
+
+    const input = (
+        name: string,
+        label: string,
+        props: Partial<TextInputProps> = {},
+        value: unknown = values[name],
+    ) => (
+        <FormField key={name} errors={state.errors?.[name]}>
+            <TextInput
+                id={name}
+                name={name}
+                label={label}
+                defaultValue={
+                    props.type === 'date' ? day(value) : String(value ?? '')
+                }
+                {...(props as object)}
+            />
+        </FormField>
     );
 
     return (
         <ActionForm
             action={formAction}
-            state={formState}
+            state={state}
             type={data ? 'update' : 'create'}
             translationKey="member"
             loading={loading}
         >
-            <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
-                <FormField errors={formState.errors?.memberNumber}>
-                    <TextInput
-                        id="memberNumber"
-                        name="memberNumber"
-                        type="number"
-                        min="1"
-                        step="1"
-                        label={t('member.member_number.label')}
-                        help={data ? undefined : t('member.member_number.hint')}
-                        defaultValue={values.memberNumber ?? ''}
-                    />
-                </FormField>
-                <FormField errors={formState.errors?.title}>
-                    <TextInput
-                        id="title"
-                        name="title"
-                        label={t('member.title_field.label')}
-                        defaultValue={values.title ?? ''}
-                    />
-                </FormField>
-            </div>
-            <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
-                <FormField errors={formState.errors?.firstName}>
-                    <TextInput
-                        id="firstName"
-                        name="firstName"
-                        label={t('contact.first_name.label')}
-                        defaultValue={data?.firstName ?? ''}
-                        required
-                    />
-                </FormField>
-                <FormField errors={formState.errors?.lastName}>
-                    <TextInput
-                        id="lastName"
-                        name="lastName"
-                        label={t('contact.last_name.label')}
-                        defaultValue={data?.lastName ?? ''}
-                        required
-                    />
-                </FormField>
-            </div>
-            <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
-                <FormField errors={formState.errors?.email}>
-                    <TextInput
-                        id="email"
-                        name="email"
-                        type="email"
-                        label={t('general.email')}
-                        defaultValue={data?.email ?? ''}
-                    />
-                </FormField>
-                <FormField errors={formState.errors?.gender}>
+            {state.errors?.form && (
+                <MessageBox
+                    preset="error"
+                    message={state.errors.form.join(' ')}
+                />
+            )}
+            <Section title={t('member.person')}>
+                <div className="flex flex-wrap items-end gap-4 lg:col-span-2">
+                    <div>
+                        <Text preset="label">
+                            {t('member.member_number.label')}
+                        </Text>
+                        <Text
+                            className="mt-1 text-xl font-medium"
+                            data-cy="member-number"
+                        >
+                            {number ?? t('member.member_number.automatic')}
+                        </Text>
+                    </div>
+                    {number && (
+                        <NumberChange
+                            id={String(values.id)}
+                            current={number}
+                            onChanged={setNumber}
+                        />
+                    )}
+                </div>
+                {input('firstName', t('contact.first_name.label'), {
+                    required: true,
+                })}
+                {input('lastName', t('contact.last_name.label'), {
+                    required: true,
+                })}
+                {input('title', t('member.title_field.label'))}
+                <FormField errors={state.errors?.gender}>
                     <SelectInput
                         id="gender"
                         name="gender"
                         label={t('general.gender.label')}
-                        defaultValue={data?.gender ?? ''}
-                        options={genderOptions}
-                    />
-                </FormField>
-            </div>
-            <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
-                <FormField errors={formState.errors?.birthday}>
-                    <TextInput
-                        id="birthday"
-                        name="birthday"
-                        type="date"
-                        label={t('member.birthday.label')}
-                        defaultValue={birthdayDefaultValue}
-                        autoComplete="bday"
-                    />
-                </FormField>
-                <FormField errors={formState.errors?.phoneNumber}>
-                    <TextInput
-                        id="phoneNumber"
-                        name="phoneNumber"
-                        label={t('member.phone_number.label')}
-                        defaultValue={data?.phoneNumber ?? ''}
-                        autoComplete="tel"
-                    />
-                </FormField>
-            </div>
-            <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
-                <FormField errors={formState.errors?.membership}>
-                    <BelongsToSelectInput<TMembershipDeserialized>
-                        resourceName="membership"
-                        resourceType="memberships"
-                        label={t('membership.title.one')}
-                        onChange={(selected) => {
-                            const membershipId = selected?.[0]?.value;
-                            setSelectedMembershipId(
-                                membershipId ? String(membershipId) : undefined,
-                            );
-                        }}
-                        action={(searchTerm) =>
-                            listMemberships({
-                                page: {
-                                    size: itemsPerQuery,
-                                    number: 1,
-                                },
-                                filter: {
-                                    query: searchTerm,
-                                },
-                                include: ['owner', 'membershipType'],
-                            })
-                        }
-                        optionLabel={(item) => {
-                            const maximumNumberOfMembers =
-                                item.membershipType?.maximumNumberOfMembers ??
-                                1;
-
-                            const postfix =
-                                item.id === currentMembershipId
-                                    ? ` (${t('membership.current')})`
-                                    : ` (${item.membersCount ?? 0}/${maximumNumberOfMembers})`;
-
-                            return (
-                                item.owner?.fullName +
-                                ' - ' +
-                                item.membershipType?.title +
-                                postfix
-                            );
-                        }}
-                        optionDisabled={(item) => {
-                            if (item.id === currentMembershipId) {
-                                return false;
-                            }
-
-                            const membersCount = item.membersCount ?? 0;
-                            const maximumNumberOfMembers =
-                                item.membershipType?.maximumNumberOfMembers ??
-                                1;
-
-                            return membersCount >= maximumNumberOfMembers;
-                        }}
-                        defaultValue={
-                            data?.membership?.id
-                                ? [
-                                      {
-                                          value: data.membership.id,
-                                          label:
-                                              data.membership.owner?.fullName ??
-                                              `${data.firstName ?? ''} ${data.lastName ?? ''}`.trim(),
-                                      },
-                                  ]
-                                : []
-                        }
-                    />
-                </FormField>
-                <FormField errors={formState.errors?.status}>
-                    <SelectInput
-                        id="status"
-                        name="status"
-                        label={t('member.status.label')}
-                        defaultValue={
-                            (data as { status?: string } | undefined)?.status ??
-                            'active'
-                        }
+                        defaultValue={values.gender ?? ''}
                         options={[
                             {
-                                value: 'active',
-                                label: t('member.status.active'),
+                                value: '',
+                                label: t('general.gender.options.none'),
                             },
-                            {
-                                value: 'inactive',
-                                label: t('member.status.inactive'),
-                            },
+                            ...(['male', 'female', 'other'] as const).map(
+                                (value) => ({
+                                    value,
+                                    label: t(`general.gender.options.${value}`),
+                                }),
+                            ),
                         ]}
-                        required
                     />
                 </FormField>
-            </div>
-            <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
-                <FormField errors={formState.errors?.address}>
-                    <TextInput
-                        id="address"
-                        name="address"
-                        label={t('member.address.label')}
-                        defaultValue={data?.address ?? ''}
-                        autoComplete="street-address"
-                    />
-                </FormField>
-                <FormField errors={formState.errors?.zipCode}>
-                    <TextInput
-                        id="zipCode"
-                        name="zipCode"
-                        label={t('contact.zip_code.label')}
-                        defaultValue={data?.zipCode ?? ''}
-                        autoComplete="postal-code"
-                    />
-                </FormField>
-            </div>
-            <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
-                <FormField errors={formState.errors?.city}>
-                    <TextInput
-                        id="city"
-                        name="city"
-                        label={t('contact.city.label')}
-                        defaultValue={data?.city ?? ''}
-                        autoComplete="address-level2"
-                    />
-                </FormField>
-                <FormField errors={formState.errors?.country}>
-                    <TextInput
-                        id="country"
-                        name="country"
-                        label={t('contact.country.label')}
-                        defaultValue={data?.country ?? ''}
-                        autoComplete="country-name"
-                    />
-                </FormField>
-            </div>
-            <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
-                <FormField errors={formState.errors?.divisions}>
-                    <BelongsToMultiselectInput<TDivisionDeserialized>
-                        resourceName="divisions"
-                        resourceType="divisions"
-                        label={t('division.title.other')}
-                        action={(searchTerm) =>
-                            listDivisions({
-                                page: {
-                                    size: itemsPerQuery,
-                                    number: 1,
-                                },
-                                filter: {
-                                    query: searchTerm,
-                                    membershipId:
-                                        selectedMembershipId ?? '__none__',
-                                },
-                            })
-                        }
-                        optionLabel={(item) => item.title as string}
-                        defaultValue={
-                            data?.divisions
-                                ? data.divisions.map((division) => ({
-                                      value: division.id,
-                                      label: division.title as string,
-                                  }))
-                                : []
-                        }
-                    />
-                </FormField>
-            </div>
-            {(['more', 'association'] as const).map((section) => (
-                <div key={section} className="flex flex-col gap-4">
-                    <Text preset="headline" tag="h2">
-                        {t(`member.${section}`)}
+                {input('birthday', t('member.birthday.label'), {
+                    type: 'date',
+                })}
+                {input('email', t('general.email'), { type: 'email' })}
+                {input('phoneNumber', t('member.phone_number.label'))}
+                {input('mobileNumber', t('member.mobile_number.label'))}
+                {input('address', t('member.address.label'))}
+                {input('zipCode', t('contact.zip_code.label'))}
+                {input('city', t('contact.city.label'))}
+                {input('country', t('contact.country.label'))}
+            </Section>
+
+            {withMembership && isShared && (
+                <Section title={t('member.contract')}>
+                    <Text className="lg:col-span-2">
+                        {t('member.shared_membership')}{' '}
+                        <Link
+                            className="underline"
+                            href={`/admin/memberships/${membership?.id}`}
+                        >
+                            {t('member.shared_membership_link')}
+                        </Link>
                     </Text>
-                    <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
-                        {memberExtraFields[section].map((field) => (
-                            <FormField
-                                key={field.name}
-                                errors={formState.errors?.[field.name]}
+                </Section>
+            )}
+            {withMembership && !isShared && (
+                <Section title={t('member.contract')}>
+                    <FormField errors={state.errors?.membershipType}>
+                        <SelectInput
+                            id="membershipType"
+                            name="membershipType"
+                            label={t('membership_type.title.one')}
+                            defaultValue={typeId}
+                            handleChange={(event) =>
+                                setTypeId(event.target.value)
+                            }
+                            options={options.types.map((item) => ({
+                                value: item.id,
+                                label: item.title,
+                            }))}
+                            help={
+                                type &&
+                                `${money(type.fee)} ${t(`membership.per.${type.feeMonths || 1}` as 'membership.per.1')}`
+                            }
+                            required
+                        />
+                    </FormField>
+                    <FormField errors={state.errors?.membershipStatus}>
+                        <SelectInput
+                            id="membershipStatus"
+                            name="membershipStatus"
+                            label={t('membership.status.label')}
+                            defaultValue={status}
+                            handleChange={(event) =>
+                                setStatus(event.target.value)
+                            }
+                            options={membershipStatusOptions.map((value) => ({
+                                value,
+                                label: t(`membership.status.${value}`),
+                            }))}
+                            help={
+                                t.has(`membership.status_help.${status}`)
+                                    ? t(
+                                          `membership.status_help.${status}` as 'membership.status_help.inactive',
+                                      )
+                                    : undefined
+                            }
+                            required
+                        />
+                    </FormField>
+                    {input(
+                        'startedAt',
+                        t('membership.started_at.label'),
+                        { type: 'date', required: true },
+                        membership?.startedAt ?? (membership ? '' : today),
+                    )}
+                    {input(
+                        'endedAt',
+                        status === 'deceased'
+                            ? t('membership.ended_at.deceased')
+                            : t('membership.ended_at.label'),
+                        { type: 'date', required: status === 'deceased' },
+                        membership?.endedAt,
+                    )}
+                    <FormField errors={state.errors?.paymentPeriod}>
+                        <SelectInput
+                            id="paymentPeriod"
+                            name="paymentPeriod"
+                            label={t('payment_period.title.one')}
+                            defaultValue={String(
+                                membership
+                                    ? (membership.paymentPeriod?.id ?? '')
+                                    : (options.periods.find(({ title }) =>
+                                          /^jährlich/i.test(title),
+                                      )?.id ?? only(options.periods)),
+                            )}
+                            options={[
+                                { value: '', label: '–' },
+                                ...options.periods.map((item) => ({
+                                    value: item.id,
+                                    label: item.title,
+                                })),
+                            ]}
+                        />
+                    </FormField>
+                    {club.allowVoluntaryContribution &&
+                        input(
+                            'voluntaryContribution',
+                            t('membership.voluntary_contribution.label'),
+                            { type: 'number', min: 0, step: 0.01 },
+                            membership?.voluntaryContribution,
+                        )}
+                    {input(
+                        'bankAccountHolder',
+                        t('membership.bank_account_holder.label'),
+                        { help: t('membership.bank_account_holder.hint') },
+                        membership?.bankAccountHolder,
+                    )}
+                    {input(
+                        'bankIban',
+                        t('membership.bank_iban.label'),
+                        { autoComplete: 'off' },
+                        membership?.bankIban,
+                    )}
+                    {input(
+                        'notes',
+                        t('membership.notes.label'),
+                        { maxLength: 1500 },
+                        membership?.notes,
+                    )}
+                    {showsAdmissionFee && (
+                        <div className="flex flex-col gap-3 lg:col-span-2">
+                            <input
+                                type="hidden"
+                                name="showsAdmissionFee"
+                                value="1"
+                            />
+                            <Checkbox
+                                id="waiveAdmissionFee"
+                                name="waiveAdmissionFee"
+                                label={t('membership.admission_fee.waive', {
+                                    amount: money(type?.admissionFee ?? 0),
+                                })}
+                                help={t('membership.admission_fee.help')}
+                                defaultValue={isWaived}
+                                handleChange={(event) =>
+                                    setIsWaived(event.target.checked)
+                                }
+                            />
+                            {isWaived &&
+                                input(
+                                    'admissionFeeNote',
+                                    t('membership.admission_fee.note'),
+                                    { maxLength: 255 },
+                                    membership?.admissionFeeNote,
+                                )}
+                        </div>
+                    )}
+                </Section>
+            )}
+
+            {type && type.divisions.length > 0 && (
+                <Section title={t('division.title.other')}>
+                    <input type="hidden" name="showsDivisions" value="1" />
+                    <FormField errors={state.errors?.divisions}>
+                        {type.divisions.map((division) => (
+                            <label
+                                key={division.id}
+                                className="flex items-center gap-3"
                             >
-                                <TextInput
-                                    id={field.name}
-                                    name={field.name}
-                                    type={'type' in field ? field.type : 'text'}
-                                    label={t(field.label)}
-                                    defaultValue={values[field.name] ?? ''}
+                                <input
+                                    type="checkbox"
+                                    name="divisions"
+                                    value={division.id}
+                                    defaultChecked={(
+                                        (values.divisions ?? []) as {
+                                            id: string;
+                                        }[]
+                                    ).some(({ id }) => id === division.id)}
+                                    className="h-5 w-5 accent-slate-600"
                                 />
-                            </FormField>
+                                <Text preset="body-sm">{division.title}</Text>
+                            </label>
                         ))}
-                    </div>
-                </div>
+                    </FormField>
+                </Section>
+            )}
+
+            {(['more', 'association'] as const).map((section) => (
+                <Section key={section} title={t(`member.${section}`)}>
+                    {memberExtraFields[section]
+                        .filter(({ name }) => name !== 'mobileNumber')
+                        .map((field) =>
+                            'type' in field && field.type === 'boolean' ? (
+                                <FormField
+                                    key={field.name}
+                                    errors={state.errors?.[field.name]}
+                                >
+                                    <SelectInput
+                                        id={field.name}
+                                        name={field.name}
+                                        label={t(field.label)}
+                                        defaultValue={String(
+                                            Boolean(values[field.name]),
+                                        )}
+                                        options={[
+                                            {
+                                                value: 'false',
+                                                label: t('general.no'),
+                                            },
+                                            {
+                                                value: 'true',
+                                                label: t('general.yes'),
+                                            },
+                                        ]}
+                                    />
+                                </FormField>
+                            ) : (
+                                input(field.name, t(field.label), {
+                                    type: 'type' in field ? field.type : 'text',
+                                })
+                            ),
+                        )}
+                </Section>
             ))}
-            <FormField errors={formState.errors?.hasConsentedMediaPublication}>
+            <FormField errors={state.errors?.hasConsentedMediaPublication}>
                 <Checkbox
                     id="hasConsentedMediaPublication"
                     name="hasConsentedMediaPublication"
                     label={t('member.label_consent_media_publication')}
                     defaultValue={
                         data?.hasConsentedMediaPublication ??
-                        clubConsentSettings.hasConsentedMediaPublicationDefaultValue
+                        club.hasConsentedMediaPublicationDefaultValue
                     }
                 />
             </FormField>
-            <FormField errors={formState.errors?.media}>
+            <FormField errors={state.errors?.media}>
                 <MediaInput
                     id="member-media"
                     label={t('member.media.label')}
-                    name="media"
                     media={data?.media}
                     multiple={true}
                     collectionName="members"

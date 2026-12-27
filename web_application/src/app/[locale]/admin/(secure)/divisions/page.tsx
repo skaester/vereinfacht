@@ -1,5 +1,5 @@
 import { listDivisions } from '@/actions/divisions/list';
-import { itemsPerPage } from '@/services/api-endpoints';
+import { getPageSize } from '@/utils/page-size';
 import { WithSearchParams } from '@/types/params';
 import {
     ListDivisionSearchParamsType,
@@ -12,7 +12,7 @@ import { TDivisionDeserialized } from '@/types/resources';
 async function getDivisionsFromApi(params: ListDivisionSearchParamsType) {
     const response = await listDivisions({
         sort: params.sort ?? undefined,
-        page: { size: itemsPerPage, number: params.page },
+        page: { size: await getPageSize(), number: params.page },
         include: ['membershipTypes'],
     });
 
@@ -31,7 +31,6 @@ export default async function Page({ searchParams }: WithSearchParams) {
     return (
         <DivisionsTable
             divisions={divisions}
-            allIds={meta.page?.allIds}
             totalPages={totalPages}
             extended={true}
         />

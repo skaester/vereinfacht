@@ -4,7 +4,9 @@ import { baseListSchema } from '../base/list.schema';
 export const membershipStatusOptions = [
     'applied',
     'active',
+    'inactive',
     'cancelled',
+    'deceased',
 ] as const;
 
 export const membershipSortingOptions = [

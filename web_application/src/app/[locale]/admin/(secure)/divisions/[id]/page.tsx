@@ -54,7 +54,6 @@ export default async function DivisionShowPage({ params }: Props) {
                     <MembershipTypesTable
                         membershipTypes={division[0].membershipTypes || []}
                         extended={false}
-                        totalPages={1}
                     />
                 </>
             ) : null}

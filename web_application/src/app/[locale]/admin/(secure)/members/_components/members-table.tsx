@@ -1,43 +1,68 @@
 'use client';
 import { useTranslations } from 'next-intl';
 
-import { memberStatusOptions } from '@/actions/members/list.schema';
-import BelongsToCell from '@/app/components/Table/BelongsToCell';
+import { membershipStatusOptions } from '@/actions/memberships/list.schema';
 import BelongsToManyCell from '@/app/components/Table/BelongsToManyCell';
 import { DataTable } from '@/app/components/Table/DataTable';
 import { HeaderOptionFilter } from '@/app/components/Table/HeaderOptionFilter';
+import FeeCell from '@/app/components/Table/FeeCell';
+import MembershipStatusBadge from '@/app/components/Table/MembershipStatusBadge';
+import TableSearch from '@/app/components/Table/TableSearch';
+import { may } from '@/utils/may';
+import { useAccess } from '../../components/AccessProvider';
 import HeaderSort from '@/app/components/Table/HeaderSort';
 import TextCell from '@/app/components/Table/TextCell';
 import { ResourceName } from '@/resources/resource';
-import {
-    TDivisionDeserialized,
-    TMemberDeserialized,
-    TMembershipDeserialized,
-} from '@/types/resources';
+import { TDivisionDeserialized, TMemberDeserialized } from '@/types/resources';
 import { createDeleteFormAction } from '@/utils/deleteActions';
 import { listMemberSearchParams } from '@/utils/search-params';
 import { ColumnDef } from '@tanstack/react-table';
 import DateField from '../../components/Fields/Detail/DateField';
-import TableExportModal from '../../components/TableExportModal';
 import TableToolbarActions from '../../components/TableToolbarActions';
-import { Badge } from '@/app/components/ui/badge';
 import LinkCell from '@/app/components/Table/LinkCell';
 
 interface Props {
     members: TMemberDeserialized[];
-    allIds?: string[];
     totalPages: number;
     extended?: boolean;
 }
 
 export default function MembersTable({
     members,
-    allIds,
     totalPages,
     extended = false,
 }: Props) {
     const t = useTranslations();
     const deleteAction = createDeleteFormAction('members');
+
+    const seesFees = may(useAccess(), 'view memberships');
+    const hasDivisions = members.some(({ divisions }) => divisions?.length);
+
+    const feeColumn: ColumnDef<TMemberDeserialized> = {
+        id: 'fee',
+        meta: { mobileLabel: t('membership.monthly_fee.label') } as any,
+        header: t('membership.monthly_fee.label'),
+        cell: ({ row }) => (
+            <FeeCell
+                fee={row.original.membership?.fee as number | undefined}
+                months={row.original.membership?.feeMonths as number}
+            />
+        ),
+    };
+    const divisionsColumn: ColumnDef<TMemberDeserialized> = {
+        accessorKey: 'divisions',
+        meta: { mobileLabel: t('division.title.other') } as any,
+        header: t('division.title.other'),
+        cell: (cell) => (
+            <BelongsToManyCell
+                items={(cell.getValue() as TDivisionDeserialized[]) ?? []}
+                basePath="/admin/divisions"
+                parentPath={`/admin/members/${cell.row.original.id}`}
+                displayProperty="title"
+                truncate
+            />
+        ),
+    };
 
     const columns: ColumnDef<TMemberDeserialized>[] = [
         {
@@ -82,6 +107,35 @@ export default function MembersTable({
             ),
         },
         {
+            id: 'type',
+            accessorFn: (row) => row.membership?.membershipType?.title,
+            meta: { mobileLabel: t('membership_type.short') } as any,
+            header: t('membership_type.short'),
+            cell: ({ row }) => (
+                <TextCell>{row.getValue('type') ?? '–'}</TextCell>
+            ),
+        },
+        {
+            id: 'status',
+            accessorFn: (row) => row.membership?.status,
+            meta: { mobileLabel: t('membership.status.label') } as any,
+            header: ({ column }) =>
+                extended ? (
+                    <HeaderOptionFilter
+                        options={membershipStatusOptions}
+                        parser={listMemberSearchParams.status}
+                        paramKey={column.id}
+                        translationKey={'membership.status'}
+                    />
+                ) : (
+                    t('membership.status.label')
+                ),
+            cell: ({ row }) => (
+                <MembershipStatusBadge status={row.getValue('status')} />
+            ),
+        },
+        ...(seesFees ? [feeColumn] : []),
+        {
             accessorKey: 'ageClass',
             meta: { mobileLabel: t('member.age_class.label') } as any,
             header: t('member.age_class.label'),
@@ -90,121 +144,37 @@ export default function MembersTable({
             ),
         },
         {
-            accessorKey: 'membership',
-            meta: { mobileLabel: t('member.membership.label') } as any,
-            header: t('member.membership.label'),
-            cell: ({ row }) => {
-                const membership = row.getValue(
-                    'membership',
-                ) as TMembershipDeserialized;
-
-                const ownerMember = membership?.owner?.id
-                    ? members.find(
-                          (member) =>
-                              (member as { id?: string }).id ===
-                              membership.owner?.id,
-                      )
-                    : undefined;
-                const ownerName = ownerMember?.fullName;
-
-                return membership ? (
-                    <BelongsToCell
-                        resource={membership}
-                        content={ownerName}
-                        path="/admin/memberships"
-                    />
-                ) : (
-                    <TextCell>-</TextCell>
-                );
-            },
-        },
-        {
             id: 'startedAt',
             accessorFn: (row) => row.membership?.startedAt,
-            meta: { mobileLabel: t('membership.started_at.label') } as any,
+            meta: { mobileLabel: t('membership.started_at.short') } as any,
             header: ({ column }) =>
                 extended ? (
                     <HeaderSort
                         parser={listMemberSearchParams.sort}
                         columnId={column.id}
-                        columnTitle={t('membership.started_at.label')}
+                        columnTitle={t('membership.started_at.short')}
                     />
                 ) : (
                     t('membership.started_at.label')
                 ),
             cell: ({ row }) => <DateField value={row.getValue('startedAt')} />,
         },
-        {
-            accessorKey: 'divisions',
-            meta: { mobileLabel: t('division.title.other') } as any,
-            header: t('division.title.other'),
-            cell: (cell) => {
-                const divisions =
-                    (cell.getValue() as TDivisionDeserialized[]) ?? [];
-
-                return (
-                    <BelongsToManyCell
-                        items={divisions}
-                        basePath="/admin/divisions"
-                        parentPath={`/admin/members/${cell.row.original.id}`}
-                        displayProperty="title"
-                        truncate
-                    />
-                );
-            },
-        },
+        ...(hasDivisions ? [divisionsColumn] : []),
         {
             accessorKey: 'email',
             meta: { mobileLabel: t('member.email.label') } as any,
             header: t('member.email.label'),
             cell: ({ row }) => <TextCell>{row.getValue('email')}</TextCell>,
         },
-        {
-            accessorKey: 'status',
-            meta: { mobileLabel: t('member.status.label') } as any,
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderOptionFilter
-                        options={memberStatusOptions ?? []}
-                        parser={listMemberSearchParams.status}
-                        paramKey={column.id}
-                        translationKey={'member.status'}
-                    />
-                ) : (
-                    t('member.status.label')
-                ),
-            cell: ({ row }) => {
-                const status = row.getValue<string | null>('status');
-
-                if (!status) return <TextCell>–</TextCell>;
-
-                return (
-                    <Badge variant={status === 'active' ? 'success' : 'muted'}>
-                        {t(`member.status.${status}`)}
-                    </Badge>
-                );
-            },
-        },
     ];
-
-    const canDeleteMember = (member: TMemberDeserialized) => {
-        const ownerId = (
-            member.membership?.owner as { id?: string | number } | undefined
-        )?.id;
-        const memberId = (member as { id?: string | number }).id;
-
-        return ownerId ? ownerId !== memberId : true;
-    };
 
     return (
         <>
             {extended && (
-                <TableToolbarActions createHref="/admin/members/create">
-                    <TableExportModal
-                        ids={allIds ?? []}
-                        resourceName="members"
-                    />
-                </TableToolbarActions>
+                <>
+                    <TableToolbarActions createHref="/admin/members/create" />
+                    <TableSearch placeholder={t('member.search')} />
+                </>
             )}
             <DataTable
                 data={members}
@@ -213,7 +183,6 @@ export default function MembersTable({
                 totalPages={totalPages}
                 canEdit={true}
                 canView={true}
-                canDelete={canDeleteMember}
                 deleteAction={deleteAction}
             />
         </>

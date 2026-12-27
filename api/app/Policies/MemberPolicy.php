@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Club;
 use App\Models\Member;
+use App\Models\Membership;
 use Illuminate\Foundation\Auth\User;
 use LaravelJsonApi\Core\Store\LazyRelation;
 
@@ -62,7 +63,9 @@ class MemberPolicy
      */
     public function delete(User $user, Member $member): bool
     {
-        if ($member->memberships()->where('owner_id', $member->id)->exists()) {
+        // Somebody else would lose the membership
+        if (Membership::withoutGlobalScopes()->where('owner_member_id', $member->id)
+            ->whereHas('members', fn ($query) => $query->withoutGlobalScopes()->whereKeyNot($member->id))->exists()) {
             return false;
         }
 

@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -49,7 +50,7 @@ class Member extends Model implements HasLocalePreference, HasMedia
         'fax_number',
         'nationality',
         'functions',
-        'hunting_license',
+        'has_hunting_license',
         'association_number',
         'association_card_number',
         'association_joined_at',
@@ -57,6 +58,8 @@ class Member extends Model implements HasLocalePreference, HasMedia
     ];
 
     protected $casts = [
+        'has_hunting_license' => 'boolean',
+        'member_number' => 'integer',
         'birthday' => 'date',
         'consented_media_publication_at' => 'datetime',
         'member_number' => 'integer',
@@ -111,7 +114,7 @@ class Member extends Model implements HasLocalePreference, HasMedia
             $membership = $this->membership;
             $type = (string) $membership?->membershipType?->title;
             $competes = $this->status !== MemberStatusEnum::INACTIVE->value
-                && !in_array($membership?->status, [MembershipStatusEnum::APPLIED->value, MembershipStatusEnum::CANCELLED->value], true)
+                && in_array($membership?->status, [null, MembershipStatusEnum::ACTIVE->value], true)
                 && !preg_match('/passiv|förder/iu', $type);
 
             return $competes ? AgeClass::for($this->birthday, $this->gender) : null;
@@ -133,9 +136,41 @@ class Member extends Model implements HasLocalePreference, HasMedia
         });
     }
 
-    /** The highest number of the club plus one. */
+    /** The next number nobody has ever had, without reserving it. */
     public static function nextNumber(int $clubId): int
     {
-        return (int) static::withoutGlobalScopes()->where('club_id', $clubId)->max('member_number') + 1;
+        return 1 + max(
+            (int) DB::table('clubs')->where('id', $clubId)->value('last_member_number'),
+            (int) static::withoutGlobalScopes()->where('club_id', $clubId)->max('member_number'),
+        );
+    }
+
+    /** Reserves the next number, also for several requests at the same time. */
+    public static function takeNumber(int $clubId): int
+    {
+        return DB::transaction(function () use ($clubId) {
+            DB::table('clubs')->where('id', $clubId)->lockForUpdate()->value('id');
+            $number = self::nextNumber($clubId);
+            DB::table('clubs')->where('id', $clubId)->update(['last_member_number' => $number]);
+
+            return $number;
+        });
+    }
+
+    /** Gives the member a number; whoever has it gets the next one instead. */
+    public function changeNumber(int $number): void
+    {
+        DB::transaction(function () use ($number) {
+            static::withoutGlobalScopes()->where('club_id', $this->club_id)->where('member_number', $number)
+                ->whereKeyNot($this->getKey())->get()
+                ->each(fn (Member $other) => $other->update(['member_number' => self::takeNumber($this->club_id)]));
+            $this->fill(['member_number' => $number])->save();
+        });
+    }
+
+    /** Whether the number belonged to a member that has been deleted or renumbered. */
+    public static function isFormerNumber(int $clubId, int $number): bool
+    {
+        return DB::table('former_member_numbers')->where(['club_id' => $clubId, 'number' => $number])->exists();
     }
 }

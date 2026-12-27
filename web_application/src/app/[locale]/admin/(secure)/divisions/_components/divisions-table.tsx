@@ -12,19 +12,16 @@ import { createDeleteFormAction } from '@/utils/deleteActions';
 import { listDivisionSearchParams } from '@/utils/search-params';
 import { ColumnDef } from '@tanstack/react-table';
 import TableToolbarActions from '../../components/TableToolbarActions';
-import TableExportModal from '../../components/TableExportModal';
 import LinkCell from '@/app/components/Table/LinkCell';
 
 interface Props {
     divisions: TDivisionDeserialized[];
-    allIds?: string[];
     totalPages: number;
     extended?: boolean;
 }
 
 export default function DivisionsTable({
     divisions,
-    allIds,
     totalPages,
     extended = false,
 }: Props) {
@@ -89,12 +86,7 @@ export default function DivisionsTable({
     return (
         <>
             {extended && (
-                <TableToolbarActions createHref="/admin/divisions/create">
-                    <TableExportModal
-                        ids={allIds ?? []}
-                        resourceName="divisions"
-                    />
-                </TableToolbarActions>
+                <TableToolbarActions createHref="/admin/divisions/create" />
             )}
             <DataTable
                 data={divisions}

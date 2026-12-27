@@ -65,12 +65,6 @@ export default async function Navigation() {
                     icon: <MembersIcon />,
                     activeIcon: <MembersFilledIcon />,
                 },
-                {
-                    href: '/admin/memberships',
-                    title: t('membership.title.other'),
-                    icon: <MembershipsIcon />,
-                    activeIcon: <MembershipsFilledIcon />,
-                },
             ],
         },
         {
@@ -99,6 +93,12 @@ export default async function Navigation() {
         {
             title: t('admin.finances'),
             items: [
+                {
+                    href: '/admin/memberships',
+                    title: t('admin.memberships'),
+                    icon: <MembershipsIcon />,
+                    activeIcon: <MembershipsFilledIcon />,
+                },
                 {
                     href: '/admin/finances/statements',
                     title: t('statement.title.other'),

@@ -1,5 +1,5 @@
 import { listStatements } from '@/actions/statements/list';
-import { itemsPerPage } from '@/services/api-endpoints';
+import { getPageSize } from '@/utils/page-size';
 import { WithSearchParams } from '@/types/params';
 import { TStatementDeserialized } from '@/types/resources';
 import {
@@ -7,7 +7,6 @@ import {
     loadListStatementsSearchParams,
 } from '@/utils/search-params';
 import { deserialize, DocumentObject } from 'jsonapi-fractal';
-import TableExportModal from '../../components/TableExportModal';
 import AccountsList from './_components/accounts-list';
 import StatementsTable from './_components/statements-table';
 import TableToolbarActions from '../../components/TableToolbarActions';
@@ -15,7 +14,7 @@ import TableToolbarActions from '../../components/TableToolbarActions';
 async function getStatementsFromApi(params: ListStatementSearchParamsType) {
     const response = await listStatements({
         sort: params.sort ?? undefined,
-        page: { size: itemsPerPage, number: params.page },
+        page: { size: await getPageSize(), number: params.page },
         filter: {
             statementType: Array.isArray(params.statementType)
                 ? params.statementType[0]
@@ -47,12 +46,7 @@ export default async function Page({ searchParams }: WithSearchParams) {
 
     return (
         <>
-            <TableToolbarActions createHref="/admin/finances/statements/create">
-                <TableExportModal
-                    ids={meta.page?.allIds}
-                    resourceName="statements"
-                />
-            </TableToolbarActions>
+            <TableToolbarActions createHref="/admin/finances/statements/create" />
             <div className="col-span-2 flex min-w-0 gap-6">
                 <AccountsList />
                 <StatementsTable

@@ -107,6 +107,22 @@ class ExportMembershipResource extends ExportResourceCsv
                     return $membership->getFeeMonths();
                 },
             ],
+            'admission_fee' => [
+                'header' => 'Admission Fee',
+                'callback' => fn ($membership) => $membership->membershipType?->admission_fee ?? 0,
+            ],
+            'admission_fee_state' => [
+                'header' => 'Admission Fee State',
+                'attribute' => 'admission_fee_state',
+            ],
+            'admission_fee_note' => [
+                'header' => 'Admission Fee Note',
+                'attribute' => 'admission_fee_note',
+            ],
+            'activate_on' => [
+                'header' => 'Activate On',
+                'callback' => fn ($membership) => $membership->activate_on?->format('Y-m-d') ?? '',
+            ],
             'members_count' => [
                 'header' => 'Members Count',
                 'callback' => function ($membership) {

@@ -51,6 +51,10 @@ class ExportMemberResource extends ExportResourceCsv
                 'header' => 'Status',
                 'attribute' => 'status',
             ],
+            'membership_status' => [
+                'header' => 'Membership Status',
+                'callback' => fn ($member) => $member->membership?->status ?? $member->status,
+            ],
             'gender' => [
                 'header' => 'Gender',
                 'attribute' => 'gender',
@@ -117,7 +121,7 @@ class ExportMemberResource extends ExportResourceCsv
             ],
             'hunting_license' => [
                 'header' => 'Hunting License',
-                'attribute' => 'hunting_license',
+                'callback' => fn ($member) => $member->has_hunting_license ? 'ja' : 'nein',
             ],
             'association_number' => [
                 'header' => 'Association Number',

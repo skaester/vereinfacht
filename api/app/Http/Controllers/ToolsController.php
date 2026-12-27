@@ -3,11 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Console\Commands\ToolsRemind;
+use App\Models\FinanceContact;
 use App\Models\Member;
+use App\Models\Membership;
+use App\Models\Receipt;
 use App\Models\Statement;
 use App\Models\Transaction;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /**
  * Bank transactions, letterhead conversion and reminders of the tools add-on.
@@ -19,6 +25,9 @@ class ToolsController extends Controller
     {
         $user = $request->user();
         abort_unless($user instanceof User, 403);
+        if ($clubId = getPermissionsTeamId()) {
+            Membership::followDates((int) $clubId);
+        }
 
         return response()->json([
             'superAdmin' => $user->isSuperAdmin(),
@@ -46,6 +55,90 @@ class ToolsController extends Controller
             'iban' => (string) $item->bank_iban,
             'name' => (string) $item->bank_account_holder,
         ])->values());
+    }
+
+    /** Bookings, contacts and transactions for the Excel file, amounts in cents. */
+    public function finances(Request $request)
+    {
+        $user = $request->user();
+        abort_unless($user->can('view tools'), 403);
+        $input = $request->validate(['from' => ['nullable', 'date_format:Y-m-d'], 'to' => ['nullable', 'date_format:Y-m-d']]);
+        $clubId = getPermissionsTeamId();
+        $within = fn ($query, string $column) => $query
+            ->when($input['from'] ?? null, fn ($query, $day) => $query->where($column, '>=', Carbon::parse($day, 'Europe/Berlin')->utc()))
+            ->when($input['to'] ?? null, fn ($query, $day) => $query->where($column, '<', Carbon::parse($day, 'Europe/Berlin')->addDay()->utc()));
+        $day = fn ($date) => $date?->timezone('Europe/Berlin')->format('Y-m-d');
+        $nameOf = fn (?FinanceContact $contact) => $contact ? ($contact->company_name ?: trim("$contact->first_name $contact->last_name")) : '';
+
+        $receipts = !$user->can('viewAny', Receipt::class) ? null
+            : $within(Receipt::withoutGlobalScopes()->where('club_id', $clubId), 'booking_date')
+                ->with(['financeContact' => fn ($query) => $query->withoutGlobalScopes(), 'taxAccount' => fn ($query) => $query->withoutGlobalScopes()])
+                ->orderBy('booking_date')->orderBy('id')->limit(20000)->get()
+                ->map(fn (Receipt $item) => [
+                    'type' => $item->receipt_type,
+                    'number' => (string) $item->reference_number,
+                    'date' => $day($item->booking_date),
+                    'cents' => (int) $item->getRawOriginal('amount'),
+                    'contact' => $nameOf($item->financeContact),
+                    'account' => $item->taxAccount ? $item->taxAccount->account_number . ' ' . $item->taxAccount->description : '',
+                ]);
+
+        $contacts = !$user->can('viewAny', FinanceContact::class) ? null
+            : FinanceContact::withoutGlobalScopes()->where('club_id', $clubId)->orderBy('last_name')->orderBy('company_name')->get()
+                ->map(fn (FinanceContact $item) => $item->only([
+                    'contact_type', 'company_name', 'first_name', 'last_name', 'address', 'zip_code', 'city', 'country', 'phone_number', 'email',
+                ]));
+
+        $transactions = !$user->can('viewAny', Transaction::class) ? null
+            : $within(Transaction::withoutGlobalScopes()->whereIn('statement_id', Statement::withoutGlobalScopes()->where('club_id', $clubId)->select('id')), 'booked_at')
+                ->orderBy('booked_at')->orderBy('id')->limit(50000)->get()
+                ->map(fn (Transaction $item) => [
+                    'date' => $day($item->booked_at),
+                    'name' => (string) $item->bank_account_holder,
+                    'iban' => (string) $item->bank_iban,
+                    'title' => (string) $item->title,
+                    'text' => (string) $item->description,
+                    'cents' => (int) $item->getRawOriginal('amount'),
+                    'currency' => (string) $item->currency,
+                ]);
+
+        return response()->json(compact('receipts', 'contacts', 'transactions'));
+    }
+
+    /**
+     * What the debit and the open dues tell about new members: the admission
+     * fee is settled, and the day the application becomes a membership.
+     */
+    public function memberships(Request $request)
+    {
+        abort_unless($request->user()->can('view tools') && $request->user()->can('view memberships'), 403);
+        $input = $request->validate([
+            'items' => ['required', 'array', 'min:1', 'max:5000'],
+            'items.*.id' => ['required', 'integer'],
+            'items.*.admission' => ['sometimes', Rule::in(['open', 'collected', 'paid', 'waived'])],
+            'items.*.note' => ['nullable', 'string', 'max:255'],
+            'items.*.activate_on' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        DB::transaction(function () use ($input) {
+            $items = collect($input['items'])->keyBy('id');
+            Membership::withoutGlobalScopes()->where('club_id', getPermissionsTeamId())->whereIn('id', $items->keys())->get()
+                ->each(function (Membership $membership) use ($items) {
+                    $item = $items[$membership->id];
+                    // "done" stands for members from before this was recorded
+                    if (isset($item['admission']) && $membership->admission_fee_state !== 'done') {
+                        $membership->admission_fee_state = $item['admission'];
+                        $membership->admission_fee_note = $item['note'] ?? null;
+                    }
+                    if (array_key_exists('activate_on', $item) && $membership->status === 'applied') {
+                        $membership->activate_on = $item['activate_on'];
+                    }
+                    $membership->save();
+                });
+        });
+        Membership::followDates((int) getPermissionsTeamId());
+
+        return response()->json(['ok' => true]);
     }
 
     /** Names of the divisions per member, they are missing in the export of vereinfacht. */

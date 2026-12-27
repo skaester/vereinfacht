@@ -4,7 +4,9 @@ import { useTranslations } from 'next-intl';
 import { membershipStatusOptions } from '@/actions/memberships/list.schema';
 import BelongsToCell from '@/app/components/Table/BelongsToCell';
 import BelongsToManyCell from '@/app/components/Table/BelongsToManyCell';
-import CurrencyCell from '@/app/components/Table/CurrencyCell';
+import FeeCell from '@/app/components/Table/FeeCell';
+import MembershipStatusBadge from '@/app/components/Table/MembershipStatusBadge';
+import TableSearch from '@/app/components/Table/TableSearch';
 import { DataTable } from '@/app/components/Table/DataTable';
 import { HeaderOptionFilter } from '@/app/components/Table/HeaderOptionFilter';
 import HeaderSort from '@/app/components/Table/HeaderSort';
@@ -19,21 +21,16 @@ import { createDeleteFormAction } from '@/utils/deleteActions';
 import { listMembershipSearchParams } from '@/utils/search-params';
 import { ColumnDef } from '@tanstack/react-table';
 import DateField from '../../components/Fields/Detail/DateField';
-import TableExportModal from '../../components/TableExportModal';
-import TableToolbarActions from '../../components/TableToolbarActions';
-import { Badge } from '@/app/components/ui/badge';
 import LinkCell from '@/app/components/Table/LinkCell';
 
 interface Props {
     memberships: TMembershipDeserialized[];
-    allIds?: string[];
     totalPages: number;
     extended?: boolean;
 }
 
 export default function MembershipsTable({
     memberships,
-    allIds,
     totalPages,
     extended = false,
 }: Props) {
@@ -101,14 +98,10 @@ export default function MembershipsTable({
                 mobileLabel: t('membership.monthly_fee.label'),
             } as any,
             cell: ({ row }) => (
-                <>
-                    <CurrencyCell value={row.getValue('fee')} />
-                    <TextCell>
-                        {t(
-                            `membership.per.${row.original.feeMonths || 1}` as 'membership.per.1',
-                        )}
-                    </TextCell>
-                </>
+                <FeeCell
+                    fee={row.getValue('fee')}
+                    months={row.original.feeMonths as number}
+                />
             ),
         },
         {
@@ -165,38 +158,15 @@ export default function MembershipsTable({
                 ) : (
                     t('membership.status.label')
                 ),
-            cell: ({ row }) => {
-                const status = row.getValue<string | null>('status');
-
-                if (!status) return <TextCell>–</TextCell>;
-
-                return (
-                    <Badge
-                        variant={
-                            status === 'active'
-                                ? 'success'
-                                : status === 'applied'
-                                  ? 'warning'
-                                  : 'danger'
-                        }
-                    >
-                        {t(`membership.status.${status}`)}
-                    </Badge>
-                );
-            },
+            cell: ({ row }) => (
+                <MembershipStatusBadge status={row.getValue('status')} />
+            ),
         },
     ];
 
     return (
         <>
-            {extended && (
-                <TableToolbarActions createHref="/admin/memberships/create">
-                    <TableExportModal
-                        ids={allIds ?? []}
-                        resourceName="memberships"
-                    />
-                </TableToolbarActions>
-            )}
+            {extended && <TableSearch placeholder={t('member.search')} />}
             <DataTable
                 data={memberships}
                 columns={columns}

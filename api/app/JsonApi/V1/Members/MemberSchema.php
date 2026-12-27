@@ -3,6 +3,8 @@
 namespace App\JsonApi\V1\Members;
 
 use App\JsonApi\Filters\MemberMembershipFilter;
+use App\JsonApi\Filters\MemberSearchFilter;
+use App\JsonApi\Filters\MembershipStatusFilter;
 use App\JsonApi\Sorting\FullNameSort;
 use App\JsonApi\Sorting\MemberStartedAtSort;
 use App\JsonApi\V1\PagePagination;
@@ -60,7 +62,7 @@ class MemberSchema extends Schema
             Str::make('faxNumber'),
             Str::make('nationality'),
             Str::make('functions'),
-            Str::make('huntingLicense'),
+            Boolean::make('hasHuntingLicense'),
             Str::make('associationNumber'),
             Str::make('associationCardNumber'),
             Str::make('associationJoinedAt')->serializeUsing(static fn ($value) => $value?->format('Y-m-d')),
@@ -97,6 +99,8 @@ class MemberSchema extends Schema
         return [
             WhereIdIn::make($this),
             WhereIn::make('status')->delimiter(','),
+            MemberSearchFilter::make('query'),
+            MembershipStatusFilter::make('membershipStatus'),
             MemberMembershipFilter::make('membershipId'),
         ];
     }
@@ -123,6 +127,7 @@ class MemberSchema extends Schema
             'membership',
             'membership.owner',
             'membership.membershipType',
+            'membership.paymentPeriod',
             'divisions',
             'media',
             'club',

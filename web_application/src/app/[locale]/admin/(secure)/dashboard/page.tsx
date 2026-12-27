@@ -1,7 +1,10 @@
 import { getCurrentClub } from '@/actions/clubs/getCurrent';
 import Loading from '@/app/[locale]/loading';
 import { auth } from '@/utils/auth';
+import { getPermissions } from '@/tools/access';
+import { may } from '@/utils/may';
 import { redirect } from 'next/navigation';
+import MemberStatistics from './member-statistics';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getApplyUrl } from '@/utils/apply-url';
 import CardJoinSignalChat from '../components/CardJoinSignalChat';
@@ -32,7 +35,10 @@ export default async function DashboardPage() {
         : null;
 
     return (
-        <div className="col-span-2 flex flex-col gap-4">
+        <div className="col-span-2 flex flex-col gap-6">
+            {may(await getPermissions(), 'view members') && (
+                <MemberStatistics />
+            )}
             <div className="grid w-full auto-rows-[12rem] gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {applyUrl != null && <CardVisitApplyForm url={applyUrl} />}
                 {club?.websiteUrl != null && (

@@ -3,10 +3,7 @@ import {
     financeContactSortingOptions,
     financeContactTypeOptions,
 } from '@/actions/financeContacts/list.schema';
-import {
-    memberSortingOptions,
-    memberStatusOptions,
-} from '@/actions/members/list.schema';
+import { memberSortingOptions } from '@/actions/members/list.schema';
 import {
     membershipSortingOptions,
     membershipStatusOptions,
@@ -41,7 +38,12 @@ export const paginationSearchParamParser = parseAsInteger
     .withDefault(1)
     .withOptions({ shallow: false });
 
+export const querySearchParamParser = parseAsString
+    .withDefault('')
+    .withOptions({ shallow: false, history: 'replace' });
+
 export const listMembershipSearchParams = {
+    query: querySearchParamParser,
     page: paginationSearchParamParser,
     sort: parseAsArrayOf(
         parseAsStringLiteral(membershipSortingOptions),
@@ -157,13 +159,14 @@ export const listMembershipTypesSearchParams = {
 };
 
 export const listMemberSearchParams = {
+    query: querySearchParamParser,
     page: paginationSearchParamParser,
     sort: parseAsArrayOf(
         parseAsStringLiteral(memberSortingOptions),
     ).withOptions({
         shallow: false,
     }),
-    status: parseAsArrayOf(parseAsStringLiteral(memberStatusOptions))
+    status: parseAsArrayOf(parseAsStringLiteral(membershipStatusOptions))
         .withDefault([])
         .withOptions({
             shallow: false,

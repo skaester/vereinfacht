@@ -40,6 +40,7 @@ nav button[aria-current=page]{background:var(--main);color:#fff;border-color:var
 textarea{font:inherit;color:inherit;font-weight:400;width:100%;padding:8px;border:1px solid #9aa7b4;border-radius:5px;resize:vertical}
 .grid input,.grid select{font-weight:400}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{padding:4px 9px;font-size:.87rem;font-weight:400}
+.adm{margin-top:6px;min-width:190px;font-size:.92em}.adm input:not([type=checkbox]){margin-top:4px}
 .inline{display:flex;gap:8px;align-items:center;font-weight:400}
 #mRows td{padding:6px 8px}.scroll{max-height:420px;overflow:auto;margin-top:12px}.scroll table{min-width:760px}
 .scroll th{position:sticky;top:0;background:#fff}
@@ -90,7 +91,7 @@ ul{margin:6px 0;padding-left:20px}
 <div id="viewSepa">
 <section><h2 id="tCsv">1. Export laden</h2>
 <div class="grid">
- <label><span class="file">Export der Mitgliedschaften (CSV)</span><input type="file" id="fCsv" accept=".csv,text/csv"><span class="hint" id="hCsv">In vereinfacht: Mitgliedschaften → exportieren</span></label>
+ <label><span class="file">Export der Mitgliedschaften (CSV)</span><input type="file" id="fCsv" accept=".csv,text/csv"><span class="hint" id="hCsv">In vereinfacht: Export der Mitgliedschaften</span></label>
 </div><button class="srv" id="bReload1">Neu laden</button></section>
 
 <section><h2>2. Verein</h2>
@@ -117,7 +118,10 @@ ul{margin:6px 0;padding-left:20px}
  <label style="display:flex;gap:8px;align-items:center;font-weight:400">Anzeigen<select id="view" style="width:auto"><option value="due">Alle, die dran sind</option><option value="sel">Nur ausgewählte</option><option value="err">Nur mit fehlenden Angaben</option><option value="all">Alle Mitgliedschaften</option></select></label>
 </div>
 <p id="mMsg" role="status" style="margin-top:8px"></p>
-<div class="wrap"><table><thead><tr><th>Einziehen</th><th>Mitglied</th><th>Kontoinhaber</th><th>IBAN</th><th>Turnus</th><th>Betrag €</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<div class="wrap"><table><thead><tr><th>Einziehen</th><th>Mitglied</th><th>Kontoinhaber</th><th>IBAN</th><th>Turnus</th><th>Betrag €</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="newBox" hidden><h3>Neue Anträge</h3>
+<p class="soft">Diese Personen haben die Mitgliedschaft beantragt. Hake an, wer aufgenommen ist: Am Tag des Einzugs wird der Mitgliedschaftsstatus automatisch „Aktiv“.</p>
+<div class="wrap"><table><thead><tr><th>Einziehen</th><th>Mitglied</th><th>Kontoinhaber</th><th>IBAN</th><th>Turnus</th><th>Betrag €</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th></tr></thead><tbody id="newRows"></tbody></table></div></div></section>
 
 <section><h2>5. Erstellen</h2>
 <p class="total" id="total" role="status">Noch nichts ausgewählt</p>
@@ -146,13 +150,13 @@ ul{margin:6px 0;padding-left:20px}
 <div id="viewLetter" data-view="letter" hidden>
 <section><h2>1. Empfänger</h2>
 <div class="grid">
- <label><span class="file">Export der Mitglieder (CSV)</span><span class="srv">Mitglieder</span><input type="file" id="fMem" accept=".csv,text/csv"><span class="hint" id="hMem">In vereinfacht: Mitglieder → exportieren</span><button class="srv" id="bReload2" type="button">Neu laden</button></label>
+ <label><span class="file">Export der Mitglieder (CSV)</span><span class="srv">Mitglieder</span><input type="file" id="fMem" accept=".csv,text/csv"><span class="hint" id="hMem">In vereinfacht: Export der Mitglieder</span><button class="srv" id="bReload2" type="button">Neu laden</button></label>
  <label>An wen?<select id="lSource"><option value="members">Mitglieder</option><option value="sepa">Ankündigung: alle, die unter „Lastschrift“ ausgewählt sind</option></select><span class="hint" id="hSource"></span></label>
  <label class="srv onlyLetter">Wer bekommt einen Brief?<select id="l_mode" data-l="mode"><option value="auto">Nur wer keine E-Mail bekommt</option><option value="letter">Alle, auch mit E-Mail-Adresse</option></select></label>
  <div class="srv onlyMail"><strong style="font-size:.92rem">Absender</strong><span class="hint" id="hMail"></span></div>
 </div>
 <div class="grid" id="filters">
- <label>Status<select id="lStatus"><option value="notinactive">Alle außer inaktiv</option><option value="active">Nur aktiv</option><option value="inactive">Nur inaktiv</option><option value="">Alle</option></select></label>
+ <label>Mitgliedschaftsstatus<select id="lStatus"><option value="current">Alle aktuellen Mitglieder</option><option value="active">Aktiv</option><option value="applied">Beantragt</option><option value="inactive">Inaktiv</option><option value="cancelled">Gekündigt</option><option value="deceased">Verstorben</option><option value="">Alle, auch frühere</option></select></label>
  <label>Mitgliedschaftsart<select id="lType"><option value="">Alle</option></select></label>
  <label>Suchen<input id="lSearch" type="search" placeholder="Name oder Ort"></label>
 </div>
@@ -216,7 +220,9 @@ ul{margin:6px 0;padding-left:20px}
 <div class="grid">
  <div><strong>Mitglieder ohne SEPA-Mandat</strong><label style="margin-top:8px">Fällig am<input type="date" id="oDue"></label><div id="oPeriods" style="margin:8px 0"></div><button id="oMake" disabled>Eintragen</button><p class="soft" id="oMakeMsg" role="status" style="margin-top:8px"></p></div>
  <div><strong>Einzeln</strong><label style="margin-top:8px">Mitgliedschaft<select id="oWho"></select></label><label>Betrag €<input id="oAmount" inputmode="decimal"></label><label>Grund<input id="oWhy" maxlength="120" placeholder="Mitgliedsbeitrag 2027"></label><button id="oAdd" style="margin-top:8px">Eintragen</button><p class="err" id="oAddMsg" role="status"></p></div>
-</div></section>
+</div>
+<div id="oStartBox" hidden><h3>Neue Anträge ohne SEPA-Mandat</h3><p class="soft">Hake an, wer aufgenommen ist und überweist oder bar zahlt. Sobald du den Beitrag als bezahlt bestätigst, wird der Mitgliedschaftsstatus „Aktiv“.</p><div id="oStart"></div><button id="oStartGo" disabled>Ersten Beitrag als offen eintragen</button></div>
+<p class="soft" id="oStartMsg" role="status" style="margin-top:8px"></p></section>
 <section><h2>3. Offene Beträge</h2>
 <p class="total" id="oTotal" role="status"></p>
 <div class="row"><label class="inline">Anzeigen<select id="oView" style="width:auto"><option value="open">Offen</option><option value="paid">Bezahlt</option><option value="waived">Erlassen</option></select></label><button id="oAll">Alle an- oder abhaken</button><button id="oXlsx">Als Excel speichern</button></div>
@@ -277,11 +283,15 @@ ul{margin:6px 0;padding-left:20px}
 
 <div id="viewExport" hidden>
 <section><h2>Alle Mitgliederdaten als Excel-Datei</h2>
-<div class="grid"><label>Welche Mitglieder?<select id="xWho"><option value="">Alle, auch inaktive</option><option value="notinactive">Alle außer inaktiv</option><option value="active">Nur aktive</option></select></label></div>
+<div class="grid"><label>Welche Mitglieder?<select id="xWho"><option value="">Alle, auch ausgetretene und verstorbene</option><option value="current">Alle aktuellen Mitglieder</option><option value="active">Nur mit Mitgliedschaftsstatus „Aktiv“</option></select></label></div>
 <label class="inline" style="margin-top:12px"><input type="checkbox" id="xBank">Bankdaten und SEPA-Mandate mit ausgeben</label>
 <p id="xInfo" class="soft" role="status" style="margin-top:12px"></p>
 <div class="row"><button class="main" id="xGo" disabled>Excel-Datei erstellen</button><button id="xReload">Daten neu laden</button></div>
 <p class="warn" style="margin-top:12px">Die Datei ist nicht verschlüsselt. Speichere sie nur dort, wo Unbefugte nicht herankommen, und lösche sie, wenn du sie nicht mehr brauchst.</p></section>
+<section id="fBox"><h2>Finanzen als Excel-Datei</h2>
+<p class="soft">Buchungen, Kontakte und Umsätze stehen in einer Datei auf je einem Blatt. Ohne Zeitraum kommt alles hinein.</p>
+<div class="grid"><label>Von<input type="date" id="fFrom"></label><label>Bis<input type="date" id="fTo"></label></div>
+<div class="row"><button class="main" id="fGo">Excel-Datei erstellen</button></div><p id="fMsg" role="status" style="margin-top:12px"></p></section>
 <section><h2>Mitglieder aus Excel importieren</h2>
 <p>Lies eine Mitgliederliste als Excel-Datei (.xlsx) oder CSV ein. Du siehst zuerst eine Vorschau, gespeichert wird erst nach deiner Bestätigung. Gelöscht wird dabei nie jemand.</p>
 <div class="grid"><label>Mitgliederliste (.xlsx oder .csv)<input type="file" id="fImport" accept=".xlsx,.csv,.txt"></label></div>
@@ -315,7 +325,7 @@ ul{margin:6px 0;padding-left:20px}
 <div class="scroll"><table><thead><tr><th>Name</th><th>Angabe</th><th>vereinfacht</th><th>MitCOM</th></tr></thead><tbody id="mDiff"></tbody></table></div>
 <p class="soft" id="mDiffInfo" style="margin-top:8px"></p><p id="mDiffMsg" role="status"></p><div class="row"><button class="main" id="mDiffGo" disabled>In vereinfacht speichern</button><button id="mDiffX">Liste: Was in MitCOM zu ändern ist</button></div></div>
 <div id="mMissBox"><h3>Fehlt in MitCOM</h3><p class="soft">Diese Mitglieder musst du in MitCOM selbst eintragen.</p><div class="scroll"><table><thead><tr><th>Name</th><th>Geboren</th><th>Anschrift</th><th>Mitgliedschaftsart</th><th></th></tr></thead><tbody id="mMiss"></tbody></table></div><div class="row"><button id="mMissX">Als Excel-Datei speichern</button></div></div>
-<div id="mGoneBox"><h3>Ausgetreten, aber in MitCOM noch gemeldet</h3><div class="scroll"><table><thead><tr><th>Name</th><th>Geboren</th><th>Verbandsnummer</th><th>Stand in vereinfacht</th></tr></thead><tbody id="mGone"></tbody></table></div></div>
+<div id="mGoneBox"><h3>Ausgetreten oder verstorben, aber in MitCOM noch gemeldet</h3><div class="scroll"><table><thead><tr><th>Name</th><th>Geboren</th><th>Verbandsnummer</th><th>Stand in vereinfacht</th></tr></thead><tbody id="mGone"></tbody></table></div></div>
 </div></section>
 </div>
 </main>
@@ -438,7 +448,7 @@ function loadMemberships(text) {
   const missing = need.filter(h => !head.includes(h));
   if (missing.length) throw Error(head.includes('First Name') ? 'Das ist der Export der Mitglieder. Bitte unter „Mitgliedschaften“ exportieren.' : 'Das ist kein Export der Mitgliedschaften (es fehlt: ' + missing.join(', ') + ').');
   rows = list.map(r => ({ id: r['ID'], owner: r['Owner Member ID'], name: r['Owner Name'], holder: r['Bank Account Holder'], iban: clean(r['Bank IBAN']), period: r['Payment Period'] || '(kein Turnus)', status: r['Status'].toLowerCase(),
-    start: fromExport(r['Started At']), end: fromExport(r['Ended At']), fee: parseFloat(r['Monthly Fee']) * 100, pick: null, amount: null, raw: r }));
+    start: fromExport(r['Started At']), end: fromExport(r['Ended At']), fee: parseFloat(r['Monthly Fee']) * 100, adm: Math.round(parseFloat(r['Admission Fee'] || 0) * 100) || 0, admState: r['Admission Fee State'] || 'done', admNote: r['Admission Fee Note'] || '', pick: null, amount: null, raw: r }));
   periods = [...new Set(rows.map(r => r.period))].map(title => ({ title, months: monthsOf(title), first: rows.find(r => r.period === title).raw['Payment Period First Date'] || '', on: null, count: rows.filter(r => r.period === title).length }));
   periods.sort((a, b) => a.months - b.months);
   suggestDue(); drawPeriods(); drawRows(); refresh();
@@ -463,19 +473,37 @@ function periodOn(p) {
   if (p.on !== null) return p.on;
   return dueOn(p, $('due').value);
 }
+// Aufnahmegebühr: einmal mit dem ersten Beitrag, außer sie wurde erlassen, steht schon als offen da oder war Teil eines Einzugs
+const ADM = 'Aufnahmegebühr', isApplied = r => SERVER && r.status === 'applied';
+const admOf = r => SERVER && r.admState === 'open' && r.adm > 0 && !data.runs.some(x => x.admission?.[r.id]) && !data.claims.some(c => c.mid === r.id && c.from === 'admission' && c.status === 'open') ? r.adm : 0;
+const splitText = c => euro(c.base) + ' € Beitrag' + (c.adm ? ' + ' + euro(c.adm) + ' € ' + ADM : '');
+// Aufnahmegebühr und Freischaltung im Mitgliederstamm festhalten
+async function tellShips(items) {
+  if (!items.length) return;
+  await api('memberships', 'POST', { items });
+  for (const i of items) { const r = rows.find(r => r.id === String(i.id)); if (r && i.admission && r.admState !== 'done') Object.assign(r, { admState: i.admission, admNote: i.note || '' }); }
+  drawRows();
+}
+function admBox(r) {
+  if (!SERVER || !(r.adm > 0) || !['open', 'waived'].includes(r.admState)) return '';
+  const waived = r.admState === 'waived', save = async (admission, note, e) => { e.target.disabled = true; try { await tellShips([{ id: +r.id, admission, note }]); } catch (x) { alert('Nicht gespeichert: ' + x.message); } drawRows(); refresh(); };
+  return el('div', { className: 'adm' }, el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: waived, onchange: e => save(e.target.checked ? 'waived' : 'open', '', e) }), 'Auf ' + ADM + ' verzichten (' + euro(r.adm) + ' €)'),
+    ...(waived ? [el('input', { value: r.admNote, maxLength: 255, placeholder: 'Grund (freiwillig)', ariaLabel: 'Grund für den Verzicht ' + r.name, onchange: e => save('waived', e.target.value.trim(), e) })] : []));
+}
 // Ergebnis: skip = nicht dran, err = Angaben fehlen, warn = bitte ansehen
 function check(r, dupRefs) {
   const p = periods.find(x => x.title === r.period), due = $('due').value, m = data.mandates[r.id] || {}, err = [], warn = [];
-  const cents = r.amount ?? feeFor(r, p.months);
+  const base = r.amount ?? feeFor(r, p.months), adm = admOf(r), cents = base + adm, fresh = isApplied(r);
   let skip = '';
-  if (!periodOn(p)) skip = 'Turnus nicht dran';
-  else if (r.status !== 'active' && !(r.status === 'cancelled' && r.end)) skip = { applied: 'Antrag noch offen', cancelled: 'Gekündigt' }[r.status] || 'Nicht aktiv';
+  if (!periodOn(p) && !fresh) skip = 'Turnus nicht dran';
+  else if (!fresh && r.status !== 'active' && !(r.status === 'cancelled' && r.end)) skip = { applied: 'Antrag noch offen', cancelled: 'Gekündigt', inactive: 'Inaktiv, kein Beitrag', deceased: 'Verstorben' }[r.status] || 'Nicht aktiv';
   else if (r.start && r.start > due) skip = 'Beginnt erst am ' + de(r.start);
   else if (r.end && r.end < due) skip = 'Beendet am ' + de(r.end);
   if (!(p.months >= 1)) err.push('Monate für diesen Turnus angeben');
   if (!r.holder || !sepa(r.holder, 70)) err.push('Kontoinhaber fehlt');
   const ie = ibanError(r.iban); if (ie) err.push(ie);
-  if (!(cents > 0)) err.push('Betrag fehlt oder ist 0');
+  if (!(cents > 0) || !(base >= 0)) err.push('Betrag fehlt oder ist 0');
+  if (fresh && !periodOn(p)) warn.push('Der Turnus wäre sonst nicht dran: Betrag prüfen');
   if (!m.ref) err.push('Mandatsreferenz fehlt');
   else if (m.ref.length > 35 || sepa(m.ref, 99) !== m.ref) err.push('Mandatsreferenz enthält unerlaubte Zeichen oder ist länger als 35');
   else if (dupRefs.has(m.ref.toUpperCase())) err.push('Mandatsreferenz doppelt vergeben');
@@ -488,7 +516,7 @@ function check(r, dupRefs) {
   if (m.lastIban && m.lastIban !== r.iban) warn.push('Neue IBAN, wird der Bank als Kontowechsel gemeldet');
   const debt = data.claims.filter(x => x.status === 'open' && x.mid === r.id).reduce((a, x) => a + x.cents + x.fee, 0);
   if (debt) warn.push('Noch offen: ' + euro(debt) + ' €');
-  return { p, cents, skip, err, warn, sel: !skip && !err.length && (r.pick ?? !dup) };
+  return { p, base, adm, cents, skip, err, warn, sel: !skip && !err.length && (r.pick ?? (!dup && !fresh)) };
 }
 
 /* ---------- Anzeige ---------- */
@@ -501,7 +529,7 @@ function drawPeriods() {
   }));
 }
 function drawRows() {
-  $('rows').replaceChildren(...rows.map(r => {
+  const table = rows.map(r => {
     const m = data.mandates[r.id] || {}, set = (k, v) => { mandate(r.id)[k] = v; dirty = true; refresh(); };
     r.ui = {
       pick: el('input', { type: 'checkbox', ariaLabel: r.name + ' einziehen', onchange: e => { r.pick = e.target.checked; refresh(); } }),
@@ -511,8 +539,9 @@ function drawRows() {
       note: el('td', {}),
     };
     const u = r.ui;
-    return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, r.name + ' (Nr. ' + numberOf(r) + ')'), el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), el('td', {}, r.period), el('td', {}, u.amount), el('td', {}, u.ref), el('td', {}, u.signed), u.note);
-  }));
+    return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, r.name + ' (Nr. ' + numberOf(r) + ')'), el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), el('td', {}, r.period), el('td', {}, u.amount, u.sum = el('div', { className: 'soft' }), admBox(r)), el('td', {}, u.ref), el('td', {}, u.signed), u.note);
+  });
+  $('rows').replaceChildren(...table.filter((_, i) => !isApplied(rows[i]))); $('newRows').replaceChildren(...table.filter((_, i) => isApplied(rows[i])));
 }
 const numberOf = r => members.find(m => m.id === r.owner)?.number || r.id;
 let current = [];
@@ -534,14 +563,15 @@ function refresh() {
   for (const r of rows) {
     const c = check(r, dup), u = r.ui;
     u.pick.checked = c.sel; u.pick.disabled = !!c.skip || c.err.length > 0;
-    if (document.activeElement !== u.amount) u.amount.value = isNaN(c.cents) ? '' : euro(c.cents);
+    if (document.activeElement !== u.amount) u.amount.value = isNaN(c.base) ? '' : euro(c.base); u.sum.textContent = c.adm ? splitText(c) : '';
     u.tr.className = c.skip ? 'off' : '';
     const line = (cls, t) => el('div', { className: cls }, t);
     u.note.replaceChildren(...(c.skip ? [line('', c.skip)] : [...c.err.map(t => line('err', t)), ...c.warn.map(t => line('warn', t)), ...(!c.err.length && !c.warn.length ? [line('good', 'In Ordnung')] : [])]));
-    u.tr.hidden = view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'err' ? !!c.skip || !c.err.length : false;
+    u.tr.hidden = isApplied(r) ? false : view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'err' ? !!c.skip || !c.err.length : false;
     if (c.sel) { current.push({ r, c, m: data.mandates[r.id] }); sum += c.cents; }
-    if (!c.skip && c.err.length) missing++;
+    if (!c.skip && c.err.length && !isApplied(r)) missing++;
   }
+  $('newBox').hidden = !rows.some(isApplied);
   $('total').textContent = current.length ? current.length + (current.length === 1 ? ' Lastschrift, ' : ' Lastschriften, ') + euro(sum) + ' €' : 'Noch nichts ausgewählt';
   $('open').replaceChildren(...[bad.length && el('p', { className: 'err' }, 'Noch offen: ' + bad.join(', ')), missing && el('p', { className: 'warn' }, missing + ' Mitgliedschaft(en) wären dran, werden wegen fehlender Angaben aber nicht eingezogen.')].filter(Boolean));
   $('bXml').disabled = $('bNote').disabled = $('bAnnounce').disabled = $('bAnnounceMail').disabled = !current.length || bad.length > 0;
@@ -631,26 +661,29 @@ onFile('fMand', 'mMsg', t => {
 });
 $('bImp').onclick = () => $('fMand').click();
 $('bTpl').onclick = () => download('mandatsliste.csv', toCsv([['Nr', 'Mitglied', 'Kontoinhaber', 'Mandatsreferenz', 'Unterschrieben am'], ...rows.map(r => { const m = data.mandates[r.id] || {}; return [r.id, r.name, r.holder, m.ref, de(m.signed)]; })]), 'text/csv');
-$('bNote').onclick = () => download('ankuendigung-' + $('due').value + '.csv', toCsv([['Nr', 'Mitglied', 'Kontoinhaber', 'IBAN (Ende)', 'Betrag', 'Einzugsdatum', 'Mandatsreferenz', 'Gläubiger-ID', 'Verwendungszweck'], ...current.map(i => [i.r.id, i.r.name, i.r.holder, i.r.iban.slice(-4), euro(i.c.cents) + ' EUR', de($('due').value), i.m.ref, clean(data.club.id), purposeFor(i)])]), 'text/csv');
+$('bNote').onclick = () => download('ankuendigung-' + $('due').value + '.csv', toCsv([['Nr', 'Mitglied', 'Kontoinhaber', 'IBAN (Ende)', 'Betrag', 'Einzugsdatum', 'Mandatsreferenz', 'Gläubiger-ID', 'Verwendungszweck'], ...current.map(i => [i.r.id, i.r.name, i.r.holder, i.r.iban.slice(-4), euro(i.c.cents) + ' EUR' + (i.c.adm ? ' (' + splitText(i.c) + ')' : ''), de($('due').value), i.m.ref, clean(data.club.id), purposeFor(i)])]), 'text/csv');
 $('bSave').onclick = saveData;
 // Hält den Einzug fest, bevor irgendetwas das Haus verlässt
 async function book(list, due, sum, bank) {
   const run = { due, sum, created: today(), before: {}, items: {}, ...(bank && { bank }) };
-  for (const { r, m, c } of list) { run.items[r.id] = c.cents; run.before[r.id] = { last: m.last, lastIban: m.lastIban }; m.last = due; m.lastIban = r.iban; r.pick = null; }
+  for (const { r, m, c } of list) { run.items[r.id] = c.cents; run.before[r.id] = { last: m.last, lastIban: m.lastIban }; m.last = due; m.lastIban = r.iban; r.pick = null; if (c.adm) (run.admission ??= {})[r.id] = c.adm; if (isApplied(r)) (run.activate ??= []).push(r.id); }
   data.runs.push(run); dirty = true;
   if (!SERVER) return run;
   // Erst auf dem Server festhalten, dann ausgeben: sonst ginge der Schutz vor Doppeleinzug verloren
   busy = true; refresh();
-  const ok = await flush();
+  let ok = await flush(), why = '';
+  if (ok) try { await tellShips(shipItems(run, true)); } catch (e) { ok = false; why = e.message; }
   busy = false;
   if (ok) return run;
-  unbook(run); refresh();
-  $('done').className = 'err'; $('done').textContent = 'Nichts erstellt, weil der Einzug nicht gespeichert werden konnte. ' + blocked;
+  await unbook(run); refresh(); markDirty();
+  $('done').className = 'err'; $('done').textContent = 'Nichts erstellt, weil der Einzug nicht gespeichert werden konnte. ' + (blocked || why);
   return null;
 }
-function unbook(run) {
+const shipItems = (run, on) => [...new Set([...Object.keys(run.admission || {}), ...(run.activate || [])])].map(id => ({ id: +id, ...(run.admission?.[id] && { admission: on ? 'collected' : 'open' }), ...(run.activate?.includes(id) && { activate_on: on ? run.due : null }) }));
+async function unbook(run) {
   for (const id in run.before) Object.assign(mandate(id), run.before[id]);
   data.runs.splice(data.runs.indexOf(run), 1); dirty = true;
+  if (SERVER) try { await tellShips(shipItems(run, false)); } catch (e) { alert('Aufnahmegebühr und Status der neuen Mitglieder konnten nicht zurückgesetzt werden (' + e.message + '). Bitte bei den Mitgliedern prüfen.'); }
 }
 $('bXml').onclick = async () => {
   refresh(); if ($('bXml').disabled) return;
@@ -699,18 +732,17 @@ $('bOld').onclick = async () => {
   const list = oldChosen(), early = list.filter(o => !o.free).length;
   if (!confirm(list.length + (list.length === 1 ? ' Mandat' : ' Mandate') + ' endgültig löschen? Das lässt sich nicht rückgängig machen.' + (early ? '\n\nAchtung: Bei ' + early + ' davon läuft die Aufbewahrungsfrist von 14 Monaten noch. Ohne Nachweis kann ein Mitglied die Lastschrift zurückholen.' : ''))) return;
   // Auch aus den früheren Einzügen entfernen, sonst käme das Mandat beim Zurücknehmen wieder
-  for (const { id } of list) { delete data.mandates[id]; for (const run of data.runs) { delete run.before?.[id]; delete run.items?.[id]; } }
+  for (const { id } of list) { delete data.mandates[id]; for (const run of data.runs) { delete run.before?.[id]; delete run.items?.[id]; delete run.admission?.[id]; if (run.activate) run.activate = run.activate.filter(x => x !== id); } }
   oldPick = {}; dirty = true; busy = true; refresh();
   const ok = await flush();
   busy = false; refresh();
   $('oldMsg').className = ok ? 'good' : 'err';
   $('oldMsg').textContent = ok ? list.length + (list.length === 1 ? ' Mandat' : ' Mandate') + ' gelöscht.' : 'Nicht gelöscht, weil nicht gespeichert werden konnte. Bitte die Seite neu laden.';
 };
-$('bUndo').onclick = () => {
+$('bUndo').onclick = async () => {
   const run = data.runs.at(-1);
   if (!confirm('Einzug zum ' + de(run.due) + ' zurücknehmen? Nur sinnvoll, wenn ' + (run.bank ? 'der Einzug im Online-Banking NICHT zu sehen ist' : 'du die Datei NICHT bei der Bank eingereicht hast') + '.')) return;
-  for (const id in run.before) Object.assign(mandate(id), run.before[id]);
-  data.runs.pop(); dirty = true; refresh(); $('done').className = 'warn'; $('done').textContent = run.bank ? 'Zurückgenommen.' : 'Zurückgenommen. Lösche die alte XML-Datei' + (SERVER ? '.' : ' und speichere die Datendatei.');
+  await unbook(run); refresh(); markDirty(); $('done').className = 'warn'; $('done').textContent = run.bank ? 'Zurückgenommen.' : 'Zurückgenommen. Lösche die alte XML-Datei' + (SERVER ? '.' : ' und speichere die Datendatei.');
 };
 for (const [id, k] of [['cName', 'name'], ['cIban', 'iban'], ['cId', 'id']]) $(id).oninput = e => { data.club[k] = e.target.value; dirty = true; refresh(); };
 $('purpose').oninput = e => { data.purpose = e.target.value; dirty = true; };
@@ -732,7 +764,7 @@ const BUILTIN = [
   ] : []),
 ];
 const FIELDS = { vorname: p => p.first, nachname: p => p.last, mitgliedsnummer: p => p.number || p.id, titel: p => p.title, mitgliedschaft: p => p.type, geburtstag: p => de(p.birthday), email: p => p.email, telefon: p => p.phone, mobil: p => p.mobile, funktionen: p => p.functions, alter: p => p.age, altersklasse: p => p.klass, mitgliedsjahre: p => p.years, verbandsnummer: p => p.federal };
-const SEPA_FIELDS = { betrag: x => euro(x.c.cents) + ' €', einzugsdatum: () => de($('due').value), kontoinhaber: x => x.r.holder, iban_ende: x => x.r.iban.slice(-4), mandat: x => x.m.ref, gläubiger_id: () => clean(data.club.id) };
+const SEPA_FIELDS = { betrag: x => euro(x.c.cents) + ' €' + (x.c.adm ? ' (' + splitText(x.c) + ')' : ''), einzugsdatum: () => de($('due').value), kontoinhaber: x => x.r.holder, iban_ende: x => x.r.iban.slice(-4), mandat: x => x.m.ref, gläubiger_id: () => clean(data.club.id) };
 // Felder je Empfängerliste; ä und ae, Groß- und Kleinschreibung spielen keine Rolle
 const MORE = { claims: ['offen', 'grund', 'faellig', 'bankkosten', 'frist', 'vereins_iban', 'verein'], jubilee: ['alter', 'jahre', 'eintritt', 'jubilaeumstag', 'verein'] };
 const EXTRA = { anrede: p => salutation(p), anschrift: p => address(p), strasse: p => p.street, plz: p => p.zip, ort: p => p.city, land: p => p.country, heute: () => de($('lDate').value) };
@@ -750,7 +782,7 @@ function loadMembers(text) {
   const need = ['ID', 'First Name', 'Last Name', 'Membership Type', 'Status', 'Gender', 'Address', 'Zip Code', 'City', 'Country'];
   const missing = need.filter(h => !head.includes(h));
   if (missing.length) throw Error(head.includes('Bank IBAN') ? 'Das ist der Export der Mitgliedschaften. Bitte unter „Mitglieder“ exportieren.' : 'Das ist kein Export der Mitglieder (es fehlt: ' + missing.join(', ') + ').');
-  members = list.map(m => ({ id: m['ID'], first: m['First Name'], last: m['Last Name'], type: m['Membership Type'], status: m['Status'].toLowerCase(), gender: m['Gender'].toLowerCase(), birthday: (m['Birthday'] || '').slice(0, 10), street: m['Address'], zip: m['Zip Code'], city: m['City'], country: m['Country'], email: m['Email'] || '', phone: m['Phone Number'] || '', number: m['Member Number'] || '', title: m['Title'] || '', mobile: m['Mobile Number'] || '', functions: m['Functions'] || '', age: m['Age'] || '', klass: m['Age Class'] || '', years: m['Membership Years'] || '', federal: m['Association Number'] || '', mship: m['Membership ID'] || '', raw: m, off: false }));
+  members = list.map(m => ({ id: m['ID'], first: m['First Name'], last: m['Last Name'], type: m['Membership Type'], status: m['Status'].toLowerCase(), ms: (m['Membership Status'] || '').toLowerCase(), gender: m['Gender'].toLowerCase(), birthday: (m['Birthday'] || '').slice(0, 10), street: m['Address'], zip: m['Zip Code'], city: m['City'], country: m['Country'], email: m['Email'] || '', phone: m['Phone Number'] || '', number: m['Member Number'] || '', title: m['Title'] || '', mobile: m['Mobile Number'] || '', functions: m['Functions'] || '', age: m['Age'] || '', klass: m['Age Class'] || '', years: m['Membership Years'] || '', federal: m['Association Number'] || '', mship: m['Membership ID'] || '', raw: m, off: (m['Membership Status'] || '').toLowerCase() === 'deceased' }));
   members.sort((a, b) => a.last.localeCompare(b.last, 'de') || a.first.localeCompare(b.first, 'de'));
   $('lType').replaceChildren(el('option', { value: '' }, 'Alle'), ...[...new Set(members.map(m => m.type).filter(Boolean))].sort().map(t => el('option', { value: t }, t)));
   if (rows.length) { drawRows(); refresh(); } else drawLetters();
@@ -804,8 +836,9 @@ const byMail = p => hasMail(p) && !p.paper && !allPaper();
 const inView = L => (!!L.p && byMail(L.p)) === (view === 'mail');
 const recipientError = p => !p ? 'Nicht im Export der Mitglieder' : !p.first && !p.last ? 'Name fehlt' : !byMail(p) && (!p.street || !p.zip || !p.city) ? 'Anschrift unvollständig' : '';
 const offExtra = new WeakSet();
-const chosen = L => !recipientError(L.p) && !(L.k ? offExtra.has(L.k) : L.x ? L.x.r.noLetter : L.p.off);
-const setOff = (L, off) => { if (L.k) off ? offExtra.add(L.k) : offExtra.delete(L.k); else if (L.x) L.x.r.noLetter = off; else L.p.off = off; };
+const chosen = L => !recipientError(L.p) && !(L.k ? (L.p.ms === 'deceased' ? !onDead.has(L.k) : offExtra.has(L.k)) : L.x ? L.x.r.noLetter : L.p.off);
+const onDead = new Set();
+const setOff = (L, off) => { if (L.k && L.p?.ms === 'deceased') off ? onDead.delete(L.k) : onDead.add(L.k); else if (L.k) off ? offExtra.add(L.k) : offExtra.delete(L.k); else if (L.x) L.x.r.noLetter = off; else L.p.off = off; };
 function mailOf(L) {
   const lines = t => t.trim().replace(/\n{2,}/g, '\n').split('\n').flatMap((x, i) => i ? [el('br', {}), x] : [x]), l = data.letter;
   const nodes = [el('p', {}, salutation(L.p) + ','), ...bodyNodes(L)];
@@ -825,7 +858,7 @@ function candidates() {
   if ($('lSource').value === 'claims') return claimLetters();
   if ($('lSource').value === 'jubilee') return jubLetters();
   const st = $('lStatus').value, ty = $('lType').value, q = $('lSearch').value.trim().toLowerCase();
-  return members.filter(m => (!st || (st === 'notinactive' ? m.status !== 'inactive' : m.status === st)) && (!ty || m.type === ty) && (!q || (m.first + ' ' + m.last + ' ' + m.city).toLowerCase().includes(q))).map(p => ({ p }));
+  return members.filter(m => (!st || (st === 'current' ? m.status !== 'inactive' : (m.ms || m.status) === st)) && (!ty || m.type === ty) && (!q || (m.first + ' ' + m.last + ' ' + m.city).toLowerCase().includes(q))).map(p => ({ p }));
 }
 function drawLetters() {
   mailMsg('');
@@ -838,7 +871,7 @@ function drawLetters() {
     const way = p && hasMail(p) && !allPaper() ? el('select', { ariaLabel: 'Versand für ' + who, onchange: e => { p.paper = e.target.value === 'letter'; drawLetters(); } }, el('option', { value: 'mail', selected: !p.paper }, 'E-Mail'), el('option', { value: 'letter', selected: !!p.paper }, 'Brief')) : 'Brief';
     return el('tr', { className: err ? 'off' : '' }, el('td', {}, el('input', { type: 'checkbox', checked: chosen(L), disabled: !!err, ariaLabel: 'Auswahl ' + who, onchange: e => { setOff(L, !e.target.checked); pick(list); } })),
       el('td', {}, who), el('td', { className: 'srv' }, way), el('td', {}, !p ? '' : mail ? p.email : [p.street, p.zip + ' ' + p.city].filter(s => s.trim()).join(', ')), el('td', {}, sepaMode ? euro(L.x.c.cents) + ' €' : L.info || p?.type || ''),
-      el('td', { className: err || failed ? 'err' : empty.length || bad ? 'warn' : 'good' }, err || failed || (sent ? 'E-Mail gesendet' : bad || (empty.length ? 'Leeres Feld: ' + empty.join(', ') : 'In Ordnung'))));
+      el('td', { className: err || failed ? 'err' : empty.length || bad || p?.ms === 'deceased' ? 'warn' : 'good' }, err || failed || (sent ? 'E-Mail gesendet' : p?.ms === 'deceased' ? 'Verstorben' : bad || (empty.length ? 'Leeres Feld: ' + empty.join(', ') : 'In Ordnung'))));
   }));
   $('filters').hidden = src !== 'members'; $('lTable').hidden = $('lPick').hidden = !list.length;
   $('hSource').className = 'hint warn';
@@ -935,7 +968,7 @@ onFile('fMem', 'hMem', t => { loadMembers(t); return members.length + ' Mitglied
 document.querySelectorAll('[data-l]').forEach(e => e.oninput = () => { data.letter[e.dataset.l] = e.value; dirty = true; drawLetters(); });
 for (const id of ['lSource', 'lStatus', 'lType', 'lDate']) $(id).onchange = () => drawLetters();
 $('lSearch').oninput = () => drawLetters();
-const pickAll = off => { for (const L of candidates().filter(inView)) setOff(L, off); drawLetters(); };
+const pickAll = off => { for (const L of candidates().filter(inView)) if (off || L.p?.ms !== 'deceased') setOff(L, off); drawLetters(); };
 $('bAll').onclick = () => pickAll(false); $('bNone').onclick = () => pickAll(true);
 $('bPrev').onclick = () => { page--; drawPreview(); }; $('bNext').onclick = () => { page++; drawPreview(); };
 $('lTpl').onchange = e => applyTemplate(+e.target.value);
@@ -1237,6 +1270,20 @@ function rowOf(t) {
 /* ---------- Offene Beiträge ---------- */
 const due14 = () => addDays(today(), 14), total = c => c.cents + c.fee, openClaims = () => data.claims.filter(c => c.status === 'open'), offClaims = new WeakSet();
 const nameOf = c => { const r = rows.find(r => r.id === c.mid); return r ? r.name : c.name; };
+// Wirkung auf das Mitglied: Aufnahmegebühr abhaken, und mit dem ersten bezahlten Beitrag wird aus „Beantragt“ „Aktiv“
+async function closeClaims(list, status, closed = today()) {
+  const items = new Map(), item = id => items.get(id) || items.set(id, { id: +id }).get(id); let started = false;
+  for (const c of list) {
+    const r = rows.find(r => r.id === c.mid); if (!r) continue;
+    if (c.from === 'admission') { item(c.mid).admission = status; if (status === 'waived') item(c.mid).note = r.admNote; }
+    else if (status === 'paid' && isApplied(r)) { item(c.mid).activate_on = today(); started = true; }
+  }
+  try { await tellShips([...items.values()]); } catch (e) { return alert('Nicht gespeichert: ' + e.message); }
+  for (const c of list) Object.assign(c, { status, closed: status === 'open' ? '' : closed });
+  touch(); refresh(); if (started) await pull1();
+}
+const feeName = (r, d) => 'Mitgliedsbeitrag ' + (periods.find(p => p.title === r.period).months === 12 ? d.slice(0, 4) : d.slice(5, 7) + '/' + d.slice(0, 4));
+function addFirst(r, d) { const adm = admOf(r), fee = feeFor(r, periods.find(p => p.title === r.period).months); if (fee > 0) addClaim(r, fee, feeName(r, d), d, 0, 'fee'); if (adm) addClaim(r, adm, ADM, d, 0, 'admission'); }
 function addClaim(r, cents, why, due, fee = 0, from = '') { data.claims.push({ id: uuid(), mid: r.id, name: r.name, cents, fee, why, due, from, status: 'open', reminders: [], created: today() }); }
 function returnOf(t, r) {
   const run = r && [...data.runs].reverse().find(x => x.before?.[r.id] && x.due <= t.date && x.due > addMonths(t.date, -14)), p = r && periods.find(p => p.title === r.period);
@@ -1257,13 +1304,13 @@ function drawFound() {
   $('oFound').replaceChildren(
     ...table('Rücklastschriften (' + back.length + ')', ['Datum', 'Umsatz', 'Abgebucht', 'Mitglied', ''], back.map(t => {
       const pick = el('select', { ariaLabel: 'Mitglied zur Rücklastschrift' }, option('', 'Bitte wählen'), ...rows.map(r => option(r.id, r.name + ' (Nr. ' + numberOf(r) + ')'))), found = rowOf(t); if (found) pick.value = found.id;
-      return el('tr', {}, el('td', {}, de(t.date)), el('td', {}, [t.name, t.title, t.text].filter(Boolean).join(' · ').slice(0, 160)), el('td', {}, euro(Math.abs(t.cents)) + ' €'), el('td', {}, pick), el('td', {}, act('Als offen eintragen', () => {
+      return el('tr', {}, el('td', {}, de(t.date)), el('td', {}, [t.name, t.title, t.text].filter(Boolean).join(' · ').slice(0, 160), ...(found && returnOf(t, found).run?.activate?.includes(found.id) ? [el('div', { className: 'warn' }, 'Das war der erste Beitrag dieses neuen Mitglieds. Der Status bleibt „Aktiv“: Bitte entscheide selbst, wie es weitergeht.')] : [])), el('td', {}, euro(Math.abs(t.cents)) + ' €'), el('td', {}, pick), el('td', {}, act('Als offen eintragen', () => {
         const r = rows.find(r => r.id === pick.value); if (!r) return alert('Bitte zuerst das Mitglied wählen.');
         const x = returnOf(t, r), cents = x.cents && x.cents <= Math.abs(t.cents) ? x.cents : Math.abs(t.cents);
         addClaim(r, cents, 'Rücklastschrift' + (x.run ? ' zum Einzug vom ' + de(x.run.due) : ''), t.date, cents === x.cents ? x.fee : 0, 'return'); markTx(t.id); touch(); refresh();
       }), ' ', skip(t)));
     })),
-    ...table('Zahlungen zu offenen Beträgen (' + paid.length + ')', ['Datum', 'Von', 'Betrag', 'Passt zu', ''], paid.map(({ t, c }) => el('tr', {}, el('td', {}, de(t.date)), el('td', {}, t.name + ' · ' + (t.text || t.title).slice(0, 120)), el('td', {}, euro(t.cents) + ' €'), el('td', {}, nameOf(c[0]) + ': ' + c.map(x => x.why).join(', ')), el('td', {}, act('Als bezahlt eintragen', () => { c.forEach(x => { x.status = 'paid'; x.closed = t.date; }); markTx(t.id); touch(); refresh(); }), ' ', skip(t))))),
+    ...table('Zahlungen zu offenen Beträgen (' + paid.length + ')', ['Datum', 'Von', 'Betrag', 'Passt zu', ''], paid.map(({ t, c }) => el('tr', {}, el('td', {}, de(t.date)), el('td', {}, t.name + ' · ' + (t.text || t.title).slice(0, 120)), el('td', {}, euro(t.cents) + ' €'), el('td', {}, nameOf(c[0]) + ': ' + c.map(x => x.why).join(', ')), el('td', {}, act('Als bezahlt eintragen', () => { markTx(t.id); closeClaims(c, 'paid', t.date); }), ' ', skip(t))))),
     ...(tx.length && !back.length && !paid.length ? [el('p', { className: 'good' }, 'Keine neuen Rücklastschriften oder passenden Zahlungen gefunden.')] : []));
 }
 let openOn = {};
@@ -1274,15 +1321,24 @@ function toMake() {
     return !(m?.ref && m.signed) && p.months > 0 && isDue(p, d) && r.fee > 0 && (r.status === 'active' || (r.status === 'cancelled' && r.end)) && !(r.start && r.start > d) && !(r.end && r.end < d)
       && !data.claims.some(c => c.mid === r.id && c.from === 'fee' && c.due > addDays(addMonths(d, -p.months), 10) && c.due < addDays(addMonths(d, p.months), -10)); });
 }
+const toStart = () => rows.filter(r => isApplied(r) && !(data.mandates[r.id]?.ref && data.mandates[r.id].signed) && !data.claims.some(c => c.mid === r.id && c.from === 'fee'));
+let startOn = new Set();
+function drawStart() {
+  const list = toStart(); $('oStartBox').hidden = !list.length;
+  $('oStart').replaceChildren(...list.map(r => { const p = periods.find(p => p.title === r.period); return el('div', { style: 'margin:8px 0' }, el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: startOn.has(r.id), onchange: e => { e.target.checked ? startOn.add(r.id) : startOn.delete(r.id); drawStart(); } }), r.name + ': ' + splitText({ base: feeFor(r, p.months), adm: admOf(r) })), admBox(r)); }));
+  $('oStartGo').disabled = !list.some(r => startOn.has(r.id) && (admOf(r) || feeFor(r, periods.find(p => p.title === r.period).months) > 0));
+}
 function drawMake() {
+  drawStart();
   const n = toMake(); $('oMake').disabled = !n.length; $('oMake').textContent = n.length ? 'Für ' + n.length + (n.length === 1 ? ' Mitgliedschaft' : ' Mitgliedschaften') + ' eintragen' : 'Eintragen';
   $('oPeriods').replaceChildren(...periods.map(p => el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: isDue(p, $('oDue').value), disabled: !p.months, onchange: e => { openOn[p.title] = e.target.checked; drawMake(); } }), p.title)));
 }
+$('oStartGo').onclick = () => { const list = toStart().filter(r => startOn.has(r.id)); list.forEach(r => addFirst(r, due14())); startOn = new Set(); touch(); refresh(); say('oStartMsg', list.length + ' eingetragen.', 'good'); };
 $('oDue').onchange = () => { openOn = {}; drawMake(); };
 $('oMake').onclick = () => {
-  const list = toMake(), d = $('oDue').value, fee = r => feeFor(r, periods.find(p => p.title === r.period).months), sum = list.reduce((a, r) => a + fee(r), 0);
+  const list = toMake(), d = $('oDue').value, fee = r => feeFor(r, periods.find(p => p.title === r.period).months) + admOf(r), sum = list.reduce((a, r) => a + fee(r), 0);
   if (!list.length || !confirm('Für ' + list.length + (list.length === 1 ? ' Mitgliedschaft' : ' Mitgliedschaften') + ' ohne Mandat zusammen ' + euro(sum) + ' € als offen eintragen, fällig am ' + de(d) + '?')) return;
-  list.forEach(r => addClaim(r, fee(r), 'Mitgliedsbeitrag ' + (periods.find(p => p.title === r.period).months === 12 ? d.slice(0, 4) : d.slice(5, 7) + '/' + d.slice(0, 4)), d, 0, 'fee')); touch(); refresh(); say('oMakeMsg', list.length + ' eingetragen.', 'good');
+  list.forEach(r => addFirst(r, d)); touch(); refresh(); say('oMakeMsg', list.length + ' eingetragen.', 'good');
 };
 $('oAdd').onclick = () => {
   const r = rows.find(r => r.id === $('oWho').value), c = parseCents($('oAmount').value), why = $('oWhy').value.trim();
@@ -1296,7 +1352,7 @@ function drawOpen() {
   const open = openClaims(), list = data.claims.filter(c => c.status === $('oView').value).sort((a, b) => a.due.localeCompare(b.due)), isOpen = $('oView').value === 'open';
   $('oTotal').textContent = open.length ? euro(open.reduce((a, c) => a + total(c), 0)) + ' € offen bei ' + new Set(open.map(c => c.mid)).size + ' Mitgliedschaft(en)' : 'Nichts offen';
   const money = (c, k) => el('input', { className: 'amount', inputMode: 'decimal', value: euro(c[k]), disabled: !isOpen, ariaLabel: (k === 'fee' ? 'Bankkosten ' : 'Betrag ') + nameOf(c), onchange: e => { const v = parseCents(e.target.value); if (v >= 0 && (k === 'fee' || v > 0)) c[k] = v; touch(); refresh(); } });
-  const set = (c, s, extra = {}) => { Object.assign(c, { status: s, closed: s === 'open' ? '' : today() }, extra); touch(); refresh(); };
+  const set = (c, s) => closeClaims([c], s);
   $('oRows').replaceChildren(...list.map(c => el('tr', {}, el('td', {}, el('input', { type: 'checkbox', checked: isOpen && !offClaims.has(c), disabled: !isOpen, ariaLabel: nameOf(c) + ' erinnern', onchange: e => { e.target.checked ? offClaims.delete(c) : offClaims.add(c); drawOpen(); drawLetters(); } })),
     el('td', {}, nameOf(c)), el('td', {}, c.why), el('td', {}, de(c.due)), el('td', {}, money(c, 'cents')), el('td', {}, money(c, 'fee')), el('td', {}, c.reminders.map(de).join(', ') || '–'),
     el('td', {}, ...(isOpen ? [act('Bezahlt', () => set(c, 'paid')), ' ', act('Erlassen', () => confirm('Betrag von ' + nameOf(c) + ' erlassen?') && set(c, 'waived'))] : [de(c.closed) + ' ', act('Wieder öffnen', () => set(c, 'open'))]), ' ', act('Löschen', () => { if (confirm('Eintrag von ' + nameOf(c) + ' endgültig löschen?')) { data.claims.splice(data.claims.indexOf(c), 1); touch(); refresh(); } })))));
@@ -1455,21 +1511,37 @@ const donSheet = list => ({ name: 'Spenden', head: [['Datum', 'd'], ['Name', '']
 $('dXlsx').onclick = () => saveXlsx('spenden-' + $('dYear').value + '.xlsx', [donSheet(donList())]);
 
 /* ---------- Excel-Export ---------- */
-const STATE = { active: 'aktiv', inactive: 'inaktiv', applied: 'beantragt', cancelled: 'gekündigt' }, SEX = { male: 'männlich', female: 'weiblich', other: 'divers' };
-const chosenX = () => { const w = $('xWho').value; return members.filter(m => !w || (w === 'active' ? m.status === 'active' : m.status !== 'inactive')); };
+const STATE = { applied: 'Beantragt', active: 'Aktiv', inactive: 'Inaktiv', cancelled: 'Gekündigt', deceased: 'Verstorben' }, ADM_STATE = { open: 'offen', collected: 'eingezogen', paid: 'bezahlt', waived: 'verzichtet', done: 'erledigt' }, SEX = { male: 'männlich', female: 'weiblich', other: 'divers' };
+const chosenX = () => { const w = $('xWho').value; return members.filter(m => !w || (w === 'active' ? (m.ms || m.status) === 'active' : m.status !== 'inactive')); };
 function drawExport() { if (!SERVER) return; const n = chosenX().length; $('xGo').disabled = !n; say('xInfo', n ? n + ' Mitglieder und ' + rows.length + ' Mitgliedschaften' : 'Keine Mitglieder geladen', 'soft'); }
 $('xWho').onchange = drawExport; $('xReload').onclick = async () => { await Promise.all([pull1(), pull2()]); drawExport(); };
 $('xGo').onclick = async () => {
   $('xGo').disabled = true;
   try {
     const divs = await api('divisions'), list = chosenX(), bank = $('xBank').checked, by = new Map(rows.map(r => [r.id, r])), ids = new Set(list.map(m => m.mship)), day = v => fromExport(v);
-    const person = { name: 'Mitglieder', head: [['Mitgliedsnummer', 'n'], ['Titel', ''], ['Vorname', ''], ['Nachname', ''], ['Geschlecht', ''], ['Geburtstag', 'd'], ['Alter', 'n'], ['Altersklasse', ''], ['Straße', ''], ['PLZ', ''], ['Ort', ''], ['Land', ''], ['E-Mail', ''], ['Telefon', ''], ['Mobil', ''], ['Telefon (geschäftlich)', ''], ['Fax', ''], ['Firma', ''], ['Nationalität', ''], ['Funktionen', ''], ['Jagdschein', ''], ['Status', ''], ['Sparten', ''], ['Mitgliedschaft Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Eintritt', 'd'], ['Austritt', 'd'], ['Mitgliedsjahre', 'n'], ['Zahlungsturnus', ''], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandatsdatum', 'd']] : []), ['Verbandsnummer', ''], ['Ausweisnummer', ''], ['Eintritt DSB', 'd'], ['Eintritt Landesverband', 'd'], ['Foto-Einwilligung am', 'd'], ['Angelegt am', 'd'], ['Geändert am', 'd']],
-      rows: list.map(m => { const r = by.get(m.mship), w = m.raw, own = r && r.owner === m.id, md = (own && data.mandates[r.id]) || {}; return [m.number || m.id, m.title, m.first, m.last, SEX[m.gender] || m.gender, m.birthday, m.age, m.klass, m.street, m.zip, m.city, m.country, m.email, m.phone, m.mobile, w['Work Phone Number'], w['Fax Number'], w['Company'], w['Nationality'], m.functions, w['Hunting License'], STATE[m.status] || m.status, (divs[m.id] || []).join(', '), m.mship, m.type, r?.start, r?.end, m.years, r?.raw['Payment Period'], ...(bank ? [own ? r.holder : '', own ? r.iban : '', md.ref, md.signed] : []), m.federal, w['Association Card Number'], (w['Association Joined At'] || '').slice(0, 10), (w['State Association Joined At'] || '').slice(0, 10), day(m.raw['Media Consent At']), day(m.raw['Created At']), day(m.raw['Updated At'])]; }) };
-    const mine = rows.filter(r => !$('xWho').value || ids.has(r.id)), ship = { name: 'Mitgliedschaften', head: [['Nr.', 'n'], ['Hauptmitglied', ''], ['Hauptmitglied Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Status', ''], ['Beginn', 'd'], ['Ende', 'd'], ['Zahlungsturnus', ''], ['Beitrag', 'e'], ['Beitrag gilt', ''], ['Freiwilliger Beitrag', 'e'], ['Anzahl Mitglieder', 'n'], ['Notizen', ''], ['Angelegt am', 'd'], ['Geändert am', 'd'], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandat unterschrieben am', 'd'], ['Letzter Einzug', 'd']] : [])],
-      rows: mine.map(r => { const m = data.mandates[r.id] || {}, w = r.raw; return [r.id, r.name, numberOf(r), w['Membership Type'], STATE[r.status] || r.status, r.start, r.end, r.period, w['Fee'] || r.fee / 100, { 1: 'pro Monat', 3: 'pro Quartal', 6: 'pro Halbjahr', 12: 'pro Jahr' }[w['Fee Months'] || 1], w['Voluntary Contribution'], w['Members Count'], w['Notes'], day(w['Created At']), day(w['Updated At']), ...(bank ? [r.holder, r.iban, m.ref, m.signed, m.last] : [])]; }) };
+    const person = { name: 'Mitglieder', head: [['Mitgliedsnummer', 'n'], ['Titel', ''], ['Vorname', ''], ['Nachname', ''], ['Geschlecht', ''], ['Geburtstag', 'd'], ['Alter', 'n'], ['Altersklasse', ''], ['Straße', ''], ['PLZ', ''], ['Ort', ''], ['Land', ''], ['E-Mail', ''], ['Telefon', ''], ['Mobil', ''], ['Telefon (geschäftlich)', ''], ['Fax', ''], ['Firma', ''], ['Nationalität', ''], ['Funktionen', ''], ['Jagdschein', ''], ['Mitgliedschaftsstatus', ''], ['Sparten', ''], ['Mitgliedschaft Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Eintritt', 'd'], ['Austritt', 'd'], ['Mitgliedsjahre', 'n'], ['Zahlungsturnus', ''], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandatsdatum', 'd']] : []), ['Verbandsnummer', ''], ['Ausweisnummer', ''], ['Eintritt DSB', 'd'], ['Eintritt Landesverband', 'd'], ['Foto-Einwilligung am', 'd'], ['Angelegt am', 'd'], ['Geändert am', 'd']],
+      rows: list.map(m => { const r = by.get(m.mship), w = m.raw, own = r && r.owner === m.id, md = (own && data.mandates[r.id]) || {}; return [m.number || m.id, m.title, m.first, m.last, SEX[m.gender] || m.gender, m.birthday, m.age, m.klass, m.street, m.zip, m.city, m.country, m.email, m.phone, m.mobile, w['Work Phone Number'], w['Fax Number'], w['Company'], w['Nationality'], m.functions, w['Hunting License'], STATE[m.ms] || '', (divs[m.id] || []).join(', '), m.mship, m.type, r?.start, r?.end, m.years, r?.raw['Payment Period'], ...(bank ? [own ? r.holder : '', own ? r.iban : '', md.ref, md.signed] : []), m.federal, w['Association Card Number'], (w['Association Joined At'] || '').slice(0, 10), (w['State Association Joined At'] || '').slice(0, 10), day(m.raw['Media Consent At']), day(m.raw['Created At']), day(m.raw['Updated At'])]; }) };
+    const mine = rows.filter(r => !$('xWho').value || ids.has(r.id)), ship = { name: 'Mitgliedschaften', head: [['Nr.', 'n'], ['Hauptmitglied', ''], ['Hauptmitglied Nr.', 'n'], ['Mitgliedschaftsart', ''], ['Mitgliedschaftsstatus', ''], ['Beginn', 'd'], ['Ende', 'd'], ['Zahlungsturnus', ''], ['Beitrag', 'e'], ['Beitrag gilt', ''], ['Freiwilliger Beitrag', 'e'], ['Aufnahmegebühr', 'e'], ['Stand der Aufnahmegebühr', ''], ['Grund für den Verzicht', ''], ['Anzahl Mitglieder', 'n'], ['Notizen', ''], ['Angelegt am', 'd'], ['Geändert am', 'd'], ...(bank ? [['Kontoinhaber', ''], ['IBAN', ''], ['Mandatsreferenz', ''], ['Mandat unterschrieben am', 'd'], ['Letzter Einzug', 'd']] : [])],
+      rows: mine.map(r => { const m = data.mandates[r.id] || {}, w = r.raw; return [r.id, r.name, numberOf(r), w['Membership Type'], STATE[r.status] || r.status, r.start, r.end, r.period, w['Fee'] || r.fee / 100, { 1: 'pro Monat', 3: 'pro Quartal', 6: 'pro Halbjahr', 12: 'pro Jahr' }[w['Fee Months'] || 1], w['Voluntary Contribution'], r.adm / 100, r.adm || r.admState === 'waived' ? ADM_STATE[r.admState] : '', r.admNote, w['Members Count'], w['Notes'], day(w['Created At']), day(w['Updated At']), ...(bank ? [r.holder, r.iban, m.ref, m.signed, m.last] : [])]; }) };
     await saveXlsx('mitglieder-' + today() + '.xlsx', [person, ship]); say('xInfo', 'Fertig: ' + list.length + ' Mitglieder und ' + mine.length + ' Mitgliedschaften.', 'good');
   } catch (e) { say('xInfo', e.message, 'err'); }
   $('xGo').disabled = false;
+};
+
+/* ---------- Finanzen als Excel-Datei ---------- */
+$('fGo').onclick = async () => {
+  const from = $('fFrom').value, to = $('fTo').value; if (from && to && to < from) return say('fMsg', 'Das Ende liegt vor dem Anfang.', 'err');
+  $('fGo').disabled = true; say('fMsg', 'Wird geladen …', 'soft');
+  try {
+    const q = new URLSearchParams({ ...(from && { from }), ...(to && { to }) }), f = await api('finances' + (q.size ? '?' + q : '')), sheets = [];
+    if (f.receipts) sheets.push({ name: 'Buchungen', head: [['Datum', 'd'], ['Typ', ''], ['Belegnummer', ''], ['Kontakt', ''], ['Steuerkonto', ''], ['Betrag', 'e']], rows: f.receipts.map(x => [x.date, { income: 'Einnahme', expense: 'Ausgabe' }[x.type] || x.type, x.number, x.contact, x.account, (x.type === 'expense' ? -Math.abs(x.cents) : x.cents) / 100]) });
+    if (f.contacts) sheets.push({ name: 'Kontakte', head: ['Firma', 'Vorname', 'Nachname', 'Straße', 'PLZ', 'Ort', 'Land', 'Telefon', 'E-Mail'].map(h => [h, '']), rows: f.contacts.map(x => [x.company_name, x.first_name, x.last_name, x.address, x.zip_code, x.city, x.country, x.phone_number, x.email]) });
+    if (f.transactions) sheets.push({ name: 'Umsätze', head: [['Datum', 'd'], ['Name', ''], ['IBAN', ''], ['Art', ''], ['Verwendungszweck', ''], ['Betrag', 'e'], ['Währung', '']], rows: f.transactions.map(x => [x.date, x.name, x.iban, x.title, x.text, x.cents / 100, x.currency]) });
+    if (!sheets.length) throw Error('Dafür brauchst du das Recht, Finanzen zu sehen.');
+    await saveXlsx('finanzen-' + (from || 'anfang') + '-bis-' + (to || today()) + '.xlsx', sheets);
+    say('fMsg', 'Fertig: ' + sheets.map(x => x.rows.length + ' ' + x.name).join(', ') + '.', 'good');
+  } catch (e) { say('fMsg', e.message, 'err'); }
+  $('fGo').disabled = false;
 };
 
 /* ==================== Import aus Excel und Abgleich mit MitCOM ==================== */
@@ -1520,20 +1592,21 @@ const TARGETS = [
   ['gender', 'Geschlecht', 'geschlecht'], ['salutation', 'Anrede', 'anrede'], ['birthday', 'Geburtsdatum', 'geburtsdatum geburtstag gebdatum geboren geborenam'], ['address', 'Straße', 'strasse strassehausnummer strasseundhausnummer adresse anschrift'],
   ['zip_code', 'PLZ', 'plz postleitzahl'], ['city', 'Ort', 'ort wohnort stadt'], ['country', 'Land', 'landname land staat'], ['email', 'E-Mail', 'email emailadresse mail'], ['phone_number', 'Telefon', 'telefon telefonprivat telefonpriv festnetz tel'],
   ['mobile_number', 'Mobil', 'mobil handy mobiltelefon mobilnummer'], ['work_phone_number', 'Telefon (geschäftlich)', 'telefongeschaeftlich telefongesch telefondienstlich'], ['fax_number', 'Fax', 'fax telefax'], ['company', 'Firma', 'firma'], ['nationality', 'Nationalität', 'nationalitaet staatsangehoerigkeit'],
-  ['functions', 'Funktionen', 'funktionen funktion funktionenimverein'], ['hunting_license', 'Jagdschein', 'jagdschein'], ['type', 'Mitgliedschaftsart', 'mitgliedschaftsart beitragsart art status'], ['started_at', 'Eintritt', 'eintritt eintrittsdatum mitgliedseit beginn'], ['ended_at', 'Austritt', 'austritt austrittsdatum ende'],
+  ['functions', 'Funktionen', 'funktionen funktion funktionenimverein'], ['has_hunting_license', 'Jagdschein', 'jagdschein'], ['type', 'Mitgliedschaftsart', 'mitgliedschaftsart beitragsart art'], ['status', 'Mitgliedschaftsstatus', 'mitgliedschaftsstatus mitgliedsstatus status'], ['started_at', 'Eintritt', 'eintritt eintrittsdatum mitgliedseit beginn'], ['ended_at', 'Austritt', 'austritt austrittsdatum ende'],
   ['period', 'Zahlungsturnus', 'zahlungsturnus zahlungsweise turnus abrechnungsturnus'], ['holder', 'Kontoinhaber', 'kontoinhaber abweichenderkontoinhaber'], ['iban', 'IBAN', 'iban'], ['ref', 'Mandatsreferenz', 'mandatsreferenz mandatsnr mandatsnummer mandat'], ['signed', 'Mandatsdatum', 'mandatsdatum mandatunterschriebenam mandatvom unterschriftsdatum'],
   ['association_number', 'Verbandsnummer', 'verbandsnummer'], ['association_card_number', 'Ausweisnummer', 'ausweisnummer'], ['association_joined_at', 'Eintritt DSB', 'eintrittdsb'], ['state_association_joined_at', 'Eintritt Landesverband', 'eintrittlandesverband eintrittlv'],
 ].map(([key, label, names]) => ({ key, label, names: names.split(' ') }));
 const LABEL = Object.fromEntries(TARGETS.map(t => [t.key, t.label]));
-const PERSON = ['member_number', 'title', 'first_name', 'last_name', 'gender', 'birthday', 'address', 'zip_code', 'city', 'country', 'email', 'phone_number', 'mobile_number', 'work_phone_number', 'fax_number', 'company', 'nationality', 'functions', 'hunting_license', 'association_number', 'association_card_number', 'association_joined_at', 'state_association_joined_at'];
+const PERSON = ['member_number', 'title', 'first_name', 'last_name', 'gender', 'birthday', 'address', 'zip_code', 'city', 'country', 'email', 'phone_number', 'mobile_number', 'work_phone_number', 'fax_number', 'company', 'nationality', 'functions', 'has_hunting_license', 'association_number', 'association_card_number', 'association_joined_at', 'state_association_joined_at'];
 const DAYS = ['birthday', 'started_at', 'ended_at', 'signed', 'association_joined_at', 'state_association_joined_at'];
 const HOME = /^(|d|de|deu|deutschland|germany)$/i;
 let base = null;
 async function loadBase() { try { base = await api('import'); } catch (e) { throw Error(/Berechtigung/.test(e.message) ? 'Dafür brauchst du das Recht, Mitglieder und Mitgliedschaften zu bearbeiten.' : e.message); } return base; }
 const genderOf = v => { const s = plainKey(v || ''); return /^(m|maennlich|mann|herr|male)$/.test(s) ? 'male' : /^(w|f|weiblich|frau|female)$/.test(s) ? 'female' : /^(d|divers|other)$/.test(s) ? 'other' : ''; };
+const statusOf = v => ({ beantragt: 'applied', aktiv: 'active', inaktiv: 'inactive', gekuendigt: 'cancelled', ausgetreten: 'cancelled', verstorben: 'deceased', applied: 'applied', active: 'active', inactive: 'inactive', cancelled: 'cancelled', deceased: 'deceased' })[plainKey(v || '')] || '';
 const anyDate = v => { const m = String(v).match(/^(\d{1,2})\.(\d{1,2})\.(\d{2})$/); if (m) { const y = 2000 + +m[3]; v = m[1] + '.' + m[2] + '.' + (y > +today().slice(0, 4) ? y - 100 : y); } return parseDate(String(v).replace(/^(\d{1,2}\.\d{1,2}\.\d{4}) .*/, '$1')); };
 const monthly = v => { const n = monthsOf(v); return n || ({ monat: 1, quartal: 3, jahr: 12, jaehrlich: 12, halbjaehrlich: 6, vierteljaehrlich: 3, monatlich: 1 })[plainKey(v)] || 0; };
-const shown2 = (k, v) => v === '' || v == null ? '–' : DAYS.includes(k) ? de(String(v).slice(0, 10)) : k === 'gender' ? SEX[v] || v : k === 'type_id' ? base.types.find(t => t.id === v)?.title || '–' : k === 'period_id' ? base.periods.find(p => p.id === v)?.title || '–' : k === 'iban' ? v.replace(/(.{4})(?=.)/g, '$1 ') : String(v);
+const shown2 = (k, v) => k === 'has_hunting_license' ? (v ? 'ja' : 'nein') : k === 'status' ? STATE[v] || '–' : v === '' || v == null ? '–' : DAYS.includes(k) ? de(String(v).slice(0, 10)) : k === 'gender' ? SEX[v] || v : k === 'type_id' ? base.types.find(t => t.id === v)?.title || '–' : k === 'period_id' ? base.periods.find(p => p.id === v)?.title || '–' : k === 'iban' ? v.replace(/(.{4})(?=.)/g, '$1 ') : String(v);
 const flat = s => plainKey(String(s || '')).replace(/strasse/g, 'str');
 // Unterschiede in der Schreibweise, die keine Änderung sind
 const same = (k, a, b) => { a = String(a ?? '').trim(); b = String(b ?? '').trim(); if (a === b) return true;
@@ -1541,7 +1614,7 @@ const same = (k, a, b) => { a = String(a ?? '').trim(); b = String(b ?? '').trim
   if (k === 'country') return HOME.test(a) && HOME.test(b); if (k === 'email' || k === 'holder' || k === 'nationality') return a.toLowerCase() === b.toLowerCase();
   if (/phone|mobile|fax/.test(k)) { const n = s => s.replace(/^\+49|^0049/, '0').replace(/\(0\)/, '').replace(/\D/g, ''); return n(a) === n(b); } return false; };
 const nameKey = p => plainKey(p.first_name || '') + '|' + plainKey(p.last_name || ''), who = p => ((p.first_name || '') + ' ' + (p.last_name || '')).trim();
-const left = m => m.status === 'inactive' || (m.membership?.ended_at && m.membership.ended_at < today());
+const left = m => m.membership?.status !== 'applied' && (m.status === 'inactive') || (m.membership?.ended_at && m.membership.ended_at < today());
 async function store(list, take, step) {
   const out = [];
   for (let i = 0; i < list.length; i += 50) { step(i, list.length); const part = list.slice(i, i + 50); try { out.push(...(await api('import', 'POST', { take, rows: part.map(x => x.send) })).results); } catch (e) { while (out.length < list.length) out.push({ ok: false, message: e.message }); } }
@@ -1559,12 +1632,20 @@ $('fImport').onchange = async e => {
   try {
     await loadBase(); sheet = await readTable(f); const keys = sheet.head.map(plainKey); map = {}; typeMap = {};
     for (const t of TARGETS) map[t.key] = t.names.map(n => keys.indexOf(n)).find(i => i >= 0) ?? -1;
+    guessStatus(keys);
     if (!base.types.length) throw Error('Lege zuerst mindestens eine Mitgliedschaftsart an.');
     $('iPeriod').replaceChildren(option('', 'keiner'), ...base.periods.map(p => option(p.id, p.title))); $('iPeriod').value = (base.periods.find(p => p.months === 12) || base.periods[0])?.id ?? '';
     $('iBox').hidden = false; drawMap(); drawPlan(true); say('iMsg', sheet.rows.length + ' Zeilen gelesen. Es ist noch nichts gespeichert.', 'good');
   } catch (x) { say('iMsg', x.message, 'err'); }
   e.target.value = '';
 };
+// Eine Spalte „Status“ kann die Art (Aktiv/Passiv) oder den Mitgliedschaftsstatus meinen
+function guessStatus(keys) {
+  if (map.status < 0 || keys[map.status] !== 'status') return;
+  const values = [...new Set(sheet.rows.map(r => r[map.status] || '').filter(Boolean))], types = new Set(base.types.map(t => plainKey(t.title)));
+  if (map.type < 0 && (values.some(v => types.has(plainKey(v))) || !values.every(statusOf))) { map.type = map.status; map.status = -1; }
+  else if (!values.every(statusOf)) map.status = -1;
+}
 function drawMap() {
   $('iMap').replaceChildren(...TARGETS.map(t => { const s = el('select', { onchange: e => { map[t.key] = +e.target.value; typeMap = {}; drawTypes(); drawPlan(true); } }, option(-1, '– nicht übernehmen –'), ...sheet.head.map((h, i) => option(i, h))); s.value = map[t.key]; return el('label', {}, t.label, s); }));
   $('iMapBox').open = map.first_name < 0 || map.last_name < 0;
@@ -1579,6 +1660,8 @@ function drawTypes() {
 function readRow(r) {
   const v = {}, warn = [], err = []; for (const t of TARGETS) v[t.key] = col(r, t.key);
   for (const k of DAYS) if (v[k]) { const d = /^0+[.\-/]0+/.test(v[k]) ? '' : anyDate(v[k]); if (!d || d < '1900-01-01') warn.push(LABEL[k] + ' „' + v[k] + '“ ist kein gültiges Datum und wird weggelassen'); v[k] = d >= '1900-01-01' ? d : ''; }
+  if (map.has_hunting_license >= 0) { const s = plainKey(v.has_hunting_license); v.has_hunting_license = !!s && !/^(nein|kein.*|n|no|false|0|falsch|ohne)$/.test(s) && /[a-z1]/.test(s); }
+  if (v.status) { const st = statusOf(v.status); if (!st) warn.push('Mitgliedschaftsstatus „' + v.status + '“ nicht erkannt'); v.status = st; }
   if (v.birthday > today()) { warn.push('Geburtsdatum liegt in der Zukunft und wird weggelassen'); v.birthday = ''; }
   if (v.gender && !genderOf(v.gender)) warn.push('Geschlecht „' + v.gender + '“ nicht erkannt'); v.gender = genderOf(v.gender) || genderOf(v.salutation); delete v.salutation;
   if (v.member_number) { const n = v.member_number.replace(/^0+/, ''); if (/^\d{1,12}$/.test(n)) v.member_number = +n; else { warn.push('Mitgliedsnummer „' + v.member_number + '“ ist keine Zahl, es wird eine neue vergeben'); v.member_number = ''; } }
@@ -1595,7 +1678,7 @@ function readRow(r) {
 }
 function makePlan() {
   const byNo = new Map(base.members.map(m => [m.member_number, m])), byName = new Map(); for (const m of base.members) byName.set(nameKey(m), [...(byName.get(nameKey(m)) || []), m]);
-  const seenNo = new Map(), seenId = new Set(), seenName = new Set(), refs = new Map(), take = $('iTake').checked;
+  const seenNo = new Map(), seenId = new Set(), seenName = new Set(), refs = new Map(), take = $('iTake').checked, former = new Set(base.former || []);
   for (const id in data.mandates) if (data.mandates[id].ref) refs.set(data.mandates[id].ref.toUpperCase(), id);
   return sheet.rows.map((r, i) => {
     const { v, warn, err } = readRow(r), x = { i, v, warn, err, diff: [], state: 'new', send: null }, no = byNo.get(v.member_number), born = m => !v.birthday || !m.birthday || m.birthday === v.birthday;
@@ -1605,17 +1688,19 @@ function makePlan() {
     const doubleName = nameKey(v) + v.birthday; if ((v.member_number && seenNo.has(v.member_number)) || (m && seenId.has(m.id)) || (v.birthday && seenName.has(doubleName))) err.push(v.member_number && seenNo.has(v.member_number) ? 'Mitgliedsnummer ' + v.member_number + ' steht mehrfach in der Datei' : 'Die Person steht mehrfach in der Datei');
     if (v.member_number) seenNo.set(v.member_number, i); if (m) seenId.add(m.id); if (v.birthday) seenName.add(doubleName);
     if (no && no !== m) (take ? warn : err).push('Nummer ' + v.member_number + ' hat bisher ' + who(no) + (take ? ', bekommt dann eine neue' : ''));
+    if (!no && v.member_number && former.has(v.member_number)) (take ? warn : err).push('Nummer ' + v.member_number + ' gehörte einem früheren Mitglied');
     const s = m?.membership, member = {}, ship = {};
+    if (v.status === 'deceased' && !v.ended_at && !s?.ended_at) { warn.push('Sterbedatum fehlt als Austritt, der Status „Verstorben“ wird nicht übernommen'); v.status = ''; }
     for (const k of PERSON) if (v[k] !== '' && !(m && same(k, m[k], v[k]))) { member[k] = v[k]; if (m) x.diff.push([k, m[k], v[k]]); }
     if (!m || !s) {
       const start = v.started_at || $('iStart').value, name = who(v);
       if (!v.type_id) err.push('Mitgliedschaftsart wählen'); if (!start) err.push('Eintritt fehlt (oben lässt sich ein Datum für alle festlegen)');
-      Object.assign(ship, { type_id: v.type_id, period_id: v.period_id || +$('iPeriod').value || null, started_at: start, ...(v.ended_at && { ended_at: v.ended_at }), holder: v.holder || name, iban: v.iban });
+      Object.assign(ship, { type_id: v.type_id, period_id: v.period_id || +$('iPeriod').value || null, started_at: start, ...(v.ended_at && { ended_at: v.ended_at }), ...(v.status && { status: v.status }), holder: v.holder || name, iban: v.iban });
       if (m) x.diff.push(['type_id', '', v.type_id]);
     } else {
       const set = (k, a, b) => { if (b !== '' && !same(k, a, b)) { ship[k] = b; x.diff.push([k, a, b]); } };
       if (map.type >= 0 && v.type) set('type_id', s.type_id, v.type_id); if (v.period_id) set('period_id', s.period_id, v.period_id);
-      set('started_at', s.started_at, v.started_at); set('ended_at', s.ended_at, v.ended_at); set('holder', s.holder, v.holder); set('iban', clean(s.iban), v.iban);
+      set('started_at', s.started_at, v.started_at); set('ended_at', s.ended_at, v.ended_at); set('status', s.status, v.status); set('holder', s.holder, v.holder); set('iban', clean(s.iban), v.iban);
       if (!s.owner && Object.keys(ship).length) { warn.push('Beitrag und Konto laufen über ein anderes Mitglied und bleiben unverändert'); for (const k in ship) delete ship[k]; x.diff = x.diff.filter(d => PERSON.includes(d[0])); }
     }
     const own = !s || s.owner, md = (s && data.mandates[s.id]) || {}; x.mandate = {};
@@ -1632,7 +1717,7 @@ function drawPlan(reset) {
   $('iSum').replaceChildren(el('b', {}, n('new') + ' neu, ' + n('changed') + ' geändert, ' + n('same') + ' unverändert, ' + n('err') + ' mit Problem'), ...(miss ? [line('warn', 'Bei ' + miss + ' Mandaten fehlt das Mandatsdatum. Der Import geht trotzdem, vor dem ersten Einzug musst du es unter „Lastschrift“ nachtragen.')] : []));
   $('iShow').value ||= 'all'; const view = $('iShow').value, list = plan.filter(x => view === 'all' ? x.state !== 'same' : x.state === view || (view === 'warn' && x.warn.length)), top = list.slice(0, 500);
   $('iRows').replaceChildren(...top.map(x => { const v = x.v; return el('tr', {}, el('td', {}, el('input', { type: 'checkbox', checked: !!x.on, disabled: x.state === 'err' || x.state === 'same', ariaLabel: who(v) + ' übernehmen', onchange: e => { x.on = e.target.checked; countPlan(); } })), el('td', {}, PLAN[x.state]), el('td', {}, String(v.member_number || (x.m ? x.m.member_number ?? '' : 'neu'))), el('td', {}, who(v) || '(ohne Namen, Zeile ' + (x.i + 2) + ')'), el('td', {}, de(v.birthday)),
-    el('td', {}, ...x.err.map(t => line('err', t)), ...x.warn.map(t => line('warn', t)), ...(x.m ? x.diff.map(([k, a, b]) => line('', (LABEL[k] || { type_id: 'Mitgliedschaftsart', period_id: 'Zahlungsturnus' }[k]) + ': ' + shown2(k, a) + ' → ' + shown2(k, b))) : x.err.length ? [] : [line('soft', [shown2('type_id', v.type_id), 'seit ' + de(x.send.membership.started_at), v.ended_at && 'bis ' + de(v.ended_at), v.iban ? 'Kontoinhaber ' + x.send.membership.holder : 'ohne Bankverbindung', v.ref && 'Mandat ' + v.ref].filter(Boolean).join(', '))]))); }));
+    el('td', {}, ...x.err.map(t => line('err', t)), ...x.warn.map(t => line('warn', t)), ...(x.m ? x.diff.map(([k, a, b]) => line('', (LABEL[k] || { type_id: 'Mitgliedschaftsart', period_id: 'Zahlungsturnus' }[k]) + ': ' + shown2(k, a) + ' → ' + shown2(k, b))) : x.err.length ? [] : [line('soft', [shown2('type_id', v.type_id), v.status && v.status !== 'active' && 'Status ' + STATE[v.status], 'seit ' + de(x.send.membership.started_at), v.ended_at && 'bis ' + de(v.ended_at), v.iban ? 'Kontoinhaber ' + x.send.membership.holder : 'ohne Bankverbindung', v.ref && 'Mandat ' + v.ref].filter(Boolean).join(', '))]))); }));
   $('iMore').textContent = list.length > 500 ? 'Angezeigt werden die ersten 500 von ' + list.length + ' Zeilen.' : list.length ? '' : 'Hier gibt es keine Einträge.'; countPlan();
 }
 const countPlan = () => { const n = plan.filter(x => x.on).length; $('iGo').disabled = !n; $('iGo').textContent = n ? n + (n === 1 ? ' Person übernehmen' : ' Personen übernehmen') : 'Übernehmen'; };
@@ -1641,8 +1726,8 @@ function redrawTicks() { const view = $('iShow').value, list = plan.filter(x => 
 const tick = on => { const view = $('iShow').value; plan.filter(x => (x.state === 'new' || x.state === 'changed') && (view === 'all' || view === x.state || (view === 'warn' && x.warn.length))).forEach(x => x.on = on); redrawTicks(); };
 $('iAll').onclick = () => tick(true); $('iNone').onclick = () => tick(false); for (const id of ['iPeriod', 'iStart', 'iTake']) $(id).onchange = () => drawPlan(true);
 $('iGo').onclick = async () => {
-  const list = plan.filter(x => x.on), fresh = list.filter(x => x.state === 'new').length;
-  if (!list.length || !confirm([fresh && fresh + ' neu anlegen', list.length - fresh && (list.length - fresh) + ' ändern'].filter(Boolean).join(' und ') + '. Jetzt speichern?')) return;
+  const list = plan.filter(x => x.on), fresh = list.filter(x => x.state === 'new').length, moved = list.filter(x => x.warn.some(t => /^Nummer \d+ (hat bisher|gehörte)/.test(t))).length;
+  if (!list.length || !confirm([fresh && fresh + ' neu anlegen', list.length - fresh && (list.length - fresh) + ' ändern'].filter(Boolean).join(' und ') + '.' + (moved ? '\n\nAchtung: ' + moved + (moved === 1 ? ' Mitgliedsnummer wird' : ' Mitgliedsnummern werden') + ' neu vergeben, obwohl sie schon jemandem gehören oder gehörten.' : '') + ' Jetzt speichern?')) return;
   $('iGo').disabled = true; $('iBox').inert = true;
   const res = await store(list, $('iTake').checked, (i, n) => say('iMsg', 'Wird gespeichert … ' + i + ' von ' + n, 'soft')), bad = [];
   res.forEach((r, k) => { const x = list[k]; if (!r.ok) return bad.push(who(x.v) + ': ' + r.message); if (r.membership && Object.keys(x.mandate).length) Object.assign(mandate(r.membership), x.mandate); });
@@ -1688,7 +1773,7 @@ function drawCompare() {
     return el('tr', {}, cell(el('input', { type: 'checkbox', checked: p.on, ariaLabel: who(p) + ' übernehmen', onchange: e => { p.on = e.target.checked; countAdd(); } })), cell(who(p)), born(p), home(p), cell(p.association_number), cell(type), cell(el('input', { type: 'date', value: p.start || '', ariaLabel: 'Vereinseintritt ' + who(p), onchange: e => { p.start = e.target.value; countAdd(); } }))); }));
   $('mDiffBox').hidden = !mc.diff.length && !mc.link; $('mDiff').replaceChildren(...mc.diff.flatMap(x => x.diff.map((d, i) => { const name = 'm' + x.m.id + d.k, pickOne = (use, v) => el('label', { className: 'inline' }, el('input', { type: 'radio', name, checked: d.use === use, onchange: () => { d.use = use; countDiff(); } }), shown2(d.k, v)); return el('tr', {}, cell(i ? '' : who(x.m) + ' (Nr. ' + (x.m.member_number ?? '–') + ')'), cell(LABEL[d.k]), cell(pickOne(false, d.a)), cell(pickOne(true, d.b))); })));
   $('mMissBox').hidden = !mc.miss.length; $('mMiss').replaceChildren(...mc.miss.map(m => el('tr', {}, cell(who(m)), born(m), home(m), cell(m.membership?.type || ''), cell(act('Angaben kopieren', async e => { const t = MISS.map(([h, f]) => h + ': ' + (f(m) ?? '')).join('\n'); try { await navigator.clipboard.writeText(t); e.target.textContent = 'Kopiert'; } catch { prompt('Angaben zum Kopieren:', t.replace(/\n/g, '; ')); } })))));
-  $('mGoneBox').hidden = !mc.gone.length; $('mGone').replaceChildren(...mc.gone.map(({ m }) => el('tr', {}, cell(who(m)), born(m), cell(m.association_number || ''), cell(m.membership?.ended_at ? 'ausgetreten zum ' + de(m.membership.ended_at) : 'inaktiv'))));
+  $('mGoneBox').hidden = !mc.gone.length; $('mGone').replaceChildren(...mc.gone.map(({ m }) => el('tr', {}, cell(who(m)), born(m), cell(m.association_number || ''), cell(m.membership?.status === 'deceased' ? 'verstorben am ' + de(m.membership.ended_at) : m.membership?.ended_at ? 'ausgetreten zum ' + de(m.membership.ended_at) : 'ohne Mitgliedschaft'))));
   countAdd(); countDiff();
 }
 const MISS = [['Anrede', m => ({ male: 'Herr', female: 'Frau' })[m.gender]], ['Titel', m => m.title], ['Vorname', m => m.first_name], ['Nachname', m => m.last_name], ['Geburtsdatum', m => de(m.birthday)], ['Geschlecht', m => ({ male: 'Männlich', female: 'Weiblich', other: 'Divers' })[m.gender]], ['Straße', m => m.address], ['PLZ', m => m.zip_code], ['Ort', m => m.city], ['Land', m => m.country], ['Nationalität', m => m.nationality], ['E-Mail', m => m.email], ['Telefon', m => m.phone_number], ['Mobil', m => m.mobile_number], ['Vereinseintritt', m => de(m.membership?.started_at)]];
@@ -1847,10 +1932,10 @@ async function pollBank() {
   const fast = data.runs.some(r => r.bank?.status === 'laeuft') || bank.tan;
   bankTimer = setTimeout(pollBank, fast ? 2000 : 15000);
 }
-function finishBank(run, j) {
+async function finishBank(run, j) {
   const d = $('done'); run.bank.status = j.status; dirty = true;
   if (j.status === 'gesendet') { d.className = 'good'; d.textContent = 'Die Bank hat ' + j.count + ' Lastschriften über ' + euro(j.sum) + ' € zum ' + de(j.due) + ' angenommen. Vergleiche Anzahl und Summe im Online-Banking.'; }
-  else if (j.status === 'fehler') { unbook(run); d.className = 'err'; d.textContent = 'Nichts gesendet: ' + j.message; }
+  else if (j.status === 'fehler') { await unbook(run); d.className = 'err'; d.textContent = 'Nichts gesendet: ' + j.message; }
   else { d.className = 'err'; d.textContent = 'Die Bank hat den Einzug nicht bestätigt. Sieh im Online-Banking nach: Steht er dort, ist alles in Ordnung. Steht er dort nicht, klicke auf „Einzug zurücknehmen“ und versuche es erneut.' + (j.message ? ' Meldung: ' + j.message : ''); }
   refresh(); markDirty();
 }

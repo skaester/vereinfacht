@@ -14,8 +14,18 @@ class Sanitizer
         $this->htmlSanitizer = $this->getHtmlSanitizer();
     }
 
-    public function get(string $string): string
+    /** Whether nothing is left without the markup, as in "<p></p>". */
+    public static function isBlank(mixed $text): bool
     {
+        return blank(preg_replace('/[\s\x{00A0}\x{200B}]+/u', '', html_entity_decode(strip_tags((string) $text, '<img>'))));
+    }
+
+    public function get(?string $string): string
+    {
+        if (self::isBlank($string)) {
+            return '';
+        }
+
         $string = $this->sanitizeHtml($string);
 
         return $string;

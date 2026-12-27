@@ -26,7 +26,6 @@ import { ColumnDef } from '@tanstack/react-table';
 import { Building2, CircleUserRound } from 'lucide-react';
 import DateField from '../../../components/Fields/Detail/DateField';
 import FinancialStatementExportModal from './financial-statement-export-modal';
-import TableExportModal from '../../../components/TableExportModal';
 import TableToolbarActions from '../../../components/TableToolbarActions';
 import { AssignmentBadge } from '@/app/components/AssignmentsBadge';
 import LinkCell from '@/app/components/Table/LinkCell';
@@ -49,7 +48,7 @@ export default function ReceiptsTable({
         {
             accessorKey: 'receiptType',
             meta: {
-                mobileLabel: t('receipt.receipt_type'),
+                mobileLabel: t('receipt.receipt_type.label'),
             } as any,
             header: ({ column }) =>
                 extended ? (
@@ -57,7 +56,7 @@ export default function ReceiptsTable({
                         options={receiptTypeOptions ?? []}
                         parser={listReceiptSearchParams.receiptType}
                         paramKey={column.id}
-                        translationKey={'receipt.receipt_type.label'}
+                        translationKey={'receipt.receipt_type'}
                     />
                 ) : (
                     t('receipt.receipt_type.label')
@@ -251,10 +250,6 @@ export default function ReceiptsTable({
             {extended && (
                 <TableToolbarActions createHref="/admin/finances/receipts/create">
                     <FinancialStatementExportModal receiptIds={allIds} />
-                    <TableExportModal
-                        ids={allIds ?? []}
-                        resourceName="receipts"
-                    />
                 </TableToolbarActions>
             )}
             <DataTable

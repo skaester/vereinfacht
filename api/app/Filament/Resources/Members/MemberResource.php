@@ -3,11 +3,9 @@
 namespace App\Filament\Resources\Members;
 
 use App\Models\Member;
-use Filament\Facades\Filament;
 use Filament\Tables\Table;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Carbon;
-use Illuminate\Validation\Rules\Unique;
 use App\Enums\GenderOptionEnum;
 use Filament\Actions\EditAction;
 use Filament\Resources\Resource;
@@ -16,6 +14,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Database\Eloquent\Model;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\DatePicker;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Forms\Components\DateTimePicker;
@@ -49,12 +48,11 @@ class MemberResource extends Resource
     {
         return $schema
             ->components([
+                // Changed with an action of the page, which asks for confirmation
                 TextInput::make('member_number')
                     ->label(__('member.member_number'))
-                    ->helperText(__('member.member_number_help'))
-                    ->integer()
-                    ->minValue(1)
-                    ->unique(ignoreRecord: true, modifyRuleUsing: fn(Unique $rule) => $rule->where('club_id', Filament::getTenant()?->getKey())),
+                    ->disabled()
+                    ->visibleOn('edit'),
                 TextInput::make('title')
                     ->label(__('member.title'))
                     ->maxLength(255),
@@ -93,8 +91,9 @@ class MemberResource extends Resource
                     self::addressFields()
                 ),
                 Fieldset::make(__('member.more'))->schema([
-                    ...collect(['mobile_number', 'work_phone_number', 'fax_number', 'company', 'nationality', 'functions', 'hunting_license'])
+                    ...collect(['mobile_number', 'work_phone_number', 'fax_number', 'company', 'nationality', 'functions'])
                         ->map(fn(string $name) => TextInput::make($name)->label(__("member.$name"))->maxLength(255)),
+                    Toggle::make('has_hunting_license')->label(__('member.has_hunting_license')),
                 ]),
                 Fieldset::make(__('member.association'))->schema([
                     TextInput::make('association_number')->label(__('member.association_number'))->maxLength(255),

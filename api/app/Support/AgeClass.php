@@ -17,8 +17,8 @@ class AgeClass
         51 => '{} III',
         41 => '{} II',
         21 => '{} I',
-        19 => 'Junioren I',
-        17 => 'Junioren II',
+        19 => 'Junior{en} I',
+        17 => 'Junior{en} II',
         15 => 'Jugend',
         10 => 'Schüler I',
     ];
@@ -37,11 +37,11 @@ class AgeClass
         $age = ($year ?? self::today()->year) - $birthday->year;
         foreach (self::CLASSES as $from => $name) {
             if ($age >= $from) {
-                return str_replace('{}', match ($gender) {
-                    'male' => 'Herren',
-                    'female' => 'Damen',
-                    default => 'Herren/Damen',
-                }, $name);
+                return match ($gender) {
+                    'male' => strtr($name, ['{}' => 'Herren', '{en}' => 'en']),
+                    'female' => strtr($name, ['{}' => 'Damen', '{en}' => 'innen']),
+                    default => strtr($name, ['{}' => 'Herren/Damen', '{en}' => 'en/Juniorinnen']),
+                };
             }
         }
 

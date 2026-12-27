@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Casts\MoneyCast;
+use App\Enums\MembershipStatusEnum;
+use App\Enums\MemberStatusEnum;
+use App\Support\AgeClass;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,7 +29,12 @@ class Membership extends Model
         'membership_type_id',
         'owner_member_id',
         'notes',
+        'admission_fee_state',
+        'admission_fee_note',
     ];
+
+    /** Kept, because lists ask for the fee several times. */
+    private ?int $divisionsFee = null;
 
     protected function casts(): array
     {
@@ -34,6 +42,7 @@ class Membership extends Model
             'bank_iban' => \App\Casts\EncryptedIban::class,
             'started_at' => 'datetime',
             'ended_at' => 'datetime',
+            'activate_on' => 'date',
             'voluntary_contribution' => MoneyCast::class,
         ];
     }
@@ -81,6 +90,48 @@ class Membership extends Model
         ]);
     }
 
+    /** What the status means for the members: whether they still take part in the club. */
+    public function memberStatus(): ?string
+    {
+        if (!$this->status) {
+            return null;
+        }
+        $status = $this->status instanceof MembershipStatusEnum ? $this->status : MembershipStatusEnum::tryFrom($this->status);
+        $left = $status === MembershipStatusEnum::CANCELLED && $this->ended_at?->toDateString() < AgeClass::today()->toDateString() && $this->ended_at;
+
+        return $left || in_array($status, [MembershipStatusEnum::APPLIED, MembershipStatusEnum::DECEASED], true)
+            ? MemberStatusEnum::INACTIVE->value
+            : MemberStatusEnum::ACTIVE->value;
+    }
+
+    /** The fee can be waived until it has been collected or paid. */
+    public function waiveAdmissionFee(bool $waive, ?string $note = null): void
+    {
+        if (in_array($this->admission_fee_state ?? 'open', ['open', 'waived'], true)) {
+            $this->admission_fee_state = $waive ? 'waived' : 'open';
+            $this->admission_fee_note = $waive ? $note : null;
+        }
+    }
+
+    /**
+     * What changes with the date: applications become memberships on the day
+     * their first fee is collected, and cancelled ones end.
+     */
+    public static function followDates(?int $clubId = null): void
+    {
+        $today = AgeClass::today()->toDateString();
+        Member::withoutGlobalScopes()->where('status', MemberStatusEnum::ACTIVE->value)
+            ->when($clubId, fn ($query) => $query->where('club_id', $clubId))
+            ->whereHas('membership', fn ($query) => $query->withoutGlobalScopes()
+                ->where('status', MembershipStatusEnum::CANCELLED->value)->whereDate('ended_at', '<', $today))
+            ->update(['status' => MemberStatusEnum::INACTIVE->value]);
+
+        static::withoutGlobalScopes()->where('status', MembershipStatusEnum::APPLIED->value)
+            ->whereNotNull('activate_on')->whereDate('activate_on', '<=', AgeClass::today()->toDateString())
+            ->when($clubId, fn ($query) => $query->where('club_id', $clubId))->get()
+            ->each(fn (Membership $membership) => $membership->update(['status' => MembershipStatusEnum::ACTIVE->value]));
+    }
+
     /**
      * Not rounded, so that e.g. twelve months of a yearly fee add up exactly.
      */
@@ -101,10 +152,10 @@ class Membership extends Model
     {
         $membershipTypeFee = $this->membershipType?->monthly_fee ?? 0;
 
-        $selectedDivisionsFee = (static::where('id', $this->id)
+        $selectedDivisionsFee = ($this->divisionsFee ??= (int) static::where('id', $this->id)
             ->withMembersDivisionsFee()
             ->first()
-            ->members_divisions_fee ?? 0) / 100;
+            ?->members_divisions_fee) / 100;
 
         $voluntaryContribution = $this->club?->allow_voluntary_contribution
             ? $this->voluntary_contribution

@@ -1,7 +1,10 @@
-import { getMember } from '@/actions/members/get';
-import { updateMemberFormAction } from '@/actions/members/update';
 import { getCurrentClub } from '@/actions/clubs/getCurrent';
+import { getMember } from '@/actions/members/get';
+import { getRecordOptions, saveRecord } from '@/actions/members/record';
+import { getPermissions } from '@/tools/access';
 import { EditPageParams } from '@/types/params';
+import { today } from '@/utils/dates';
+import { may } from '@/utils/may';
 import { notFound } from 'next/navigation';
 import CreateForm from '../../_components/create-form';
 
@@ -11,19 +14,22 @@ interface Props {
 
 export default async function Page({ params }: Props) {
     const { id } = await params;
-    const [member, club] = await Promise.all([
+    const [member, club, options, access] = await Promise.all([
         getMember({
             id,
             include: [
                 'media',
                 'membership',
+                'membership.owner',
                 'membership.membershipType',
+                'membership.paymentPeriod',
                 'divisions',
             ],
         }),
         getCurrentClub(),
+        getRecordOptions(),
+        getPermissions(),
     ]);
-    const extendedAction = updateMemberFormAction.bind(null, id);
 
     if (!member) {
         notFound();
@@ -31,13 +37,18 @@ export default async function Page({ params }: Props) {
 
     return (
         <CreateForm
-            action={extendedAction}
+            action={saveRecord.bind(null, id)}
             data={member}
-            clubConsentSettings={{
+            options={options}
+            withMembership={
+                may(access, 'view memberships') &&
+                may(access, 'update memberships')
+            }
+            today={today()}
+            club={{
                 hasConsentedMediaPublicationDefaultValue:
                     club.hasConsentedMediaPublicationDefaultValue,
-                hasConsentedMediaPublicationIsRequired:
-                    club.hasConsentedMediaPublicationIsRequired,
+                allowVoluntaryContribution: club.allowVoluntaryContribution,
             }}
         />
     );

@@ -41,8 +41,7 @@ export default function ClubHeader({ club, showCard = true }: ClubHeaderProps) {
                         preset="display-light"
                         className="text-base text-slate-600 md:text-xl"
                     >
-                        {club.applyTitle != undefined &&
-                        club.applyTitle.length > 0 ? (
+                        {club.applyTitle?.replace(/<[^>]*>|&nbsp;|\s/g, '') ? (
                             <span
                                 className={styles.description}
                                 dangerouslySetInnerHTML={{

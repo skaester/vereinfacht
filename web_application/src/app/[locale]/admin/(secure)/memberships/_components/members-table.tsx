@@ -19,7 +19,7 @@ interface Props {
     members: TMemberDeserialized[];
     divisionMembershipTypes?: TDivisionMembershipTypeDeserialized[];
     ownerId?: string[];
-    totalPages: number;
+    totalPages?: number;
 }
 
 export default function MembersTable({
@@ -96,20 +96,6 @@ export default function MembersTable({
                 mobileLabel: t('member.email.label'),
             } as any,
             cell: ({ row }) => <TextCell>{row.getValue('email')}</TextCell>,
-        },
-        {
-            accessorKey: 'status',
-            header: t('member.status.label'),
-            meta: {
-                mobileLabel: t('member.status.label'),
-            } as any,
-            cell: ({ row }) => (
-                <TextCell>
-                    {row.getValue('status')
-                        ? t(`member.status.${row.getValue('status')}`)
-                        : '–'}
-                </TextCell>
-            ),
         },
     ];
 

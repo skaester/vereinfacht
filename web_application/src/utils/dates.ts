@@ -38,3 +38,10 @@ export function formatDate(
         locale: dateFnsLocales[locale],
     });
 }
+
+/** The current day in Germany, also when the server runs on another time. */
+export function today() {
+    return new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Europe/Berlin',
+    }).format(new Date());
+}

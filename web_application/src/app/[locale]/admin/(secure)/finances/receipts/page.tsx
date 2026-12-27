@@ -4,7 +4,7 @@ import {
 } from '@/utils/search-params';
 import { WithSearchParams } from '@/types/params';
 import { deserialize, DocumentObject } from 'jsonapi-fractal';
-import { itemsPerPage } from '@/services/api-endpoints';
+import { getPageSize } from '@/utils/page-size';
 import { TReceiptDeserialized } from '@/types/resources';
 import { listReceipts } from '@/actions/receipts/list';
 import ReceiptsTable from './_components/receipts-table';
@@ -23,7 +23,7 @@ async function getReceiptsFromApi(params: ListReceiptSearchParamsType) {
 
     const response = await listReceipts({
         sort: params.sort ?? undefined,
-        page: { size: itemsPerPage, number: params.page },
+        page: { size: await getPageSize(), number: params.page },
         filter: {
             receiptType: params.receiptType ? params.receiptType : undefined,
             status: params.status ? params.status : undefined,

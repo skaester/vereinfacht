@@ -38,11 +38,9 @@ class MembershipQueryFilter implements Filter
         }
 
         return $query->where(function (Builder $query) use ($value) {
-            $query->where('bank_account_holder', 'like', "%{$value}%")
-                ->orWhereHas('owner', function (Builder $ownerQuery) use ($value) {
-                    $ownerQuery->where('first_name', 'like', "%{$value}%")
-                        ->orWhere('last_name', 'like', "%{$value}%");
-                });
+            $query->where('bank_account_holder', 'like', '%'.addcslashes($value, '\\%_').'%')
+                ->orWhereHas('members', fn (Builder $members) => MemberSearchFilter::search($members, $value))
+                ->orWhereHas('owner', fn (Builder $owner) => MemberSearchFilter::search($owner, $value));
         });
     }
 }

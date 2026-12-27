@@ -140,6 +140,13 @@ Route::middleware(['auth:sanctum'])
         Route::post('tools/mail', [\App\Http\Controllers\ToolsMailController::class, 'send']);
         Route::post('tools/mail-file', [\App\Http\Controllers\ToolsMailController::class, 'upload']);
         Route::get('tools/transactions', [\App\Http\Controllers\ToolsController::class, 'transactions']);
+        Route::get('tools/finances', [\App\Http\Controllers\ToolsController::class, 'finances']);
+        Route::post('tools/memberships', [\App\Http\Controllers\ToolsController::class, 'memberships']);
+        Route::get('member-records/options', [\App\Http\Controllers\MemberRecordController::class, 'options']);
+        Route::get('member-records/statistics', [\App\Http\Controllers\MemberRecordController::class, 'statistics']);
+        Route::post('member-records', [\App\Http\Controllers\MemberRecordController::class, 'store']);
+        Route::post('member-records/{id}', [\App\Http\Controllers\MemberRecordController::class, 'update'])->whereNumber('id');
+        Route::post('member-records/{id}/number', [\App\Http\Controllers\MemberRecordController::class, 'number'])->whereNumber('id');
         Route::get('tools/divisions', [\App\Http\Controllers\ToolsController::class, 'divisions']);
         Route::post('tools/paper', [\App\Http\Controllers\ToolsController::class, 'paper']);
         Route::get('tools/import', [\App\Http\Controllers\ToolsImportController::class, 'show']);

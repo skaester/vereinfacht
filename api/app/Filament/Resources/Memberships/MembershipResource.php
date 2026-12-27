@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Memberships;
 
 use App\Models\Membership;
 use Filament\Tables\Table;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Actions\EditAction;
 use Filament\Resources\Resource;
@@ -59,17 +60,15 @@ class MembershipResource extends Resource
                     ->required(),
                 DatePicker::make('ended_at')
                     ->label(__('membership.ended_at'))
+                    ->helperText(__('membership.ended_at_help'))
+                    ->required(fn (Get $get): bool => $get('status') === MembershipStatusEnum::DECEASED->value)
                     ->rules(['nullable', 'after:started_at']),
                 Textarea::make('notes')
                     ->label(__('membership.notes')),
                 Select::make('status')
                     ->label(__('membership.status.label'))
-                    ->options([
-                        null => '',
-                        MembershipStatusEnum::APPLIED->value => __('membership.status.' . MembershipStatusEnum::APPLIED->value),
-                        MembershipStatusEnum::ACTIVE->value => __('membership.status.' . MembershipStatusEnum::ACTIVE->value),
-                        MembershipStatusEnum::CANCELLED->value => __('membership.status.' . MembershipStatusEnum::CANCELLED->value),
-                    ]),
+                    ->options(MembershipStatusEnum::options())
+                    ->live(),
                 TextInput::make('voluntary_contribution')
                     ->label(__('membership.voluntary_contribution'))
                     ->helperText(__('membership.voluntary_contribution_help'))
@@ -77,6 +76,15 @@ class MembershipResource extends Resource
                     ->step(0.01)
                     ->prefix('€')
                     ->rules(['nullable', 'numeric', 'min:0']),
+                Select::make('admission_fee_state')
+                    ->label(__('membership.admission_fee_state.label'))
+                    ->options(collect(['open', 'collected', 'paid', 'waived', 'done'])->mapWithKeys(fn (string $state) => [$state => __("membership.admission_fee_state.$state")]))
+                    ->default('open')
+                    ->selectablePlaceholder(false)
+                    ->required(),
+                TextInput::make('admission_fee_note')
+                    ->label(__('membership.admission_fee_note'))
+                    ->maxLength(255),
                 DateTimePicker::make('updated_at')
                     ->label(__('validation.attributes.updated_at'))
                     ->disabled(),
@@ -129,12 +137,7 @@ class MembershipResource extends Resource
                     ->formatStateUsing(fn(string $state): string => __("membership.status.{$state}"))
                     ->sortable()
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
-                        default => 'gray',
-                        MembershipStatusEnum::APPLIED->value => 'warning',
-                        MembershipStatusEnum::ACTIVE->value => 'success',
-                        MembershipStatusEnum::CANCELLED->value => 'danger',
-                    }),
+                    ->color(fn(string $state): string => MembershipStatusEnum::from($state)->color()),
                 TextColumn::make('monthly_fee')
                     ->label(__('membership.sum'))
                     ->money('EUR')
@@ -146,11 +149,8 @@ class MembershipResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->options([
-                        MembershipStatusEnum::APPLIED->value => __('membership.status.' . MembershipStatusEnum::APPLIED->value),
-                        MembershipStatusEnum::ACTIVE->value => __('membership.status.' . MembershipStatusEnum::ACTIVE->value),
-                        MembershipStatusEnum::CANCELLED->value => __('membership.status.' . MembershipStatusEnum::CANCELLED->value),
-                    ]),
+                    ->label(__('membership.status.label'))
+                    ->options(MembershipStatusEnum::options()),
             ])
             ->recordActions([
                 EditAction::make(),

@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { listTaxAccounts } from '@/actions/taxAccounts/list';
 import MessageBox from '@/app/components/MessageBox';
-import { itemsPerPage } from '@/services/api-endpoints';
+import { getPageSize } from '@/utils/page-size';
 import { WithSearchParams } from '@/types/params';
 import { TTaxAccountDeserialized } from '@/types/resources';
 import {
@@ -16,7 +16,7 @@ import { TextLink } from '@/app/components/TextLink';
 async function getTaxAccountsFromApi(params: ListTaxAccountSearchParamsType) {
     const response = await listTaxAccounts({
         sort: params.sort ?? undefined,
-        page: { size: itemsPerPage, number: params.page },
+        page: { size: await getPageSize(), number: params.page },
         filter: {
             taxAccountChart: false,
         },

@@ -5,16 +5,15 @@ import {
 } from '@/utils/search-params';
 import { WithSearchParams } from '@/types/params';
 import { deserialize, DocumentObject } from 'jsonapi-fractal';
-import { itemsPerPage } from '@/services/api-endpoints';
+import { getPageSize } from '@/utils/page-size';
 import { TFinanceContactDeserialized } from '@/types/resources';
 import { listFinanceContacts } from '@/actions/financeContacts/list';
-import TableExportModal from '../../components/TableExportModal';
 import TableToolbarActions from '../../components/TableToolbarActions';
 
 async function getContactsFromApi(params: ListFinanceContactSearchParamsType) {
     const response = await listFinanceContacts({
         sort: params.sort ?? undefined,
-        page: { size: itemsPerPage, number: params.page },
+        page: { size: await getPageSize(), number: params.page },
         filter: {
             contactType: params.contactType ?? undefined,
         },
@@ -34,12 +33,7 @@ export default async function Page({ searchParams }: WithSearchParams) {
 
     return (
         <>
-            <TableToolbarActions createHref="/admin/finances/contacts/create/">
-                <TableExportModal
-                    ids={meta.page?.allIds}
-                    resourceName="finance_contacts"
-                />
-            </TableToolbarActions>
+            <TableToolbarActions createHref="/admin/finances/contacts/create/" />
             <ContactsTable contacts={contacts} totalPages={totalPages} />
         </>
     );

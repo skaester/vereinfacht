@@ -16,7 +16,7 @@
         "main_navigation": "Hauptnavigation",
         "members": "Mitglieder",
         "membership-types": "Mitgliedschaftsarten",
-        "memberships": "Mitgliedschaften",
+        "memberships": "Verträge & Beiträge",
         "menu": "Menü",
         "open_navigation": "Navigation öffnen",
         "settings": "Einstellungen",
@@ -415,7 +415,9 @@
         "nothing_found": "Keine Treffer",
         "pagination": {
             "next": "Nächste Seite",
-            "previous": "Vorherige Seite"
+            "previous": "Vorherige Seite",
+            "per_page": "Einträge pro Seite",
+            "all": "alle"
         },
         "password": "Passwort",
         "password_mismatch": "Die Passwörter stimmen nicht überein",
@@ -438,12 +440,6 @@
         "select": "Wählen",
         "select_resource": "Ressource zum Verknüpfen auswählen",
         "selected_count": "{count} ausgewählt",
-        "table": {
-            "export": {
-                "description": "Tabelle mit {count} gefilterten Einträgen als CSV-Datei exportieren.",
-                "title": "Tabelle exportieren"
-            }
-        },
         "title": "Titel",
         "updated_at": "Aktualisiert am",
         "view": "ansehen",
@@ -499,11 +495,6 @@
         "preferred_locale": {
             "label": "Bevorzugte Sprache"
         },
-        "status": {
-            "active": "aktiv",
-            "inactive": "inaktiv",
-            "label": "Status"
-        },
         "title": {
             "one": "Mitglied",
             "other": "Mitglieder"
@@ -517,7 +508,20 @@
         "member_number": {
             "label": "Mitgliedsnummer",
             "short": "Nr.",
-            "hint": "Leer lassen, dann wird die nächste freie Nummer vergeben."
+            "automatic": "wird automatisch vergeben",
+            "change": "Nummer ändern",
+            "new": "Neue Nummer",
+            "change_hint": "Die bisherige Nummer ist {current}. Mitgliedsnummern sollten sich im Normalfall nicht ändern.",
+            "same": "Das ist schon die Nummer dieses Mitglieds.",
+            "free": "Die Nummer {number} ist frei.",
+            "former": "Achtung: Die Nummer {number} gehörte einem früheren Mitglied.",
+            "other": "Achtung: Die Nummer {number} gehört {name}. Wenn du bestätigst, bekommt {name} die nächste freie Nummer.",
+            "question": "Nummer {current} wirklich in {number} ändern?",
+            "check": "Prüfen",
+            "confirm": "Ja, ändern",
+            "cancel": "Abbrechen",
+            "changed": "Die Mitgliedsnummer ist jetzt {number}.",
+            "failed": "Das hat nicht geklappt. Bitte noch einmal versuchen."
         },
         "title_field": {
             "label": "Titel"
@@ -553,9 +557,6 @@
         "functions": {
             "label": "Funktionen im Verein"
         },
-        "hunting_license": {
-            "label": "Jagdschein"
-        },
         "association_number": {
             "label": "Verbandsnummer"
         },
@@ -567,13 +568,23 @@
         },
         "state_association_joined_at": {
             "label": "Eintritt Landesverband"
-        }
+        },
+        "has_hunting_license": {
+            "label": "Jagdschein"
+        },
+        "person": "Persönliche Daten",
+        "contract": "Mitgliedschaft, Beitrag und Bankverbindung",
+        "shared_membership": "Die Mitgliedschaft läuft über ein anderes Mitglied und wird dort bearbeitet:",
+        "shared_membership_link": "Mitgliedschaft ansehen",
+        "search": "Name oder Mitgliedsnummer suchen",
+        "other": "Sonstiges"
     },
     "membership": {
         "apply_to": "<tag0>Antrag für: <tag1>{membershipType}</tag1>.</tag0>",
         "bank_account_holder": {
             "label": "Kontoinhaber:in",
-            "placeholder": "Vor- und Nachname"
+            "placeholder": "Vor- und Nachname",
+            "hint": "Leer lassen, wenn es das Mitglied selbst ist."
         },
         "bank_iban": {
             "label": "IBAN"
@@ -588,7 +599,8 @@
         "edit": "Mitgliedschaft bearbeiten",
         "ended_at": {
             "label": "Ende der Mitgliedschaft",
-            "placeholder": "DD.MM.YYYY"
+            "placeholder": "DD.MM.YYYY",
+            "deceased": "Sterbedatum"
         },
         "hide": "Verbergen",
         "minimum_month_count": "{count, plural, one {Minimale Laufzeit von <tag0>{count}</tag0> Monat} other {Minimale Laufzeit von <tag0>{count}</tag0> Monaten}}",
@@ -610,13 +622,16 @@
         "show": "Anzeigen",
         "started_at": {
             "label": "Beginn der Mitgliedschaft",
-            "placeholder": "DD.MM.YYYY"
+            "placeholder": "DD.MM.YYYY",
+            "short": "Beginn"
         },
         "status": {
-            "active": "aktiv",
-            "applied": "beantragt",
-            "cancelled": "gekündigt",
-            "label": "Status"
+            "label": "Mitgliedschaftsstatus",
+            "applied": "Beantragt",
+            "active": "Aktiv",
+            "inactive": "Inaktiv",
+            "cancelled": "Gekündigt",
+            "deceased": "Verstorben"
         },
         "title": {
             "one": "Mitgliedschaft",
@@ -635,6 +650,23 @@
             "3": "pro Quartal",
             "6": "pro Halbjahr",
             "12": "pro Jahr"
+        },
+        "status_help": {
+            "applied": "Wird automatisch aktiv, sobald der erste Beitrag eingezogen oder bezahlt ist.",
+            "inactive": "Es wird kein Beitrag eingezogen.",
+            "cancelled": "Der Beitrag wird bis zum Ende der Mitgliedschaft eingezogen.",
+            "deceased": "Kein Beitrag, keine Post und keine Geburtstagserinnerung mehr."
+        },
+        "admission_fee": {
+            "label": "Aufnahmegebühr",
+            "waive": "Auf die Aufnahmegebühr verzichten ({amount})",
+            "help": "Sonst wird sie einmalig mit dem ersten Beitrag eingezogen.",
+            "note": "Grund für den Verzicht (freiwillig)",
+            "open": "offen, wird mit dem ersten Beitrag eingezogen",
+            "collected": "eingezogen",
+            "paid": "bezahlt",
+            "waived": "verzichtet",
+            "done": "erledigt"
         }
     },
     "membership_type": {
@@ -685,7 +717,8 @@
         "fee_months": {
             "label": "Beitrag gilt",
             "help": "Gilt auch für die zusätzlichen Kosten der Sparten und den freiwilligen Beitrag. Wann eingezogen wird, bestimmt der Abrechnungsturnus."
-        }
+        },
+        "short": "Art"
     },
     "notification": {
         "media": {
@@ -937,5 +970,17 @@
         "jubilee": "Geburtstage & Jubiläen",
         "donation": "Spenden",
         "export": "Import / Export Excel"
+    },
+    "dashboard": {
+        "members": {
+            "title": "Mitgliederübersicht",
+            "men": "Männer",
+            "women": "Frauen",
+            "juniors": "Junioren (unter 21)",
+            "other": "Divers / ohne Angabe",
+            "total": "Gesamt",
+            "license": "davon mit Jagdschein",
+            "hint": "Gezählt werden aktive Mitgliedschaften. Für Junioren gilt das Alter im Sportjahr {year}."
+        }
     }
 }

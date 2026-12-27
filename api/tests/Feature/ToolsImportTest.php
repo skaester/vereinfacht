@@ -166,8 +166,12 @@ class ToolsImportTest extends TestCase
     {
         $this->club->update(['has_consented_media_publication_is_required' => true]);
         $id = $this->import([$this->row()])->json('results.0.id');
-        $member = ['type' => 'members', 'id' => (string) $id, 'attributes' => ['firstName' => 'Erika', 'lastName' => 'Muster', 'email' => null, 'memberNumber' => 7, 'mobileNumber' => '0171']];
+        $member = ['type' => 'members', 'id' => (string) $id, 'attributes' => ['firstName' => 'Erika', 'lastName' => 'Muster', 'email' => null, 'memberNumber' => 42, 'mobileNumber' => '0171']];
         $this->actingAs($this->user())->jsonApi()->expects('members')->withData($member)->patch("/api/v1/members/$id")->assertOk();
-        $this->assertSame(7, Member::withoutGlobalScopes()->find($id)->member_number);
+
+        // Another number needs the confirmation of the record page
+        $member['attributes']['memberNumber'] = 7;
+        $this->actingAs($this->user())->jsonApi()->expects('members')->withData($member)->patch("/api/v1/members/$id")->assertUnprocessable();
+        $this->assertSame(42, Member::withoutGlobalScopes()->find($id)->member_number);
     }
 }

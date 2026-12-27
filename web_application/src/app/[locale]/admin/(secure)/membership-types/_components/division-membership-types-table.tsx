@@ -58,7 +58,6 @@ export default function DivisionMembershipTypesTable({
                 data={divisionMembershipTypes}
                 columns={columns}
                 resourceName={'divisionMembershipTypes'}
-                totalPages={1}
                 canEdit={true}
                 onEdit={setEditingItem}
                 canView={false}

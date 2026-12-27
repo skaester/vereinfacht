@@ -5,7 +5,9 @@ namespace App\Providers;
 use App\Events\AppliedForMembership;
 use App\Listeners\SendApplicationNotifications;
 use App\Models\Member;
+use App\Models\Membership;
 use App\Observers\MemberObserver;
+use App\Observers\MembershipObserver;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
@@ -34,6 +36,7 @@ class EventServiceProvider extends ServiceProvider
      */
     protected $observers = [
         Member::class => [MemberObserver::class],
+        Membership::class => [MembershipObserver::class],
     ];
 
     /**

@@ -2,6 +2,19 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.3.0
+
+- **Eine Seite pro Mitglied:** Persönliche Daten, Mitgliedschaft, Beitrag und Bankverbindung ansehen und bearbeiten. Neue Mitglieder legst du in einem Schritt an. „Mitgliedschaften“ heißt jetzt „Verträge & Beiträge“ und steht unter Finanzen.
+- **Suchen und Seitengröße:** Suchfeld für Name und Mitgliedsnummer, 10, 25, 50, 100 oder alle Einträge pro Seite.
+- **Mitgliedsnummern:** fortlaufend und nur einmal vergeben. Ändern geht nur mit Sicherheitsabfrage. Doppelte Nummern werden beim Update aufgelöst: Das zuerst angelegte Mitglied behält seine Nummer.
+- **Mitgliedschaftsstatus:** neu sind „Inaktiv“ (kein Beitrag) und „Verstorben“ (kein Beitrag, keine Post).
+- **Neue Anträge in der Lastschrift:** Mit dem ersten Einzug wird aus „Beantragt“ automatisch „Aktiv“. Bei Überweisung oder Barzahlung geschieht das unter „Offene Beiträge“.
+- **Aufnahmegebühr:** kommt einmalig zum ersten Beitrag dazu, oder du verzichtest darauf. Vorhandene Mitglieder sind ausgenommen.
+- **Dashboard:** Übersicht der Mitglieder mit Männern, Frauen, Junioren und Jagdschein.
+- **Import / Export Excel:** auch Buchungen, Kontakte und Umsätze. Dafür entfällt „Tabelle exportieren“ in den Listen.
+- Jagdschein als „ja“ oder „nein“. Vorhandene Einträge werden umgewandelt.
+- Beschriftungen berichtigt, zum Beispiel „Typ“ bei Buchungen, „Juniorinnen“ und der leere Antragstitel.
+
 ## v1.2.1
 
 - **Beitrag pro Monat, Quartal, Halbjahr oder Jahr:** Wähle bei der Mitgliedschaftsart den Zeitraum und trage den glatten Betrag ein, zum Beispiel 100 € pro Jahr. Mitgliedsantrag, E-Mails und Listen zeigen ihn genauso an, und die Lastschrift rechnet ohne Rundungsfehler.

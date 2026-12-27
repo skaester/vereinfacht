@@ -1,7 +1,7 @@
 'use client';
 import { useTranslations } from 'next-intl';
 
-import { PropsWithChildren, useState } from 'react';
+import { PropsWithChildren, useState, useTransition } from 'react';
 import CancelButton from './CancelButton';
 import type { FormActionState } from '@/types/form-actions';
 import FormStateHandler from './FormStateHandler';
@@ -29,10 +29,17 @@ export default function ActionForm({
     const t = useTranslations();
     const [routingOnSuccess, setRoutingOnSuccess] =
         useState<RoutingOnSuccess>('back');
+    const [isPending, startTransition] = useTransition();
+    const isLoading = loading || isPending;
 
     return (
         <form
-            action={action}
+            onSubmit={(event) => {
+                // Passed as "action", React would empty the form after an error
+                event.preventDefault();
+                const data = new FormData(event.currentTarget);
+                startTransition(() => action(data));
+            }}
             className="col-span-2 container mt-4 flex h-full flex-col gap-8"
         >
             <FormStateHandler
@@ -47,11 +54,11 @@ export default function ActionForm({
                 {type === 'create' && (
                     <SubmitButton
                         title={t('general.save_and_create_another')}
-                        isLoading={loading}
+                        isLoading={isLoading}
                         onClick={() => setRoutingOnSuccess('reload')}
                     />
                 )}
-                <SubmitButton title={t('general.save')} isLoading={loading} />
+                <SubmitButton title={t('general.save')} isLoading={isLoading} />
             </div>
         </form>
     );

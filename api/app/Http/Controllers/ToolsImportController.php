@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Enums\GenderOptionEnum;
+use App\Enums\MembershipStatusEnum;
 use App\Models\Club;
 use App\Models\Member;
 use App\Models\Membership;
 use App\Models\MembershipType;
 use App\Models\PaymentPeriod;
-use App\Support\AgeClass;
+use App\Support\Iban;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,7 @@ class ToolsImportController extends Controller
 {
     private const TEXTS = [
         'title', 'company', 'address', 'zip_code', 'city', 'country', 'phone_number', 'mobile_number', 'work_phone_number',
-        'fax_number', 'nationality', 'hunting_license', 'association_number', 'association_card_number',
+        'fax_number', 'nationality', 'association_number', 'association_card_number',
     ];
 
     private const DATES = ['birthday', 'association_joined_at', 'state_association_joined_at'];
@@ -50,9 +51,10 @@ class ToolsImportController extends Controller
                 ->map(fn ($type) => ['id' => $type->id, 'title' => (string) $type->title]),
             'periods' => Club::findOrFail($clubId)->paymentPeriods()->get()
                 ->map(fn ($period) => ['id' => $period->id, 'title' => $period->title, 'months' => PaymentPeriod::monthsOf($period->rrule)]),
+            'former' => DB::table('former_member_numbers')->where('club_id', $clubId)->pluck('number'),
             'members' => $members->map(fn (Member $member) => [
                 'id' => $member->id,
-                ...$member->only(['member_number', 'first_name', 'last_name', 'gender', 'email', 'functions', 'status', ...self::TEXTS]),
+                ...$member->only(['member_number', 'first_name', 'last_name', 'gender', 'email', 'functions', 'status', 'has_hunting_license', ...self::TEXTS]),
                 ...collect(self::DATES)->mapWithKeys(fn ($name) => [$name => $member->$name?->format('Y-m-d')]),
                 'membership' => $member->membership ? [
                     'id' => $member->membership->id,
@@ -109,6 +111,7 @@ class ToolsImportController extends Controller
             'member.last_name' => [$need, 'string', 'max:255'],
             'member.gender' => ['nullable', Rule::in(GenderOptionEnum::getAllValues())],
             'member.email' => ['nullable', 'email:rfc', 'max:255'],
+            'member.has_hunting_license' => ['sometimes', 'boolean'],
             'member.functions' => ['nullable', 'string', 'max:2000'],
             ...array_fill_keys(array_map(fn ($name) => "member.$name", self::TEXTS), ['nullable', 'string', 'max:255']),
             ...array_fill_keys(array_map(fn ($name) => "member.$name", self::DATES), ['nullable', 'date_format:Y-m-d', 'after:1899-12-31']),
@@ -117,8 +120,9 @@ class ToolsImportController extends Controller
             'membership.period_id' => ['nullable', Rule::exists('club_payment_period', 'payment_period_id')->where('club_id', $clubId)],
             'membership.started_at' => [$isNew ? 'required' : 'sometimes', 'date_format:Y-m-d', 'after:1899-12-31'],
             'membership.ended_at' => ['nullable', 'date_format:Y-m-d'],
+            'membership.status' => ['nullable', Rule::in(MembershipStatusEnum::getAllValues())],
             'membership.holder' => ['nullable', 'string', 'max:255'],
-            'membership.iban' => ['nullable', 'string', self::checkIban(...)],
+            'membership.iban' => ['nullable', 'string', Iban::rule(...)],
         ])->validate();
 
         $member = $isNew
@@ -130,7 +134,9 @@ class ToolsImportController extends Controller
 
         $data = $row['member'];
         if ($number = $data['member_number'] ?? null) {
-            $this->freeNumber($clubId, (int) $number, $member->id, $take);
+            if ((int) $number !== $member->member_number) {
+                $this->freeNumber($clubId, (int) $number, $member->id, $take);
+            }
         } else {
             unset($data['member_number']);
         }
@@ -153,7 +159,10 @@ class ToolsImportController extends Controller
             if (!$take) {
                 $this->fail("Die Mitgliedsnummer $number hat schon {$other->full_name}.");
             }
-            $other->update(['member_number' => Member::nextNumber($clubId)]);
+            $other->update(['member_number' => Member::takeNumber($clubId)]);
+        }
+        if (!$take && $others->isEmpty() && Member::isFormerNumber($clubId, $number)) {
+            $this->fail("Die Mitgliedsnummer $number gehörte einem früheren Mitglied.");
         }
     }
 
@@ -167,7 +176,11 @@ class ToolsImportController extends Controller
             if (empty($data['type_id']) || empty($data['started_at'])) {
                 $this->fail('Für eine neue Mitgliedschaft fehlen Art oder Eintritt.');
             }
-            $membership = new Membership(['bank_iban' => '', 'bank_account_holder' => $member->full_name, 'status' => 'active']);
+            $membership = new Membership([
+                'bank_iban' => '', 'bank_account_holder' => $member->full_name, 'status' => 'active',
+                // Imported people are members already, except for applications
+                'admission_fee_state' => ($data['status'] ?? '') === 'applied' ? 'open' : 'done',
+            ]);
             $membership->forceFill(['club_id' => $clubId, 'owner_member_id' => $member->id]);
         } elseif ($membership->owner_member_id !== $member->id) {
             $this->fail('Die Mitgliedschaft läuft über ein anderes Mitglied. Bitte dort ändern.');
@@ -177,7 +190,7 @@ class ToolsImportController extends Controller
         foreach ($columns as $name => $column) {
             if (array_key_exists($name, $data)) {
                 $value = $data[$name];
-                $membership->forceFill([$column => $name === 'iban' ? strtoupper(preg_replace('/\s/', '', (string) $value)) : $value]);
+                $membership->forceFill([$column => $name === 'iban' ? Iban::clean($value) : $value]);
             }
         }
         $membership->bank_account_holder = $membership->bank_account_holder ?: $member->full_name;
@@ -186,31 +199,21 @@ class ToolsImportController extends Controller
             $this->fail('Der Austritt liegt vor dem Eintritt.');
         }
         if (array_key_exists('ended_at', $data)) {
-            $membership->status = $data['ended_at'] ? 'cancelled' : 'active';
-            $left = $data['ended_at'] && $data['ended_at'] < AgeClass::today()->toDateString();
-            $member->status = $left ? 'inactive' : 'active';
+            $ended = in_array($membership->status, ['cancelled', 'deceased'], true);
+            $membership->status = match (true) {
+                (bool) $data['ended_at'] => $membership->status === 'deceased' ? 'deceased' : 'cancelled',
+                $ended => 'active',
+                default => $membership->status,
+            };
+        }
+        if (!empty($data['status'])) {
+            $membership->status = $data['status'];
+        }
+        if ($membership->status === 'deceased' && !$membership->ended_at) {
+            $this->fail('Beim Status „Verstorben“ fehlt das Sterbedatum als Austritt.');
         }
         $membership->save();
         $member->membership()->associate($membership)->save();
-    }
-
-    private static function checkIban(string $attribute, mixed $value, \Closure $fail): void
-    {
-        $iban = strtoupper(preg_replace('/\s/', '', (string) $value));
-        if ($iban === '') {
-            return;
-        }
-
-        $rest = 0;
-        if ($valid = preg_match('/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/', $iban)) {
-            foreach (str_split(substr($iban, 4) . substr($iban, 0, 4)) as $char) {
-                $digits = ctype_digit($char) ? $char : (string) (ord($char) - 55);
-                $rest = (int) ($rest . $digits) % 97;
-            }
-        }
-        if (!$valid || $rest !== 1) {
-            $fail('Die IBAN ist ungültig.');
-        }
     }
 
     private function fail(string $message): never

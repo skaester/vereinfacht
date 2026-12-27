@@ -22,6 +22,18 @@ return [
         'label' => 'Mitgliedschaftsstatus',
         'applied' => 'Beantragt',
         'active' => 'Aktiv',
+        'inactive' => 'Inaktiv',
         'cancelled' => 'Gekündigt',
+        'deceased' => 'Verstorben',
     ],
+    'ended_at_help' => 'Bei „Verstorben“ das Sterbedatum eintragen.',
+    'admission_fee_state' => [
+        'label' => 'Aufnahmegebühr',
+        'open' => 'Offen',
+        'collected' => 'Eingezogen',
+        'paid' => 'Bezahlt',
+        'waived' => 'Verzichtet',
+        'done' => 'Erledigt',
+    ],
+    'admission_fee_note' => 'Grund für den Verzicht',
 ];

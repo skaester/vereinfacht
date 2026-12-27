@@ -11,6 +11,7 @@ import {
     PaginationPrevious,
 } from '@/app/components/ui/pagination';
 
+import PageSizeSelect from './PageSizeSelect';
 import { useQueryState } from 'nuqs';
 import { paginationSearchParamParser } from '@/utils/search-params';
 
@@ -44,8 +45,12 @@ export default function TablePagination({ totalPages }: Props) {
         paginationSearchParamParser,
     );
 
-    if (totalPages === undefined || totalPages <= 1) {
+    if (totalPages === undefined) {
         return null;
+    }
+
+    if (totalPages <= 1) {
+        return <PageSizeSelect />;
     }
 
     function changeCurrentPage(
@@ -110,55 +115,60 @@ export default function TablePagination({ totalPages }: Props) {
     }
 
     return (
-        <Pagination className="mt-4">
-            <PaginationContent>
-                <PaginationItem>
-                    <PaginationPrevious
-                        onClick={(event) =>
-                            changeCurrentPage(event, currentPage - 1)
-                        }
-                        disabled={currentPage <= 1}
-                    />
-                </PaginationItem>
+        <div className="mt-4 flex flex-col items-center gap-x-6 gap-y-2 md:flex-row">
+            <Pagination className="mx-0 w-auto md:ml-auto">
+                <PaginationContent>
+                    <PaginationItem>
+                        <PaginationPrevious
+                            onClick={(event) =>
+                                changeCurrentPage(event, currentPage - 1)
+                            }
+                            disabled={currentPage <= 1}
+                        />
+                    </PaginationItem>
 
-                {getPaginationItems().map((item) => {
-                    if (item.type === 'ellipsis') {
+                    {getPaginationItems().map((item) => {
+                        if (item.type === 'ellipsis') {
+                            return (
+                                <PaginationItem
+                                    key={`ellipsis-${item.pages[0]}`}
+                                >
+                                    <PaginationEllipsis
+                                        pages={item.pages}
+                                        onSelectPage={(page) =>
+                                            setCurrentPage(page)
+                                        }
+                                    />
+                                </PaginationItem>
+                            );
+                        }
+
                         return (
-                            <PaginationItem key={`ellipsis-${item.pages[0]}`}>
-                                <PaginationEllipsis
-                                    pages={item.pages}
-                                    onSelectPage={(page) =>
-                                        setCurrentPage(page)
+                            <PaginationItem key={`page-${item.index}`}>
+                                <PaginationLink
+                                    isActive={item.disabled}
+                                    onClick={(event) =>
+                                        changeCurrentPage(event, item.index)
                                     }
-                                />
+                                    data-cy={`table-pagination-button-${item.index}`}
+                                >
+                                    {item.index}
+                                </PaginationLink>
                             </PaginationItem>
                         );
-                    }
+                    })}
 
-                    return (
-                        <PaginationItem key={`page-${item.index}`}>
-                            <PaginationLink
-                                isActive={item.disabled}
-                                onClick={(event) =>
-                                    changeCurrentPage(event, item.index)
-                                }
-                                data-cy={`table-pagination-button-${item.index}`}
-                            >
-                                {item.index}
-                            </PaginationLink>
-                        </PaginationItem>
-                    );
-                })}
-
-                <PaginationItem>
-                    <PaginationNext
-                        onClick={(event) =>
-                            changeCurrentPage(event, currentPage + 1)
-                        }
-                        disabled={currentPage >= totalPages}
-                    />
-                </PaginationItem>
-            </PaginationContent>
-        </Pagination>
+                    <PaginationItem>
+                        <PaginationNext
+                            onClick={(event) =>
+                                changeCurrentPage(event, currentPage + 1)
+                            }
+                            disabled={currentPage >= totalPages}
+                        />
+                    </PaginationItem>
+                </PaginationContent>
+            </Pagination>
+            <PageSizeSelect />
+        </div>
     );
 }

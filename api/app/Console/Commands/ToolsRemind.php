@@ -23,6 +23,7 @@ class ToolsRemind extends Command
     public function handle(): int
     {
         $failed = false;
+        Membership::followDates();
 
         foreach (glob(self::folder() . '/reminder-*.json') ?: [] as $file) {
             if (!preg_match('/reminder-(\d+)\.json$/', $file, $match)) {
@@ -141,7 +142,7 @@ class ToolsRemind extends Command
         if (!$lines) {
             $lines = ['Nichts in diesem Zeitraum.'];
         }
-        $outro = 'Glückwünsche schreiben: in vereinfacht unter Werkzeuge, Geburtstage & Jubiläen. Dort lässt sich diese Erinnerung auch abschalten.';
+        $outro = 'Glückwünsche schreiben: in vereinfacht unter Kommunikation, Geburtstage & Jubiläen. Dort lässt sich diese Erinnerung auch abschalten.';
         $html = '<p>' . e($intro) . '</p><ul><li>' . implode('</li><li>', array_map('e', $lines)) . '</li></ul><p>' . e($outro) . '</p>';
         $text = $intro . "\n\n- " . implode("\n- ", $lines) . "\n\n" . $outro . "\n";
 

@@ -1,5 +1,5 @@
 import { listMemberships } from '@/actions/memberships/list';
-import { itemsPerPage } from '@/services/api-endpoints';
+import { getPageSize } from '@/utils/page-size';
 import { WithSearchParams } from '@/types/params';
 import { TMembershipDeserialized } from '@/types/resources';
 import {
@@ -12,8 +12,9 @@ import MembershipsTable from './_components/memberships-table';
 async function getMembershipsFromApi(params: ListMembershipSearchParamsType) {
     const response = await listMemberships({
         sort: params.sort ?? undefined,
-        page: { size: itemsPerPage, number: params.page },
+        page: { size: await getPageSize(), number: params.page },
         filter: {
+            query: params.query || undefined,
             status: params['filter[status]']
                 ? params['filter[status]']
                 : undefined,
@@ -36,7 +37,6 @@ export default async function Page({ searchParams }: WithSearchParams) {
     return (
         <MembershipsTable
             memberships={memberships}
-            allIds={meta.page?.allIds}
             totalPages={totalPages}
             extended={true}
         />

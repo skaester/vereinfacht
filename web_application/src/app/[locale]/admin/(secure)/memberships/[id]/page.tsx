@@ -248,7 +248,6 @@ export default async function MembershipShowPage({ params }: Props) {
                                     ? [membership.owner.id]
                                     : undefined
                             }
-                            totalPages={1}
                         />
                     </div>
                 </>

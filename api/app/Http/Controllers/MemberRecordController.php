@@ -1,0 +1,253 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Actions\Media\ClaimUploadedMedia;
+use App\Enums\GenderOptionEnum;
+use App\Enums\MembershipStatusEnum;
+use App\Models\Club;
+use App\Models\Division;
+use App\Models\Member;
+use App\Models\Membership;
+use App\Models\MembershipType;
+use App\Models\PaymentPeriod;
+use App\Models\User;
+use App\Support\AgeClass;
+use App\Support\Iban;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * A member and the membership as one record, as the club sees them: it only has
+ * memberships of single persons. In the database they stay separate.
+ */
+class MemberRecordController extends Controller
+{
+    private const TEXTS = [
+        'title', 'address', 'zipCode', 'city', 'country', 'phoneNumber', 'mobileNumber', 'workPhoneNumber',
+        'faxNumber', 'company', 'nationality', 'associationNumber', 'associationCardNumber',
+    ];
+
+    private const DATES = ['birthday', 'associationJoinedAt', 'stateAssociationJoinedAt'];
+
+    private function authorizeFor(Request $request, string ...$permissions): int
+    {
+        abort_unless($request->user() instanceof User, 403);
+        foreach ($permissions as $permission) {
+            abort_unless($request->user()->can($permission), 403);
+        }
+
+        return (int) getPermissionsTeamId() ?: abort(403);
+    }
+
+    private function find(int $clubId, int $id): Member
+    {
+        return Member::withoutGlobalScopes()->where('club_id', $clubId)->findOrFail($id);
+    }
+
+    public function options(Request $request)
+    {
+        $clubId = $this->authorizeFor($request, 'view members');
+
+        return response()->json([
+            'types' => MembershipType::withoutGlobalScopes()->where('club_id', $clubId)->orderBy('sort_order')->get()
+                ->map(fn (MembershipType $type) => [
+                    'id' => (string) $type->id,
+                    'title' => (string) $type->title,
+                    'fee' => $type->monthly_fee,
+                    'feeMonths' => $type->fee_months,
+                    'admissionFee' => $type->admission_fee,
+                    'divisions' => $type->divisions()->withoutGlobalScopes()->get()
+                        ->map(fn (Division $division) => ['id' => (string) $division->id, 'title' => (string) $division->title]),
+                ]),
+            'periods' => Club::withoutGlobalScopes()->findOrFail($clubId)->paymentPeriods()->withoutGlobalScopes()->get()
+                ->map(fn (PaymentPeriod $period) => ['id' => (string) $period->id, 'title' => $period->title]),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $clubId = $this->authorizeFor($request, 'create members');
+
+        return $this->save($request, new Member(['club_id' => $clubId, 'status' => 'active']), 'create memberships');
+    }
+
+    public function update(Request $request, int $id)
+    {
+        return $this->save($request, $this->find($this->authorizeFor($request, 'update members'), $id), 'update memberships');
+    }
+
+    private function save(Request $request, Member $member, string $permission)
+    {
+        $clubId = $member->club_id;
+        $membership = $member->membership_id
+            ? Membership::withoutGlobalScopes()->where('club_id', $clubId)->find($member->membership_id)
+            : null;
+        // A shared membership is edited at its owner
+        $withMembership = $request->has('membershipType') && $request->user()->can($permission)
+            && (!$membership || $membership->owner_member_id === $member->id);
+
+        $data = $this->check($request, $clubId, $membership, $withMembership);
+
+        DB::transaction(function () use ($request, $member, $membership, $withMembership, $data, $clubId) {
+            $member->fill([
+                ...collect(Arr::only($data, ['firstName', 'lastName', 'gender', 'email', 'functions', ...self::TEXTS, ...self::DATES]))
+                    ->mapWithKeys(fn ($value, $name) => [str($name)->snake()->value() => $value]),
+                ...Arr::has($data, 'hasHuntingLicense') ? ['has_hunting_license' => (bool) $data['hasHuntingLicense']] : [],
+            ]);
+            if (Arr::has($data, 'hasConsentedMediaPublication')) {
+                $consents = (bool) $data['hasConsentedMediaPublication'];
+                if ($consents !== (bool) $member->consented_media_publication_at) {
+                    $member->forceFill(['consented_media_publication_at' => $consents ? now() : null]);
+                }
+            }
+            $member->save();
+
+            if ($withMembership) {
+                $this->saveMembership($member, $membership, $data);
+            }
+            if (Arr::has($data, 'divisions')) {
+                $member->divisions()->withoutGlobalScopes()->sync($data['divisions'] ?? []);
+            }
+            if (!empty($data['media'])) {
+                ClaimUploadedMedia::execute($data['media'], $member, $clubId, $request->user());
+            }
+        });
+
+        return response()->json(['id' => $member->id, 'number' => $member->member_number]);
+    }
+
+    private function check(Request $request, int $clubId, ?Membership $membership, bool $withMembership): array
+    {
+        $date = ['nullable', 'date_format:Y-m-d', 'after:1899-12-31'];
+        $typeId = $withMembership ? $request->input('membershipType') : $membership?->membership_type_id;
+        $divisions = MembershipType::withoutGlobalScopes()->where('club_id', $clubId)->find($typeId)
+            ?->divisions()->withoutGlobalScopes()->pluck('divisions.id')->all() ?? [];
+        $iban = Iban::clean($request->input('bankIban'));
+
+        return Validator::make($request->all(), [
+            'firstName' => ['required', 'string', 'max:255'],
+            'lastName' => ['required', 'string', 'max:255'],
+            'gender' => ['nullable', Rule::in(GenderOptionEnum::getAllValues())],
+            'email' => ['nullable', 'email:rfc', 'max:255'],
+            'functions' => ['nullable', 'string', 'max:2000'],
+            ...array_fill_keys(self::TEXTS, ['nullable', 'string', 'max:255']),
+            ...array_fill_keys(self::DATES, $date),
+            'hasHuntingLicense' => ['nullable', 'boolean'],
+            'hasConsentedMediaPublication' => ['nullable', 'boolean'],
+            'divisions' => ['nullable', 'array'],
+            'divisions.*' => [Rule::in($divisions)],
+            'media' => ['nullable', 'array', 'max:50'],
+            'media.*' => ['integer'],
+            ...!$withMembership ? [] : [
+                'membershipType' => ['required', Rule::exists('membership_types', 'id')->where('club_id', $clubId)],
+                'paymentPeriod' => ['nullable', Rule::exists('club_payment_period', 'payment_period_id')->where('club_id', $clubId)],
+                'membershipStatus' => ['required', Rule::in(MembershipStatusEnum::getAllValues())],
+                'startedAt' => ['required', ...array_slice($date, 1)],
+                'endedAt' => [Rule::requiredIf($request->input('membershipStatus') === 'deceased'), ...$date, 'after_or_equal:startedAt'],
+                'bankAccountHolder' => ['nullable', 'string', 'max:255'],
+                // Imported records may hold a wrong one, that must not block other changes
+                'bankIban' => ['nullable', 'string', ...$iban === $membership?->bank_iban ? [] : [Iban::rule(...)]],
+                'voluntaryContribution' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+                'notes' => ['nullable', 'string', 'max:1500'],
+                'waiveAdmissionFee' => ['nullable', 'boolean'],
+                'admissionFeeNote' => ['nullable', 'string', 'max:255'],
+            ],
+        ], ['endedAt.required' => 'Bitte das Sterbedatum eintragen.'], __('member.record'))->validate();
+    }
+
+    private function saveMembership(Member $member, ?Membership $membership, array $data): void
+    {
+        $membership ??= (new Membership)->forceFill(['club_id' => $member->club_id, 'owner_member_id' => $member->id]);
+        $membership->forceFill([
+            'membership_type_id' => $data['membershipType'],
+            'payment_period_id' => $data['paymentPeriod'] ?? null,
+            'status' => $data['membershipStatus'],
+            'started_at' => $data['startedAt'],
+            'ended_at' => $data['endedAt'] ?? null,
+            'bank_account_holder' => ($data['bankAccountHolder'] ?? null) ?: $member->full_name,
+            'bank_iban' => Iban::clean($data['bankIban'] ?? ''),
+            'notes' => $data['notes'] ?? null,
+        ]);
+        if (Arr::has($data, 'voluntaryContribution')) {
+            $membership->voluntary_contribution = $data['voluntaryContribution'];
+        }
+        if (Arr::has($data, 'waiveAdmissionFee')) {
+            $membership->waiveAdmissionFee((bool) $data['waiveAdmissionFee'], $data['admissionFeeNote'] ?? null);
+        }
+        $membership->save();
+
+        if ($member->membership_id !== $membership->id) {
+            $member->membership()->associate($membership)->save();
+        }
+    }
+
+    /**
+     * Without "confirm" only tells what the change means. "from" is the member
+     * the number is taken from, so nobody else loses it in the meantime.
+     */
+    public function number(Request $request, int $id)
+    {
+        $clubId = $this->authorizeFor($request, 'update members');
+        $member = $this->find($clubId, $id);
+        $input = $request->validate([
+            'number' => ['required', 'integer', 'min:1', 'max:999999999'],
+            'confirm' => ['boolean'],
+            'from' => ['nullable', 'integer'],
+        ], [], ['number' => __('member.member_number')]);
+        $number = (int) $input['number'];
+        $other = Member::withoutGlobalScopes()->where('club_id', $clubId)->where('member_number', $number)->first();
+
+        if ($input['confirm'] ?? false) {
+            if ($other && !$other->is($member) && $other->id !== (int) ($input['from'] ?? 0)) {
+                throw ValidationException::withMessages(['number' => __('member.number_taken')]);
+            }
+            $member->changeNumber($number);
+        }
+
+        return response()->json([
+            'number' => $member->member_number,
+            'same' => (bool) $other?->is($member),
+            'former' => !$other && Member::isFormerNumber($clubId, $number),
+            'other' => $other && !$other->is($member) ? ['id' => $other->id, 'name' => $other->full_name] : null,
+        ]);
+    }
+
+    /** Active members by type of membership, everybody is counted once. */
+    public function statistics(Request $request)
+    {
+        $clubId = $this->authorizeFor($request, 'view members');
+        $year = AgeClass::today()->year;
+
+        $members = Member::withoutGlobalScopes()->where('club_id', $clubId)
+            ->whereHas('membership', fn ($query) => $query->withoutGlobalScopes()->where('status', MembershipStatusEnum::ACTIVE->value))
+            ->with('membership:id,membership_type_id')->get(['id', 'club_id', 'membership_id', 'gender', 'birthday', 'has_hunting_license']);
+
+        $rows = array_fill_keys(['men', 'women', 'juniors', 'other', 'total', 'license'], []);
+        foreach ($members as $member) {
+            $type = (string) $member->membership->membership_type_id;
+            $group = match (true) {
+                !$member->birthday => 'other',
+                $year - $member->birthday->year <= 20 => 'juniors',
+                $member->gender === 'male' => 'men',
+                $member->gender === 'female' => 'women',
+                default => 'other',
+            };
+            foreach ([$group, 'total', ...$member->has_hunting_license ? ['license'] : []] as $row) {
+                $rows[$row][$type] = ($rows[$row][$type] ?? 0) + 1;
+            }
+        }
+
+        $types = MembershipType::withoutGlobalScopes()->where('club_id', $clubId)->orderBy('sort_order')->get();
+
+        return response()->json([
+            'year' => $year,
+            'types' => $types->map(fn ($type) => ['id' => (string) $type->id, 'title' => (string) $type->title]),
+            'rows' => array_map(fn (array $row) => ['types' => (object) $row, 'total' => array_sum($row)], $rows),
+        ]);
+    }
+}

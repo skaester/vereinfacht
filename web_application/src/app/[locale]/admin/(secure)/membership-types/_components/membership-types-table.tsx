@@ -10,20 +10,17 @@ import { createDeleteFormAction } from '@/utils/deleteActions';
 import { htmlToText } from '@/utils/strings';
 import { listMembershipTypesSearchParams } from '@/utils/search-params';
 import { ColumnDef } from '@tanstack/react-table';
-import TableExportModal from '../../components/TableExportModal';
 import TableToolbarActions from '../../components/TableToolbarActions';
 import LinkCell from '@/app/components/Table/LinkCell';
 
 interface Props {
     membershipTypes: TMembershipTypeDeserialized[];
-    allIds?: string[];
-    totalPages: number;
+    totalPages?: number;
     extended?: boolean;
 }
 
 export default function MembershipTypesTable({
     membershipTypes,
-    allIds,
     totalPages,
     extended = false,
 }: Props) {
@@ -99,12 +96,7 @@ export default function MembershipTypesTable({
     return (
         <>
             {extended && (
-                <TableToolbarActions createHref="/admin/membership-types/create">
-                    <TableExportModal
-                        ids={allIds ?? []}
-                        resourceName={'membership-types'}
-                    />
-                </TableToolbarActions>
+                <TableToolbarActions createHref="/admin/membership-types/create" />
             )}
             <DataTable
                 data={membershipTypes}

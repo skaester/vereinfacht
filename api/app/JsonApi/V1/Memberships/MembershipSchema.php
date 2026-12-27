@@ -43,14 +43,16 @@ class MembershipSchema extends Schema
             Str::make('status'),
             Str::make('monthlyFee')->extractUsing(
                 static fn($model) => $model->getMonthlyFee()
-            )->readOnly(),
+            )->readOnly()->hidden($restricted),
             Number::make('fee')->extractUsing(
                 static fn($model) => $model->getFee()
-            )->readOnly(),
+            )->readOnly()->hidden($restricted),
             Number::make('feeMonths')->extractUsing(
                 static fn($model) => $model->getFeeMonths()
-            )->readOnly(),
+            )->readOnly()->hidden($restricted),
             Number::make('voluntaryContribution'),
+            Str::make('admissionFeeState')->readOnly()->hidden($restricted),
+            Str::make('admissionFeeNote')->readOnly()->hidden($restricted),
             DateTime::make('startedAt')->sortable(),
             DateTime::make('endedAt')->sortable(),
             DateTime::make('createdAt')->sortable()->readOnly(),
