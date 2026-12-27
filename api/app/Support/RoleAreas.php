@@ -45,6 +45,10 @@ class RoleAreas
                 'view' => ['view weapons'],
                 'edit' => ['update weapons', 'view weapons'],
             ],
+            'workHours' => [
+                'view' => ['view workHours'],
+                'edit' => ['update workHours', 'view workHours'],
+            ],
             'finances' => [
                 'view' => self::FINANCES,
                 'edit' => ['delete receipts', ...self::all(['statements', 'transactions', 'receipts', 'financeContacts', 'financeAccounts', 'media']), ...self::FINANCES],

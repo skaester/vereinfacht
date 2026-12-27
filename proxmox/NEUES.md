@@ -2,6 +2,14 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.9.0
+
+- **Arbeitsstunden:** neuer Punkt unter Allgemein. Du trägst ein, wer wie lange geholfen hat, und siehst, wem noch Stunden fehlen, auf Wunsch mit Ersatzbetrag.
+- **Dokumente beim Mitglied:** Antrag, SEPA-Mandat und Kündigung liegen als PDF oder Bild direkt beim Mitglied.
+- **Jagdschein gültig bis:** Läuft ein Jagdschein in den nächsten 90 Tagen ab, steht er auf dem Dashboard.
+- **Schnelles Klicken:** Wer zügig durch viele Seiten geht, bekommt keine Fehlermeldung mehr.
+- **Besser geschützt:** Bescheinigungen der Aufsichten lassen sich nicht mehr über die Dateien der Finanzen öffnen.
+
 ## v1.8.0
 
 - **Zwei-Faktor-Anmeldung:** zusätzlich zum Passwort ein Code vom Handy. Jeder schaltet sie selbst ein: oben rechts auf den Namen klicken, dann „Anmeldung & Sicherheit“. Sie gilt für die Web-Anwendung und das Admin-Panel. Mit acht Ersatzcodes kommst du auch ohne Handy hinein.

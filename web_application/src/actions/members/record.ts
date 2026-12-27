@@ -60,6 +60,8 @@ export type MemberStatistics = {
             number
         >
     >)[];
+    /** Hunting licences that end soon or have ended. */
+    licenses: { id: string; name: string; date: string }[];
     moved: { id: string; name: string; type: string; date: string }[];
 };
 

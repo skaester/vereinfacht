@@ -32,7 +32,7 @@ class MemberRecordController extends Controller
         'faxNumber', 'company', 'nationality', 'associationNumber', 'associationCardNumber',
     ];
 
-    private const DATES = ['birthday', 'associationJoinedAt', 'stateAssociationJoinedAt'];
+    private const DATES = ['birthday', 'huntingLicenseValidUntil', 'associationJoinedAt', 'stateAssociationJoinedAt'];
 
     private function authorizeFor(Request $request, string ...$permissions): int
     {
@@ -237,7 +237,7 @@ class MemberRecordController extends Controller
 
         $members = Member::withoutGlobalScopes()->where('club_id', $clubId)
             ->whereHas('membership', fn ($query) => $query->withoutGlobalScopes()->where('status', MembershipStatusEnum::ACTIVE->value))
-            ->with('membership:id,membership_type_id,status')->get(['id', 'club_id', 'status', 'membership_id', 'gender', 'birthday', 'has_hunting_license', 'chosen_age_class']);
+            ->with('membership:id,membership_type_id,status')->get(['id', 'club_id', 'status', 'membership_id', 'gender', 'birthday', 'has_hunting_license', 'chosen_age_class', 'first_name', 'last_name', 'hunting_license_valid_until']);
 
         Membership::followDates($clubId);
         $types = MembershipType::withoutGlobalScopes()->where('club_id', $clubId)->orderBy('sort_order')->get();
@@ -270,6 +270,10 @@ class MemberRecordController extends Controller
             // Those without a class (or neither male nor female) come last, without a name
             'ages' => collect([...AgeClass::keys(), ''])->filter(fn (string $key) => isset($ages[$key]))
                 ->map(fn (string $key) => ['name' => $key ? AgeClass::name($key) : '', ...$ages[$key], 'total' => array_sum($ages[$key])])->values(),
+            // Early enough to remind them, and for as long as nobody entered the new date
+            'licenses' => $members->filter(fn (Member $member) => $member->has_hunting_license && $member->hunting_license_valid_until?->toDateString() <= AgeClass::today()->addDays(90)->toDateString() && $member->hunting_license_valid_until)
+                ->map(fn (Member $member) => ['id' => (string) $member->id, 'name' => $member->full_name, 'date' => $member->hunting_license_valid_until->format('Y-m-d')])
+                ->sortBy('date')->values(),
             'moved' => !$request->user()->can('view memberships') ? [] : Membership::withoutGlobalScopes()->where('club_id', $clubId)
                 ->whereYear('moved_on_at', $year)->with(['owner' => fn ($query) => $query->withoutGlobalScopes(), 'membershipType'])->get()
                 ->filter(fn (Membership $item) => $item->owner)

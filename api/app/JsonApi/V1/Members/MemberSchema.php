@@ -66,6 +66,7 @@ class MemberSchema extends Schema
             Str::make('nationality'),
             Str::make('functions'),
             Boolean::make('hasHuntingLicense'),
+            Str::make('huntingLicenseValidUntil')->serializeUsing(static fn ($value) => $value?->format('Y-m-d')),
             Boolean::make('isRangeSupervisor'),
             Boolean::make('hasSupervisorProof')->readOnly(),
             Str::make('associationNumber'),
@@ -95,7 +96,7 @@ class MemberSchema extends Schema
             BelongsTo::make('club')->type('clubs'),
             BelongsTo::make('membership')->type('memberships'),
             BelongsToMany::make('divisions')->type('divisions'),
-            HasMany::make('media')->type('media')->readOnly(),
+            HasMany::make('media', 'files')->type('media')->readOnly(),
         ];
     }
 

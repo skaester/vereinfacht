@@ -84,6 +84,45 @@ export type WeaponLicense = {
 export type WeaponLetter = WeaponLicense & {
     club: ClubAddress & { email: string | null; place: string | null };
 };
+export type WorkRules = {
+    required: number;
+    fee: number;
+    fromAge: number;
+    toAge: number;
+    types: string[];
+};
+export type WorkMember = {
+    id: string;
+    name: string;
+    number: number | null;
+    isActive: boolean;
+    isExempt: boolean;
+    isDue: boolean;
+    done: number;
+    missing: number;
+    amount: number;
+    entries: {
+        id: string;
+        date: string;
+        task: string;
+        hours: number;
+        enteredBy: string | null;
+    }[];
+};
+export type WorkYear = {
+    year: number;
+    years: number[];
+    rules: WorkRules;
+    types: { id: string; title: string }[];
+    tasks: string[];
+    members: WorkMember[];
+};
+export type MemberDocument = {
+    id: string;
+    name: string;
+    kind: 'application' | 'mandate' | 'termination' | 'other';
+    date: string;
+};
 export type ChangeLog = {
     entries: {
         id: string;
@@ -137,7 +176,9 @@ async function request<T>(
                     ? ((
                           Object.values(data?.errors ?? {}) as string[][]
                       )[0]?.[0] ?? 'Die Angaben sind nicht gültig.')
-                    : 'Das hat nicht geklappt. Bitte noch einmal versuchen.',
+                    : response?.status === 429
+                      ? 'Zu viele Anfragen. Bitte eine Minute warten.'
+                      : 'Das hat nicht geklappt. Bitte noch einmal versuchen.',
     };
 }
 
@@ -236,4 +277,46 @@ export async function getChangeLog(values: {
     page?: string;
 }) {
     return request<ChangeLog>(`change-log?${query(values)}`);
+}
+
+export async function getWorkYear(year?: string) {
+    return request<WorkYear>(`work-hours?${query({ year })}`);
+}
+
+export async function addWorkHours(values: {
+    date: string;
+    task: string;
+    hours: number;
+    members: string[];
+}) {
+    return request<{ added: number }>('work-hours', 'POST', values);
+}
+
+export async function deleteWorkHours(id: string) {
+    return request<{ ok: true }>(`work-hours/${Number(id)}`, 'DELETE');
+}
+
+export async function saveWorkRules(rules: WorkRules) {
+    return request<{ ok: true }>('work-hours/rules', 'POST', rules);
+}
+
+export async function exemptFromWork(member: string, exempt: boolean) {
+    return request<{ ok: true }>(
+        `work-hours/members/${Number(member)}`,
+        'POST',
+        { exempt },
+    );
+}
+
+export async function listMemberDocuments(member: string) {
+    return request<{ documents: MemberDocument[] }>(
+        `member-documents/${Number(member)}`,
+    );
+}
+
+export async function deleteMemberDocument(member: string, id: string) {
+    return request<{ documents: MemberDocument[] }>(
+        `member-documents/${Number(member)}/${Number(id)}`,
+        'DELETE',
+    );
 }

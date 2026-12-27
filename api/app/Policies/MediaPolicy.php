@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Club;
 use App\Models\Media;
+use App\Models\Member;
 use Illuminate\Foundation\Auth\User;
 
 class MediaPolicy
@@ -25,6 +26,10 @@ class MediaPolicy
      */
     public function view(User $user, Media $media): bool
     {
+        if (in_array($media->collection_name, Member::PRIVATE_COLLECTIONS, true)) {
+            return false;
+        }
+
         if ($user instanceof Club) {
             return $user->id === $media->club_id;
         }
@@ -49,6 +54,10 @@ class MediaPolicy
      */
     public function update(User $user, Media $media): bool
     {
+        if (in_array($media->collection_name, Member::PRIVATE_COLLECTIONS, true)) {
+            return false;
+        }
+
         if ($user instanceof Club) {
             return $user->id === $media->club_id;
         }
@@ -63,6 +72,10 @@ class MediaPolicy
      */
     public function delete(User $user, Media $media): bool
     {
+        if (in_array($media->collection_name, Member::PRIVATE_COLLECTIONS, true)) {
+            return false;
+        }
+
         if ($user instanceof Club) {
             return $user->id === $media->club_id;
         }

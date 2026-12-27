@@ -13,6 +13,11 @@ export const memberExtraFields = {
             type: 'boolean',
         },
         {
+            name: 'huntingLicenseValidUntil',
+            label: 'member.hunting_license_valid_until.label',
+            type: 'date',
+        },
+        {
             name: 'isRangeSupervisor',
             label: 'supervisor.short',
             type: 'boolean',

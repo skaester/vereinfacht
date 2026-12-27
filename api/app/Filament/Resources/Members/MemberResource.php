@@ -94,6 +94,7 @@ class MemberResource extends Resource
                     ...collect(['mobile_number', 'work_phone_number', 'fax_number', 'company', 'nationality', 'functions'])
                         ->map(fn(string $name) => TextInput::make($name)->label(__("member.$name"))->maxLength(255)),
                     Toggle::make('has_hunting_license')->label(__('member.has_hunting_license')),
+                    DatePicker::make('hunting_license_valid_until')->label(__('member.hunting_license_valid_until')),
                     Toggle::make('is_range_supervisor')->label(__('member.is_range_supervisor')),
                 ]),
                 Fieldset::make(__('member.association'))->schema([

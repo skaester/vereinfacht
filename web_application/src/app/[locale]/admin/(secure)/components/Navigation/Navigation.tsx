@@ -17,6 +17,7 @@ import {
     CakeIcon,
     DatabaseBackupIcon,
     FileSpreadsheetIcon,
+    HammerIcon,
     HeartHandshakeIcon,
     HistoryIcon,
     FileBadgeIcon,
@@ -81,6 +82,12 @@ export default async function Navigation() {
                     title: t('training.title'),
                     icon: <TargetIcon {...outline} />,
                     activeIcon: <TargetIcon {...bold} />,
+                },
+                {
+                    href: '/admin/work-hours',
+                    title: t('work.title'),
+                    icon: <HammerIcon {...outline} />,
+                    activeIcon: <HammerIcon {...bold} />,
                 },
                 {
                     href: '/admin/weapons',

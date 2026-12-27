@@ -157,6 +157,15 @@ Route::middleware(['auth:sanctum'])
         Route::post('member-records/age-classes', [\App\Http\Controllers\AgeClassController::class, 'update']);
         Route::post('member-records', [\App\Http\Controllers\MemberRecordController::class, 'store']);
         Route::post('member-records/{id}', [\App\Http\Controllers\MemberRecordController::class, 'update'])->whereNumber('id');
+        Route::get('work-hours', [\App\Http\Controllers\WorkHoursController::class, 'index']);
+        Route::post('work-hours', [\App\Http\Controllers\WorkHoursController::class, 'store']);
+        Route::post('work-hours/rules', [\App\Http\Controllers\WorkHoursController::class, 'saveRules']);
+        Route::post('work-hours/members/{id}', [\App\Http\Controllers\WorkHoursController::class, 'exempt'])->whereNumber('id');
+        Route::delete('work-hours/{id}', [\App\Http\Controllers\WorkHoursController::class, 'destroy'])->whereNumber('id');
+        Route::get('member-documents/{id}', [\App\Http\Controllers\MemberDocumentController::class, 'index'])->whereNumber('id');
+        Route::post('member-documents/{id}', [\App\Http\Controllers\MemberDocumentController::class, 'store'])->whereNumber('id');
+        Route::get('member-documents/{id}/{media}', [\App\Http\Controllers\MemberDocumentController::class, 'download'])->whereNumber(['id', 'media']);
+        Route::delete('member-documents/{id}/{media}', [\App\Http\Controllers\MemberDocumentController::class, 'destroy'])->whereNumber(['id', 'media']);
         Route::get('supervisors', [\App\Http\Controllers\SupervisorController::class, 'index']);
         Route::get('supervisors/{id}', [\App\Http\Controllers\SupervisorController::class, 'show'])->whereNumber('id');
         Route::post('supervisors/{id}', [\App\Http\Controllers\SupervisorController::class, 'update'])->whereNumber('id');

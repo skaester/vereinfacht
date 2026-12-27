@@ -1,4 +1,4 @@
-import { listWeaponLicenses } from '@/actions/club-areas';
+import { listMemberDocuments, listWeaponLicenses } from '@/actions/club-areas';
 import { memberExtraFields } from '@/actions/members/extra-fields';
 import { getSupervisor } from '@/actions/supervisors';
 import { getMember } from '@/actions/members/get';
@@ -20,6 +20,7 @@ import EditButton from '../../components/EditButton';
 import DetailField from '../../components/Fields/DetailField';
 import SupervisorDetails from '../../supervisors/supervisor-details';
 import DepartureBadge from '../../weapons/departure-badge';
+import MemberDocuments from '../_components/member-documents';
 import NumberChange from '../_components/number-change';
 
 interface Props {
@@ -94,6 +95,8 @@ export default async function MemberShowPage({ params }: Props) {
         </section>
     );
     const supervisor = await getSupervisor(id);
+    const documents = seesMembership ? await listMemberDocuments(id) : null;
+    const files = values.media ?? [];
     const weapons = may(access, 'view weapons')
         ? await listWeaponLicenses()
         : null;
@@ -372,6 +375,18 @@ export default async function MemberShowPage({ params }: Props) {
                         showsSwitch
                     />,
                 )}
+            {documents && !('error' in documents) && (
+                <section className="flex flex-col gap-3">
+                    <Text preset="headline" tag="h2">
+                        {t('document.title')}
+                    </Text>
+                    <MemberDocuments
+                        member={String(id)}
+                        initial={documents.documents}
+                        mayChange={may(access, 'update members')}
+                    />
+                </section>
+            )}
             {(may(access, 'view trainings') ||
                 may(access, 'view weapons') ||
                 may(access, 'view changeLog')) && (
@@ -418,15 +433,16 @@ export default async function MemberShowPage({ params }: Props) {
                             type: 'boolean',
                             value: values.hasConsentedMediaPublication,
                         },
-                        {
-                            name: 'media',
-                            label: t('media.title.one'),
-                            type: 'media',
-                            value: values.media?.filter(
-                                (file: any) =>
-                                    file.collectionName !== 'supervisor_proofs',
-                            ),
-                        },
+                        ...(files.length
+                            ? [
+                                  {
+                                      name: 'media',
+                                      label: t('media.title.one'),
+                                      type: 'media',
+                                      value: files,
+                                  },
+                              ]
+                            : []),
                     ])}
                 </>,
             )}

@@ -16,7 +16,7 @@ class ChangeLogObserver
     private const FIELDS = [
         Member::class => [
             'first_name', 'last_name', 'gender', 'birthday', 'address', 'zip_code', 'city', 'country', 'email', 'phone_number', 'mobile_number',
-            'work_phone_number', 'member_number', 'has_hunting_license', 'is_range_supervisor', 'supervisor_issued_at', 'supervisor_valid_until',
+            'work_phone_number', 'member_number', 'has_hunting_license', 'hunting_license_valid_until', 'is_range_supervisor', 'supervisor_issued_at', 'supervisor_valid_until',
             'association_number', 'chosen_age_class',
         ],
         Membership::class => [

@@ -38,7 +38,8 @@
         "training": "Training",
         "weapons": "Waffenbesitzkarten",
         "change-log": "Änderungsprotokoll",
-        "security": "Anmeldung & Sicherheit"
+        "security": "Anmeldung & Sicherheit",
+        "work-hours": "Arbeitsstunden"
     },
     "application": {
         "add_person": "Person hinzufügen",
@@ -597,7 +598,10 @@
         "shared_membership": "Die Mitgliedschaft läuft über ein anderes Mitglied und wird dort bearbeitet:",
         "shared_membership_link": "Mitgliedschaft ansehen",
         "search": "Name oder Mitgliedsnummer suchen",
-        "other": "Sonstiges"
+        "other": "Sonstiges",
+        "hunting_license_valid_until": {
+            "label": "Jagdschein gültig bis"
+        }
     },
     "membership": {
         "apply_to": "<tag0>Antrag für: <tag1>{membershipType}</tag1>.</tag0>",
@@ -1042,6 +1046,11 @@
             "hint": "Klassen für Flinte, gerechnet für das ganze Jahr. Gezählt wird, in welcher Klasse jemand startet.",
             "moved": "Seit dem 1. Januar {year} automatisch gewechselt",
             "none_hint": "„Ohne Altersklasse“: Geburtstag oder Geschlecht fehlt, „divers“ oder unter 10."
+        },
+        "licenses": {
+            "title": "Jagdscheine, die bald ablaufen",
+            "ends": "gültig bis {date}",
+            "ended": "abgelaufen am {date}"
         }
     },
     "order": {
@@ -1274,7 +1283,10 @@
             "training": "Trainingstag gelöscht",
             "weapon_license": "Waffenbesitzkarte",
             "weapon_informed": "Austritt gemeldet am",
-            "weapon_mail": "Austritt per E-Mail gemeldet an"
+            "weapon_mail": "Austritt per E-Mail gemeldet an",
+            "hunting_license_valid_until": "Jagdschein gültig bis",
+            "work_hours": "Arbeitsstunden gelöscht",
+            "document": "Dokument"
         }
     },
     "two_factor": {
@@ -1302,5 +1314,68 @@
         "login_help": "Sechs Ziffern aus der Authenticator-App. Handy verloren? Gib einen Ersatzcode ein.",
         "login_invalid": "Der Code stimmt nicht oder wurde schon benutzt. Bitte den nächsten Code eingeben.",
         "login_locked": "Zu viele falsche Codes. Bitte 15 Minuten warten."
+    },
+    "document": {
+        "title": "Dokumente",
+        "none": "Noch keine Dokumente.",
+        "kind": "Art des Dokuments",
+        "kinds": {
+            "application": "Mitgliedsantrag",
+            "mandate": "SEPA-Mandat",
+            "termination": "Kündigung",
+            "other": "Sonstiges"
+        },
+        "added_on": "hochgeladen am {date}",
+        "upload": "Datei auswählen (PDF oder Bild)",
+        "saving": "Wird gespeichert …",
+        "delete": "{name} löschen",
+        "delete_confirm": "„{name}“ endgültig löschen?",
+        "too_big": "Die Datei darf höchstens 10 MB groß sein.",
+        "failed": "Das Hochladen hat nicht geklappt. Bitte noch einmal versuchen."
+    },
+    "work": {
+        "title": "Arbeitsstunden",
+        "enter": "Stunden eintragen",
+        "date": "Datum",
+        "hours_each": "Stunden pro Person",
+        "hours_example": "z. B. 2,5",
+        "task": "Was wurde gemacht?",
+        "task_example": "z. B. Stand gereinigt",
+        "search": "Name oder Nummer suchen",
+        "number": "Nr. {number}",
+        "save": "Eintragen",
+        "chosen": "{count, plural, =0 {Niemand ausgewählt} one {1 Mitglied ausgewählt} other {# Mitglieder ausgewählt}}",
+        "added": "{count, plural, one {Für 1 Mitglied eingetragen.} other {Für # Mitglieder eingetragen.}}",
+        "overview": "Übersicht {year}",
+        "sum": "Geleistet: {done} Stunden. Es fehlen: {missing} Stunden.",
+        "sum_amount": "Ersatzbeträge: {amount}.",
+        "done": "{hours} Std.",
+        "missing": "es fehlen {hours} Std.",
+        "is_exempt": "befreit",
+        "exempt": "Muss keine Arbeitsstunden leisten",
+        "empty": "In diesem Jahr ist nichts eingetragen.",
+        "nobody": "Kein Mitglied gefunden.",
+        "print": "Liste drucken",
+        "delete": "Eintrag löschen",
+        "delete_confirm": "Eintrag „{task}“ von {name} löschen?",
+        "filter": {
+            "label": "Anzeigen",
+            "all": "Alle Mitglieder",
+            "missing": "Nur mit fehlenden Stunden",
+            "done": "Nur mit Einträgen"
+        },
+        "rules": {
+            "title": "Regeln für den Verein",
+            "help": "Gilt für alle Jahre. Bei 0 Pflichtstunden werden die Stunden nur gezählt.",
+            "required": "Pflichtstunden pro Jahr",
+            "fee": "Ersatzbetrag pro fehlender Stunde (€)",
+            "fromAge": "Ab diesem Alter",
+            "toAge": "Bis zu diesem Alter",
+            "types": "Gilt für diese Mitgliedschaftsarten",
+            "save": "Regeln speichern",
+            "saved": "Gespeichert.",
+            "invalid": "Bitte überall eine Zahl eintragen.",
+            "no_type": "Bitte mindestens eine Mitgliedschaftsart ankreuzen."
+        }
     }
 }

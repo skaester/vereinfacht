@@ -482,19 +482,20 @@ export default function CreateForm({
                     }
                 />
             </FormField>
-            <FormField errors={state.errors?.media}>
-                <MediaInput
-                    id="member-media"
-                    label={t('member.media.label')}
-                    media={data?.media?.filter(
-                        (file: any) => file.collectionName !== 'supervisor_proofs',
-                    )}
-                    multiple={true}
-                    collectionName="members"
-                    accept={'.png, .jpg, .jpeg, .pdf'}
-                    setLoading={setLoading}
-                />
-            </FormField>
+            {/* New papers are added on the page of the member */}
+            {(data?.media?.length ?? 0) > 0 && (
+                <FormField errors={state.errors?.media}>
+                    <MediaInput
+                        id="member-media"
+                        label={t('member.media.label')}
+                        media={data?.media}
+                        multiple={true}
+                        collectionName="members"
+                        accept={'.png, .jpg, .jpeg, .pdf'}
+                        setLoading={setLoading}
+                    />
+                </FormField>
+            )}
         </ActionForm>
     );
 }

@@ -123,6 +123,10 @@ class ExportMemberResource extends ExportResourceCsv
                 'header' => 'Hunting License',
                 'callback' => fn ($member) => $member->has_hunting_license ? 'ja' : 'nein',
             ],
+            'hunting_license_valid_until' => [
+                'header' => 'Hunting License Valid Until',
+                'callback' => fn ($member) => $member->hunting_license_valid_until?->format('Y-m-d'),
+            ],
             'range_supervisor' => [
                 'header' => 'Range Supervisor',
                 'callback' => fn ($member) => $member->is_range_supervisor ? 'ja' : 'nein',

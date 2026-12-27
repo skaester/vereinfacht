@@ -8,6 +8,8 @@ import { getMemberStatistics } from '@/actions/members/record';
 import AgeClasses from './age-classes';
 import { listWeaponLicenses } from '@/actions/club-areas';
 import MessageBox from '@/app/components/MessageBox';
+import Text from '@/app/components/Text/Text';
+import { formatDate, today } from '@/utils/dates';
 import Link from 'next/link';
 import MemberStatistics from './member-statistics';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -65,6 +67,42 @@ export default async function DashboardPage() {
                         message={`${t('weapon.title')}: ${t('weapon.open', { count: unreported })}`}
                     />
                 </Link>
+            )}
+            {statistics && statistics.licenses.length > 0 && (
+                <section
+                    className="shadow-card rounded-3xl bg-white p-6 xl:col-span-2"
+                    data-cy="licenses-ending"
+                >
+                    <Text preset="headline" tag="h2">
+                        {t('dashboard.licenses.title')}
+                    </Text>
+                    <ul className="mt-3 grid gap-x-8 gap-y-2 md:grid-cols-2">
+                        {statistics.licenses.map(({ id, name, date }) => (
+                            <li key={id} className="flex flex-wrap gap-x-3">
+                                <Link
+                                    className="underline"
+                                    href={`/admin/members/${id}`}
+                                >
+                                    {name}
+                                </Link>
+                                <span
+                                    className={
+                                        date < today()
+                                            ? 'font-medium text-red-700'
+                                            : ''
+                                    }
+                                >
+                                    {t(
+                                        date < today()
+                                            ? 'dashboard.licenses.ended'
+                                            : 'dashboard.licenses.ends',
+                                        { date: formatDate(date, 'de') },
+                                    )}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
             )}
             {statistics && <MemberStatistics statistics={statistics} />}
             <div

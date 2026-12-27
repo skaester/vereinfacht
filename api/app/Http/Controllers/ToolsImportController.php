@@ -29,7 +29,7 @@ class ToolsImportController extends Controller
         'fax_number', 'nationality', 'association_number', 'association_card_number',
     ];
 
-    private const DATES = ['birthday', 'association_joined_at', 'state_association_joined_at'];
+    private const DATES = ['birthday', 'hunting_license_valid_until', 'association_joined_at', 'state_association_joined_at'];
 
     private function authorizeImport(Request $request): void
     {

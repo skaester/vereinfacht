@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\HasMedia;
@@ -29,6 +30,12 @@ class Member extends Model implements HasLocalePreference, HasMedia
 
     /** Media collection of the certificates for range supervisors */
     public const SUPERVISOR_PROOFS = 'supervisor_proofs';
+
+    /** Media collection of the scanned papers, such as the application */
+    public const DOCUMENTS = 'documents';
+
+    /** Only open through their own controllers, which check who may see them */
+    public const PRIVATE_COLLECTIONS = [self::SUPERVISOR_PROOFS, self::DOCUMENTS];
 
     protected $fillable = [
         'first_name',
@@ -54,6 +61,7 @@ class Member extends Model implements HasLocalePreference, HasMedia
         'nationality',
         'functions',
         'has_hunting_license',
+        'hunting_license_valid_until',
         'is_range_supervisor',
         'supervisor_issued_at',
         'supervisor_valid_until',
@@ -66,6 +74,8 @@ class Member extends Model implements HasLocalePreference, HasMedia
 
     protected $casts = [
         'has_hunting_license' => 'boolean',
+        'hunting_license_valid_until' => 'date',
+        'work_hours_exempt' => 'boolean',
         'is_range_supervisor' => 'boolean',
         'supervisor_issued_at' => 'date',
         'supervisor_valid_until' => 'date',
@@ -85,7 +95,10 @@ class Member extends Model implements HasLocalePreference, HasMedia
 
     public function registerMediaConversions(?Media $media = null): void
     {
-        $this->registerPreviewConversion($media);
+        // Nobody sees a preview of these, and a protected PDF would fail here
+        if (!in_array($media?->collection_name, self::PRIVATE_COLLECTIONS, true)) {
+            $this->registerPreviewConversion($media);
+        }
     }
 
     /**
@@ -95,6 +108,12 @@ class Member extends Model implements HasLocalePreference, HasMedia
     public function club(): BelongsTo
     {
         return $this->belongsTo(Club::class);
+    }
+
+    /** Without the papers that need a further permission. */
+    public function files(): MorphMany
+    {
+        return $this->media()->whereNotIn('collection_name', self::PRIVATE_COLLECTIONS);
     }
 
     public function membership(): BelongsTo
