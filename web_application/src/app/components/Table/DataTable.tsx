@@ -28,7 +28,8 @@ import TablePagination from './TablePagination';
 import { cn } from '@/utils/shadcn';
 import Text from '../Text/Text';
 import { getI18nNamespace } from '@/utils/strings';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import DragHandle, { DragState } from './DragHandle';
 import { ColumnFit, useFittingColumns } from '@/hooks/use-fitting-columns';
 
 export interface TableSelection {
@@ -37,6 +38,12 @@ export interface TableSelection {
     isAll: boolean;
     label: (row: any) => string;
     onToggle: (ids: string[], isSelected: boolean) => void;
+}
+
+export interface TableOrder {
+    label: (row: any) => string;
+    disabled?: boolean;
+    onMove: (from: number, to: number) => void;
 }
 
 interface DataTableProps<TData, TValue> {
@@ -53,6 +60,8 @@ interface DataTableProps<TData, TValue> {
     className?: string;
     header?: boolean | string;
     selection?: TableSelection;
+    /** Shows a handle in front of each row to change the order. */
+    order?: TableOrder;
     toolbar?: ReactNode;
 }
 
@@ -83,6 +92,7 @@ export function DataTable<TData extends Model, TValue>({
     header,
     totalPages,
     selection,
+    order,
     toolbar,
 }: DataTableProps<TData, TValue>) {
     const fits = useMemo<ColumnFit[]>(
@@ -108,6 +118,7 @@ export function DataTable<TData extends Model, TValue>({
         getCoreRowModel: getCoreRowModel(),
     });
     const t = useTranslations();
+    const [drag, setDrag] = useState<DragState | null>(null);
     const access = useAccess();
     const editPath = `/admin/${resourceName}/edit`;
     const canEdit = mayOpen(access, editPath) && canEditRow;
@@ -143,6 +154,26 @@ export function DataTable<TData extends Model, TValue>({
         />
     );
 
+    const renderHandle = (row: TData, index: number, id: string) =>
+        order && (
+            <DragHandle
+                index={index}
+                count={data.length}
+                name={order.label(row)}
+                id={id}
+                disabled={order.disabled}
+                onDrag={setDrag}
+                onMove={order.onMove}
+            />
+        );
+    // A line shows where the row will be dropped
+    const dropLine = (index: number) =>
+        drag && drag.to === index && drag.from !== index
+            ? drag.to < drag.from
+                ? 'max-md:ring-2 max-md:ring-blue-600 md:[&>td]:shadow-[inset_0_3px_0_0_#2563eb]'
+                : 'max-md:ring-2 max-md:ring-blue-600 md:[&>td]:shadow-[inset_0_-3px_0_0_#2563eb]'
+            : '';
+
     return (
         <div className={cn('col-span-2', className)}>
             {header && (
@@ -170,6 +201,13 @@ export function DataTable<TData extends Model, TValue>({
                 <TableHeader>
                     {table.getHeaderGroups().map((headerGroup) => (
                         <TableRow key={headerGroup.id}>
+                            {order && (
+                                <TableHead className="w-0 pr-0">
+                                    <span className="sr-only">
+                                        {t('order.title')}
+                                    </span>
+                                </TableHead>
+                            )}
                             {selection && (
                                 <TableHead className="w-0 pr-0">
                                     {renderCheckbox(
@@ -293,8 +331,13 @@ export function DataTable<TData extends Model, TValue>({
 
                             return (
                                 <TableRow
-                                    key={row.id}
-                                    className="group/row"
+                                    key={row.original.id ?? row.id}
+                                    className={cn(
+                                        'group/row',
+                                        drag?.from === row.index &&
+                                            'opacity-40',
+                                        dropLine(row.index),
+                                    )}
                                     data-state={
                                         isSelected(row.original.id!) &&
                                         'selected'
@@ -303,6 +346,11 @@ export function DataTable<TData extends Model, TValue>({
                                 >
                                     <td className="border-borderSubtle flex items-center justify-between border-b py-4 pr-3 pl-4 md:hidden">
                                         <div className="text-textPrimary flex items-center gap-3 text-base [&_a]:underline">
+                                            {renderHandle(
+                                                row.original,
+                                                row.index,
+                                                `${row.original.id}-mobile`,
+                                            )}
                                             {selection &&
                                                 renderCheckbox(
                                                     t('bulk.select', {
@@ -328,6 +376,15 @@ export function DataTable<TData extends Model, TValue>({
                                         />
                                     </td>
 
+                                    {order && (
+                                        <TableCell className="hidden w-0 md:table-cell md:pr-0">
+                                            {renderHandle(
+                                                row.original,
+                                                row.index,
+                                                String(row.original.id),
+                                            )}
+                                        </TableCell>
+                                    )}
                                     {selection && (
                                         <TableCell className="hidden w-0 md:table-cell md:pr-0">
                                             {renderCheckbox(
@@ -409,7 +466,8 @@ export function DataTable<TData extends Model, TValue>({
                                 colSpan={
                                     columns.length +
                                     (hasActions ? 1 : 0) +
-                                    (selection ? 1 : 0)
+                                    (selection ? 1 : 0) +
+                                    (order ? 1 : 0)
                                 }
                                 className="flex h-24 justify-center text-center md:table-cell"
                             >

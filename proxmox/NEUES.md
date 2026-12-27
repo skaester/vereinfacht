@@ -6,6 +6,7 @@ Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
 - **Mehrere auf einmal bearbeiten:** Unter „Mitglieder“ und „Verträge & Beiträge“ Einträge ankreuzen, auch alle Treffer einer Suche, und gemeinsam ändern.
 - **Aufgeräumte Listen:** „Mitglieder“ ohne Beitrag, Beginn und E-Mail. „Verträge & Beiträge“ mit Name, Nummer und E-Mail, dazu ein Filter für den Abrechnungsturnus. Auf kleineren Bildschirmen werden weniger wichtige Spalten ausgeblendet statt abgeschnitten.
+- **Mitgliedschaftsarten umsortieren:** Zeile am Griff ziehen. Die Reihenfolge gilt auch im Mitgliedsantrag.
 - **Auge bei allen Passwortfeldern:** zeigt, was du gerade eintippst.
 - **Import:** Mitgliedschaftsart und Mitgliedschaftsstatus getrennt zuordnen, zum Beispiel „Mitgliedschaft ausgesetzt“ als „Inaktiv“. Die Zuordnung wird gemerkt.
 - **MitCOM-Abgleich:** Abweichungen übersichtlich je Person, Ergänzungen getrennt. Ähnliche Namen und abweichende Geburtsdaten werden erkannt, und du kannst Personen von Hand zuordnen.

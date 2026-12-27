@@ -12,6 +12,11 @@ import { listMembershipTypesSearchParams } from '@/utils/search-params';
 import { ColumnDef } from '@tanstack/react-table';
 import TableToolbarActions from '../../components/TableToolbarActions';
 import LinkCell from '@/app/components/Table/LinkCell';
+import { saveTypeOrder } from '@/actions/members/record';
+import { mayOpen } from '@/utils/may';
+import { useAccess } from '../../components/AccessProvider';
+import { useQueryState } from 'nuqs';
+import { useEffect, useState, useTransition } from 'react';
 
 interface Props {
     membershipTypes: TMembershipTypeDeserialized[];
@@ -27,6 +32,31 @@ export default function MembershipTypesTable({
     const t = useTranslations();
     const locale = useLocale();
     const deleteAction = createDeleteFormAction('membership-types');
+
+    const access = useAccess();
+    const canSort = extended && mayOpen(access, '/admin/membership-types/edit');
+    const [sort] = useQueryState('sort', listMembershipTypesSearchParams.sort);
+    const isSorted = !!sort?.length;
+    const [rows, setRows] = useState(membershipTypes);
+    const [error, setError] = useState('');
+    const [isSaving, startSaving] = useTransition();
+    useEffect(() => setRows(membershipTypes), [membershipTypes]);
+
+    const onMove = (from: number, to: number) => {
+        const next = [...rows];
+        next.splice(to, 0, ...next.splice(from, 1));
+        setRows(next);
+        setError('');
+        startSaving(async () => {
+            const result = await saveTypeOrder(
+                next.map(({ id }) => String(id)),
+            ).catch(() => ({ error: t('order.failed') }));
+            if (result.error) {
+                setRows(rows);
+                setError(result.error);
+            }
+        });
+    };
 
     const columns: ColumnDef<TMembershipTypeDeserialized>[] = [
         {
@@ -100,13 +130,48 @@ export default function MembershipTypesTable({
                 <TableToolbarActions createHref="/admin/membership-types/create" />
             )}
             <DataTable
-                data={membershipTypes}
+                data={rows}
                 columns={columns}
                 resourceName={'membership-types' as ResourceName}
                 totalPages={totalPages}
                 canEdit={true}
                 canView={true}
                 deleteAction={deleteAction}
+                order={
+                    canSort && rows.length > 1
+                        ? {
+                              label: (row: TMembershipTypeDeserialized) =>
+                                  row.titleTranslations?.[locale] ||
+                                  row.title ||
+                                  '',
+                              disabled: isSorted || isSaving,
+                              onMove,
+                          }
+                        : undefined
+                }
+                toolbar={
+                    canSort &&
+                    rows.length > 1 && (
+                        <p
+                            className={
+                                error
+                                    ? 'text-sm text-red-700'
+                                    : 'text-textSecondary text-sm'
+                            }
+                            role="status"
+                            data-cy="order-hint"
+                        >
+                            {error ||
+                                t(
+                                    isSorted
+                                        ? 'order.sorted'
+                                        : isSaving
+                                          ? 'order.saving'
+                                          : 'order.hint',
+                                )}
+                        </p>
+                    )
+                }
             />
         </>
     );

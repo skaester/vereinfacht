@@ -989,6 +989,14 @@
             "hint": "Gezählt werden aktive Mitgliedschaften. Für Junioren gilt das Alter im Sportjahr {year}."
         }
     },
+    "order": {
+        "title": "Reihenfolge",
+        "handle": "{name} verschieben",
+        "hint": "Ziehe eine Zeile am Griff, um die Reihenfolge zu ändern. Sie gilt auch im Mitgliedsantrag.",
+        "sorted": "Die Liste ist gerade nach Name sortiert. Klicke auf die Pfeile neben „Name“, bis die eigene Reihenfolge erscheint, dann kannst du sie ändern.",
+        "saving": "Wird gespeichert …",
+        "failed": "Das Speichern hat nicht geklappt. Bitte versuche es noch einmal."
+    },
     "bulk": {
         "select": "{name} auswählen",
         "select_page": "Alle auf dieser Seite auswählen",

@@ -221,3 +221,12 @@ export async function changeRecords(
 
     return data;
 }
+
+/** Saves the order of the membership types on the current page. */
+export async function saveTypeOrder(ids: string[]) {
+    const { status } = await request('/type-order', { ids: ids.map(Number) });
+    if (status !== 200) return { error: failure(status) };
+    revalidatePath('/', 'layout');
+
+    return {};
+}
