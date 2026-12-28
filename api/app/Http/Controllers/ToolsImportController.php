@@ -196,8 +196,9 @@ class ToolsImportController extends Controller
                 $membership->forceFill([$column => $name === 'iban' ? Iban::clean($value) : $value]);
             }
         }
-        // Added to what is there already, and only once
-        if (($note = trim($data['note'] ?? '')) !== '' && !str_contains((string) $membership->notes, $note)) {
+        // Added to what is there already, only once and only if it says more than the membership type
+        $type = MembershipType::withoutGlobalScopes()->find($membership->membership_type_id)?->title;
+        if (($note = trim($data['note'] ?? '')) !== '' && mb_strtolower($note) !== mb_strtolower(trim((string) $type)) && !str_contains((string) $membership->notes, $note)) {
             $membership->notes = trim($membership->notes . "\n" . $note);
         }
         $membership->bank_account_holder = $membership->bank_account_holder ?: $member->full_name;

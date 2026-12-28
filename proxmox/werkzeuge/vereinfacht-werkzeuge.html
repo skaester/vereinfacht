@@ -1775,6 +1775,8 @@ const line = (cls, text) => el('div', { className: cls }, text);
 let sheet = null, map = {}, typeMap = {}, plan = [], fix = {}, marks = new Set();
 // Vermerk aus „ANSCHRIFT UNBEKANNT“ in lesbarer Schreibweise
 const noteText = v => v !== v.toUpperCase() ? v : v.split(/\s+/).map((w, i) => /^(IBAN|BIC|SEPA|PLZ)$/.test(w) ? w : i ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase()).join(' ');
+// Ein Vermerk wie „Passiv“ sagt nichts Neues, wenn die Mitgliedschaftsart genauso heißt
+const sameAsType = (note, id) => !!note && base.types.some(t => t.id === id && plainKey(t.title) === plainKey(note));
 // Vorschlag, was ein Wert der Datei bedeutet: zuerst wie beim letzten Mal
 function meaning(v) {
   const k = plainKey(v), old = data.importMap?.[k], types = base.types, starts = types.filter(t => k && plainKey(t.title).startsWith(k));
@@ -1817,10 +1819,10 @@ function drawTypes() {
   for (const v of values) typeMap[v] ??= meaning(v);
   const changed = () => { keepMeaning(); replan(); };
   $('iTypes').replaceChildren(...values.map(v => {
-    const m = typeMap[v], name = v ? '„' + v + '“' : 'Ohne Angabe', type = el('select', { ariaLabel: 'Mitgliedschaftsart bei ' + name, onchange: e => { m.type = +e.target.value || ''; changed(); } }, option('', 'nicht ändern'), ...base.types.map(t => option(t.id, t.title)));
+    const m = typeMap[v], name = v ? '„' + v + '“' : 'Ohne Angabe', type = el('select', { ariaLabel: 'Mitgliedschaftsart bei ' + name, onchange: e => { m.type = +e.target.value || ''; changed(); drawTypes(); } }, option('', 'nicht ändern'), ...base.types.map(t => option(t.id, t.title)));
     const status = el('select', { ariaLabel: 'Mitgliedschaftsstatus bei ' + name, onchange: e => { m.status = e.target.value; changed(); } }, option('', 'nicht ändern'), ...Object.entries(STATE).map(([k, t]) => option(k, t)));
     type.value = m.type; status.value = m.status;
-    return el('div', { className: 'meaning' }, el('b', {}, name), el('label', {}, 'Mitgliedschaftsart', type), el('label', {}, 'Mitgliedschaftsstatus', status), v ? el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: m.note, onchange: e => { m.note = e.target.checked; changed(); } }), 'Vermerk: ' + noteText(v)) : el('span'));
+    return el('div', { className: 'meaning' }, el('b', {}, name), el('label', {}, 'Mitgliedschaftsart', type), el('label', {}, 'Mitgliedschaftsstatus', status), v && !sameAsType(v, m.type) ? el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: m.note, onchange: e => { m.note = e.target.checked; changed(); } }), 'Vermerk: ' + noteText(v)) : el('span'));
   }));
 }
 // Eine Zeile der Datei als Werte; was unbrauchbar ist, wird gemeldet und weggelassen
@@ -1863,14 +1865,14 @@ function makePlan() {
     if (v.status === 'deceased' && !v.ended_at && !s?.ended_at) { warn.push('Sterbedatum fehlt als Austritt, der Status „Verstorben“ wird nicht übernommen'); need.add('ended_at'); v.status = ''; }
     for (const k of PERSON) if (v[k] !== '' && !(m && same(k, m[k], v[k]))) { member[k] = v[k]; if (m) x.diff.push([k, m[k], v[k]]); }
     if (!m || !s) {
-      const start = v.started_at || $('iStart').value, name = who(v); v.type_id ||= +$('iType').value || ''; if (v.note) ship.note = v.note;
+      const start = v.started_at || $('iStart').value, name = who(v); v.type_id ||= +$('iType').value || ''; if (v.note && !sameAsType(v.note, v.type_id)) ship.note = v.note;
       if (!v.type_id) { err.push('Mitgliedschaftsart fehlt'); need.add('type_id'); } if (!start) { err.push('Eintritt fehlt'); need.add('started_at'); }
       Object.assign(ship, { type_id: v.type_id, period_id: v.period_id || +$('iPeriod').value || null, started_at: start, ...(v.ended_at && { ended_at: v.ended_at }), ...(v.status && { status: v.status }), holder: v.holder || name, iban: v.iban });
       if (m) x.diff.push(['type_id', '', v.type_id]);
     } else {
       const set = (k, a, b) => { if (b !== '' && !same(k, a, b)) { ship[k] = b; x.diff.push([k, a, b]); } };
       if ((map.type >= 0 && v.type) || own1.type_id) set('type_id', s.type_id, v.type_id); if (v.period_id) set('period_id', s.period_id, v.period_id);
-      set('started_at', s.started_at, v.started_at); set('ended_at', s.ended_at, v.ended_at); set('status', s.status, v.status); set('holder', s.holder, v.holder); set('iban', clean(s.iban), v.iban); if (!(s.notes || '').includes(v.note)) set('note', '', v.note);
+      set('started_at', s.started_at, v.started_at); set('ended_at', s.ended_at, v.ended_at); set('status', s.status, v.status); set('holder', s.holder, v.holder); set('iban', clean(s.iban), v.iban); if (!(s.notes || '').includes(v.note) && !sameAsType(v.note, v.type_id || s.type_id)) set('note', '', v.note);
       if (!s.owner && Object.keys(ship).length) { warn.push('Beitrag und Konto laufen über ein anderes Mitglied und bleiben unverändert'); for (const k in ship) delete ship[k]; x.diff = x.diff.filter(d => PERSON.includes(d[0])); }
     }
     const own = !s || s.owner, md = (s && data.mandates[s.id]) || {}; x.mandate = {};

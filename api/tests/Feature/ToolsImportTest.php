@@ -97,6 +97,20 @@ class ToolsImportTest extends TestCase
         $this->assertNull($member->age_class);
     }
 
+    public function test_notes_that_repeat_the_membership_type_are_removed(): void
+    {
+        $id = $this->import([$this->row([], ['note' => 'AKTIV'])])->json('results.0.id');
+        $membership = fn () => Member::withoutGlobalScopes()->find($id)->membership;
+        $this->assertNull($membership()->notes);
+
+        $migration = require database_path('migrations/2027_01_11_100000_remove_notes_that_repeat_the_membership_type.php');
+        foreach (['Aktiv' => null, "Aktiv\nAnschrift unbekannt" => 'Anschrift unbekannt', "Zahlt bar\r\naktiv " => 'Zahlt bar', 'Aktiv seit 2010' => 'Aktiv seit 2010', 'Passiv' => 'Passiv'] as $before => $after) {
+            $membership()->forceFill(['notes' => $before])->save();
+            $migration->up();
+            $this->assertSame($after, $membership()->notes);
+        }
+    }
+
     public function test_a_note_is_added_once(): void
     {
         $id = $this->import([$this->row([], ['note' => 'Anschrift unbekannt'])])->json('results.0.id');

@@ -2,6 +2,10 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.14.1
+
+- **Überflüssige Vermerke entfernt:** Vermerke, die nur die Mitgliedschaftsart wiederholen, zum Beispiel „Passiv“, werden beim Update gelöscht. Alle anderen Vermerke bleiben stehen, auch „Anschrift unbekannt“. Der Excel-Import legt solche Vermerke nicht mehr an.
+
 ## v1.14.0
 
 - **WBK wie der Jagdschein:** Die Waffenbesitzkarte stellst du jetzt direkt beim Mitglied ein, unter „Weitere Angaben“, oder für mehrere auf einmal in der Mehrfachbearbeitung. Vorhandene Einträge bleiben erhalten.
