@@ -90,7 +90,7 @@ export default function AgeClassSettings({
                                     <label className="flex w-fit cursor-pointer items-center gap-3">
                                         <input
                                             type="checkbox"
-                                            className="accent-btnBgPrimary h-5 w-5 shrink-0"
+
                                             checked={item.isOn}
                                             disabled={
                                                 !mayChange ||

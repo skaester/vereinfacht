@@ -7,8 +7,7 @@ export default async function Page() {
         <iframe
             src="/api/tools/backup-app"
             title={t('admin.backup')}
-            className="col-span-2 min-h-[600px] w-full border-0"
-            style={{ height: 'calc(100dvh - 170px)' }}
+            className="app-frame col-span-2 h-full w-full border-0"
         />
     );
 }

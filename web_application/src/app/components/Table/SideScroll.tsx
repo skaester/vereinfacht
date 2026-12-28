@@ -45,7 +45,7 @@ export default function SideScroll({ frame }: Props) {
             aria-hidden="true"
             tabIndex={-1}
             data-cy="side-scroll"
-            className="sticky bottom-0 z-30 hidden min-h-3.5 overflow-x-scroll overflow-y-hidden rounded-full bg-slate-200 md:block [&::-webkit-scrollbar]:h-3.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-500 [&::-webkit-scrollbar-thumb]:hover:bg-slate-600 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-200"
+            className="sticky bottom-0 z-30 hidden overflow-x-scroll overflow-y-hidden bg-white md:block"
             onScroll={(event) => {
                 if (frame.current) {
                     frame.current.scrollLeft = event.currentTarget.scrollLeft;

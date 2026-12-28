@@ -20,12 +20,14 @@ import { useEffect, useState, useTransition } from 'react';
 interface Props {
     membershipTypes: TMembershipTypeDeserialized[];
     totalPages?: number;
+    total?: number;
     extended?: boolean;
 }
 
 export default function MembershipTypesTable({
     membershipTypes,
     totalPages,
+    total,
     extended = false,
 }: Props) {
     const t = useTranslations();
@@ -128,6 +130,7 @@ export default function MembershipTypesTable({
                 columns={columns}
                 resourceName={'membership-types' as ResourceName}
                 totalPages={totalPages}
+                total={total}
                 canEdit={true}
                 canView={true}
                 deleteAction={deleteAction}

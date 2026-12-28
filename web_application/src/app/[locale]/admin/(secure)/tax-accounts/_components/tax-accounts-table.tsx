@@ -12,9 +12,14 @@ import LinkCell from '@/app/components/Table/LinkCell';
 interface Props {
     taxAccounts: TTaxAccountDeserialized[];
     totalPages: number;
+    total?: number;
 }
 
-export default function TaxAccountsTable({ taxAccounts, totalPages }: Props) {
+export default function TaxAccountsTable({
+    taxAccounts,
+    totalPages,
+    total,
+}: Props) {
     const t = useTranslations();
     const deleteAction = createDeleteFormAction('tax-accounts');
 
@@ -49,6 +54,7 @@ export default function TaxAccountsTable({ taxAccounts, totalPages }: Props) {
             columns={columns}
             resourceName={'tax-accounts' as ResourceName}
             totalPages={totalPages}
+            total={total}
             canEdit={true}
             canView={true}
             deleteAction={deleteAction}

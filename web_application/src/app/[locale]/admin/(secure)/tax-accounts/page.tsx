@@ -52,6 +52,7 @@ export default async function Page({ searchParams }: WithSearchParams) {
             <TaxAccountsTable
                 taxAccounts={taxAccounts}
                 totalPages={totalPages}
+                total={meta?.page?.total}
             />
         </>
     );

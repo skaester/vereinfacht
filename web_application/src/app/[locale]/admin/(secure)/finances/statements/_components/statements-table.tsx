@@ -5,7 +5,6 @@ import { statementTypeOptions } from '@/actions/statements/list.schema';
 import BadgeCount from '@/app/components/Table/BadgeCount';
 import CurrencyCell from '@/app/components/Table/CurrencyCell';
 import { DataTable } from '@/app/components/Table/DataTable';
-import { HeaderOptionFilter } from '@/app/components/Table/HeaderOptionFilter';
 import TextCell from '@/app/components/Table/TextCell';
 import { Badge } from '@/app/components/ui/badge';
 import { ResourceName } from '@/resources/resource';
@@ -20,11 +19,13 @@ import LinkCell from '@/app/components/Table/LinkCell';
 interface StatementsListProps {
     statements: TStatementDeserialized[];
     totalPages: number;
+    total?: number;
 }
 
 export default function StatementsTable({
     statements,
     totalPages,
+    total,
 }: StatementsListProps) {
     const [accountId] = useQueryState('accountId');
     const t = useTranslations();
@@ -54,14 +55,7 @@ export default function StatementsTable({
                 mobileLabel: t('statement.type.label'),
                 sortKey: 'statementType',
             } as any,
-            header: () => (
-                <HeaderOptionFilter
-                    options={statementTypeOptions ?? []}
-                    parser={listStatementSearchParams.statementType}
-                    paramKey={'statementType'}
-                    translationKey={'statement.type'}
-                />
-            ),
+            header: t('statement.type.label'),
             cell: ({ row }) => {
                 const transactionCount =
                     (row.getValue('transactions') as any[])?.length || 0;
@@ -150,6 +144,19 @@ export default function StatementsTable({
             columns={columns}
             resourceName={'finances/statements' as ResourceName}
             totalPages={totalPages}
+            total={total}
+            filters={[
+                {
+                    type: 'select',
+                    key: 'statementType',
+                    label: t('statement.type.label'),
+                    parser: listStatementSearchParams.statementType,
+                    options: statementTypeOptions.map((value) => ({
+                        value,
+                        label: t(`statement.type.${value}`),
+                    })),
+                },
+            ]}
             canEdit={(statement) =>
                 statement.financeAccount?.accountType === 'cash_box'
             }

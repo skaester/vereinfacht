@@ -10,7 +10,7 @@ const Table = React.forwardRef<
 >(({ className, frameRef, ...props }, ref) => (
     <div
         ref={frameRef}
-        className="relative w-full [scrollbar-width:none] overflow-visible rounded-b-none md:overflow-x-auto md:rounded-b-2xl md:bg-white [&::-webkit-scrollbar]:hidden"
+        className="relative w-full [scrollbar-width:none] overflow-visible rounded-b-none md:overflow-x-auto md:bg-white [&::-webkit-scrollbar]:hidden"
     >
         <table
             ref={ref}
@@ -23,21 +23,6 @@ const Table = React.forwardRef<
     </div>
 ));
 Table.displayName = 'Table';
-
-const TableToolbar = React.forwardRef<
-    HTMLTableSectionElement,
-    React.HTMLAttributes<HTMLTableSectionElement>
->(({ className, ...props }, ref) => (
-    <div
-        ref={ref}
-        className={cn(
-            'border-borderSubtle bg-bgSurfaceGlassMedium shadow-tableItems mb-2 rounded-t-2xl rounded-b-2xl border-b p-4 md:mb-0 md:rounded-t-2xl md:rounded-b-none md:shadow-none',
-            className,
-        )}
-        {...props}
-    />
-));
-TableToolbar.displayName = 'TableToolbar';
 
 const TableHeader = React.forwardRef<
     HTMLTableSectionElement,
@@ -91,7 +76,7 @@ const TableRow = React.forwardRef<
     <tr
         ref={ref}
         className={cn(
-            'shadow-tableItems border-borderSubtle bg-bgSurfaceGlassMedium flex flex-col overflow-hidden rounded-2xl border transition-colors data-[state=selected]:bg-slate-100 md:table-row md:rounded-none md:border-0 md:border-t md:bg-white md:shadow-none md:hover:bg-slate-50 md:data-[state=selected]:bg-slate-100',
+            'shadow-tableItems border-borderSubtle bg-bgSurfaceGlassMedium flex flex-col overflow-hidden rounded-2xl border transition-colors data-[state=selected]:bg-slate-50 md:table-row md:rounded-none md:border-0 md:border-t md:bg-white md:shadow-none md:hover:bg-slate-50 md:data-[state=selected]:bg-slate-50',
 
             className,
         )}
@@ -146,7 +131,6 @@ TableCaption.displayName = 'TableCaption';
 
 export {
     Table,
-    TableToolbar,
     TableHeader,
     TableBody,
     TableFooter,

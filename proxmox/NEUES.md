@@ -2,8 +2,12 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
-## v1.17.1
+## v1.18.0
 
+- **Lastschrift aufgeteilt:** Unter Finanzen gibt es jetzt **Sammellastschrift** für den Jahreseinzug und **Einzellastschrift** für einzelne oder neue Mitglieder. Dort suchst du Personen und fügst sie hinzu, neue Anträge stehen ganz oben. Mandate, Vereinsdaten und bisherige Einzüge gelten für beide, auch die Warnung „Schon eingezogen“.
+- **Bisherige Einzüge:** Beide Seiten zeigen, was wann eingezogen wurde. Vollständige Vereinsdaten sind eingeklappt.
+- **Listen wie in der Admin-Konsole:** Alle Filter stecken im Trichter oben rechts, mit „Filter zurücksetzen“ und „Sortieren nach“. Unter der Liste stehen Anzahl, Einträge pro Seite und Seitenzahlen. Auch Kästchen und Balken sehen jetzt so aus.
+- **Nur noch ein Balken:** Lastschrift, Briefe, Import, Backup und die übrigen Werkzeuge haben nur noch einen senkrechten Scrollbalken. Tabellen sind so lang wie ihr Inhalt, der Tabellenkopf bleibt beim Scrollen sichtbar.
 - **Vereinslogo im Dunkeln:** Weiße Ecken rund um das Logo werden ausgeblendet, statt es auf einen weißen Kasten zu setzen. Nur sehr dunkle Logos und Logos von fremden Webadressen behalten einen weißen Hintergrund, damit man sie erkennt. Dein hochgeladenes Bild bleibt unverändert.
 
 ## v1.17.0

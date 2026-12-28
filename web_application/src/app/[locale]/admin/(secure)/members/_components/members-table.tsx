@@ -5,10 +5,9 @@ import { useQueryStates } from 'nuqs';
 import { membershipStatusOptions } from '@/actions/memberships/list.schema';
 import BelongsToManyCell from '@/app/components/Table/BelongsToManyCell';
 import { DataTable } from '@/app/components/Table/DataTable';
-import { HeaderOptionFilter } from '@/app/components/Table/HeaderOptionFilter';
 import MembershipStatusBadge from '@/app/components/Table/MembershipStatusBadge';
-import TableSearch from '@/app/components/Table/TableSearch';
 import TextCell from '@/app/components/Table/TextCell';
+import type { TableFilter } from '@/app/components/Table/TableFilters';
 import AgeClassCell from '@/app/components/Table/AgeClassCell';
 import { ResourceName } from '@/resources/resource';
 import { TDivisionDeserialized, TMemberDeserialized } from '@/types/resources';
@@ -21,8 +20,6 @@ import { may } from '@/utils/may';
 import { ShieldCheck, StickyNote } from 'lucide-react';
 import { useAccess } from '../../components/AccessProvider';
 import DepartureBadge from '../../weapons/departure-badge';
-import CheckboxFilter from './checkbox-filter';
-import SortSelect from './sort-select';
 import LinkCell from '@/app/components/Table/LinkCell';
 
 interface Props {
@@ -88,6 +85,7 @@ export default function MembersTable({
         accessorFn: (row) => cards[String(row.id)],
         meta: {
             mobileLabel: t('member.permit.card'),
+            descFirst: true,
         } as any,
         header: t('member.permit.card'),
         cell: ({ row }) => {
@@ -175,17 +173,7 @@ export default function MembersTable({
             meta: {
                 mobileLabel: t('membership.status.label'),
             } as any,
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderOptionFilter
-                        options={membershipStatusOptions}
-                        parser={listMemberSearchParams.status}
-                        paramKey={column.id}
-                        translationKey={'membership.status'}
-                    />
-                ) : (
-                    t('membership.status.label')
-                ),
+            header: t('membership.status.label'),
             cell: ({ row }) => (
                 <MembershipStatusBadge status={row.getValue('status')} />
             ),
@@ -201,6 +189,7 @@ export default function MembersTable({
             accessorFn: (row) => (row as any).hasHuntingLicense,
             meta: {
                 mobileLabel: t('member.has_hunting_license.label'),
+                descFirst: true,
             } as any,
             header: t('member.has_hunting_license.label'),
             cell: ({ row }) => (
@@ -215,35 +204,46 @@ export default function MembersTable({
         ...(hasDivisions ? [divisionsColumn] : []),
     ];
 
+    const filters: TableFilter[] = [
+        {
+            type: 'select',
+            key: 'status',
+            label: t('membership.status.label'),
+            parser: listMemberSearchParams.status,
+            options: membershipStatusOptions.map((value) => ({
+                value,
+                label: t(`membership.status.${value}`),
+            })),
+        },
+        ...(may(access, 'view memberships')
+            ? [
+                  {
+                      type: 'check' as const,
+                      key: 'notes',
+                      label: t('membership.notes.has'),
+                      help: t('membership.notes.has_help'),
+                      parser: listMemberSearchParams.notes,
+                  },
+              ]
+            : []),
+        {
+            type: 'check',
+            key: 'startsUp',
+            label: t('member.age_class.filter'),
+            parser: listMemberSearchParams.startsUp,
+        },
+        {
+            type: 'check',
+            key: 'supervisor',
+            label: t('supervisor.filter'),
+            parser: listMemberSearchParams.supervisor,
+        },
+    ];
+
     return (
         <>
             {extended && (
-                <>
-                    <TableToolbarActions createHref="/admin/members/create" />
-                    <TableSearch placeholder={t('member.search')} />
-                    <div className="col-span-2 mb-2 flex flex-wrap gap-x-8 gap-y-2">
-                        {may(access, 'view memberships') && (
-                            <CheckboxFilter
-                                name="notes"
-                                label={t('membership.notes.has')}
-                                help={t('membership.notes.has_help')}
-                            />
-                        )}
-                        <CheckboxFilter
-                            name="startsUp"
-                            label={t('member.age_class.filter')}
-                        />
-                        <CheckboxFilter
-                            name="supervisor"
-                            label={t('supervisor.filter')}
-                        />
-                        <SortSelect
-                            hasCards={Boolean(weaponCards)}
-                            hasDivisions={Boolean(hasDivisions)}
-                            hasMemberships={may(access, 'view memberships')}
-                        />
-                    </div>
-                </>
+                <TableToolbarActions createHref="/admin/members/create" />
             )}
             <DataTable
                 sortParser={extended ? listMemberSearchParams.sort : undefined}
@@ -251,6 +251,10 @@ export default function MembersTable({
                 columns={columns}
                 resourceName={'members' as ResourceName}
                 totalPages={totalPages}
+                total={total}
+                search={extended ? t('member.search') : undefined}
+                filters={extended ? filters : undefined}
+                defaultSort={t('member.sort.default')}
                 canEdit={true}
                 canView={true}
                 deleteAction={deleteAction}

@@ -34,7 +34,11 @@ export default async function Page({ searchParams }: WithSearchParams) {
     return (
         <>
             <TableToolbarActions createHref="/admin/finances/contacts/create/" />
-            <ContactsTable contacts={contacts} totalPages={totalPages} />
+            <ContactsTable
+                contacts={contacts}
+                totalPages={totalPages}
+                total={meta?.page?.total}
+            />
         </>
     );
 }

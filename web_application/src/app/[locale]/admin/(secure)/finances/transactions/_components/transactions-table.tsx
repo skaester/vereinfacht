@@ -13,12 +13,10 @@ import { AssignmentBadge } from '@/app/components/AssignmentsBadge';
 import LinkCell from '@/app/components/Table/LinkCell';
 interface TransactionsListProps {
     transactions: TTransactionDeserialized[];
-    totalPages: number;
 }
 
 export default function TransactionsTable({
     transactions,
-    totalPages,
 }: TransactionsListProps) {
     const t = useTranslations();
     const locale = useLocale();
@@ -125,7 +123,6 @@ export default function TransactionsTable({
             data={transactions}
             columns={columns}
             resourceName={'finances/transactions' as ResourceName}
-            totalPages={totalPages}
             canEdit={false}
             canView={true}
             defaultColumn={{

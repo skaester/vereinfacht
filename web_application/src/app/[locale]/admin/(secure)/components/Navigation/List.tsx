@@ -31,7 +31,7 @@ export default function List({ items }: Props) {
     return (
         <nav
             aria-label={t('admin.main_navigation')}
-            className="p-5 md:overflow-y-auto"
+            className="[scrollbar-width:none] p-5 md:overflow-y-auto"
         >
             <ul className="flex flex-col gap-y-5">
                 {items.map((item, index) => {

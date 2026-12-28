@@ -121,9 +121,6 @@ export default async function ContactShowPage({ params }: Props) {
                     </Text>
                     <ReceiptsTable
                         receipts={contact.receipts as TReceiptDeserialized[]}
-                        totalPages={Math.ceil(
-                            (contact.receipts?.length ?? 0) / 10,
-                        )}
                     />
                 </>
             ) : null}

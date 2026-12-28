@@ -141,7 +141,7 @@ export default function SupervisorDetails({
                 <label className="flex w-fit cursor-pointer items-center gap-3">
                     <input
                         type="checkbox"
-                        className="accent-btnBgPrimary h-5 w-5"
+
                         data-cy="is-supervisor"
                         checked={member.isSupervisor}
                         disabled={!mayChange || isBusy}

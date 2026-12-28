@@ -11,7 +11,6 @@ import {
     TableBody,
     TableCell,
     TableHead,
-    TableToolbar,
     TableHeader,
     TableRow,
 } from '@/app/components/ui/table';
@@ -28,6 +27,9 @@ import { useAccess } from '@/app/[locale]/admin/(secure)/components/AccessProvid
 import { mayOpen } from '@/utils/may';
 import { TableAction } from './TableAction';
 import TablePagination from './TablePagination';
+import TableFilters, { type TableFilter } from './TableFilters';
+import TableSearch from './TableSearch';
+import type { ColumnSort } from './SortButton';
 import { cn } from '@/utils/shadcn';
 import Text from '../Text/Text';
 import { getI18nNamespace } from '@/utils/strings';
@@ -60,6 +62,13 @@ interface DataTableProps<TData, TValue> {
     canDelete?: boolean | ((row: TData) => boolean);
     deleteAction?: FormAction;
     totalPages?: number;
+    /** Number of entries on all pages. */
+    total?: number;
+    /** Placeholder of the search field, if the list can be searched. */
+    search?: string;
+    filters?: TableFilter[];
+    /** Name of the order without any choice. */
+    defaultSort?: string;
     className?: string;
     header?: boolean | string;
     selection?: TableSelection;
@@ -96,6 +105,10 @@ export function DataTable<TData extends Model, TValue>({
     className,
     header,
     totalPages,
+    total,
+    search,
+    filters = [],
+    defaultSort,
     selection,
     order,
     toolbar,
@@ -139,7 +152,7 @@ export function DataTable<TData extends Model, TValue>({
     ) => (
         <input
             type="checkbox"
-            className="accent-btnBgPrimary block h-5 w-5 cursor-pointer disabled:cursor-not-allowed"
+            className="block"
             aria-label={label}
             title={label}
             data-cy={cy}
@@ -169,6 +182,14 @@ export function DataTable<TData extends Model, TValue>({
                 : 'max-md:ring-2 max-md:ring-blue-600 md:[&>td]:shadow-[inset_0_-3px_0_0_#2563eb]'
             : '';
 
+    const sorts = sortParser
+        ? table
+              .getFlatHeaders()
+              .map(({ column }) => sortOf(column))
+              .filter((sort): sort is ColumnSort => !!sort)
+        : [];
+    const hasBar = Boolean(search || filters.length);
+
     return (
         <div className={cn('col-span-2', className)}>
             {header && (
@@ -178,7 +199,27 @@ export function DataTable<TData extends Model, TValue>({
                         : header}
                 </Text>
             )}
-            <TableToolbar className={toolbar ? 'md:py-3' : undefined}>
+            <div className="md:shadow-card md:overflow-clip md:rounded-2xl md:bg-white">
+                {(hasBar || sorts.length > 0) && (
+                    <div
+                        className={cn(
+                            'flex items-center gap-3 max-md:mb-3 md:px-4 md:py-3',
+                            !hasBar && 'md:hidden',
+                        )}
+                    >
+                        {search && <TableSearch placeholder={search} />}
+                        <TableFilters
+                            filters={filters}
+                            sorts={sorts}
+                            defaultSort={defaultSort}
+                        />
+                    </div>
+                )}
+                {toolbar && (
+                    <div className="max-md:mb-3 md:border-t md:border-slate-200 md:bg-slate-50 md:px-4 md:py-2">
+                        {toolbar}
+                    </div>
+                )}
                 {selection && data.length > 0 && (
                     <label className="mb-3 flex w-fit items-center gap-2 text-sm md:hidden">
                         {renderCheckbox(
@@ -190,106 +231,85 @@ export function DataTable<TData extends Model, TValue>({
                         {t('bulk.select_page')}
                     </label>
                 )}
-                {toolbar}
-            </TableToolbar>
-            <Table className="md:min-w-max" frameRef={frame}>
-                <TableHeader>
-                    {table.getHeaderGroups().map((headerGroup) => (
-                        <TableRow key={headerGroup.id}>
-                            {order && (
-                                <TableHead className="w-0 pr-0">
-                                    <span className="sr-only">
-                                        {t('order.title')}
-                                    </span>
-                                </TableHead>
-                            )}
-                            {selection && (
-                                <TableHead className="w-0 pr-0">
-                                    {renderCheckbox(
-                                        t('bulk.select_page'),
-                                        pageIds,
-                                        isPageSelected,
-                                        'select-page',
-                                    )}
-                                </TableHead>
-                            )}
-                            {headerGroup.headers.map((header, index) => {
-                                const sort = sortOf(header.column);
-
-                                return (
-                                    <TableHead
-                                        key={header.id}
-                                        aria-sort={sort?.state}
-                                        className={
-                                            index === 0
-                                                ? `${stickyNameClass} md:bg-bgSurfaceSolidSubtle`
-                                                : undefined
-                                        }
-                                    >
-                                        {header.isPlaceholder ? null : (
-                                            <div className="text-textSecondary flex items-center gap-x-1 text-sm font-medium whitespace-nowrap">
-                                                {flexRender(
-                                                    header.column.columnDef
-                                                        .header,
-                                                    header.getContext(),
-                                                )}
-                                                {sort && (
-                                                    <SortButton {...sort} />
-                                                )}
-                                            </div>
+                <Table className="md:min-w-max" frameRef={frame}>
+                    <TableHeader>
+                        {table.getHeaderGroups().map((headerGroup) => (
+                            <TableRow key={headerGroup.id}>
+                                {order && (
+                                    <TableHead className="w-0 pr-0">
+                                        <span className="sr-only">
+                                            {t('order.title')}
+                                        </span>
+                                    </TableHead>
+                                )}
+                                {selection && (
+                                    <TableHead className="w-0 pr-0">
+                                        {renderCheckbox(
+                                            t('bulk.select_page'),
+                                            pageIds,
+                                            isPageSelected,
+                                            'select-page',
                                         )}
                                     </TableHead>
-                                );
-                            })}
-                            {hasActions && (
-                                <TableHead
-                                    className={cn(
-                                        stickyActionsClass,
-                                        'md:bg-bgSurfaceSolidSubtle',
-                                    )}
-                                >
-                                    <div className="text-textSecondary text-sm font-medium">
-                                        <span>{t('general.actions')}</span>
-                                    </div>
-                                </TableHead>
-                            )}
-                        </TableRow>
-                    ))}
-                </TableHeader>
-                <TableBody>
-                    {table.getRowModel().rows?.length ? (
-                        table.getRowModel().rows.map((row) => {
-                            const cells = row.getVisibleCells();
+                                )}
+                                {headerGroup.headers.map((header, index) => {
+                                    const sort = sortOf(header.column);
 
-                            const mobileHeaderCell =
-                                cells.find(
-                                    (c) =>
-                                        (c.column.columnDef as any).meta
-                                            ?.isMobileHeader,
-                                ) || cells[0];
-
-                            const renderActions = () => (
-                                <>
-                                    {typeof canEdit === 'function' ? (
-                                        <TableAction
-                                            type="edit"
-                                            href={
-                                                onEdit
-                                                    ? undefined
-                                                    : `/admin/${resourceName}/edit/${row.original.id}`
-                                            }
-                                            onClick={
-                                                onEdit
-                                                    ? () => onEdit(row.original)
+                                    return (
+                                        <TableHead
+                                            key={header.id}
+                                            aria-sort={sort?.state}
+                                            className={
+                                                index === 0
+                                                    ? `${stickyNameClass} md:bg-bgSurfaceSolidSubtle`
                                                     : undefined
                                             }
-                                            disabled={
-                                                canEdit(row.original) === false
-                                            }
-                                            id={row.original.id}
-                                        />
-                                    ) : (
-                                        canEdit && (
+                                        >
+                                            {header.isPlaceholder ? null : (
+                                                <div className="text-textSecondary flex items-center gap-x-1 text-sm font-medium whitespace-nowrap">
+                                                    {flexRender(
+                                                        header.column.columnDef
+                                                            .header,
+                                                        header.getContext(),
+                                                    )}
+                                                    {sort && (
+                                                        <SortButton {...sort} />
+                                                    )}
+                                                </div>
+                                            )}
+                                        </TableHead>
+                                    );
+                                })}
+                                {hasActions && (
+                                    <TableHead
+                                        className={cn(
+                                            stickyActionsClass,
+                                            'md:bg-bgSurfaceSolidSubtle',
+                                        )}
+                                    >
+                                        <div className="text-textSecondary text-sm font-medium">
+                                            <span>{t('general.actions')}</span>
+                                        </div>
+                                    </TableHead>
+                                )}
+                            </TableRow>
+                        ))}
+                    </TableHeader>
+                    <TableBody>
+                        {table.getRowModel().rows?.length ? (
+                            table.getRowModel().rows.map((row) => {
+                                const cells = row.getVisibleCells();
+
+                                const mobileHeaderCell =
+                                    cells.find(
+                                        (c) =>
+                                            (c.column.columnDef as any).meta
+                                                ?.isMobileHeader,
+                                    ) || cells[0];
+
+                                const renderActions = () => (
+                                    <>
+                                        {typeof canEdit === 'function' ? (
                                             <TableAction
                                                 type="edit"
                                                 href={
@@ -305,59 +325,121 @@ export function DataTable<TData extends Model, TValue>({
                                                               )
                                                         : undefined
                                                 }
+                                                disabled={
+                                                    canEdit(row.original) ===
+                                                    false
+                                                }
                                                 id={row.original.id}
                                             />
-                                        )
-                                    )}
-                                    {typeof canDelete === 'function' &&
-                                    deleteAction ? (
-                                        <TableAction
-                                            type="delete"
-                                            deleteAction={deleteAction}
-                                            disabled={
-                                                canDelete(row.original) ===
-                                                false
-                                            }
-                                            id={row.original.id}
-                                            resourceName={resourceName}
-                                        />
-                                    ) : (
-                                        deleteAction && (
+                                        ) : (
+                                            canEdit && (
+                                                <TableAction
+                                                    type="edit"
+                                                    href={
+                                                        onEdit
+                                                            ? undefined
+                                                            : `/admin/${resourceName}/edit/${row.original.id}`
+                                                    }
+                                                    onClick={
+                                                        onEdit
+                                                            ? () =>
+                                                                  onEdit(
+                                                                      row.original,
+                                                                  )
+                                                            : undefined
+                                                    }
+                                                    id={row.original.id}
+                                                />
+                                            )
+                                        )}
+                                        {typeof canDelete === 'function' &&
+                                        deleteAction ? (
                                             <TableAction
                                                 type="delete"
                                                 deleteAction={deleteAction}
+                                                disabled={
+                                                    canDelete(row.original) ===
+                                                    false
+                                                }
                                                 id={row.original.id}
                                                 resourceName={resourceName}
                                             />
-                                        )
-                                    )}
-                                </>
-                            );
+                                        ) : (
+                                            deleteAction && (
+                                                <TableAction
+                                                    type="delete"
+                                                    deleteAction={deleteAction}
+                                                    id={row.original.id}
+                                                    resourceName={resourceName}
+                                                />
+                                            )
+                                        )}
+                                    </>
+                                );
 
-                            return (
-                                <TableRow
-                                    key={row.original.id ?? row.id}
-                                    className={cn(
-                                        'group/row',
-                                        drag?.from === row.index &&
-                                            'opacity-40',
-                                        dropLine(row.index),
-                                    )}
-                                    data-state={
-                                        isSelected(row.original.id!) &&
-                                        'selected'
-                                    }
-                                    data-cy={`${row.index}-row`}
-                                >
-                                    <td className="border-borderSubtle flex items-center justify-between border-b py-4 pr-3 pl-4 md:hidden">
-                                        <div className="text-textPrimary flex items-center gap-3 text-base [&_a]:underline">
-                                            {renderHandle(
-                                                row.original,
-                                                row.index,
-                                                `${row.original.id}-mobile`,
-                                            )}
-                                            {selection &&
-                                                renderCheckbox(
+                                return (
+                                    <TableRow
+                                        key={row.original.id ?? row.id}
+                                        className={cn(
+                                            'group/row',
+                                            drag?.from === row.index &&
+                                                'opacity-40',
+                                            dropLine(row.index),
+                                        )}
+                                        data-state={
+                                            isSelected(row.original.id!) &&
+                                            'selected'
+                                        }
+                                        data-cy={`${row.index}-row`}
+                                    >
+                                        <td className="border-borderSubtle flex items-center justify-between border-b py-4 pr-3 pl-4 md:hidden">
+                                            <div className="text-textPrimary flex items-center gap-3 text-base [&_a]:underline">
+                                                {renderHandle(
+                                                    row.original,
+                                                    row.index,
+                                                    `${row.original.id}-mobile`,
+                                                )}
+                                                {selection &&
+                                                    renderCheckbox(
+                                                        t('bulk.select', {
+                                                            name: selection.label(
+                                                                row.original,
+                                                            ),
+                                                        }),
+                                                        [
+                                                            String(
+                                                                row.original.id,
+                                                            ),
+                                                        ],
+                                                        isSelected(
+                                                            row.original.id!,
+                                                        ),
+                                                        `select-${row.original.id}-mobile`,
+                                                    )}
+                                                {flexRender(
+                                                    mobileHeaderCell.column
+                                                        .columnDef.cell,
+                                                    mobileHeaderCell.getContext(),
+                                                )}
+                                            </div>
+                                            <TableActions
+                                                hasActions={hasActions}
+                                                renderActions={renderActions}
+                                            />
+                                        </td>
+
+                                        {order && (
+                                            <TableCell className="hidden w-0 md:table-cell md:pr-0">
+                                                {renderHandle(
+                                                    row.original,
+                                                    row.index,
+                                                    String(row.original.id),
+                                                )}
+                                            </TableCell>
+                                        )}
+                                        {selection && (
+                                            <TableCell className="hidden w-0 md:table-cell md:pr-0 md:group-data-[state=selected]/row:shadow-[inset_3px_0_0_0_var(--button)]">
+                                                {renderCheckbox(
                                                     t('bulk.select', {
                                                         name: selection.label(
                                                             row.original,
@@ -367,125 +449,97 @@ export function DataTable<TData extends Model, TValue>({
                                                     isSelected(
                                                         row.original.id!,
                                                     ),
-                                                    `select-${row.original.id}-mobile`,
+                                                    `select-${row.original.id}`,
                                                 )}
-                                            {flexRender(
-                                                mobileHeaderCell.column
-                                                    .columnDef.cell,
-                                                mobileHeaderCell.getContext(),
-                                            )}
-                                        </div>
-                                        <TableActions
-                                            hasActions={hasActions}
-                                            renderActions={renderActions}
-                                        />
-                                    </td>
+                                            </TableCell>
+                                        )}
+                                        {cells.map((cell, index) => {
+                                            const isMobileHeader =
+                                                cell.id === mobileHeaderCell.id;
 
-                                    {order && (
-                                        <TableCell className="hidden w-0 md:table-cell md:pr-0">
-                                            {renderHandle(
-                                                row.original,
-                                                row.index,
-                                                String(row.original.id),
-                                            )}
-                                        </TableCell>
-                                    )}
-                                    {selection && (
-                                        <TableCell className="hidden w-0 md:table-cell md:pr-0">
-                                            {renderCheckbox(
-                                                t('bulk.select', {
-                                                    name: selection.label(
-                                                        row.original,
-                                                    ),
-                                                }),
-                                                [String(row.original.id)],
-                                                isSelected(row.original.id!),
-                                                `select-${row.original.id}`,
-                                            )}
-                                        </TableCell>
-                                    )}
-                                    {cells.map((cell, index) => {
-                                        const isMobileHeader =
-                                            cell.id === mobileHeaderCell.id;
+                                            const isLastCell =
+                                                index === cells.length - 1;
 
-                                        const isLastCell =
-                                            index === cells.length - 1;
-
-                                        return (
-                                            <TableCell
-                                                key={cell.id}
-                                                data-cy={`${cell.id}-cell`}
-                                                className={cn(
-                                                    index === 0 &&
-                                                        `${stickyNameClass} md:bg-white md:group-data-[state=selected]/row:bg-slate-100`,
-                                                    isMobileHeader
-                                                        ? 'hidden md:table-cell'
-                                                        : `flex md:table-cell md:items-start ${isLastCell ? '' : 'border-borderSubtle border-b md:border-0'}`,
-                                                )}
-                                            >
-                                                <span className="text-textSecondary w-1/2 pr-4 text-sm font-medium break-normal hyphens-auto md:hidden md:w-auto md:pr-0">
-                                                    {(
-                                                        cell.column
-                                                            .columnDef as any
-                                                    ).meta?.mobileLabel ||
-                                                        cell.column.id}
-                                                </span>
-                                                <div
+                                            return (
+                                                <TableCell
+                                                    key={cell.id}
+                                                    data-cy={`${cell.id}-cell`}
                                                     className={cn(
-                                                        'wrap-break text-textPrimary flex w-1/2 justify-start overflow-visible text-left md:w-auto md:flex-auto',
+                                                        index === 0 &&
+                                                            `${stickyNameClass} md:bg-white md:group-hover/row:bg-slate-50 md:group-data-[state=selected]/row:bg-slate-50`,
+                                                        isMobileHeader
+                                                            ? 'hidden md:table-cell'
+                                                            : `flex md:table-cell md:items-start ${isLastCell ? '' : 'border-borderSubtle border-b md:border-0'}`,
                                                     )}
                                                 >
-                                                    {flexRender(
-                                                        cell.column.columnDef
-                                                            .cell,
-                                                        cell.getContext(),
-                                                    )}
+                                                    <span className="text-textSecondary w-1/2 pr-4 text-sm font-medium break-normal hyphens-auto md:hidden md:w-auto md:pr-0">
+                                                        {(
+                                                            cell.column
+                                                                .columnDef as any
+                                                        ).meta?.mobileLabel ||
+                                                            cell.column.id}
+                                                    </span>
+                                                    <div
+                                                        className={cn(
+                                                            'wrap-break text-textPrimary flex w-1/2 justify-start overflow-visible text-left md:w-auto md:flex-auto',
+                                                        )}
+                                                    >
+                                                        {flexRender(
+                                                            cell.column
+                                                                .columnDef.cell,
+                                                            cell.getContext(),
+                                                        )}
+                                                    </div>
+                                                </TableCell>
+                                            );
+                                        })}
+
+                                        {hasActions && (
+                                            <TableCell
+                                                key="actions"
+                                                className={cn(
+                                                    'hidden md:table-cell',
+                                                    stickyActionsClass,
+                                                    'md:bg-white md:group-hover/row:bg-slate-50 md:group-data-[state=selected]/row:bg-slate-50',
+                                                )}
+                                            >
+                                                <div className="relative z-10">
+                                                    <TableActions
+                                                        hasActions={hasActions}
+                                                        renderActions={
+                                                            renderActions
+                                                        }
+                                                    />
                                                 </div>
                                             </TableCell>
-                                        );
-                                    })}
-
-                                    {hasActions && (
-                                        <TableCell
-                                            key="actions"
-                                            className={cn(
-                                                'hidden md:table-cell',
-                                                stickyActionsClass,
-                                                'md:bg-white md:group-data-[state=selected]/row:bg-slate-100',
-                                            )}
-                                        >
-                                            <div className="relative z-10">
-                                                <TableActions
-                                                    hasActions={hasActions}
-                                                    renderActions={
-                                                        renderActions
-                                                    }
-                                                />
-                                            </div>
-                                        </TableCell>
-                                    )}
-                                </TableRow>
-                            );
-                        })
-                    ) : (
-                        <TableRow>
-                            <TableCell
-                                colSpan={
-                                    columns.length +
-                                    (hasActions ? 1 : 0) +
-                                    (selection ? 1 : 0) +
-                                    (order ? 1 : 0)
-                                }
-                                className="flex h-24 justify-center text-center md:table-cell"
-                            >
-                                {t('general.no_results')}
-                            </TableCell>
-                        </TableRow>
-                    )}
-                </TableBody>
-            </Table>
-            <SideScroll frame={frame} />
-            <TablePagination totalPages={totalPages} />
+                                        )}
+                                    </TableRow>
+                                );
+                            })
+                        ) : (
+                            <TableRow>
+                                <TableCell
+                                    colSpan={
+                                        columns.length +
+                                        (hasActions ? 1 : 0) +
+                                        (selection ? 1 : 0) +
+                                        (order ? 1 : 0)
+                                    }
+                                    className="flex h-24 justify-center text-center md:table-cell"
+                                >
+                                    {t('general.no_results')}
+                                </TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+                <SideScroll frame={frame} />
+                <TablePagination
+                    totalPages={totalPages}
+                    total={total}
+                    count={rows.length}
+                />
+            </div>
         </div>
     );
 }

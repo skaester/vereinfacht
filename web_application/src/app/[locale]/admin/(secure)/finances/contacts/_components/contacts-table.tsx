@@ -3,7 +3,6 @@ import { useTranslations } from 'next-intl';
 
 import { financeContactTypeOptions } from '@/actions/financeContacts/list.schema';
 import { DataTable } from '@/app/components/Table/DataTable';
-import { HeaderOptionFilter } from '@/app/components/Table/HeaderOptionFilter';
 import TextCell from '@/app/components/Table/TextCell';
 import { ResourceName } from '@/resources/resource';
 import { TFinanceContactDeserialized } from '@/types/resources';
@@ -15,9 +14,10 @@ import LinkCell from '@/app/components/Table/LinkCell';
 interface Props {
     contacts: TFinanceContactDeserialized[];
     totalPages: number;
+    total?: number;
 }
 
-export default function ContactsTable({ contacts, totalPages }: Props) {
+export default function ContactsTable({ contacts, totalPages, total }: Props) {
     const t = useTranslations();
     const deleteAction = createDeleteFormAction('finance-contacts');
 
@@ -25,14 +25,7 @@ export default function ContactsTable({ contacts, totalPages }: Props) {
         {
             accessorKey: 'contactType',
             meta: { mobileLabel: t('contact.contact_type.label') } as any,
-            header: ({ column }) => (
-                <HeaderOptionFilter
-                    options={financeContactTypeOptions ?? []}
-                    parser={listFinanceContactSearchParams.contactType}
-                    paramKey={column.id}
-                    translationKey={'contact.contact_type'}
-                />
-            ),
+            header: t('contact.contact_type.label'),
             cell: ({ row }) => {
                 const { contactType } = row.original;
                 return contactType === 'person' ? (
@@ -86,6 +79,19 @@ export default function ContactsTable({ contacts, totalPages }: Props) {
             columns={columns}
             resourceName={'finances/contacts' as ResourceName}
             totalPages={totalPages}
+            total={total}
+            filters={[
+                {
+                    type: 'select',
+                    key: 'contactType',
+                    label: t('contact.contact_type.label'),
+                    parser: listFinanceContactSearchParams.contactType,
+                    options: financeContactTypeOptions.map((value) => ({
+                        value,
+                        label: t(`contact.contact_type.${value}`),
+                    })),
+                },
+            ]}
             canEdit={(contact) => (contact.isExternal ? false : true)}
             canView={true}
             canDelete={(contact) => (contact.isExternal ? false : true)}

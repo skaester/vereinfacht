@@ -17,6 +17,7 @@ import {
     CakeIcon,
     DatabaseBackupIcon,
     FileSpreadsheetIcon,
+    HandCoinsIcon,
     HeartHandshakeIcon,
     HistoryIcon,
     FileBadgeIcon,
@@ -138,6 +139,12 @@ export default async function Navigation() {
                     title: t('tool.debit'),
                     icon: <LandmarkIcon {...outline} />,
                     activeIcon: <LandmarkIcon {...bold} />,
+                },
+                {
+                    href: '/admin/tools/single',
+                    title: t('tool.single'),
+                    icon: <HandCoinsIcon {...outline} />,
+                    activeIcon: <HandCoinsIcon {...bold} />,
                 },
                 {
                     href: '/admin/tools/open',

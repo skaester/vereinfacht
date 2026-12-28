@@ -22,7 +22,7 @@ return [
         'supervisors' => 'Nur die Seite „Aufsichten“: Name, Mitgliedsnummer, Daten der Bescheinigung und das Dokument. Keine Anschrift, keine Beiträge, keine Bankdaten. Wer Mitglieder ansehen oder bearbeiten darf, darf das hier auch.',
         'weapons' => 'Wer eine Waffenbesitzkarte hat, und die Meldung an die Waffenbehörde nach einem Austritt. Zeigt dafür auch Anschrift und Geburtsdatum. Nur vergeben, wenn es nötig ist.',
         'finances' => 'Umsätze, Buchungen, Geschäftspartner und Konten des Vereins.',
-        'tools' => 'Alles unter „Kommunikation“, dazu Lastschrift, Offene Beiträge, Spenden und Import / Export Excel. Erlaubt auch das Einziehen von Beiträgen und zeigt Bankdaten.',
+        'tools' => 'Alles unter „Kommunikation“, dazu Sammel- und Einzellastschrift, Offene Beiträge, Spenden und Import / Export Excel. Erlaubt auch das Einziehen von Beiträgen und zeigt Bankdaten.',
         'settings' => 'Vereinsdaten, Sparten, Mitgliedschaftsarten und Steuerkonten.',
         'changeLog' => 'Wer wann was geändert hat. Zeigt auch frühere Anschriften und Beiträge, von IBANs nur das Ende.',
         'users' => 'Vorsicht: Wer Benutzer verwaltet, kann jede Rolle vergeben, auch Admin.',

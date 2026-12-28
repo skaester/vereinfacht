@@ -65,47 +65,39 @@ export function useBulkEdit<TRow extends { id?: string | number }>({
                     return next;
                 }),
         },
-        toolbar: (
+        toolbar: count > 0 && (
             <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                {count === 0 ? (
-                    <span className="text-textSecondary">{t('hint')}</span>
-                ) : (
-                    <>
-                        <span
-                            role="status"
-                            className="font-medium"
-                            data-cy="bulk-count"
-                        >
-                            {t('selected', { count })}
-                        </span>
-                        <BulkEditDialog
-                            area={area}
-                            count={count}
-                            target={
-                                isAll ? { filter } : { ids: Array.from(ids) }
-                            }
-                            onDone={clear}
-                        />
-                        {!isAll && isPageSelected && total > rows.length && (
-                            <Button
-                                type="button"
-                                variant="tertiaryGray"
-                                data-cy="bulk-all"
-                                onClick={() => setAllOf(filterKey)}
-                            >
-                                {t('select_all', { count: total })}
-                            </Button>
-                        )}
-                        <Button
-                            type="button"
-                            variant="tertiaryGray"
-                            data-cy="bulk-clear"
-                            onClick={clear}
-                        >
-                            {t('clear')}
-                        </Button>
-                    </>
+                <span
+                    role="status"
+                    className="font-medium"
+                    data-cy="bulk-count"
+                >
+                    {t('selected', { count })}
+                </span>
+                <BulkEditDialog
+                    area={area}
+                    count={count}
+                    target={isAll ? { filter } : { ids: Array.from(ids) }}
+                    onDone={clear}
+                />
+                {!isAll && isPageSelected && total > rows.length && (
+                    <Button
+                        type="button"
+                        variant="tertiaryGray"
+                        data-cy="bulk-all"
+                        onClick={() => setAllOf(filterKey)}
+                    >
+                        {t('select_all', { count: total })}
+                    </Button>
                 )}
+                <Button
+                    type="button"
+                    variant="tertiaryGray"
+                    data-cy="bulk-clear"
+                    onClick={clear}
+                >
+                    {t('clear')}
+                </Button>
             </div>
         ),
     };

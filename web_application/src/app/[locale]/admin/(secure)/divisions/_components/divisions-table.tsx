@@ -16,12 +16,14 @@ import LinkCell from '@/app/components/Table/LinkCell';
 interface Props {
     divisions: TDivisionDeserialized[];
     totalPages: number;
+    total?: number;
     extended?: boolean;
 }
 
 export default function DivisionsTable({
     divisions,
     totalPages,
+    total,
     extended = false,
 }: Props) {
     const t = useTranslations();
@@ -86,6 +88,7 @@ export default function DivisionsTable({
                 columns={columns}
                 resourceName={'divisions'}
                 totalPages={totalPages}
+                total={total}
                 canEdit={true}
                 canView={true}
                 deleteAction={deleteAction}

@@ -33,6 +33,7 @@ export default async function Page({ searchParams }: WithSearchParams) {
         <MembershipTypesTable
             membershipTypes={membershipTypes}
             totalPages={totalPages}
+            total={meta?.page?.total}
             extended={true}
         />
     );

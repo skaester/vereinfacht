@@ -100,9 +100,6 @@ export default async function ReceiptShowPage({ params }: Props) {
                             receipt[0]
                                 ?.transactions as TTransactionDeserialized[]
                         }
-                        totalPages={Math.ceil(
-                            (receipt[0]?.transactions?.length ?? 0) / 10,
-                        )}
                     />
                 </>
             ) : null}

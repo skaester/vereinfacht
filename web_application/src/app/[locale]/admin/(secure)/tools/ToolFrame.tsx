@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const tools = [
     'debit',
+    'single',
     'letters',
     'emails',
     'open',
@@ -55,8 +56,7 @@ export default function ToolFrame({ title }: { title: string }) {
             src={`/api/tools/app#${first}`}
             onLoad={tell}
             title={title}
-            className="col-span-2 min-h-[600px] w-full border-0"
-            style={{ height: 'calc(100dvh - 170px)' }}
+            className="app-frame col-span-2 h-full w-full border-0"
         />
     );
 }

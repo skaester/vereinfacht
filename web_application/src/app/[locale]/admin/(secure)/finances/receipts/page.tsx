@@ -53,6 +53,7 @@ export default async function Page({ searchParams }: WithSearchParams) {
             receipts={receipts}
             allIds={meta.page?.allIds}
             totalPages={totalPages}
+            total={meta?.page?.total}
             extended={true}
         />
     );

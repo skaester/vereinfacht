@@ -58,9 +58,10 @@ textarea{font:inherit;color:inherit;font-weight:400;width:100%;padding:8px;borde
 button.link,button.link:not(:disabled):hover{border:0;background:none;box-shadow:none;color:var(--main);padding:0;font-weight:400;font-size:.87rem;text-decoration:underline}
 table.mand :is(th,td):is(:nth-child(1),:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7)){display:none}
 .inline{display:flex;gap:8px;align-items:center;font-weight:400}
-#mRows td{padding:6px 8px}.scroll{max-height:420px;overflow:auto;margin-top:12px}.scroll table{min-width:760px}
-.scroll.long{max-height:75vh}.scroll.long table{min-width:1200px}
-.scroll th{position:sticky;top:0;background:var(--card);z-index:2}
+#mRows td{padding:6px 8px}.scroll{overflow-x:auto;margin-top:12px}.scroll table{min-width:760px}.scroll.long table{min-width:1200px}
+#viewSepa .long td:last-child{min-width:260px}[data-mode=one] .all,[data-mode=all] .one{display:none!important}.row+p,.row+div>p:first-child{margin-top:12px}
+#clubBox summary{list-style-position:outside;margin-left:18px;font-size:1rem}#clubBox[open] summary{margin-bottom:12px}#clubBox summary .soft{font-weight:400;margin-left:8px}
+.found{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;max-width:560px}.found li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 12px}.found li+li{border-top:1px solid var(--line)}
 #sState{position:sticky;top:0;z-index:6;background:var(--badbg);color:var(--bad);border:1px solid var(--bad);border-radius:8px;padding:10px 14px;font-weight:600}
 .stage{background:var(--stage);padding:16px;overflow:auto;border-radius:6px;margin-top:12px}
 .sheet{zoom:.75;color-scheme:light;background:#fff;color:#000;width:210mm;min-height:297mm;margin:0 auto;padding:20mm 20mm 20mm 25mm;box-shadow:0 1px 6px #0004}
@@ -87,7 +88,7 @@ table.mand :is(th,td):is(:nth-child(1),:nth-child(4),:nth-child(5),:nth-child(6)
 #tan{border:2px solid var(--main,#1d5fa8);border-radius:8px;padding:16px;margin-top:12px}#tan img{background:#fff;padding:8px;border-radius:8px;display:block;margin:12px 0;max-width:260px;image-rendering:pixelated}#tan p{white-space:pre-wrap}
 [data-view=mail] .onlyLetter,[data-view=letter] .onlyMail{display:none!important}
 .srv{display:none}[data-server] .srv{display:revert}[data-server] .inline.srv{display:flex}[data-server] .file{display:none!important}
-[data-server] #fCsv,[data-server] #fMem{display:none}[data-server] main{padding:1px 2px 40px;max-width:none}
+[data-server] #fCsv,[data-server] #fMem{display:none}[data-server] main{padding:1px 32px 40px 2px;max-width:none}@media(max-width:760px){[data-server] main{padding-right:16px}}
 summary{cursor:pointer;font-weight:600}
 .total{font-size:1.25rem;font-weight:700}
 ul{margin:6px 0;padding-left:20px}
@@ -106,50 +107,54 @@ ul{margin:6px 0;padding-left:20px}
 
 <nav class="file" aria-label="Werkzeug auswählen"><button id="tabSepa" aria-current="page">Lastschrift</button><button id="tabLetter">Serienbriefe</button></nav>
 
-<div id="viewSepa">
+<div id="viewSepa" data-mode="all">
 <section><h2 id="tCsv">1. Export laden</h2>
 <div class="grid">
  <label><span class="file">Export der Mitgliedschaften (CSV)</span><input type="file" id="fCsv" accept=".csv,text/csv"><span class="hint" id="hCsv">In vereinfacht: Export der Mitgliedschaften</span></label>
 </div><button class="srv" id="bReload1">Neu laden</button></section>
 
-<section><h2>2. Verein</h2>
+<section><details id="clubBox" open><summary>2. Verein<span class="soft" id="clubLine"></span></summary>
 <div class="grid" id="club">
  <label>Name des Vereins (Kontoinhaber)<input id="cName" maxlength="70"><span class="hint err" id="eName"></span></label>
  <label>IBAN des Vereins<input id="cIban" autocomplete="off"><span class="hint err" id="eIban"></span></label>
  <label>Gläubiger-ID<input id="cId" autocomplete="off"><span class="hint err" id="eId"></span></label>
  <label class="srv">Neue Mandatsreferenzen beginnen mit<input id="cPrefix" maxlength="20" placeholder="MITGLIED"><span class="hint soft" id="hPrefix"></span></label>
 </div>
-<label class="inline srv"><input type="checkbox" id="cOnline">SEPA-Mandat per Häkchen im Online-Antrag erteilen lassen</label><p class="hint srv" id="hOnline"></p></section>
+<label class="inline srv"><input type="checkbox" id="cOnline">SEPA-Mandat per Häkchen im Online-Antrag erteilen lassen</label><p class="hint srv" id="hOnline"></p></details></section>
 
 <section><h2>3. Einzug</h2>
 <div class="grid">
  <label>Einzugsdatum (Fälligkeit)<input type="date" id="due"><span class="hint" id="eDue"></span></label>
  <label>Verwendungszweck<input id="purpose" maxlength="140"><span class="hint soft">Platzhalter: {jahr}, {monat}, {name}, {nr}, {mandat}</span></label>
 </div>
-<h2 style="margin-top:14px">Welche Zahler sind dran?</h2>
+<div class="all"><h2 style="margin-top:14px">Welche Zahler sind dran?</h2>
 <p class="soft">Der Betrag ist der Beitrag für die angegebene Zahl von Monaten, zum Beispiel bei „jährlich“ ein ganzer Jahresbeitrag. Vorgeschlagen wird monatlich immer, vierteljährlich im Januar, April, Juli und Oktober, jährlich im Januar.</p>
-<div id="periods" class="soft">Zuerst den Export laden.</div></section>
+<div id="periods" class="soft">Zuerst den Export laden.</div></div></section>
 
-<section><h2>4. Mandate und Beträge prüfen</h2>
+<section class="one" id="newBox"><h2>4. Neue Anträge</h2>
+<p class="soft">Diese Personen haben die Mitgliedschaft beantragt. Hake an, wer aufgenommen ist: Am Tag des Einzugs wird der Mitgliedschaftsstatus automatisch „Aktiv“.</p>
+<div class="scroll long"><table><thead><tr><th>Einziehen</th><th>Mitglied</th><th>Mitgliedschaft</th><th>Kontoinhaber</th><th>IBAN</th><th>Turnus</th><th>Betrag €</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th></tr></thead><tbody id="newRows"></tbody></table></div></section>
+
+<section><h2 class="all">4. Mandate und Beträge prüfen</h2><h2 class="one" id="hOne">4. Mitglieder auswählen</h2>
+<p id="freshHint" class="all srv" hidden></p>
+<div class="one"><label style="max-width:560px">Mitglied suchen und hinzufügen<input type="search" id="oneSearch" placeholder="Name oder Mitgliedsnummer" autocomplete="off"></label><ul id="oneFound" class="found" hidden></ul>
+<div class="row"><button id="bNew" disabled>Neue Mitglieder hinzufügen</button><button id="bEmpty" hidden>Liste leeren</button></div>
+<p class="soft">„Neue Mitglieder“ sind im laufenden Jahr eingetreten, und bei ihnen wurde noch nie eingezogen. Wer schon bar oder per Überweisung bezahlt hat, den entfernst du wieder. Der Turnus zählt hier nicht.</p></div>
 <p class="soft">Referenz und Unterschriftsdatum müssen genau so auf dem unterschriebenen SEPA-Mandat stehen. Ohne beides wird nicht eingezogen.</p>
-<div class="row">
+<div class="row all">
  <button id="bTpl" disabled>Mandatsliste für Excel speichern</button>
  <button id="bImp" disabled>Ausgefüllte Mandatsliste einlesen</button><input type="file" id="fMand" accept=".csv" hidden>
  <label style="display:flex;gap:8px;align-items:center;font-weight:400">Anzeigen<select id="view" style="width:auto"><option value="due">Alle, die dran sind</option><option value="sel">Nur ausgewählte</option><option value="mand" id="vMand">Mandat unvollständig</option><option value="err">Nur mit fehlenden Angaben</option><option value="free" id="vFree">Vom Einzug befreit</option><option value="all">Alle Mitgliedschaften</option></select></label>
- <button id="bNew" aria-pressed="false" disabled>Nur neue Mitglieder</button>
 </div>
-<p id="hNew" class="soft" role="status" style="margin-top:8px" hidden></p>
 <p class="soft srv">Unter dem Betrag schaltest du ab, was nicht eingezogen werden soll. Der Mitgliedsbeitrag ist dann nur in diesem Kalenderjahr ausgesetzt, auf die Aufnahmegebühr wird dauerhaft verzichtet.</p>
-<p id="mMsg" role="status" style="margin-top:8px"></p>
+<p id="mMsg" role="status"></p>
 <div id="mdBox" hidden><b>Mandatsdaten für mehrere eintragen</b><p class="soft" style="margin:4px 0 8px">Kreuze unten in der Spalte „Mitglied“ an, wer gemeint ist. Trage nur ein, was wirklich auf den unterschriebenen Mandaten steht. Beides geht auch unter „Mitglieder“ mit „Bearbeiten“ für mehrere. Einzeln geht es am schnellsten in der Spalte „Unterschrieben am“: Mit Enter springst du zum nächsten fehlenden Datum.</p>
 <div class="grid"><label>Unterschrieben am<input type="date" id="mdDay"></label><label>Mandatsreferenz<input id="mdRef" maxlength="35" placeholder="leer lassen: nicht ändern"><span class="hint soft">{nr} steht für die Mitgliedsnummer, zum Beispiel MITGLIED-{nr}</span></label></div>
 <div class="row"><button id="mdRefs">Fehlende Referenzen vergeben</button><button id="mdAll">Alle angezeigten ankreuzen</button><button id="mdNone">Keine ankreuzen</button><button class="main" id="mdGo" disabled>Eintragen</button></div></div>
-<div class="scroll long"><table><thead><tr><th>Einziehen</th><th>Mitglied</th><th>Mitgliedschaft</th><th>Kontoinhaber</th><th>IBAN</th><th>Turnus</th><th>Betrag €</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th></tr></thead><tbody id="rows"></tbody></table></div>
-<div id="newBox" hidden><h3>Neue Anträge</h3>
-<p class="soft">Diese Personen haben die Mitgliedschaft beantragt. Hake an, wer aufgenommen ist: Am Tag des Einzugs wird der Mitgliedschaftsstatus automatisch „Aktiv“.</p>
-<div class="scroll long"><table><thead><tr><th>Einziehen</th><th>Mitglied</th><th>Mitgliedschaft</th><th>Kontoinhaber</th><th>IBAN</th><th>Turnus</th><th>Betrag €</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th></tr></thead><tbody id="newRows"></tbody></table></div></div></section>
+<p id="oneNone" class="one"><b>Noch niemand hinzugefügt.</b></p>
+<div class="scroll long" id="rowsBox"><table><thead><tr><th>Einziehen</th><th>Mitglied</th><th>Mitgliedschaft</th><th>Kontoinhaber</th><th>IBAN</th><th>Turnus</th><th>Betrag €</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 
-<section><h2>5. Erstellen</h2>
+<section><h2 id="hMake">5. Erstellen</h2>
 <p class="total" id="total" role="status">Noch nichts ausgewählt</p>
 <div id="open"></div>
 <p id="bankInfo" class="soft srv"></p>
@@ -165,7 +170,11 @@ ul{margin:6px 0;padding-left:20px}
 <div id="tan" role="alertdialog" aria-label="Freigabe" hidden></div>
 </section>
 
-<section class="srv" id="oldBox"><h2>6. Alte Mandatsdaten löschen</h2>
+<section id="runBox" hidden><h2>Bisherige Einzüge</h2>
+<div class="wrap"><table style="min-width:560px"><thead><tr><th>Einzug zum</th><th>Erstellt am</th><th>Art</th><th>Lastschriften</th><th>Summe</th><th>Bank</th></tr></thead><tbody id="runRows"></tbody></table></div>
+<div class="row"><button id="bRuns" hidden></button></div></section>
+
+<section class="srv all" id="oldBox"><h2>Alte Mandatsdaten löschen</h2>
 <p class="soft">Hier stehen Mandate, deren Mitgliedschaft beendet oder in vereinfacht gelöscht ist. Ein Mandat muss bis 14 Monate nach dem letzten Einzug nachweisbar bleiben, deshalb sind jüngere nicht vorausgewählt.</p>
 <div class="wrap" id="oldWrap" hidden><table><thead><tr><th>Löschen</th><th>Mitglied</th><th>Mandatsreferenz</th><th>Grund</th><th>Letzter Einzug</th><th>Aufbewahren bis</th></tr></thead><tbody id="oldRows"></tbody></table></div>
 <div class="row"><button id="bOld" disabled>Ausgewählte löschen</button></div>
@@ -177,7 +186,7 @@ ul{margin:6px 0;padding-left:20px}
 <section><h2>1. Empfänger</h2>
 <div class="grid">
  <label><span class="file">Export der Mitglieder (CSV)</span><span class="srv">Mitglieder</span><input type="file" id="fMem" accept=".csv,text/csv"><span class="hint" id="hMem">In vereinfacht: Export der Mitglieder</span><button class="srv" id="bReload2" type="button">Neu laden</button></label>
- <label>An wen?<select id="lSource"><option value="members">Mitglieder</option><option value="sepa">Ankündigung: alle, die unter „Lastschrift“ ausgewählt sind</option></select><span class="hint" id="hSource"></span></label>
+ <label>An wen?<select id="lSource"><option value="members">Mitglieder</option><option value="sepa">Ankündigung: alle, die gerade in der Lastschrift ausgewählt sind</option></select><span class="hint" id="hSource"></span></label>
  <label class="srv onlyLetter">Wer bekommt einen Brief?<select id="l_mode" data-l="mode"><option value="auto">Nur wer keine E-Mail bekommt</option><option value="letter">Alle, auch mit E-Mail-Adresse</option></select></label>
  <div class="srv onlyMail"><strong style="font-size:.92rem">Absender</strong><span class="hint" id="hMail"></span></div>
 </div>
@@ -528,8 +537,9 @@ function loadMemberships(text) {
   const need = ['ID', 'Owner Member ID', 'Owner Name', 'Payment Period', 'Status', 'Started At', 'Ended At', 'Bank Account Holder', 'Bank IBAN', 'Monthly Fee'];
   const missing = need.filter(h => !head.includes(h));
   if (missing.length) throw Error(head.includes('First Name') ? 'Das ist der Export der Mitglieder. Bitte unter „Mitgliedschaften“ exportieren.' : 'Das ist kein Export der Mitgliedschaften (es fehlt: ' + missing.join(', ') + ').');
+  const kept = new Map(rows.map(r => [r.id, r]));
   rows = list.map(r => ({ id: r['ID'], owner: r['Owner Member ID'], name: r['Owner Name'], holder: r['Bank Account Holder'], iban: clean(r['Bank IBAN']), period: r['Payment Period'] || '(kein Turnus)', status: r['Status'].toLowerCase(),
-    start: fromExport(r['Started At']), end: fromExport(r['Ended At']), fee: parseFloat(r['Monthly Fee']) * 100, adm: Math.round(parseFloat(r['Admission Fee'] || 0) * 100) || 0, admState: r['Admission Fee State'] || 'done', admNote: r['Admission Fee Note'] || '', feeOff: +r['Fee Waived Year'] || 0, pick: null, amount: null, raw: r }));
+    start: fromExport(r['Started At']), end: fromExport(r['Ended At']), one: kept.get(r['ID'])?.one || false, pickOne: kept.get(r['ID'])?.pickOne ?? null, other: null, fee: parseFloat(r['Monthly Fee']) * 100, adm: Math.round(parseFloat(r['Admission Fee'] || 0) * 100) || 0, admState: r['Admission Fee State'] || 'done', admNote: r['Admission Fee Note'] || '', feeOff: +r['Fee Waived Year'] || 0, pick: null, amount: null, raw: r }));
   periods = [...new Set(rows.map(r => r.period))].map(title => ({ title, months: monthsOf(title), first: rows.find(r => r.period === title).raw['Payment Period First Date'] || '', on: null, count: rows.filter(r => r.period === title).length }));
   periods.sort((a, b) => a.months - b.months);
   if (SERVER) adoptMandates(); suggestDue(); drawPeriods(); drawRows(); refresh();
@@ -544,9 +554,18 @@ function dueOn(p, day) {
 }
 function nextOn(p, from) { if (!p.first || !p.months) return ''; let k = 0; while (addMonths(p.first, k * p.months) < from) k++; return addMonths(p.first, k * p.months); }
 let dueSet = false;
+// Sammel- und Einzellastschrift haben getrennte Termine, Haken und geänderte Beträge, aber dieselben Mandate und Einzüge
+let single = false;
+const dues = { all: '', one: '' }, mode = () => single ? 'one' : 'all';
+function setDue(which, day) { dues[which] = day; if (which === mode()) $('due').value = day; }
+function setSingle(on) {
+  if (on === single) return; dues[mode()] = $('due').value; single = on; $('due').value = dues[mode()];
+  for (const r of rows) [r.amount, r.other] = [r.other, r.amount];
+  $('viewSepa').dataset.mode = mode(); $('done').textContent = ''; say('mMsg', '', ''); refresh();
+}
 function suggestDue() {
   if (dueSet) return; const next = periods.filter(p => p.first && rows.some(r => r.period === p.title && r.status === 'active')).map(p => nextOn(p, addDays(today(), 15))).sort()[0];
-  if (next) $('due').value = nextBankDay(next);
+  if (next) setDue('all', nextBankDay(next));
 }
 // Beitrag für so viele Monate; erst hier wird auf Cent gerundet, damit z. B. aus 100 € im Jahr genau 100 € werden
 const feeFor = (r, months) => Math.round(r.fee * months + 1e-6);
@@ -592,16 +611,27 @@ function findTwins() {
   for (const r of rows) if (r.iban && r.holder && !['inactive', 'deceased'].includes(r.status) && !(r.end && r.end < today())) by.set(r.iban, [...(by.get(r.iban) || []), r]);
   for (const list of by.values()) for (const r of list) { const other = list.filter(o => holderKey(o) !== holderKey(r)); if (other.length) twins.set(r.id, other.slice(0, 3).map(o => o.name + ' (' + o.holder + ')').join(', ')); }
 }
-// Nur neue Mitglieder: im laufenden Jahr eingetreten und noch nie eingezogen. Der Turnus zählt dabei nicht
-let onlyNew = false;
-const isNewcomer = r => !!r.start && [yearOf(today()), yearOf($('due').value)].includes(yearOf(r.start)) && !data.mandates[r.id]?.last;
-$('bNew').onclick = () => { onlyNew = !onlyNew; rows.forEach(r => r.pickNew = null); if (onlyNew) $('view').value = 'due'; refresh(); };
+// Neue Mitglieder: im laufenden Jahr eingetreten und noch nie eingezogen
+const isNewcomer = r => !isApplied(r) && r.status === 'active' && !!r.start && [yearOf(today()), yearOf($('due').value)].includes(yearOf(r.start)) && !data.mandates[r.id]?.last;
+const addable = () => rows.filter(r => isNewcomer(r) && !r.one);
+const addOne = list => { for (const r of list) Object.assign(r, { one: true, pickOne: null }); refresh(); };
+$('bNew').onclick = () => addOne(addable());
+$('bEmpty').onclick = () => { for (const r of rows) Object.assign(r, { one: false, pickOne: null }); refresh(); };
+$('oneSearch').oninput = drawHits;
+$('oneSearch').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('oneFound').querySelector('button')?.click(); } };
+function drawHits() {
+  const q = $('oneSearch').value.trim().toLowerCase(), words = q.split(/[\s,]+/).filter(Boolean), list = !q ? [] : rows.filter(r => !r.one && !isApplied(r) && (String(numberOf(r)) === q || words.every(w => r.name.toLowerCase().includes(w))));
+  $('oneFound').hidden = !q;
+  $('oneFound').replaceChildren(...list.slice(0, 8).map(r => el('li', {}, el('span', {}, r.name + ' (Nr. ' + numberOf(r) + ')', el('span', { className: 'soft' }, ' ' + (typeOf(r) || ''))), act('Hinzufügen', () => { $('oneSearch').value = ''; addOne([r]); drawHits(); $('oneSearch').focus({ preventScroll: true }); }))),
+    ...(list.length > 8 ? [el('li', { className: 'soft' }, (list.length - 8) + ' weitere: Bitte genauer suchen.')] : !list.length ? [el('li', { className: 'soft' }, 'Niemand gefunden. Neue Anträge stehen weiter oben.')] : []));
+}
 // Ergebnis: skip = nicht dran, err = Angaben fehlen, warn = bitte ansehen
 function check(r, dupRefs) {
   const p = periods.find(x => x.title === r.period), due = $('due').value, m = data.mandates[r.id] || {}, err = [], warn = [];
-  const off = feeOff(r, due), base = off ? 0 : r.amount ?? feeFor(r, p.months), adm = admOf(r), cents = base + adm, fresh = isApplied(r), only = onlyNew && !fresh;
+  const off = feeOff(r, due), base = off ? 0 : r.amount ?? feeFor(r, p.months), adm = admOf(r), cents = base + adm, fresh = isApplied(r), only = single && !fresh;
   let skip = '';
-  if (only && !isNewcomer(r)) skip = 'Kein neues Mitglied oder schon einmal eingezogen';
+  if (only && !r.one) skip = 'Nicht hinzugefügt';
+  else if (fresh && !single) skip = 'Antrag: siehe Einzellastschrift';
   else if (!periodOn(p) && !fresh && !only) skip = 'Turnus nicht dran';
   else if (!fresh && r.status !== 'active' && !(r.status === 'cancelled' && r.end)) skip = { applied: 'Antrag noch offen', cancelled: 'Gekündigt', inactive: 'Inaktiv, kein Beitrag', deceased: 'Verstorben' }[r.status] || 'Nicht aktiv';
   else if (r.start && r.start > due) skip = 'Beginnt erst am ' + de(r.start);
@@ -612,7 +642,7 @@ function check(r, dupRefs) {
   if (!r.holder || !sepa(r.holder, 70)) err.push('Kontoinhaber fehlt');
   const ie = ibanError(r.iban); if (ie) err.push(ie);
   if (!(cents > 0) || !(base >= 0)) err.push('Betrag fehlt oder ist 0');
-  if ((fresh || only) && !periodOn(p)) warn.push('Der Turnus wäre sonst nicht dran: Betrag prüfen');
+  if (single && p.months < 12 && !dueOn(p, due)) warn.push('Außerhalb des Turnus (' + r.period + '): Betrag prüfen');
   if (!m.ref) err.push('Mandatsreferenz fehlt');
   else if (m.ref.length > 35 || sepa(m.ref, 99) !== m.ref) err.push('Mandatsreferenz enthält unerlaubte Zeichen oder ist länger als 35');
   else if (dupRefs.has(m.ref.toUpperCase())) err.push('Mandatsreferenz doppelt vergeben');
@@ -627,7 +657,7 @@ function check(r, dupRefs) {
   if (m.lastIban && m.lastIban !== r.iban) warn.push('Neue IBAN, wird der Bank als Kontowechsel gemeldet');
   const debt = data.claims.filter(x => x.status === 'open' && x.mid === r.id).reduce((a, x) => a + x.cents + x.fee, 0);
   if (debt) warn.push('Noch offen: ' + euro(debt) + ' €');
-  return { p, base, adm, cents, skip, err, warn, sel: !skip && !err.length && ((only ? r.pickNew : r.pick) ?? (!dup && !fresh)) };
+  return { p, base, adm, cents, skip, err, warn, sel: !skip && !err.length && ((single ? r.pickOne : r.pick) ?? (!dup && !fresh)) };
 }
 
 /* ---------- Anzeige ---------- */
@@ -643,7 +673,7 @@ function drawRows() {
   const table = rows.map(r => {
     const m = data.mandates[r.id] || {}, set = (k, v) => { mandate(r.id)[k] = v; dirty = true; refresh(); };
     r.ui = {
-      pick: el('input', { type: 'checkbox', ariaLabel: r.name + ' einziehen', onchange: e => { r[onlyNew && !isApplied(r) ? 'pickNew' : 'pick'] = e.target.checked; refresh(); } }),
+      pick: el('input', { type: 'checkbox', ariaLabel: r.name + ' einziehen', onchange: e => { r[single ? 'pickOne' : 'pick'] = e.target.checked; refresh(); } }),
       amount: el('input', { className: 'amount', inputMode: 'decimal', ariaLabel: 'Betrag ' + r.name, onchange: e => { const c = parseCents(e.target.value); r.amount = isNaN(c) ? 0 : c; refresh(); } }),
       ref: el('input', { value: m.ref || '', maxLength: 35, ariaLabel: 'Mandatsreferenz ' + r.name, onchange: e => set('ref', e.target.value.trim()) }),
       signed: el('input', { type: 'date', value: m.signed || '', ariaLabel: 'Unterschrieben am ' + r.name, onchange: e => set('signed', e.target.value), onkeydown: e => { if (e.key === 'Enter') nextMissing(e); } }),
@@ -651,7 +681,7 @@ function drawRows() {
       note: el('td', {}),
     };
     const u = r.ui;
-    return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, u.markBox = el('label', { className: 'inline', hidden: true }, u.mark, 'ankreuzen'), r.name + ' (Nr. ' + numberOf(r) + ')'), el('td', {}, typeOf(r) || '–'), el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), el('td', {}, r.period), el('td', {}, u.amount, u.sum = el('div', { className: 'soft' }), u.fees = el('div')), el('td', {}, u.ref), el('td', {}, u.signed), u.note);
+    return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, u.markBox = el('label', { className: 'inline', hidden: true }, u.mark, 'ankreuzen'), r.name + ' (Nr. ' + numberOf(r) + ')', ...(isApplied(r) ? [] : [el('div', { className: 'one' }, el('button', { type: 'button', className: 'link', ariaLabel: r.name + ' aus der Liste entfernen', onclick: () => { Object.assign(r, { one: false, pickOne: null }); refresh(); } }, 'Entfernen'))])), el('td', {}, typeOf(r) || '–'), el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), el('td', {}, r.period), el('td', {}, u.amount, u.sum = el('div', { className: 'soft' }), u.fees = el('div')), el('td', {}, u.ref), el('td', {}, u.signed), u.note);
   });
   $('rows').replaceChildren(...table.filter((_, i) => !isApplied(rows[i]))); $('newRows').replaceChildren(...table.filter((_, i) => isApplied(rows[i])));
 }
@@ -673,6 +703,7 @@ function general() {
   $('hOnline').textContent = !online ? 'Ausgeschaltet: Neue Mitglieder erteilen das Mandat auf Papier.' : ready ? 'Referenz und Datum kommen von selbst hierher, Text und Zeitpunkt stehen beim Mitglied. Frag eure Bank, ob sie Mandate ohne Unterschrift annimmt.' : 'Erscheint im Antrag, sobald hier Name und Gläubiger-ID des Vereins stimmen.';
   $('hPrefix').textContent = 'Danach folgt die Mitgliedsnummer, zum Beispiel ' + refPrefix() + '-533. Vorhandene Referenzen bleiben.';
   const c = data.club, due = $('due').value, e = {};
+  $('clubLine').textContent = c.name ? c.name + (clean(c.iban) ? ', Konto …' + clean(c.iban).slice(-4) : '') : '';
   e.eName = sepa(c.name, 70) ? '' : 'Name fehlt'; e.eIban = ibanError(c.iban); e.eId = creditorError(c.id);
   const min = nextBankDay(addDays(today(), 1));
   let dueErr = !due ? 'Datum fehlt' : due < min ? 'Frühestens ' + de(min) : !bankDay(due) ? 'Kein Bankarbeitstag, nächster: ' + de(nextBankDay(due)) : due > addDays(today(), 364) ? 'Zu weit in der Zukunft' : '';
@@ -685,7 +716,7 @@ function refresh() {
   const bad = general(), seen = new Set(), dup = new Set(), view = $('view').value;
   for (const id in data.mandates) { const x = (data.mandates[id].ref || '').toUpperCase(); if (x) { if (seen.has(x)) dup.add(x); seen.add(x); } }
   periods.forEach(p => p.box.checked = periodOn(p)); findTwins();
-  current = []; let sum = 0, missing = 0, open = 0, fresh = 0;
+  current = []; let sum = 0, missing = 0, open = 0;
   for (const r of rows) {
     const c = check(r, dup), u = r.ui;
     u.pick.checked = c.sel; u.pick.disabled = !!c.skip || c.err.length > 0;
@@ -694,19 +725,21 @@ function refresh() {
     u.tr.className = c.skip ? 'off' : '';
     const line = (cls, t) => el('div', { className: cls }, t);
     u.note.replaceChildren(...(c.skip ? [line('', c.skip)] : [...c.err.map(t => line('err', t)), ...c.warn.map(t => line('warn', t)), ...(!c.err.length && !c.warn.length ? [line('good', 'In Ordnung')] : []), ...(isOnline(r) ? [line('soft', 'Mandat online erteilt')] : [])]));
-    u.tr.hidden = isApplied(r) ? false : view === 'free' ? !freed(r, $('due').value) : view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'mand' ? !lacksMandate(r) : view === 'err' ? !!c.skip || !c.err.length : false;
-    u.markBox.hidden = view !== 'mand' || !lacksMandate(r); if (lacksMandate(r)) open++;
+    u.tr.hidden = single ? !isApplied(r) && !r.one : isApplied(r) ? true : view === 'free' ? !freed(r, $('due').value) : view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'mand' ? !lacksMandate(r) : view === 'err' ? !!c.skip || !c.err.length : false;
+    u.markBox.hidden = single || view !== 'mand' || !lacksMandate(r); if (lacksMandate(r)) open++;
     u.tr.cells[6].dataset.sort = c.cents > 0 ? euro(c.cents) : '';
-    if (onlyNew && !c.skip && !isApplied(r)) fresh++;
     if (c.sel) { current.push({ r, c, m: data.mandates[r.id] }); sum += c.cents; }
     if (!c.skip && c.err.length && !isApplied(r)) missing++;
   }
-  $('vMand').textContent = 'Mandat unvollständig (' + open + ')'; $('mdBox').hidden = view !== 'mand' || !open; for (const id of ['rows', 'newRows']) $(id).parentNode.classList.toggle('mand', view === 'mand'); drawMand();
-  $('bNew').disabled = !rows.length; $('bNew').setAttribute('aria-pressed', onlyNew); $('bNew').className = onlyNew ? 'main' : ''; $('bNew').textContent = onlyNew ? 'Wieder alle Mitglieder' : 'Nur neue Mitglieder';
-  $('hNew').hidden = !onlyNew; $('hNew').textContent = (fresh ? fresh + (fresh === 1 ? ' neues Mitglied' : ' neue Mitglieder') : 'Kein neues Mitglied') + (fresh > 1 ? ', bei denen' : ', bei dem') + ' noch nie eingezogen wurde. Alle anderen sind abgewählt, der Turnus zählt hier nicht. Wer schon bar oder per Überweisung bezahlt hat, den nimmst du von Hand heraus.' + (rows.some(isApplied) ? ' Neue Anträge hakst du weiter unten selbst an.' : '');
-  $('newBox').hidden = !rows.some(isApplied);
+  $('vMand').textContent = 'Mandat unvollständig (' + open + ')'; $('mdBox').hidden = single || view !== 'mand' || !open; for (const id of ['rows', 'newRows']) $(id).parentNode.classList.toggle('mand', !single && view === 'mand'); drawMand();
+  const news = addable().length, listed = rows.filter(r => r.one && !isApplied(r)).length, applied = rows.filter(isApplied).length;
+  $('bNew').disabled = !news; $('bNew').textContent = news ? news + (news === 1 ? ' neues Mitglied' : ' neue Mitglieder') + ' hinzufügen' : 'Keine weiteren neuen Mitglieder';
+  $('bEmpty').hidden = !listed; $('oneNone').hidden = listed > 0; $('rowsBox').hidden = single && !listed;
+  $('newBox').hidden = !applied; $('hOne').textContent = (applied ? '5' : '4') + '. Mitglieder auswählen'; $('hMake').textContent = (single && applied ? '6' : '5') + '. Erstellen';
+  $('freshHint').hidden = !applied; if (applied) $('freshHint').replaceChildren(applied + (applied === 1 ? ' neuer Antrag wartet' : ' neue Anträge warten') + '. Der erste Beitrag wird unter „Einzellastschrift“ eingezogen. ', el('button', { type: 'button', className: 'link', onclick: () => go('single') }, 'Zur Einzellastschrift'));
+  drawRuns();
   $('total').textContent = current.length ? current.length + (current.length === 1 ? ' Lastschrift, ' : ' Lastschriften, ') + euro(sum) + ' €' : 'Noch nichts ausgewählt';
-  $('open').replaceChildren(...[bad.length && el('p', { className: 'err' }, 'Noch offen: ' + bad.join(', ')), missing && el('p', { className: 'warn' }, missing + ' Mitgliedschaft(en) wären dran, werden wegen fehlender Angaben aber nicht eingezogen.')].filter(Boolean));
+  $('open').replaceChildren(...[bad.length && el('p', { className: 'err' }, 'Noch offen: ' + bad.join(', ')), missing && el('p', { className: 'warn' }, single ? 'Bei ' + missing + (missing === 1 ? ' Mitglied' : ' Mitgliedern') + ' fehlen Angaben, deshalb wird dort nicht eingezogen.' : missing + ' Mitgliedschaft(en) wären dran, werden wegen fehlender Angaben aber nicht eingezogen.')].filter(Boolean));
   $('bXml').disabled = $('bNote').disabled = $('bAnnounce').disabled = $('bAnnounceMail').disabled = !current.length || bad.length > 0;
   if (busy || blocked) $('bXml').disabled = true;
   drawBank();
@@ -716,7 +749,16 @@ function refresh() {
   if (last) $('bUndo').textContent = 'Einzug zum ' + de(last.due) + ' (' + euro(last.sum) + ' €) zurücknehmen';
   drawExtra(); drawLetters();
 }
-function showData() { $('cName').value = data.club.name; $('cIban').value = data.club.iban; $('cId').value = data.club.id; $('cPrefix').value = data.club.mandatePrefix || ''; $('purpose').value = data.purpose; }
+let allRuns = false;
+function drawRuns() {
+  const list = [...data.runs].reverse(), LONG = 5; $('runBox').hidden = !list.length; $('bRuns').hidden = list.length <= LONG;
+  $('bRuns').textContent = allRuns ? 'Nur die letzten ' + LONG + ' anzeigen' : 'Alle ' + list.length + ' anzeigen';
+  $('runRows').replaceChildren(...(allRuns ? list : list.slice(0, LONG)).map(x => el('tr', {}, ...[de(x.due), de(x.created), x.kind === 'one' ? 'Einzellastschrift' : 'Sammellastschrift', Object.keys(x.items || {}).length, euro(x.sum) + ' €', x.bank ? { laeuft: 'wird gesendet', gesendet: 'gesendet', unklar: 'nicht bestätigt' }[x.bank.status] || 'nicht bestätigt' : 'SEPA-Datei'].map(t => el('td', {}, String(t))))));
+}
+$('bRuns').onclick = () => { allRuns = !allRuns; drawRuns(); };
+// Vollständige Vereinsdaten brauchen keinen Platz
+function foldClub() { const c = data.club; $('clubBox').open = !sepa(c.name, 70) || !!ibanError(c.iban) || !!creditorError(c.id); }
+function showData() { foldClub(); $('cName').value = data.club.name; $('cIban').value = data.club.iban; $('cId').value = data.club.id; $('cPrefix').value = data.club.mandatePrefix || ''; $('purpose').value = data.purpose; }
 
 /* ---------- SEPA-Datei (pain.008.001.08, Basislastschrift CORE) ---------- */
 function purposeFor(x) {
@@ -809,9 +851,9 @@ $('bNote').onclick = () => download('ankuendigung-' + $('due').value + '.csv', t
 $('bSave').onclick = saveData;
 // Hält den Einzug fest, bevor irgendetwas das Haus verlässt
 async function book(list, due, sum, bank) {
-  const run = { due, sum, created: today(), before: {}, items: {}, ...(bank && { bank }) };
-  for (const { r, m, c } of list) { run.items[r.id] = c.cents; run.before[r.id] = { last: m.last, lastIban: m.lastIban }; m.last = due; m.lastIban = r.iban; r.pick = r.pickNew = null; if (c.adm) (run.admission ??= {})[r.id] = c.adm; if (isApplied(r)) (run.activate ??= []).push(r.id); }
-  onlyNew = false; data.runs.push(run); dirty = true;
+  const run = { due, sum, kind: mode(), created: today(), before: {}, items: {}, ...(bank && { bank }) };
+  for (const { r, m, c } of list) { run.items[r.id] = c.cents; run.before[r.id] = { last: m.last, lastIban: m.lastIban }; m.last = due; m.lastIban = r.iban; r.pick = r.pickOne = r.amount = r.other = null; r.one = false; if (c.adm) (run.admission ??= {})[r.id] = c.adm; if (isApplied(r)) (run.activate ??= []).push(r.id); }
+  data.runs.push(run); dirty = true;
   if (!SERVER) return run;
   // Erst auf dem Server festhalten, dann ausgeben: sonst ginge der Schutz vor Doppeleinzug verloren
   busy = true; refresh();
@@ -892,7 +934,7 @@ for (const [id, k] of [['cName', 'name'], ['cIban', 'iban'], ['cId', 'id'], ['cP
 $('cOnline').onchange = e => { data.club.onlineMandate = e.target.checked; dirty = true; refresh(); };
 $('purpose').oninput = e => { data.purpose = e.target.value; dirty = true; };
 addEventListener('input', () => setTimeout(markDirty)); addEventListener('change', () => setTimeout(markDirty)); addEventListener('click', () => setTimeout(markDirty));
-$('due').onchange = () => { dueSet = true; refresh(); }; $('view').onchange = refresh;
+$('due').onchange = () => { if (!single) dueSet = true; refresh(); }; $('view').onchange = refresh;
 addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
 
 /* ==================== Serienbriefe ==================== */
@@ -1020,7 +1062,7 @@ function drawLetters() {
   }));
   $('filters').hidden = src !== 'members'; $('lTable').hidden = $('lPick').hidden = !list.length;
   $('hSource').className = 'hint warn';
-  $('hSource').textContent = sepaMode ? (!current.length ? 'Unter „Lastschrift“ ist nichts ausgewählt.' : !members.length ? 'Bitte zusätzlich den Export der Mitglieder laden, dort stehen die Anschriften.' : '') : src !== 'members' && !everyone.length ? (src === 'claims' ? 'Unter „Offene Beiträge“ ist nichts ausgewählt.' : 'Unter „Geburtstage & Jubiläen“ ist niemand ausgewählt.') : '';
+  $('hSource').textContent = sepaMode ? (!current.length ? 'In der Sammel- oder Einzellastschrift ist gerade nichts ausgewählt.' : !members.length ? 'Bitte zusätzlich den Export der Mitglieder laden, dort stehen die Anschriften.' : '') : src !== 'members' && !everyone.length ? (src === 'claims' ? 'Unter „Offene Beiträge“ ist nichts ausgewählt.' : 'Unter „Geburtstage & Jubiläen“ ist niemand ausgewählt.') : '';
   const more = MORE[src] || []; if ($('chips').dataset.for !== src) drawChips(src, more);
   $('hOther').replaceChildren();
   const both = allPaper() ? everyone.filter(L => L.p && hasMail(L.p)).length : 0;
@@ -1041,7 +1083,7 @@ function problems() {
   if ([...used].some(k => { k = plainKey(k); return other.includes(k) && !more.includes(k) && !all.has(k); })) out.push('Der Text enthält Felder, die zu dieser Empfängerliste nicht passen. Bitte die Vorlage oder die Auswahl bei „An wen?“ ändern.');
   if (src === 'claims' && ['vereinsiban', 'verein'].some(k => [...used].map(plainKey).includes(k)) && (ibanError(data.club.iban) || !data.club.name.trim())) out.push('Bitte unter „Lastschrift“ Name und IBAN des Vereins eintragen.');
   if (src !== 'sepa' && [...used].some(k => sepaKeys.includes(plainKey(k)))) out.push('Felder zur Lastschrift gehen nur, wenn du oben bei „An wen?“ die Ankündigung wählst.');
-  if ($('lSource').value === 'sepa' && (general().length)) out.push('Bitte unter „Lastschrift“ zuerst ergänzen: ' + general().join(', '));
+  if ($('lSource').value === 'sepa' && (general().length)) out.push('Bitte in der Lastschrift zuerst ergänzen: ' + general().join(', '));
   if (wordMode()) { if (!word.word) out.push('Bitte zuerst eine Word-Vorlage laden.'); }
   else if (!l.body.trim()) out.push('Der Text ist noch leer.');
   return out;
@@ -1083,9 +1125,10 @@ function showLetter(tpl) {
 const VIEWS = { open: 'viewOpen', jubilee: 'viewJubilee', donation: 'viewDonation', export: 'viewExport' };
 let now = 'sepa';
 function show(to) {
-  const text = to === 'letter' || to === 'mail'; now = to;
+  const text = to === 'letter' || to === 'mail', debit = to === 'sepa' || to === 'single'; now = to;
+  if (debit) setSingle(to === 'single');
   if (text && to !== view) { view = to; page = 0; }
-  $('viewSepa').hidden = to !== 'sepa'; $('viewLetter').hidden = !text; $('viewLetter').dataset.view = view;
+  $('viewSepa').hidden = !debit; $('viewLetter').hidden = !text; $('viewLetter').dataset.view = view;
   for (const k in VIEWS) $(VIEWS[k]).hidden = to !== k;
   if (SERVER && (to === 'open' || to === 'donation')) loadTx();
   for (const [tab, on] of [['tabSepa', to === 'sepa'], ['tabLetter', text]]) if (on) $(tab).setAttribute('aria-current', 'page'); else $(tab).removeAttribute('aria-current');
@@ -1093,7 +1136,7 @@ function show(to) {
 }
 $('tabSepa').onclick = () => show('sepa'); $('tabLetter').onclick = () => show('letter');
 // In vereinfacht wählt das Menü links das Werkzeug; der Rahmen bleibt dabei geladen, damit Auswahl und Text erhalten bleiben
-const TOOLS = { debit: 'sepa', letters: 'letter', emails: 'mail', open: 'open', jubilee: 'jubilee', donation: 'donation', export: 'export' };
+const TOOLS = { debit: 'sepa', single: 'single', letters: 'letter', emails: 'mail', open: 'open', jubilee: 'jubilee', donation: 'donation', export: 'export' };
 function go(to) {
   show(to); scrollTo(0, 0);
   if (SERVER && parent !== window) parent.postMessage({ tool: Object.keys(TOOLS).find(k => TOOLS[k] === to) }, location.origin);
@@ -2230,6 +2273,6 @@ async function startServer() {
 }
 
 if (SERVER) $('lSource').append(option('claims', 'Erinnerung: ausgewählte offene Beiträge'), option('jubilee', 'Glückwunsch: ausgewählte Geburtstage oder Jubiläen'));
-$('due').value = nextBankDay(addDays(today(), 15)); $('lDate').value = today(); showData(); showLetter(); refresh();
+$('due').value = dues.all = dues.one = nextBankDay(addDays(today(), 15)); $('lDate').value = today(); showData(); showLetter(); refresh();
 if (SERVER) { show(TOOLS[location.hash.slice(1)] || 'sepa'); startServer(); }
 </script></body></html>

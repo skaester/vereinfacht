@@ -23,6 +23,13 @@ export interface SortButtonProps {
     onSort: () => void;
 }
 
+/** The order of a column, also to choose it from a list. */
+export interface ColumnSort extends SortButtonProps {
+    sortTo: (state: SortState) => void;
+    /** Descending is the useful order, e.g. those with a permit first. */
+    descFirst?: boolean;
+}
+
 export default function SortButton({
     id,
     label,

@@ -34,13 +34,15 @@ export default function PageSizeSelect() {
     }
 
     return (
-        <label className="text-textSecondary mt-2 ml-auto flex w-fit items-center gap-2 text-sm md:mt-0 md:py-2">
-            {t('per_page')}
+        <label className="shadow-input focus-within:ring-borderFocus flex w-fit items-center rounded-lg bg-white text-sm focus-within:ring-2">
+            <span className="text-textSecondary border-r border-slate-200 px-3 py-2">
+                {t('per_page')}
+            </span>
             <select
                 value={size}
                 onChange={change}
                 data-cy="page-size"
-                className="text-textPrimary shadow-input h-9 rounded-md bg-white px-2"
+                className="text-textPrimary h-9 cursor-pointer rounded-r-lg bg-white px-2 outline-hidden"
             >
                 {pageSizes.map((value) => (
                     <option key={value} value={value}>

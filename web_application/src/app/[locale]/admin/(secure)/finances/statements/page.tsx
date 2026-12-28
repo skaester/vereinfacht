@@ -61,6 +61,7 @@ export default async function Page({ searchParams }: WithSearchParams) {
                 <StatementsTable
                     statements={statements}
                     totalPages={totalPages}
+                    total={meta?.page?.total}
                 />
             </div>
         </>

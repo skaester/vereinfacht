@@ -32,6 +32,7 @@ export default async function Page({ searchParams }: WithSearchParams) {
         <DivisionsTable
             divisions={divisions}
             totalPages={totalPages}
+            total={meta?.page?.total}
             extended={true}
         />
     );

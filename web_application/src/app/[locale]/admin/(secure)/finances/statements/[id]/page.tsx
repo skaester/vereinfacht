@@ -74,9 +74,6 @@ export default async function StatementShowPage({ params }: Props) {
                             statement[0]
                                 ?.transactions as TTransactionDeserialized[]
                         }
-                        totalPages={Math.ceil(
-                            (statement[0]?.transactions?.length ?? 0) / 10,
-                        )}
                     />
                 </>
             ) : null}

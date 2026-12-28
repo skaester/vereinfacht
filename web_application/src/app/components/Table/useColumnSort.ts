@@ -10,7 +10,7 @@ import {
     type ParserBuilder,
 } from 'nuqs';
 import { useMemo, useState } from 'react';
-import { nextSort, type SortButtonProps, type SortState } from './SortButton';
+import { nextSort, type ColumnSort, type SortState } from './SortButton';
 
 interface SortMeta {
     mobileLabel?: string;
@@ -18,6 +18,7 @@ interface SortMeta {
     sortKey?: string;
     /** What counts in the browser, if it is not the value of the column. */
     sortValue?: (row: any) => unknown;
+    descFirst?: boolean;
 }
 
 const metaOf = (column: { meta?: unknown }) => (column.meta ?? {}) as SortMeta;
@@ -58,9 +59,14 @@ export function useColumnSort<TData, TValue>(
         );
     }, [data, columns, own, parser]);
 
-    function sortOf(column: Column<TData>): SortButtonProps | undefined {
+    function sortOf(column: Column<TData>): ColumnSort | undefined {
         const { columnDef, id } = column;
-        const { mobileLabel, sortKey = id, sortValue } = metaOf(columnDef);
+        const {
+            mobileLabel,
+            sortKey = id,
+            sortValue,
+            descFirst,
+        } = metaOf(columnDef);
         const label =
             typeof columnDef.header === 'string'
                 ? columnDef.header
@@ -68,10 +74,11 @@ export function useColumnSort<TData, TValue>(
 
         if (!parser) {
             const state = own?.id === id ? own.state : undefined;
-            const onSort = () => setOwn({ id, state: nextSort(state) });
+            const sortTo = (next: SortState) => setOwn({ id, state: next });
+            const onSort = () => sortTo(nextSort(state));
 
             return column.accessorFn || sortValue
-                ? { id, label, state, onSort }
+                ? { id, label, state, onSort, sortTo }
                 : undefined;
         }
         // Only what the server knows
@@ -85,19 +92,20 @@ export function useColumnSort<TData, TValue>(
                   ? 'descending'
                   : undefined;
 
+        const sortTo = (next: SortState) => {
+            setQuery(
+                next ? [next === 'ascending' ? sortKey : `-${sortKey}`] : null,
+            );
+            setPage(null);
+        };
+
         return {
             id: sortKey,
             label,
             state,
-            onSort: () => {
-                const next = nextSort(state);
-                setQuery(
-                    next
-                        ? [next === 'ascending' ? sortKey : `-${sortKey}`]
-                        : null,
-                );
-                setPage(null);
-            },
+            descFirst,
+            sortTo,
+            onSort: () => sortTo(nextSort(state)),
         };
     }
 

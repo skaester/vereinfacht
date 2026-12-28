@@ -9,11 +9,9 @@ import BelongsToCell from '@/app/components/Table/BelongsToCell';
 import BelongsToManyCell from '@/app/components/Table/BelongsToManyCell';
 import CurrencyCell from '@/app/components/Table/CurrencyCell';
 import { DataTable } from '@/app/components/Table/DataTable';
-import { HeaderDatePicker } from '@/app/components/Table/HeaderDatePicker';
-import { HeaderOptionFilter } from '@/app/components/Table/HeaderOptionFilter';
 import MediaCell from '@/app/components/Table/MediaCell';
 import TextCell from '@/app/components/Table/TextCell';
-import { TriStateHeaderFilter } from '@/app/components/Table/TriStateHeaderFilter';
+import type { TableFilter } from '@/app/components/Table/TableFilters';
 import { ResourceName } from '@/resources/resource';
 import {
     TFinanceContactDeserialized,
@@ -32,7 +30,8 @@ import LinkCell from '@/app/components/Table/LinkCell';
 interface Props {
     receipts: TReceiptDeserialized[];
     allIds?: string[];
-    totalPages: number;
+    totalPages?: number;
+    total?: number;
     extended?: boolean;
 }
 
@@ -40,6 +39,7 @@ export default function ReceiptsTable({
     receipts,
     allIds,
     totalPages,
+    total,
     extended = false,
 }: Props) {
     const t = useTranslations();
@@ -51,17 +51,7 @@ export default function ReceiptsTable({
                 sortValue: (row: TReceiptDeserialized) =>
                     t(`receipt.receipt_type.${row.receiptType}`),
             } as any,
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderOptionFilter
-                        options={receiptTypeOptions ?? []}
-                        parser={listReceiptSearchParams.receiptType}
-                        paramKey={column.id}
-                        translationKey={'receipt.receipt_type'}
-                    />
-                ) : (
-                    t('receipt.receipt_type.label')
-                ),
+            header: t('receipt.receipt_type.label'),
             cell: ({ row }) => {
                 const receipt = row.original as TReceiptDeserialized;
 
@@ -88,20 +78,7 @@ export default function ReceiptsTable({
             meta: {
                 mobileLabel: t('receipt.booking_date.label'),
             } as any,
-            header: () =>
-                extended ? (
-                    <HeaderDatePicker
-                        fromDateParser={listReceiptSearchParams.bookingDateFrom}
-                        toDateParser={listReceiptSearchParams.bookingDateTo}
-                        translationKey={'receipt.booking_date'}
-                        parameterKeys={{
-                            from: 'bookingDateFrom',
-                            to: 'bookingDateTo',
-                        }}
-                    />
-                ) : (
-                    t('receipt.booking_date.label')
-                ),
+            header: t('receipt.booking_date.label'),
             cell: ({ row }) => (
                 <DateField value={row.getValue('bookingDate')} />
             ),
@@ -115,17 +92,7 @@ export default function ReceiptsTable({
                         String(row.status),
                     ),
             } as any,
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderOptionFilter
-                        options={receiptStatusOptions ?? []}
-                        parser={listReceiptSearchParams.status}
-                        paramKey={column.id}
-                        translationKey={'receipt.status'}
-                    />
-                ) : (
-                    t('receipt.status.label')
-                ),
+            header: t('receipt.status.label'),
             cell: ({ row }) => {
                 const status = row.getValue<string | null>('status');
 
@@ -144,16 +111,7 @@ export default function ReceiptsTable({
             meta: {
                 mobileLabel: t('receipt.media.label'),
             } as any,
-            header: () =>
-                extended ? (
-                    <TriStateHeaderFilter
-                        parser={listReceiptSearchParams.media}
-                        paramKey="media"
-                        translationKey="receipt.media.filter"
-                    />
-                ) : (
-                    t('receipt.media.label')
-                ),
+            header: t('receipt.media.label'),
             cell: ({ row }) => (
                 <MediaCell
                     media={row.getValue('media')}
@@ -245,6 +203,45 @@ export default function ReceiptsTable({
         );
     }
 
+    const filters: TableFilter[] = [
+        {
+            type: 'select',
+            key: 'receiptType',
+            label: t('receipt.receipt_type.label'),
+            parser: listReceiptSearchParams.receiptType,
+            options: receiptTypeOptions.map((value) => ({
+                value,
+                label: t(`receipt.receipt_type.${value}`),
+            })),
+        },
+        {
+            type: 'dates',
+            label: t('receipt.booking_date.label'),
+            from: 'bookingDateFrom',
+            to: 'bookingDateTo',
+            fromParser: listReceiptSearchParams.bookingDateFrom,
+            toParser: listReceiptSearchParams.bookingDateTo,
+        },
+        {
+            type: 'select',
+            key: 'status',
+            label: t('receipt.status.label'),
+            parser: listReceiptSearchParams.status,
+            options: receiptStatusOptions.map((value) => ({
+                value,
+                label: t(`receipt.status.${value}`),
+            })),
+        },
+        {
+            type: 'boolean',
+            key: 'media',
+            label: t('receipt.media.label'),
+            parser: listReceiptSearchParams.media,
+            yes: t('receipt.media.filter.true'),
+            no: t('receipt.media.filter.false'),
+        },
+    ];
+
     return (
         <>
             {extended && (
@@ -258,6 +255,8 @@ export default function ReceiptsTable({
                 columns={columns}
                 resourceName={'finances/receipts' as ResourceName}
                 totalPages={totalPages}
+                total={total}
+                filters={extended ? filters : undefined}
                 canEdit={true}
                 canView={true}
             />

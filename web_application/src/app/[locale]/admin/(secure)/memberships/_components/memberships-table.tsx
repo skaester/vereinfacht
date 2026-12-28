@@ -6,9 +6,8 @@ import { membershipStatusOptions } from '@/actions/memberships/list.schema';
 import BelongsToCell from '@/app/components/Table/BelongsToCell';
 import FeeCell from '@/app/components/Table/FeeCell';
 import MembershipStatusBadge from '@/app/components/Table/MembershipStatusBadge';
-import TableSearch from '@/app/components/Table/TableSearch';
+import type { TableFilter } from '@/app/components/Table/TableFilters';
 import { DataTable } from '@/app/components/Table/DataTable';
-import { HeaderOptionFilter } from '@/app/components/Table/HeaderOptionFilter';
 import TextCell from '@/app/components/Table/TextCell';
 import { ResourceName } from '@/resources/resource';
 import {
@@ -21,7 +20,6 @@ import { listMembershipSearchParams } from '@/utils/search-params';
 import { ColumnDef } from '@tanstack/react-table';
 import DateField from '../../components/Fields/Detail/DateField';
 import { useBulkEdit } from '../../components/BulkEdit/use-bulk-edit';
-import PaymentPeriodFilter from './payment-period-filter';
 import LinkCell from '@/app/components/Table/LinkCell';
 
 interface Props {
@@ -157,44 +155,53 @@ export default function MembershipsTable({
             meta: {
                 mobileLabel: t('membership.status.label'),
             } as any,
-            header: () =>
-                extended ? (
-                    <HeaderOptionFilter
-                        options={membershipStatusOptions ?? []}
-                        parser={listMembershipSearchParams['filter[status]']}
-                        paramKey={'filter[status]'}
-                        translationKey={'membership.status'}
-                    />
-                ) : (
-                    t('membership.status.label')
-                ),
+            header: t('membership.status.label'),
             cell: ({ row }) => (
                 <MembershipStatusBadge status={row.getValue('status')} />
             ),
         },
     ];
 
+    const filters: TableFilter[] = [
+        {
+            type: 'select',
+            key: 'filter[status]',
+            label: t('membership.status.label'),
+            parser: listMembershipSearchParams['filter[status]'],
+            options: membershipStatusOptions.map((value) => ({
+                value,
+                label: t(`membership.status.${value}`),
+            })),
+        },
+        {
+            type: 'select',
+            key: 'paymentPeriod',
+            label: t('payment_period.title.one'),
+            parser: listMembershipSearchParams.paymentPeriod,
+            options: [
+                ...periods.map(({ id, title }) => ({
+                    value: id,
+                    label: title,
+                })),
+                { value: 'none', label: t('payment_period.filter.none') },
+            ],
+        },
+    ];
+
     return (
-        <>
-            {extended && (
-                <div className="col-span-2 flex flex-col gap-x-4 md:flex-row">
-                    <TableSearch placeholder={t('member.search')} />
-                    <PaymentPeriodFilter periods={periods} />
-                </div>
-            )}
-            <DataTable
-                sortParser={
-                    extended ? listMembershipSearchParams.sort : undefined
-                }
-                data={memberships}
-                columns={columns}
-                resourceName={'memberships' as ResourceName}
-                totalPages={totalPages}
-                canEdit={true}
-                canView={true}
-                deleteAction={deleteAction}
-                {...bulk}
-            />
-        </>
+        <DataTable
+            sortParser={extended ? listMembershipSearchParams.sort : undefined}
+            data={memberships}
+            columns={columns}
+            resourceName={'memberships' as ResourceName}
+            totalPages={totalPages}
+            total={total}
+            search={extended ? t('member.search') : undefined}
+            filters={extended ? filters : undefined}
+            canEdit={true}
+            canView={true}
+            deleteAction={deleteAction}
+            {...bulk}
+        />
     );
 }

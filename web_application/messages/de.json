@@ -439,8 +439,11 @@
         "pagination": {
             "next": "Nächste Seite",
             "previous": "Vorherige Seite",
-            "per_page": "Einträge pro Seite",
-            "all": "alle"
+            "per_page": "pro Seite",
+            "all": "alle",
+            "label": "Seiten",
+            "page": "Seite {page}",
+            "range": "Zeige {from} bis {to} von {total} {total, plural, one {Ergebnis} other {Ergebnissen}}"
         },
         "password": "Passwort",
         "password_mismatch": "Die Passwörter stimmen nicht überein",
@@ -486,7 +489,20 @@
             "label": "Sortieren nach",
             "none": "Nach „{name}“ sortieren",
             "ascending": "Nach „{name}“ aufsteigend sortiert. Klicken für absteigend",
-            "descending": "Nach „{name}“ absteigend sortiert. Klicken für die übliche Reihenfolge"
+            "descending": "Nach „{name}“ absteigend sortiert. Klicken für die übliche Reihenfolge",
+            "usual": "Übliche Reihenfolge",
+            "direction": "Richtung",
+            "up": "Aufsteigend",
+            "down": "Absteigend"
+        },
+        "filter": {
+            "title": "Filter",
+            "reset": "Filter zurücksetzen",
+            "all": "Alle",
+            "several": "Mehrere",
+            "from": "von",
+            "to": "bis",
+            "active": "{count} aktiv"
         }
     },
     "media": {
@@ -631,17 +647,7 @@
             "yellow": "gelb"
         },
         "sort": {
-            "label": "Sortieren nach",
-            "none": "Eintritt",
-            "other": "Eigene Sortierung",
-            "fullName": "Name",
-            "memberNumber": "Mitgliedsnummer",
-            "huntingLicense": "Jagdschein",
-            "weaponLicense": "WBK",
-            "type": "Art",
-            "status": "Mitgliedschaftsstatus",
-            "ageClass": "Altersklasse",
-            "divisions": "Sparte"
+            "default": "Eintritt"
         }
     },
     "membership": {
@@ -1081,7 +1087,8 @@
     "tool": {
         "letters": "Serienbriefe",
         "emails": "Serien-E-Mails",
-        "debit": "Lastschrift",
+        "debit": "Sammellastschrift",
+        "single": "Einzellastschrift",
         "open": "Offene Beiträge",
         "jubilee": "Geburtstage & Jubiläen",
         "donation": "Spenden",
@@ -1148,7 +1155,6 @@
     "bulk": {
         "select": "{name} auswählen",
         "select_page": "Alle auf dieser Seite auswählen",
-        "hint": "Kreuze Einträge an, um mehrere auf einmal zu bearbeiten.",
         "selected": "{count} ausgewählt",
         "select_all": "Alle {count} Treffer auswählen",
         "clear": "Auswahl aufheben",

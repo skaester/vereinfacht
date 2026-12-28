@@ -400,7 +400,7 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
                                     <label className="flex cursor-pointer items-start gap-3">
                                         <input
                                             type="checkbox"
-                                            className="accent-btnBgPrimary mt-0.5 h-5 w-5 shrink-0"
+                                            className="mt-1"
                                             checked={replaces}
                                             data-cy="bulk-replace"
                                             onChange={(event) =>
@@ -431,7 +431,7 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
                                     <label className="flex cursor-pointer items-center gap-3">
                                         <input
                                             type="checkbox"
-                                            className="accent-btnBgPrimary h-5 w-5 shrink-0"
+
                                             data-cy={`bulk-${name}`}
                                             checked={isActive}
                                             onChange={(event) =>

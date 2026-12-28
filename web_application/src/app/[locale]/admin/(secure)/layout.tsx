@@ -29,7 +29,7 @@ export default async function SecureLayout({ children }: PropsWithChildren) {
                             hexToCssString(clubPrimaryColor),
                     }}
                     className={[
-                        'bg-page flex min-h-screen w-full flex-col',
+                        'shell bg-page flex min-h-screen w-full flex-col',
                         shouldUseDarkMode(clubPrimaryColor)
                             ? 'dark-primary'
                             : '',
@@ -42,9 +42,9 @@ export default async function SecureLayout({ children }: PropsWithChildren) {
                     />
 
                     {/* "clip" instead of "hidden": the scroll bar of wide tables sticks to the window */}
-                    <div className="flex w-full flex-1 flex-col overflow-clip md:flex-row">
+                    <div className="shell-part flex w-full flex-1 flex-col overflow-clip md:flex-row">
                         <Navigation />
-                        <div className="flex w-full min-w-0 flex-1 flex-col">
+                        <div className="shell-part flex w-full min-w-0 flex-1 flex-col">
                             <ContentContainer>{children}</ContentContainer>
                         </div>
                     </div>
