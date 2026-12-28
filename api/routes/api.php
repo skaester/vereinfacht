@@ -178,6 +178,8 @@ Route::middleware(['auth:sanctum'])
         Route::post('member-records/{id}/number', [\App\Http\Controllers\MemberRecordController::class, 'number'])->whereNumber('id');
         Route::get('trainings', [\App\Http\Controllers\TrainingController::class, 'index']);
         Route::post('trainings', [\App\Http\Controllers\TrainingController::class, 'store']);
+        Route::post('trainings/tournament/match', [\App\Http\Controllers\TrainingController::class, 'matchTournament']);
+        Route::post('trainings/tournament', [\App\Http\Controllers\TrainingController::class, 'storeTournament']);
         Route::patch('trainings/{id}', [\App\Http\Controllers\TrainingController::class, 'update'])->whereNumber('id');
         Route::get('trainings/years/{year}', [\App\Http\Controllers\TrainingController::class, 'year'])->where('year', '20\d\d');
         Route::delete('trainings/{id}', [\App\Http\Controllers\TrainingController::class, 'destroy'])->whereNumber('id');

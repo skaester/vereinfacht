@@ -127,6 +127,15 @@ export default function TrainingDayForm({
                 >
                     {t('year')}
                 </Link>
+                {mayChange && (
+                    <Link
+                        className="mt-1 ml-6 inline-block text-sm underline"
+                        href="/admin/training/tournament"
+                        data-cy="to-tournament"
+                    >
+                        {t('tournament')}
+                    </Link>
+                )}
                 {error && (
                     <MessageBox
                         className="mt-3"
@@ -391,6 +400,11 @@ export default function TrainingDayForm({
                                     {t(`weapons.${entry.weapon}`)},{' '}
                                     {t(`kinds.${entry.kind}`)}
                                 </span>
+                                {entry.result && (
+                                    <span className="block text-sm">
+                                        {entry.result}
+                                    </span>
+                                )}
                             </span>
                             {mayChange ? (
                                 <label className="flex items-center gap-2 text-sm">

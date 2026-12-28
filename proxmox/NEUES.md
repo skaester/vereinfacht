@@ -2,6 +2,10 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.11.0
+
+- **Turnierergebnisse beim Mitglied:** Unter **Training → Turnierergebnisse einlesen** wählst du die Turnierdatei aus dem Wurfscheiben-Turnierprogramm. Eure Mitglieder werden an Name und Jahrgang erkannt. Ergebnis, Runden, Platz und Schüsse stehen danach als Wettkampf im Training, in der Jahresübersicht und auf dem Schießnachweis.
+
 ## v1.10.0
 
 - **SEPA-Mandat im Online-Antrag:** Wer Mitglied werden will, erteilt das Mandat mit einem Häkchen. Referenz und Datum stehen danach von selbst in der Lastschrift, der Wortlaut mit Zeitpunkt beim Mitglied und in der Bestätigung per E-Mail. Dafür muss in der Lastschrift eure Gläubiger-ID eingetragen sein. Dort schaltest du es auch aus.

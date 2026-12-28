@@ -1189,7 +1189,32 @@
         "year_empty": "In diesem Jahr ist nichts eingetragen.",
         "year_print": "Jahr drucken",
         "whole_year": "Ganzes Jahr {year}",
-        "to_record": "Übersicht und Nachweis öffnen"
+        "to_record": "Übersicht und Nachweis öffnen",
+        "tournament": "Turnierergebnisse einlesen",
+        "results": {
+            "title": "Turnierergebnisse einlesen",
+            "help": "Klicke im Turnierprogramm oben auf „Turnier speichern“ und wähle die Datei hier aus. Übernommen werden nur eure Mitglieder, die Datei selbst wird nicht gespeichert.",
+            "file": "Turnierdatei (.json)",
+            "invalid": "Das ist keine Datei aus dem Turnierprogramm.",
+            "no_scores": "In diesem Turnier sind noch keine Ergebnisse eingetragen.",
+            "event": "Name des Turniers",
+            "event_example": "z. B. Vereinspokal",
+            "date_help": "Das Datum steht nicht in der Datei.",
+            "place": "Platz {place} von {starters}",
+            "member": "Mitglied",
+            "shots": "Schüsse",
+            "skip": "nicht übernehmen",
+            "duplicate": "Dieses Mitglied ist zweimal ausgewählt.",
+            "score": "{score} von {max}",
+            "shots_help": "Bei den Schüssen ist eine Patrone je Scheibe vorgeschlagen. Für zweite Schüsse kannst du die Zahl erhöhen.",
+            "save": "{count, plural, =0 {Niemand zugeordnet} one {1 Ergebnis übernehmen} other {# Ergebnisse übernehmen}}",
+            "saved": "{count, plural, =0 {Nichts übernommen.} one {1 Ergebnis übernommen.} other {# Ergebnisse übernommen.}}",
+            "conflicts": "Nicht übernommen, weil am selben Tag schon ein anderes Turnier in dieser Disziplin eingetragen ist: {names}",
+            "maybe": "Ist das {name}? Name oder Jahrgang weicht ab. Zum Übernehmen klicken.",
+            "others": "Schützen ohne passendes Mitglied anzeigen ({count})",
+            "no_date": "Bitte noch das Datum eintragen.",
+            "to_day": "Trainingstag ansehen"
+        }
     },
     "weapon": {
         "title": "Waffenbesitzkarten",

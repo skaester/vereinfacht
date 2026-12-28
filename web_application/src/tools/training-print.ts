@@ -32,6 +32,6 @@ export const entryTable = (entries: Training[]) =>
         .sort((a, b) => a.date.localeCompare(b.date))
         .map(
             (entry) =>
-                `<tr><td>${day(entry.date)}</td><td>${e(entry.discipline)}</td><td>${weapons[entry.weapon]}</td><td>${kinds[entry.kind]}</td><td class="right">${entry.shots ?? '–'}</td></tr>`,
+                `<tr><td>${day(entry.date)}</td><td>${e(entry.discipline)}${entry.result ? `<br><small>${e(entry.result)}</small>` : ''}</td><td>${weapons[entry.weapon]}</td><td>${kinds[entry.kind]}</td><td class="right">${entry.shots ?? '–'}</td></tr>`,
         )
         .join('')}</tbody></table>`;

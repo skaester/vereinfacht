@@ -24,6 +24,8 @@ export type Training = {
     weapon: 'long' | 'short';
     kind: 'training' | 'competition';
     shots: number | null;
+    /** Only for tournaments, for example "Pokal: 69 von 75, Platz 2 von 18" */
+    result: string | null;
     enteredBy: string | null;
 };
 /** "missing" are entries without a number of shots. */
@@ -209,6 +211,36 @@ export async function addTrainings(
     },
 ) {
     return request<{ added: number }>('trainings', 'POST', values);
+}
+
+export async function matchTournament(
+    rows: { first: string; last: string; birthYear: number | null }[],
+) {
+    return request<{
+        matches: ({ memberId: string; sure: boolean } | null)[];
+        members: Name[];
+    }>('trainings/tournament/match', 'POST', { rows });
+}
+
+export async function saveTournament(values: {
+    date: string;
+    event: string;
+    discipline: string;
+    starters: number;
+    rows: {
+        member: string;
+        score: number;
+        scoreMax: number;
+        series: string;
+        place: number;
+        shots: number | null;
+    }[];
+}) {
+    return request<{ saved: number; conflicts: string[] }>(
+        'trainings/tournament',
+        'POST',
+        values,
+    );
 }
 
 export async function setTrainingShots(id: string, shots: number | null) {

@@ -105,6 +105,11 @@ export default async function Page({
                                         <span className="flex-1">
                                             {entry.discipline},{' '}
                                             {t(`kinds.${entry.kind}`)}
+                                            {entry.result && (
+                                                <span className="block text-sm">
+                                                    {entry.result}
+                                                </span>
+                                            )}
                                         </span>
                                         <span className="text-right tabular-nums">
                                             {entry.shots === null

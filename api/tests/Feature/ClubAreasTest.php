@@ -45,6 +45,35 @@ class ClubAreasTest extends TestCase
         return $membership->fresh();
     }
 
+    public function test_tournament_results_are_added_to_the_members(): void
+    {
+        $this->actingAs($this->user(['trainings' => 'edit']));
+        $this->member->update(['first_name' => 'Jörg Peter', 'last_name' => 'Müller']);
+        $match = fn (...$row) => $this->postJson('/api/v1/trainings/tournament/match', ['rows' => [array_combine(['first', 'last', 'birthYear'], $row)]])->assertOk()->json('matches.0');
+        $id = (string) $this->member->id;
+        $this->assertSame(['memberId' => $id, 'sure' => true], $match('Joerg Peter', 'MUELLER', 1980));
+        $this->assertSame(['memberId' => $id, 'sure' => false], $match('Jörg', 'Müller', 1980));
+        $this->assertSame(['memberId' => $id, 'sure' => false], $match('Jörg Peter', 'Müller', null));
+        $this->assertNull($match('Hans', 'Müller', 1980));
+        $this->assertNull($match($this->foreign->first_name, $this->foreign->last_name, $this->foreign->birthday?->year));
+
+        $day = now()->subDays(3)->toDateString();
+        $row = ['member' => $this->member->id, 'score' => 69, 'scoreMax' => 75, 'series' => '23, 24, 22', 'place' => 2, 'shots' => 75];
+        $file = ['date' => $day, 'event' => 'Vereinspokal', 'discipline' => 'Trap', 'starters' => 18, 'rows' => [$row]];
+        $url = '/api/v1/trainings/tournament';
+        $this->postJson($url, $file)->assertCreated()->assertJson(['saved' => 1, 'conflicts' => []]);
+        $this->postJson($url, ['rows' => [['score' => 70] + $row]] + $file)->assertCreated();
+        $this->getJson("/api/v1/trainings?date=$day")->assertJsonCount(1, 'entries')->assertJsonPath('entries.0.kind', 'competition')
+            ->assertJsonPath('entries.0.shots', 75)->assertJsonPath('entries.0.result', 'Vereinspokal: 70 von 75 (23, 24, 22), Platz 2 von 18');
+        $this->postJson($url, ['event' => 'Anderes Turnier'] + $file)->assertCreated()->assertJson(['saved' => 0, 'conflicts' => [$this->member->fresh()->full_name]]);
+        $this->postJson($url, ['rows' => [$row, $row]] + $file)->assertUnprocessable();
+        $this->postJson($url, ['rows' => [['member' => $this->foreign->id] + $row]] + $file)->assertUnprocessable();
+
+        $this->actingAs($this->user(['trainings' => 'view']));
+        $this->postJson($url, $file)->assertForbidden();
+        $this->postJson("$url/match", ['rows' => []])->assertForbidden();
+    }
+
     public function test_trainings_are_counted_once_and_stay_within_the_club(): void
     {
         $this->actingAs($this->user(['trainings' => 'edit']));

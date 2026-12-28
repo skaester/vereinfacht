@@ -8,6 +8,8 @@ use App\Models\Member;
 use App\Models\Training;
 use App\Support\AgeClass;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class TrainingController extends ClubAreaController
@@ -54,6 +56,73 @@ class TrainingController extends ClubAreaController
         ]);
 
         return response()->json(['added' => Training::insertOrIgnore($rows->all()), 'chosen' => $rows->count()], 201);
+    }
+
+    /** Who of the shooters is a member. Birthdays stay here, the user may not be allowed to see them. */
+    public function matchTournament(Request $request)
+    {
+        $clubId = $this->clubFor($request, 'update trainings');
+        $rows = $request->validate([
+            'rows' => ['required', 'array', 'max:1000'],
+            'rows.*.first' => ['present', 'nullable', 'string', 'max:120'],
+            'rows.*.last' => ['present', 'nullable', 'string', 'max:120'],
+            'rows.*.birthYear' => ['present', 'nullable', 'integer'],
+        ])['rows'];
+        $plain = fn (?string $name) => trim(preg_replace('/[^a-z]+/', ' ', Str::lower(Str::ascii((string) $name, 'de'))));
+        $members = Member::withoutGlobalScopes()->where('club_id', $clubId)->get(['id', 'first_name', 'last_name', 'birthday'])
+            ->map(fn (Member $member) => ['id' => (string) $member->id, 'first' => $plain($member->first_name), 'last' => $plain($member->last_name), 'year' => $member->birthday?->year])
+            ->groupBy('last');
+
+        return response()->json([
+            'matches' => array_map(function (array $row) use ($members, $plain) {
+                $first = $plain($row['first']);
+                $year = $row['birthYear'];
+                $family = $members->get($plain($row['last']), collect());
+                $sure = $family->filter(fn ($member) => $first !== '' && $member['first'] === $first && $year && $member['year'] === (int) $year);
+                // One detail differs: a second first name, a missing or mistyped year
+                $maybe = $family->filter(fn ($member) => $first !== '' && Str::before($member['first'], ' ') === Str::before($first, ' '));
+                $found = $sure->count() === 1 ? $sure : $maybe;
+
+                return $found->count() === 1 ? ['memberId' => $found->first()['id'], 'sure' => $sure->count() === 1] : null;
+            }, $rows),
+            'members' => $this->names($clubId),
+        ]);
+    }
+
+    /** Reading the same file again brings the entries up to date. */
+    public function storeTournament(Request $request)
+    {
+        $clubId = $this->clubFor($request, 'update trainings');
+        $data = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d', 'after:1999-12-31', 'before_or_equal:' . AgeClass::today()->toDateString()],
+            'event' => ['required', 'string', 'max:120'],
+            'discipline' => ['required', 'string', 'max:60'],
+            'starters' => ['required', 'integer', 'min:1', 'max:5000'],
+            'rows' => ['required', 'array', 'max:500'],
+            'rows.*.member' => ['required', 'integer', 'distinct', Rule::exists('members', 'id')->where('club_id', $clubId)],
+            'rows.*.score' => ['required', 'integer', 'min:0', 'max:60000'],
+            'rows.*.scoreMax' => ['required', 'integer', 'min:1', 'max:60000'],
+            'rows.*.series' => ['present', 'nullable', 'string', 'max:120'],
+            'rows.*.place' => ['required', 'integer', 'min:1', 'max:5000'],
+            'rows.*.shots' => self::SHOTS,
+        ], ['date.*' => 'Bitte ein Datum eintragen, das nicht in der Zukunft liegt.', 'event.*' => 'Bitte einen Namen für das Turnier eintragen.', 'discipline.*' => 'Bitte eine Disziplin eintragen.',
+            'rows.*.member.distinct' => 'Ein Mitglied ist zwei Schützen zugeordnet. Bitte die Zuordnung prüfen.', 'rows.*.shots.*' => self::SHOTS_HINT, 'rows.*' => 'Bitte mindestens ein Mitglied zuordnen.']);
+        $event = trim($data['event']);
+
+        $conflicts = DB::transaction(fn () => collect($data['rows'])->map(function (array $row) use ($data, $clubId, $event, $request) {
+            $key = ['member_id' => $row['member'], 'discipline' => trim($data['discipline']), 'weapon' => 'long', 'kind' => 'competition'];
+            $entry = Training::where($key)->whereDate('trained_on', $data['date'])->with('member')->first()
+                ?? new Training($key + ['club_id' => $clubId, 'trained_on' => $data['date']]);
+            if ($entry->event !== null && $entry->event !== $event) {
+                return $entry->member->full_name;
+            }
+            $entry->fill(['event' => $event, 'score' => $row['score'], 'score_max' => $row['scoreMax'], 'series' => $row['series'], 'place' => $row['place'],
+                'starters' => $data['starters'], 'shots' => $row['shots'] ?? $entry->shots, 'entered_by' => $request->user()->name])->save();
+
+            return null;
+        })->filter()->values());
+
+        return response()->json(['saved' => count($data['rows']) - $conflicts->count(), 'conflicts' => $conflicts], 201);
     }
 
     /** Only the number of shots changes, for example when it was forgotten. */
@@ -165,6 +234,7 @@ class TrainingController extends ClubAreaController
             'weapon' => $item->weapon,
             'kind' => $item->kind,
             'shots' => $item->shots,
+            'result' => $item->result(),
             'enteredBy' => $item->entered_by,
         ];
     }
