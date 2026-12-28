@@ -47,11 +47,11 @@ export default function Checkbox({
                     value={checked ? 'true' : 'false'}
                     checked={checked}
                     type="checkbox"
-                    className="focus:slate-600 transition-color h-5 w-5 cursor-pointer appearance-none rounded-md border-2 border-slate-600 bg-slate-300 text-slate-600 checked:bg-slate-600 disabled:cursor-not-allowed"
+                    className="focus-visible:ring-borderFocus checked:border-btnBgPrimary checked:bg-btnBgPrimary h-5 w-5 cursor-pointer appearance-none rounded-md border border-slate-500 bg-white outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed"
                     onChange={onChange}
                 />
                 {Boolean(checked) && (
-                    <IconCheck className="animate-move-up pointer-events-none absolute inset-0 h-5 w-5 border-2 border-transparent stroke-white stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" />
+                    <IconCheck className="animate-move-up stroke-white-solid pointer-events-none absolute inset-0 h-5 w-5 border-2 border-transparent stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" />
                 )}
                 {children || label ? (
                     <Text

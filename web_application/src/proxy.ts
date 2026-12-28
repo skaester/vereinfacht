@@ -9,7 +9,7 @@ const handleI18nRouting = createMiddleware(routing);
 
 export const config = {
     matcher: [
-        '/((?!api|_next/static|_next/image|favicon.ico|manifest.json|img/|svg/).*)',
+        '/((?!api|_next/static|_next/image|favicon.ico|manifest.json|img/|svg/|fonts/).*)',
     ],
 };
 

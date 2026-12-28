@@ -49,7 +49,7 @@ export default function RichTextInput({
     return (
         <div className="flex flex-col items-start">
             <InputLabel forInput={id} value={label} required={required} />
-            <div className="shadow-input mt-1 w-full rounded-md bg-slate-300">
+            <div className="shadow-input mt-1 w-full rounded-lg bg-white">
                 <div className="flex gap-1 border-b border-slate-400 p-1">
                     {actions.map(({ command, label, Icon }) => (
                         <button

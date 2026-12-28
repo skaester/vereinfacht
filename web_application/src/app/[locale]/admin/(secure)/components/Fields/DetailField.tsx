@@ -84,13 +84,7 @@ export default function DetailField<T>({
 
     return (
         <li
-            className="rounded-lg border border-transparent px-3 py-2 md:flex md:flex-row md:gap-6"
-            style={{
-                backgroundImage:
-                    'linear-gradient(white, white), linear-gradient(#F7F9FA, #EBF1F4)',
-                backgroundOrigin: 'border-box',
-                backgroundClip: 'padding-box, border-box',
-            }}
+            className="rounded-lg bg-white px-3 py-2 md:flex md:flex-row md:gap-6"
             {...(id !== undefined ? { id: `${id}` } : {})}
         >
             <div className="shrink pt-0.5 md:w-64">

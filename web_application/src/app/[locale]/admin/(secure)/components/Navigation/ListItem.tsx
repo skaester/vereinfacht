@@ -37,16 +37,16 @@ export default function ListItem({
     return (
         <div
             className={[
-                'flex cursor-pointer items-center gap-2 rounded-full px-4 py-3 text-lg font-medium transition-all duration-200 focus:border-2 focus:border-blue-500',
+                'flex cursor-pointer items-center gap-3 rounded-lg p-2 font-medium transition-colors duration-100',
                 isActive
-                    ? 'shadow-navigationItem bg-white/80 text-blue-500'
-                    : 'text-textSecondary hover:text-textPrimary hover:bg-btnTertiaryHover',
+                    ? 'text-textLink bg-slate-100'
+                    : 'text-slate-700 hover:bg-slate-100 [&_svg]:text-slate-600',
             ].join(' ')}
         >
             <span className="flex shrink-0 items-center justify-center">
                 {isActive ? activeIcon : icon}
             </span>
-            <Text className="leading-[1em] font-semibold">{title}</Text>
+            <Text preset="label">{title}</Text>
         </div>
     );
 }

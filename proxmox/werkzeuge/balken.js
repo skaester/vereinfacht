@@ -3,10 +3,10 @@
 (() => {
   const names = ['Name', 'Mitglied', 'Stand vom', 'In MitCOM'], nth = n => 'table[data-name="' + n + '"]', all = end => [1, 2, 3, 4].map(n => nth(n) + ' ' + end + ':nth-child(' + n + ')').join(',');
   const style = document.createElement('style');
-  style.textContent = '@media screen and (min-width:761px){' + all(':is(th,td)') + '{position:sticky;left:0;background:#fff;box-shadow:inset -1px 0 0 #cbd5e1;z-index:1}' + all('th') + '{z-index:3}}'
-    + '.side{position:sticky;bottom:0;z-index:5;overflow-x:scroll;overflow-y:hidden;height:15px;background:#e2e8f0;border-radius:8px}.side>div{height:1px}'
-    + '.side::-webkit-scrollbar{height:15px}.side::-webkit-scrollbar-thumb{background:#64748b;border-radius:8px;min-width:60px}.side::-webkit-scrollbar-track{background:#e2e8f0;border-radius:8px}'
-    + '.moves::-webkit-scrollbar{width:15px;height:0}.moves::-webkit-scrollbar-thumb{background:#64748b;border-radius:8px;min-height:60px}.moves::-webkit-scrollbar-track{background:#e2e8f0;border-radius:8px}@media print{.side{display:none}}';
+  style.textContent = '@media screen and (min-width:761px){' + all(':is(th,td)') + '{position:sticky;left:0;background:var(--card);box-shadow:inset -1px 0 0 var(--line);z-index:1}' + all('th') + '{z-index:3}}'
+    + '.side{position:sticky;bottom:0;z-index:5;overflow-x:scroll;overflow-y:hidden;height:15px;background:var(--tint);border-radius:8px}.side>div{height:1px}'
+    + '.side::-webkit-scrollbar{height:15px}.side::-webkit-scrollbar-thumb{background:var(--soft);border-radius:8px;min-width:60px}.side::-webkit-scrollbar-track{background:var(--tint);border-radius:8px}'
+    + '.moves::-webkit-scrollbar{width:15px;height:0}.moves::-webkit-scrollbar-thumb{background:var(--soft);border-radius:8px;min-height:60px}.moves::-webkit-scrollbar-track{background:var(--tint);border-radius:8px}@media print{.side{display:none}}';
   document.head.append(style);
   for (const box of document.querySelectorAll('.wrap,.scroll')) {
     const table = box.querySelector('table'); if (!table) continue;

@@ -40,7 +40,7 @@ export default function TableSearch({ placeholder }: Props) {
                 placeholder={placeholder}
                 aria-label={placeholder}
                 data-cy="table-search"
-                className="shadow-input h-12 w-full rounded-md bg-white p-3 pl-10 outline-hidden placeholder:text-slate-600 focus:ring-2 focus:ring-slate-600"
+                className="shadow-input focus:ring-borderFocus h-10 w-full rounded-lg bg-white px-3 py-2 pl-10 outline-hidden placeholder:text-slate-600 focus:ring-2 md:text-sm"
                 onChange={(event) => search(event.target.value, 400)}
                 onKeyDown={(event) => event.key === 'Enter' && search(text, 0)}
             />

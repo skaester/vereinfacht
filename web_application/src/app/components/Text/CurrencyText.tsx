@@ -21,9 +21,9 @@ export default function CurrencyText({
             className={[
                 className,
                 value > 0 && colorized
-                    ? 'text-green-500'
+                    ? 'text-green-700'
                     : value < 0 && colorized
-                      ? 'text-red-400'
+                      ? 'text-red-600'
                       : 'text-slate-900',
             ].join(' ')}
         >

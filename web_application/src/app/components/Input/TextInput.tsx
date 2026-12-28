@@ -41,9 +41,9 @@ export default forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
     }
 
     const classes = [
-        'appearance-none bg-slate-300 w-full h-12 p-3 rounded-md shadow-input outline-hidden focus:ring-3 focus:ring-2 focus:ring-slate-600 placeholder:text-slate-600',
+        'appearance-none bg-white w-full h-10 px-3 py-2 rounded-lg shadow-input outline-hidden focus:ring-2 focus:ring-borderFocus md:text-sm placeholder:text-slate-600',
         props.className ? props.className : '',
-        props.disabled ? 'bg-slate-400' : '',
+        props.disabled ? 'bg-slate-50! text-textSecondary' : '',
         isPassword ? 'pr-12' : '',
     ];
 

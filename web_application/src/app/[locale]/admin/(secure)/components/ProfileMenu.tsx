@@ -7,6 +7,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/app/components/DropdownMenu';
+import ThemeSwitch from './ThemeSwitch';
 import IconUser from '/public/svg/user_circle.svg';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
@@ -38,7 +39,8 @@ export default function ProfileMenu({
 
                 {showArrow && <IconChevronDown />}
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="min-w-56">
+                <ThemeSwitch />
                 <DropdownMenuItem
                     onClick={() => router.push('/admin/security')}
                     data-cy="security"

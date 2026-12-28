@@ -15,7 +15,7 @@ const Table = React.forwardRef<
         <table
             ref={ref}
             className={cn(
-                'block w-full caption-bottom rounded-b-none md:table md:rounded-b-2xl',
+                'block w-full caption-bottom rounded-b-none text-sm md:table md:rounded-b-2xl',
                 className,
             )}
             {...props}
@@ -91,7 +91,7 @@ const TableRow = React.forwardRef<
     <tr
         ref={ref}
         className={cn(
-            'shadow-tableItems border-borderSubtle bg-bgSurfaceGlassMedium flex flex-col overflow-hidden rounded-2xl border transition-colors data-[state=selected]:bg-slate-100 md:table-row md:rounded-none md:border-0 md:border-t md:bg-white md:shadow-none md:data-[state=selected]:bg-slate-100',
+            'shadow-tableItems border-borderSubtle bg-bgSurfaceGlassMedium flex flex-col overflow-hidden rounded-2xl border transition-colors data-[state=selected]:bg-slate-100 md:table-row md:rounded-none md:border-0 md:border-t md:bg-white md:shadow-none md:hover:bg-slate-50 md:data-[state=selected]:bg-slate-100',
 
             className,
         )}
@@ -107,7 +107,7 @@ const TableHead = React.forwardRef<
     <th
         ref={ref}
         className={cn(
-            'text-textPrimary h-12 px-3 text-left align-middle font-medium [&:has([role=checkbox])]:pr-0',
+            'text-textPrimary h-12 px-3 text-left align-middle font-semibold [&_p]:font-semibold [&:has([role=checkbox])]:pr-0',
             className,
         )}
         {...props}
@@ -124,7 +124,7 @@ const TableCell = React.forwardRef<
         className={cn(
             'mx-4 flex min-w-0 items-center justify-between px-0 py-3 align-middle md:mx-0 md:table-cell md:px-3',
             'max-md:break-all max-md:[&_a]:whitespace-normal! max-md:[&_p]:whitespace-normal!',
-            '[&:has([role=checkbox])]:pr-0',
+            '[&_p]:text-sm [&:has([role=checkbox])]:pr-0',
             className,
         )}
         {...props}
@@ -138,7 +138,7 @@ const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <caption
         ref={ref}
-        className={cn('mt-4 text-sm text-slate-500', className)}
+        className={cn('text-textSecondary mt-4 text-sm', className)}
         {...props}
     />
 ));

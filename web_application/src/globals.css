@@ -2,41 +2,72 @@
 
 @import 'tw-animate-css';
 
+@font-face {
+    font-family: 'Inter Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('/fonts/inter-latin-ext.woff2') format('woff2');
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+        U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Inter Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('/fonts/inter-latin.woff2') format('woff2');
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+        U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+        U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @custom-variant dark (&:is(.dark *));
 @custom-variant dark-primary (&:is(.dark-primary *));
 
 @theme {
     /* some color values here will be replaced gradually with new color values from Figma redesign */
-    --color-blue-600: #0047d8;
-    --color-blue-500: #0059ff;
+    --color-blue-600: #1447e6;
+    --color-blue-500: #155dfc;
     --color-blue-300: #00aeff;
 
     --color-green-500: #00d13b;
 
-    --color-red-100: #ffb9b9;
+    --color-red-100: #fee2e2;
     --color-red-500: #ce1924;
     --color-red-700: #dc2626;
     --color-red-800: #b91c1c;
 
-    --color-slate-300: #f7f9fa;
-    --color-slate-400: #ebf1f4;
-    --color-slate-500: #b5c2c9;
-    --color-slate-600: #8c9da6;
-    --color-slate-700: #5b656a;
-    --color-slate-900: #050e13;
+    --color-slate-50: #fafafa;
+    --color-slate-100: #f4f4f5;
+    --color-slate-200: #e4e4e7;
+    --color-slate-300: #f4f4f5;
+    --color-slate-400: #e4e4e7;
+    --color-slate-500: #d4d4d8;
+    --color-slate-600: #71717a;
+    --color-slate-700: #52525b;
+    --color-slate-800: #3f3f46;
+    --color-slate-900: #18181b;
 
-    --color-neutral-100: #f4f5f7;
-    --color-neutral-200: #e9ecef;
-    --color-neutral-300: #ced4da;
-    --color-neutral-400: #adb5bd;
-    --color-neutral-500: #868e96;
-    --color-neutral-600: #495057;
-    --color-neutral-800: #212529;
+    --color-slate-950: #09090b;
 
+    --color-neutral-100: #fafafa;
+    --color-neutral-200: #e4e4e7;
+    --color-neutral-300: #d4d4d8;
+    --color-neutral-400: #a1a1aa;
+    --color-neutral-500: #a1a1aa;
+    --color-neutral-600: #71717a;
+    --color-neutral-800: #18181b;
+
+    /* Surface: turns dark in the dark theme. The solid one always stays white. */
+    --color-white: #fff;
     --color-white-solid: #fff;
 
-    --color-yellow-100: #fde7ba;
-    --color-green-100: #cbf8df;
+    --color-yellow-100: #fef3c7;
+    --color-green-100: #dcfce7;
 
     /* semantic color tokens as in figma design */
     --color-primary-500: var(--color-blue-500);
@@ -50,78 +81,87 @@
     --color-textLink: var(--color-blue-500);
 
     --color-bgSurfaceSolidSubtle: var(--color-neutral-100);
-    --color-bgSurfaceGlassMedium: --alpha(var(--color-white-solid) / 80%);
-    --color-bgSurfaceGlassSubtle: --alpha(var(--color-white-solid) / 50%);
-    --color-bgSurfaceGlassStrong: --alpha(var(--color-white-solid) / 95%);
+    --color-bgSurfaceGlassMedium: --alpha(var(--color-white) / 80%);
+    --color-bgSurfaceGlassSubtle: --alpha(var(--color-white) / 50%);
+    --color-bgSurfaceGlassStrong: --alpha(var(--color-white) / 95%);
     --color-bgWarningSoft: var(--color-yellow-100);
     --color-bgSuccessSoft: var(--color-green-100);
     --color-bgErrorSoft: var(--color-red-100);
     --color-bgSurfaceSolidMuted: var(--color-neutral-300);
-    --color-bgPrimary: var(--color-primary-500);
+    --color-bgPrimary: var(--button);
     --color-bgPrimaryHover: var(--color-primary-600);
 
     --color-borderSubtle: var(--color-neutral-200);
     --color-borderFocus: var(--color-blue-500);
-    --color-borderDefault: var(--color-neutral-500);
+    --color-borderDefault: var(--color-slate-500);
     --color-borderHover: var(--color-blue-600);
     --color-borderDisabled: var(--color-neutral-300);
+
+    --color-page: var(--page);
+    --color-textSuccessSoft: var(--soft-green);
+    --color-textWarningSoft: var(--soft-amber);
+    --color-textErrorSoft: var(--soft-red);
+
+    /* names used by the shadcn components */
+    --color-foreground: var(--color-textPrimary);
+    --color-popover: var(--color-white);
+    --color-popover-foreground: var(--color-textPrimary);
+    --color-accent: var(--color-slate-100);
+    --color-accent-foreground: var(--color-textPrimary);
+    --color-muted: var(--color-slate-100);
+    --color-muted-foreground: var(--color-textSecondary);
+    --color-border: var(--color-slate-200);
+    --color-input: var(--color-slate-500);
+    --color-destructive: var(--color-red-700);
 
     --color-iconSecondary: var(--color-neutral-600);
 
     --color-btnTertiaryHover: --alpha(var(--color-neutral-500) / 12%);
-    --color-btnBgPrimary: var(--color-blue-500);
-    --color-btnBgPrimaryHover: var(--color-blue-600);
+    --color-btnBgPrimary: var(--button);
+    --color-btnBgPrimaryHover: var(--button-hover);
     --color-btnBgPrimaryDisabled: var(--color-neutral-100);
-    --color-btnBgPrimaryDanger: var(--color-red-700);
-    --color-btnBgPrimaryDangerHover: var(--color-red-800);
-    --color-btnBgSecondary: --alpha(var(--color-white-solid) / 80%);
-    --color-btnSecondaryHover: var(--color-white-solid);
-    --color-btnBgSecondaryDisabled: --alpha(var(--color-white-solid) / 10%);
+    --color-btnBgPrimaryDanger: #dc2626;
+    --color-btnBgPrimaryDangerHover: #b91c1c;
+    --color-btnBgSecondary: var(--color-white);
+    --color-btnSecondaryHover: var(--color-slate-50);
+    --color-btnBgSecondaryDisabled: transparent;
     --color-btnBgTertiaryHover: --alpha(var(--color-blue-500) / 8%);
     --color-btnTertiaryDangerHover: --alpha(var(--color-red-700) / 8%);
 
+    /* The admin console uses the same typeface */
     --font-sans:
-        var(--font-rubik), ui-sans-serif, system-ui, sans-serif,
+        'Inter Variable', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
-    --font-display: var(--font-display), sans-serif;
 
-    --font-weight-semibold: 599;
+    --radius-md: 0.5rem;
+    --radius-xl: 0.625rem;
+    --radius-2xl: 0.75rem;
+    --radius-3xl: 0.75rem;
 
-    --font-size-headline: 1.375rem;
+    --font-size-headline: 1.25rem;
     --text-headline: var(--font-size-headline);
 
-    --shadow-card: 0px 22px 36px rgba(5, 14, 19, 0.1);
-    --shadow-card-hover: 0px 10px 24px rgba(5, 14, 19, 0.13);
-    --shadow-success: 0px 4px 4px rgba(0, 209, 59, 0.3);
-    --shadow-card-sm: 0px 22px 36px rgba(5, 14, 19, 0.04);
-    --shadow-button: 0px 4px 0px #b5c2c9, 0px 8px 8px rgba(5, 14, 19, 0.1);
-    --shadow-step: 0px 2px 0px #b5c2c9, 0px 8px 8px rgba(62, 77, 86, 0.12);
-    --shadow-input: inset 0px 2px 0px #ebf1f4;
+    /* A fine line and a small shadow, as in the admin console */
+    --shadow-card:
+        0 0 0 1px var(--line), 0 1px 3px 0 var(--shade),
+        0 1px 2px -1px var(--shade);
+    --shadow-card-hover: 0 0 0 1px var(--line), 0 4px 12px 0 var(--shade);
+    --shadow-card-sm: 0 0 0 1px var(--line);
+    --shadow-success: 0 0 0 0 transparent;
+    --shadow-button: 0 1px 2px 0 var(--shade);
+    --shadow-step: 0 0 0 1px var(--line), 0 10px 15px -3px var(--shade);
+    --shadow-input: 0 0 0 1px var(--line-strong), 0 1px 2px 0 var(--shade);
     --shadow-negative: 0px -10px 40px rgba(5, 14, 19, 0.3);
-    --shadow-negative-sm: 0px -10px 40px rgba(0, 82, 127, 0.05);
-    --shadow-inset-sm: 0px -10px 10px inset rgba(0, 82, 127, 0.03);
-    --shadow-navigation:
-        0px 4px 40px 0 rgba(0, 0, 0, 0.05),
-        inset 0px 0px 0.5px 0.5px rgb(255, 255, 255, 0.9);
-    --shadow-navigationItem:
-        0 4px 15px 0 rgba(0, 0, 0, 0.05),
-        inset -0.5px 1px 0.5px 0 rgb(255, 255, 255, 0.9);
-    --shadow-buttonPrimary: 0 4px 15px 0 rgba(0, 0, 0, 0.07);
-    --shadow-buttonSecondary: 0 4px 15px 0 rgba(0, 0, 0, 0.05);
-
-    --shadow-buttonSecondaryDisabled:
-        inset -1px 1px 0.5px 0 rgba(255, 255, 255, 1),
-        inset 0 1px 15px 0 rgba(0, 0, 0, 0.02), 0 4px 15px 0 rgba(0, 0, 0, 0.05);
-
-    --shadow-topbar:
-        inset 0px 1px 100px 0px rgba(0, 0, 0, 0.01),
-        inset 0px -1px 2px 0px rgba(255, 255, 255, 0.8),
-        0px 4px 40px 0px rgba(0, 0, 0, 0.05);
-
-    --shadow-tableItems:
-        0 4px 30px 0 rgba(0, 0, 0, 0.07), inset 0 0 3px 0 rgba(255, 255, 255, 1);
-    --shadow-dropdown: 0 0 20px 0 rgba(0, 0, 0, 0.1);
+    --shadow-negative-sm: 0px -10px 40px rgba(0, 0, 0, 0.05);
+    --shadow-inset-sm: 0px -10px 10px inset rgba(0, 0, 0, 0.03);
+    --shadow-buttonPrimary: 0 1px 2px 0 var(--shade);
+    --shadow-buttonSecondary:
+        0 0 0 1px var(--line-strong), 0 1px 2px 0 var(--shade);
+    --shadow-buttonSecondaryDisabled: 0 0 0 1px var(--line);
+    --shadow-topbar: 0 0 0 1px var(--line), 0 1px 2px 0 var(--shade);
+    --shadow-tableItems: 0 0 0 1px var(--line), 0 1px 3px 0 var(--shade);
+    --shadow-dropdown: 0 0 0 1px var(--line), 0 10px 15px -3px var(--shade);
 
     --drop-shadow-display: 0px 4px 6px rgba(0, 0, 0, 0.3);
 
@@ -204,13 +244,87 @@
     width: var(--radix-popover-trigger-width);
     max-height: var(--radix-popover-content-available-height);
 }
-@utility bg-backgroundGradient {
-    background:
-        linear-gradient(
-            135deg,
-            rgba(251, 231, 224, 0.6) 0%,
-            rgba(221, 240, 254, 0.6) 50%,
-            rgba(203, 248, 223, 0.6) 100%
-        ),
-        #fff;
+
+/* Values that differ between the light and the dark theme */
+:root {
+    color-scheme: light;
+    --page: #fafafa;
+    --line: rgb(9 9 11 / 5%);
+    --line-strong: rgb(9 9 11 / 12%);
+    --shade: rgb(0 0 0 / 8%);
+    --button: #155dfc;
+    --button-hover: #2b7fff;
+    --soft-green: #15803d;
+    --soft-amber: #b45309;
+    --soft-red: #b91c1c;
+    --rdp-accent-color: var(--color-blue-500);
+    --rdp-accent-background-color: var(--color-slate-100);
+}
+
+html.dark body {
+    background: var(--page);
+}
+
+/* Paper stays white: nothing of this applies to printing */
+@media screen {
+    html.dark {
+        color-scheme: dark;
+        --page: #09090b;
+        --line: rgb(255 255 255 / 10%);
+        --line-strong: rgb(255 255 255 / 20%);
+        --shade: rgb(0 0 0 / 30%);
+        --soft-green: #4ade80;
+        --soft-amber: #fbbf24;
+        --soft-red: #f87171;
+
+        --color-white: #18181b;
+        --color-slate-50: #1f1f23;
+        --color-slate-100: #27272a;
+        --color-slate-200: #2f2f34;
+        --color-slate-300: #27272a;
+        --color-slate-400: #35353a;
+        --color-slate-500: #4b4b53;
+        --color-slate-600: #a1a1aa;
+        --color-slate-700: #d4d4d8;
+        --color-slate-800: #e4e4e7;
+        --color-slate-900: #fafafa;
+        --color-slate-950: #fff;
+        --color-gray-200: #2f2f34;
+        --color-gray-300: #3f3f46;
+        --color-gray-400: #8b8b94;
+        --color-gray-500: #a1a1aa;
+        --color-gray-600: #d4d4d8;
+        --color-neutral-100: #1f1f23;
+        --color-neutral-200: #2f2f34;
+        --color-neutral-300: #3f3f46;
+        --color-neutral-400: #71717a;
+        --color-neutral-500: #71717a;
+        --color-neutral-600: #a1a1aa;
+        --color-neutral-800: #fafafa;
+
+        --color-blue-50: #172033;
+        --color-blue-100: #1a2a4a;
+        --color-blue-200: #24407a;
+        --color-blue-500: #51a2ff;
+        --color-blue-600: #8ec5ff;
+        --color-blue-700: #8ec5ff;
+        --color-red-50: #2a1518;
+        --color-red-100: #3b1a1e;
+        --color-red-200: #5b2328;
+        --color-red-500: #f87171;
+        --color-red-600: #f87171;
+        --color-red-700: #f87171;
+        --color-red-800: #fca5a5;
+        --color-red-900: #fecaca;
+        --color-yellow-100: #33270f;
+        --color-amber-50: #2b2110;
+        --color-amber-100: #33270f;
+        --color-amber-600: #fbbf24;
+        --color-amber-900: #fde68a;
+        --color-amber-950: #fef3c7;
+        --color-green-100: #12301d;
+        --color-green-700: #4ade80;
+        --color-green-800: #86efac;
+        --color-green-900: #bbf7d0;
+    }
 }

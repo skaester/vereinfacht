@@ -119,10 +119,10 @@ export function DataTable<TData extends Model, TValue>({
         : undefined;
     const hasActions = Boolean(canEdit || canView || deleteAction);
     const stickyActionsClass =
-        'md:sticky md:right-0 md:z-20 md:whitespace-nowrap md:shadow-[inset_1px_0_0_0_#cbd5e1]';
+        'md:sticky md:right-0 md:z-20 md:whitespace-nowrap md:shadow-[inset_1px_0_0_0_var(--color-slate-200)]';
     // The name stays in view while the table is moved sideways
     const stickyNameClass =
-        'md:sticky md:left-0 md:z-10 md:shadow-[inset_-1px_0_0_0_#cbd5e1]';
+        'md:sticky md:left-0 md:z-10 md:shadow-[inset_-1px_0_0_0_var(--color-slate-200)]';
     const pageIds = rows.map(({ id }) => String(id));
     const isPageSelected =
         !!selection &&

@@ -9,9 +9,9 @@ export interface MessageBoxProps {
 }
 
 const presets = {
-    default: 'border-slate-500 bg-slate-400 text-slate-700',
-    hint: 'border-blue-300 bg-blue-100 text-blue-500',
-    error: 'border-red-500 bg-red-200 text-red-500',
+    default: 'border-slate-200 bg-slate-50 text-slate-700',
+    hint: 'border-blue-200 bg-blue-50 text-blue-700',
+    error: 'border-red-200 bg-red-50 text-red-700',
 };
 
 export default function MessageBox({
@@ -25,7 +25,7 @@ export default function MessageBox({
     return (
         <div
             className={[
-                'inline-flex rounded-lg border p-5',
+                'inline-flex rounded-xl border px-4 py-3 [&_p]:text-sm',
                 presetClassNames,
                 className,
             ].join(' ')}

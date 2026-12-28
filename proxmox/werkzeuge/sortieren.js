@@ -3,8 +3,8 @@
 (() => {
   const PLAIN = ['', 'Auswahl', 'Einziehen', 'Löschen', 'Erinnern'], NAMES = ['Name', 'Mitglied', 'Von', 'In MitCOM'], letters = new Intl.Collator('de', { numeric: true, sensitivity: 'base' }), UNIT = { KB: 1e3, MB: 1e6, GB: 1e9, TB: 1e12 };
   const style = document.createElement('style');
-  style.textContent = 'th button.sort{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:3px;border-radius:50%;cursor:pointer;vertical-align:middle;color:#64748b}th button.sort:hover{background:#e2e8f0}th button.sort:focus-visible{outline:2px solid #2563eb}'
-    + 'th button.sort::before{content:"↕";font-size:15px;line-height:1}th[aria-sort] button.sort{color:#0f172a}th[aria-sort=ascending] button.sort::before{content:"↑"}th[aria-sort=descending] button.sort::before{content:"↓"}@media print{th button.sort{display:none}}';
+  style.textContent = 'th button.sort{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:3px;border-radius:50%;cursor:pointer;vertical-align:middle;color:var(--soft)}th button.sort:hover{background:var(--tint)}th button.sort:focus-visible{outline:2px solid var(--main)}'
+    + 'th button.sort::before{content:"↕";font-size:15px;line-height:1}th[aria-sort] button.sort{color:var(--ink)}th[aria-sort=ascending] button.sort::before{content:"↑"}th[aria-sort=descending] button.sort::before{content:"↓"}@media print{th button.sort{display:none}}';
   document.head.append(style);
   const parse = text => {
     const s = text.replace(/\s+/g, ' ').trim(); if (/^(–|-|nie|noch nie)?$/i.test(s)) return null;

@@ -5,7 +5,7 @@ import { cn } from '@/utils/shadcn';
 import { Spinner } from './spinner';
 
 const buttonVariants = cva(
-    'inline-flex relative items-center justify-center gap-2 rounded-full font-medium not-italic tracking-[0.1px] transition-all hover:cursor-pointer disabled:pointer-events-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-borderFocus disabled:bg-transparent disabled:text-textDisabled break-normal overflow-ellipsis text-nowrap text-ellipsis',
+    'inline-flex relative items-center justify-center gap-2 rounded-lg font-medium not-italic tracking-[0.1px] transition-all hover:cursor-pointer disabled:pointer-events-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-borderFocus disabled:bg-transparent disabled:text-textDisabled break-normal overflow-ellipsis text-nowrap text-ellipsis',
     {
         variants: {
             variant: {
@@ -18,8 +18,8 @@ const buttonVariants = cva(
                 tertiaryGray: 'text-textSecondary hover:bg-btnTertiaryHover',
             },
             size: {
-                default: 'min-w-11 px-4 py-2.5 text-base leading-6',
-                sm: 'min-w-9 px-3 py-2 text-sm leading-5',
+                default: 'min-h-10 min-w-10 px-3 py-2 text-sm leading-5',
+                sm: 'min-w-9 px-2.5 py-1.5 text-sm leading-5',
                 icon: 'aspect-square p-3',
                 iconSm: 'aspect-square p-2',
                 circular: 'min-w-11 p-2.5 text-base leading-6',

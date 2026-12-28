@@ -7,6 +7,7 @@ use App\Models\Club;
 use App\Support\TwoFactor;
 use Filament\PanelProvider;
 use Filament\Enums\ThemeMode;
+use Filament\View\PanelsRenderHook;
 use Filament\Pages\Dashboard;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
@@ -49,6 +50,8 @@ class AdminPanelProvider extends PanelProvider
             ->profile()
             ->multiFactorAuthentication([TwoFactor::provider()])
             ->defaultThemeMode(ThemeMode::Light)
+            // Light, dark or system applies to the web application as well
+            ->renderHook(PanelsRenderHook::HEAD_START, fn() => view('filament.admin.shared-theme'))
             ->brandLogo(fn() => view('filament.admin.logo'))
             ->brandName(__('admin.name') . ' ' . config('app.name'))
             ->colors([

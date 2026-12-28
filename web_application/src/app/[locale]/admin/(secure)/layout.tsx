@@ -29,7 +29,7 @@ export default async function SecureLayout({ children }: PropsWithChildren) {
                             hexToCssString(clubPrimaryColor),
                     }}
                     className={[
-                        'bg-backgroundGradient flex min-h-screen w-full flex-col',
+                        'bg-page flex min-h-screen w-full flex-col',
                         shouldUseDarkMode(clubPrimaryColor)
                             ? 'dark-primary'
                             : '',

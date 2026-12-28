@@ -15,7 +15,7 @@ export default function Card({
             className={[
                 'shadow-card overflow-hidden rounded-3xl bg-white',
                 hoverAnimations
-                    ? 'hover:shadow-card-hover transition-all duration-300 ease-out will-change-transform hover:translate-y-1'
+                    ? 'hover:shadow-card-hover transition-shadow duration-200'
                     : '',
                 className,
             ].join(' ')}

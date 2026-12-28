@@ -57,7 +57,7 @@ export default function Button({
             ].join(' ')}
         >
             {isLoading && (
-                <IconLoading className="absolute left-1/2 h-6 w-6 -translate-x-1/2 text-slate-900" />
+                <IconLoading className="absolute left-1/2 h-6 w-6 -translate-x-1/2 text-current" />
             )}
             <div
                 className={[

@@ -54,7 +54,7 @@ export default function MediaCell({
                 <BadgeCount count={mediaCount} />
             </a>
         ) : (
-            <Paperclip className="text-slate-500" />
+            <Paperclip className="text-textSecondary" />
         );
 
     return (

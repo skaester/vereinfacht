@@ -71,17 +71,14 @@ export default function StatementsTable({
                             <>
                                 <Badge
                                     variant="primary"
-                                    className="bg-sky-200 text-slate-800 hover:bg-sky-200"
+                                    className="bg-blue-50 text-blue-700 hover:bg-blue-50"
                                 >
                                     {t('statement.type.collective')}
                                 </Badge>
                                 <BadgeCount count={transactionCount} />
                             </>
                         ) : (
-                            <Badge
-                                variant="secondary"
-                                className="bg-indigo-200 text-slate-800 hover:bg-indigo-200"
-                            >
+                            <Badge variant="muted">
                                 {t('statement.type.individual')}
                             </Badge>
                         )}

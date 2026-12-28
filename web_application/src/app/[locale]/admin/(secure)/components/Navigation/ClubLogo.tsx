@@ -15,7 +15,7 @@ export default function ClubLogo({ logoUrl, title }: Props) {
                 <img
                     src={logoUrl}
                     alt={title ? '' : 'Logo'}
-                    className="shrink-0 object-contain"
+                    className="dark:bg-white-solid shrink-0 object-contain dark:rounded-md dark:p-0.5"
                     height={40}
                     width={36}
                 />
@@ -27,7 +27,7 @@ export default function ClubLogo({ logoUrl, title }: Props) {
             )}
             {title && (
                 <span
-                    className="font-display text-textPrimary truncate text-base font-bold md:text-lg"
+                    className="text-textPrimary truncate font-sans text-base font-semibold tracking-tight md:text-lg"
                     title={title}
                     data-cy="club-title"
                 >

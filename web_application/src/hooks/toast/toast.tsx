@@ -93,7 +93,7 @@ const ToastClose = React.forwardRef<
         {...props}
     >
         <IconClose
-            className="stroke-current stroke-2 text-current text-slate-500 [stroke-linecap:round] [stroke-linejoin:round]"
+            className="text-textSecondary stroke-current stroke-2 text-current [stroke-linecap:round] [stroke-linejoin:round]"
             width={11}
         />
     </ToastPrimitives.Close>

@@ -39,7 +39,13 @@
         "weapons": "Waffenbehörde",
         "change-log": "Änderungsprotokoll",
         "security": "Anmeldung & Sicherheit",
-        "work-hours": "Arbeitsstunden"
+        "work-hours": "Arbeitsstunden",
+        "theme": {
+            "title": "Darstellung",
+            "light": "Hell",
+            "dark": "Dunkel",
+            "system": "System"
+        }
     },
     "application": {
         "add_person": "Person hinzufügen",

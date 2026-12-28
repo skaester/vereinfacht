@@ -75,7 +75,7 @@ export default function MemberDocuments({
                         className="flex items-center gap-3 rounded-lg bg-white px-3 py-2"
                         data-cy="member-document"
                     >
-                        <FileTextIcon className="h-5 w-5 shrink-0 text-slate-500" />
+                        <FileTextIcon className="text-textSecondary h-5 w-5 shrink-0" />
                         <span className="min-w-0 flex-1">
                             <a
                                 className="break-all underline"

@@ -5,7 +5,7 @@ import SideScroll from './SideScroll';
 
 /** Column that stays in view while a table in a ScrollFrame is moved sideways. */
 export const stickyCell =
-    'md:sticky md:left-0 md:z-10 md:bg-white md:shadow-[inset_-1px_0_0_0_#cbd5e1]';
+    'md:sticky md:left-0 md:z-10 md:bg-white md:shadow-[inset_-1px_0_0_0_var(--color-slate-200)]';
 
 /** Box for a simple table, with a scroll bar at the lower edge of the screen. */
 export default function ScrollFrame({

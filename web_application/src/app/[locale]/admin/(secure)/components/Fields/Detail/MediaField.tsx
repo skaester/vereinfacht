@@ -11,7 +11,7 @@ export default function MediaField({ value = [] }: Props) {
 
     if (!value.length) {
         return (
-            <Text className="text-sm text-slate-500 italic">
+            <Text className="text-textSecondary text-sm italic">
                 {t('general.no_media_attached')}
             </Text>
         );
@@ -22,9 +22,9 @@ export default function MediaField({ value = [] }: Props) {
             {value.map((media) => {
                 const isImage = media.mimeType.startsWith('image/');
                 const icon = isImage ? (
-                    <ImageIcon className="w-4 text-slate-500" />
+                    <ImageIcon className="text-textSecondary w-4" />
                 ) : (
-                    <FileIcon className="w-4 text-slate-500" />
+                    <FileIcon className="text-textSecondary w-4" />
                 );
 
                 return (

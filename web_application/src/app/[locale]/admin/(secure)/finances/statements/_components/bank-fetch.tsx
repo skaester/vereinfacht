@@ -73,7 +73,7 @@ export default function BankFetch() {
     const isApp = tan?.type === 'DECOUPLED';
     const button =
         'cursor-pointer rounded-lg px-5 py-2 font-medium disabled:cursor-default disabled:opacity-50';
-    const main = `${button} bg-btnBgPrimary text-white`;
+    const main = `${button} bg-btnBgPrimary text-white-solid`;
 
     return (
         <section

@@ -1,17 +1,17 @@
 export const BUTTON_BASE_CLASSES =
-    'py-3 block leading-tight text-center relative transition-all cursor-pointer';
+    'py-2 block leading-tight text-center relative transition-all cursor-pointer';
 
 export const BUTTON_SIZE_CLASSES = {
-    default: 'rounded-md text-[1.0625rem] h-11 font-medium',
+    default: 'rounded-lg text-sm h-10 font-medium',
 };
 
 export const BUTTON_PRESETS = {
     primary:
-        'px-9 bg-slate-400 text-slate-900 shadow-button transform hover:shadow-none hover:translate-y-[4px] disabled:shadow-button disabled:translate-y-0',
+        'px-4 bg-btnBgPrimary text-white-solid shadow-buttonPrimary hover:bg-btnBgPrimaryHover',
     secondary:
         'rounded-none px-4 text-slate-600 hover:text-slate-900 disabled:text-slate-600',
     outline:
-        'px-4 text-blue-500 hover:bg-blue-500 hover:text-white disabled:text-slate-600 border-blue-500 border-2',
+        'px-4 text-blue-500 hover:bg-btnBgTertiaryHover disabled:text-slate-600 border-blue-500 border',
 };
 
 export type ButtonPresets = keyof typeof BUTTON_PRESETS;

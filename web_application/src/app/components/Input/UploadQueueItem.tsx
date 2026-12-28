@@ -61,14 +61,14 @@ export default function UploadQueueItem({
             >
                 <div className="flex items-center space-x-2">
                     {task.rawFile.type.startsWith('image/') ? (
-                        <ImageIcon className="text-slate-500" />
+                        <ImageIcon className="text-textSecondary" />
                     ) : (
-                        <FileIcon className="text-slate-500" />
+                        <FileIcon className="text-textSecondary" />
                     )}
                     <span className="truncate text-sm">
                         {task.rawFile.name}
                     </span>
-                    <span className="ml-4 text-sm text-slate-500">
+                    <span className="text-textSecondary ml-4 text-sm">
                         ({(task.rawFile.size / 1024 / 1024).toFixed(2)} MB)
                     </span>
                 </div>
@@ -83,11 +83,11 @@ export default function UploadQueueItem({
                     </button>
                 ) : (
                     <div className="flex items-center gap-1">
-                        <p className="text-xs text-slate-500">
+                        <p className="text-textSecondary text-xs">
                             {task.progress.toFixed(0)}%
                         </p>
                         <LoaderCircle
-                            className="animate-spin text-slate-500"
+                            className="text-textSecondary animate-spin"
                             size={16}
                         />
                     </div>

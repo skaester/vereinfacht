@@ -38,10 +38,10 @@ export default function List({ items }: Props) {
                     if ('items' in item) {
                         return (
                             <li key={index}>
-                                <Text className="font text-textSecondary py-2 text-xs leading-[1em] tracking-wide uppercase">
+                                <Text className="text-textSecondary px-2 py-2 text-sm leading-6 font-medium">
                                     {item.title}
                                 </Text>
-                                <ul className="flex-col md:flex">
+                                <ul className="flex-col gap-y-0.5 md:flex">
                                     {item.items?.map((subItem, subIndex) => (
                                         <li key={subIndex}>
                                             <Link

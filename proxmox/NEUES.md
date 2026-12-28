@@ -2,6 +2,13 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.17.0
+
+- **Neues Aussehen:** vereinfacht sieht jetzt aus wie die Admin-Konsole, mit derselben Schrift, denselben Farben, Karten, Knöpfen und Feldern. Das gilt auch für alle Werkzeugseiten und die Anmeldung.
+- **Hell, Dunkel oder System:** Klicke oben rechts auf deinen Namen. „System“ richtet sich nach deinem Gerät. Voreingestellt ist Hell. Die Auswahl gilt für diesen Browser, und auch für die Admin-Konsole, wenn beide unter derselben Adresse laufen.
+- **Immer hell** bleiben der Online-Antrag, Ausdrucke und die Briefvorschau.
+- **Besser lesbar:** Beträge und Hinweise haben kräftigere Farben.
+
 ## v1.16.0
 
 - **Jede Spalte sortierbar:** In allen Listen steht neben der Spalte ein Pfeil. Ein Klick sortiert aufsteigend, der nächste absteigend, der dritte stellt die übliche Reihenfolge wieder her. Sortiert wird die ganze Liste, Einträge ohne Angabe stehen immer am Ende. Beim Beitrag zählt der Betrag für ein ganzes Jahr.

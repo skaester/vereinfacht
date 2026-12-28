@@ -193,7 +193,7 @@ export default function SupervisorDetails({
                                 className="flex items-center gap-3"
                                 data-cy="supervisor-file"
                             >
-                                <FileTextIcon className="h-5 w-5 shrink-0 text-slate-500" />
+                                <FileTextIcon className="text-textSecondary h-5 w-5 shrink-0" />
                                 <a
                                     className="break-all underline"
                                     href={`/api/supervisors/${member.id}/proofs/${file.id}`}

@@ -7,7 +7,7 @@ export default function AuthLayout({ children }: PropsWithChildren) {
     const t = useTranslations();
 
     return (
-        <div className="flex min-h-screen flex-col items-center px-6">
+        <div className="bg-page flex min-h-screen flex-col items-center px-6">
             <div className="h-20" />
             <div className="flex w-full flex-1 flex-col items-center gap-y-6">
                 <img

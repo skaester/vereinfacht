@@ -19,15 +19,7 @@ export default function BelongsToManyField<T>({
                 {label}
             </Text>
             {basePath ? (
-                <div
-                    className="rounded-lg border border-transparent px-3 py-2 md:flex md:flex-col md:gap-4"
-                    style={{
-                        backgroundImage:
-                            'linear-gradient(white, white), linear-gradient(#F7F9FA, #EBF1F4)',
-                        backgroundOrigin: 'border-box',
-                        backgroundClip: 'padding-box, border-box',
-                    }}
-                >
+                <div className="rounded-lg bg-white px-3 py-2 md:flex md:flex-col md:gap-4">
                     {items.length === 0 ? (
                         <Text preset="default" className="text-gray-500">
                             -

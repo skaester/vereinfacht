@@ -2,7 +2,15 @@
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const tools = ['debit', 'letters', 'emails', 'open', 'jubilee', 'donation', 'export'];
+const tools = [
+    'debit',
+    'letters',
+    'emails',
+    'open',
+    'jubilee',
+    'donation',
+    'export',
+];
 
 /**
  * All tools share one frame that stays loaded while switching between them,
@@ -47,7 +55,7 @@ export default function ToolFrame({ title }: { title: string }) {
             src={`/api/tools/app#${first}`}
             onLoad={tell}
             title={title}
-            className="col-span-2 min-h-[600px] w-full rounded-lg border-0 bg-white p-4"
+            className="col-span-2 min-h-[600px] w-full border-0"
             style={{ height: 'calc(100dvh - 170px)' }}
         />
     );
