@@ -104,7 +104,6 @@ export default function MembershipTypesTable({
             accessorKey: 'monthlyFee',
             meta: {
                 mobileLabel: t('membership_type.monthly_fee.label'),
-                keep: true,
             } as any,
             header: t('membership_type.monthly_fee.label'),
             cell: ({ getValue, row }) => {

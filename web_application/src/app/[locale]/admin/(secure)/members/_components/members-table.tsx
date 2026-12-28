@@ -1,6 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { useQueryState, useQueryStates } from 'nuqs';
+import { useQueryStates } from 'nuqs';
 
 import { membershipStatusOptions } from '@/actions/memberships/list.schema';
 import BelongsToManyCell from '@/app/components/Table/BelongsToManyCell';
@@ -58,8 +58,6 @@ export default function MembersTable({
         startsUp: listMemberSearchParams.startsUp,
         supervisor: listMemberSearchParams.supervisor,
     });
-    const [sort] = useQueryState('sort', listMemberSearchParams.sort);
-    const isSorted = (id: string) => sort?.[0]?.endsWith(id) ?? false;
     const bulk = useBulkEdit({
         area: 'members',
         isEnabled: extended,
@@ -71,7 +69,7 @@ export default function MembersTable({
 
     const divisionsColumn: ColumnDef<TMemberDeserialized> = {
         accessorKey: 'divisions',
-        meta: { mobileLabel: t('division.title.other'), hide: 1 } as any,
+        meta: { mobileLabel: t('division.title.other') } as any,
         header: t('division.title.other'),
         cell: (cell) => (
             <BelongsToManyCell
@@ -91,7 +89,6 @@ export default function MembersTable({
         accessorFn: (row) => cards[String(row.id)],
         meta: {
             mobileLabel: t('member.permit.card'),
-            keep: isSorted('weaponLicense'),
         } as any,
         header: ({ column }) =>
             extended ? (
@@ -205,7 +202,6 @@ export default function MembersTable({
             accessorFn: (row) => row.membership?.status,
             meta: {
                 mobileLabel: t('membership.status.label'),
-                keep: true,
             } as any,
             header: ({ column }) =>
                 extended ? (
@@ -233,7 +229,6 @@ export default function MembersTable({
             accessorFn: (row) => (row as any).hasHuntingLicense,
             meta: {
                 mobileLabel: t('member.has_hunting_license.label'),
-                keep: isSorted('huntingLicense'),
             } as any,
             header: ({ column }) =>
                 extended ? (

@@ -101,7 +101,6 @@ export default function MembershipsTable({
                     ?.memberNumber,
             meta: {
                 mobileLabel: t('member.member_number.short'),
-                hide: 4,
             } as any,
             header: ({ column }) =>
                 extended ? (
@@ -122,7 +121,6 @@ export default function MembershipsTable({
             header: t('membership_type.title.one'),
             meta: {
                 mobileLabel: t('membership_type.title.one'),
-                hide: 3,
             } as any,
             cell: ({ row }) => {
                 const membershipType = row.getValue(
@@ -143,7 +141,6 @@ export default function MembershipsTable({
             accessorKey: 'startedAt',
             meta: {
                 mobileLabel: t('membership.started_at.short'),
-                hide: 1,
             } as any,
             header: ({ column }) =>
                 extended ? (
@@ -162,7 +159,6 @@ export default function MembershipsTable({
             header: t('membership.monthly_fee.label'),
             meta: {
                 mobileLabel: t('membership.monthly_fee.label'),
-                keep: true,
             } as any,
             cell: ({ row }) => (
                 <FeeCell
@@ -174,7 +170,7 @@ export default function MembershipsTable({
         {
             id: 'email',
             accessorFn: (row) => ownerOf(row)?.email,
-            meta: { mobileLabel: t('member.email.label'), hide: 2 } as any,
+            meta: { mobileLabel: t('member.email.label') } as any,
             header: t('member.email.label'),
             cell: ({ row }) => (
                 <span title={ownerOf(row.original)?.email ?? undefined}>
@@ -188,7 +184,6 @@ export default function MembershipsTable({
             accessorKey: 'status',
             meta: {
                 mobileLabel: t('membership.status.label'),
-                keep: true,
             } as any,
             header: () =>
                 extended ? (

@@ -41,9 +41,10 @@ export default async function SecureLayout({ children }: PropsWithChildren) {
                         userName={session?.user?.attributes?.name}
                     />
 
-                    <div className="flex w-full flex-1 flex-col overflow-hidden md:flex-row">
+                    {/* "clip" instead of "hidden": the scroll bar of wide tables sticks to the window */}
+                    <div className="flex w-full flex-1 flex-col overflow-clip md:flex-row">
                         <Navigation />
-                        <div className="flex w-full flex-1 flex-col overflow-y-auto">
+                        <div className="flex w-full min-w-0 flex-1 flex-col">
                             <ContentContainer>{children}</ContentContainer>
                         </div>
                     </div>

@@ -28,9 +28,9 @@ import TablePagination from './TablePagination';
 import { cn } from '@/utils/shadcn';
 import Text from '../Text/Text';
 import { getI18nNamespace } from '@/utils/strings';
-import { useMemo, useState } from 'react';
+import { useRef, useState } from 'react';
 import DragHandle, { DragState } from './DragHandle';
-import { ColumnFit, useFittingColumns } from '@/hooks/use-fitting-columns';
+import SideScroll from './SideScroll';
 
 export interface TableSelection {
     ids: ReadonlySet<string>;
@@ -95,26 +95,11 @@ export function DataTable<TData extends Model, TValue>({
     order,
     toolbar,
 }: DataTableProps<TData, TValue>) {
-    const fits = useMemo<ColumnFit[]>(
-        () =>
-            columns.map((column) => ({
-                id:
-                    column.id ??
-                    String((column as any).accessorKey).replace('.', '_'),
-                ...(column.meta as Omit<ColumnFit, 'id'>),
-            })),
-        [columns],
-    );
-    const { frame, hidden } = useFittingColumns(fits, data);
+    const frame = useRef<HTMLDivElement>(null);
     const table = useReactTable({
         defaultColumn,
         data,
         columns,
-        state: {
-            columnVisibility: Object.fromEntries(
-                Array.from(hidden).map((id) => [id, false]),
-            ),
-        },
         getCoreRowModel: getCoreRowModel(),
     });
     const t = useTranslations();
@@ -127,7 +112,10 @@ export function DataTable<TData extends Model, TValue>({
         : undefined;
     const hasActions = Boolean(canEdit || canView || deleteAction);
     const stickyActionsClass =
-        'md:border-borderSubtle md:sticky md:right-0 md:z-20 md:border-l md:whitespace-nowrap';
+        'md:sticky md:right-0 md:z-20 md:whitespace-nowrap md:shadow-[inset_1px_0_0_0_#cbd5e1]';
+    // The name stays in view while the table is moved sideways
+    const stickyNameClass =
+        'md:sticky md:left-0 md:z-10 md:shadow-[inset_-1px_0_0_0_#cbd5e1]';
     const pageIds = data.map(({ id }) => String(id));
     const isPageSelected =
         !!selection &&
@@ -218,11 +206,15 @@ export function DataTable<TData extends Model, TValue>({
                                     )}
                                 </TableHead>
                             )}
-                            {headerGroup.headers.map((header) => {
+                            {headerGroup.headers.map((header, index) => {
                                 return (
                                     <TableHead
                                         key={header.id}
-                                        data-column={header.column.id}
+                                        className={
+                                            index === 0
+                                                ? `${stickyNameClass} md:bg-bgSurfaceSolidSubtle`
+                                                : undefined
+                                        }
                                     >
                                         {header.isPlaceholder ? null : (
                                             <div className="text-textSecondary text-sm font-medium">
@@ -411,6 +403,8 @@ export function DataTable<TData extends Model, TValue>({
                                                 key={cell.id}
                                                 data-cy={`${cell.id}-cell`}
                                                 className={cn(
+                                                    index === 0 &&
+                                                        `${stickyNameClass} md:bg-white md:group-data-[state=selected]/row:bg-slate-100`,
                                                     isMobileHeader
                                                         ? 'hidden md:table-cell'
                                                         : `flex md:table-cell md:items-start ${isLastCell ? '' : 'border-borderSubtle border-b md:border-0'}`,
@@ -477,6 +471,7 @@ export function DataTable<TData extends Model, TValue>({
                     )}
                 </TableBody>
             </Table>
+            <SideScroll frame={frame} />
             <TablePagination totalPages={totalPages} />
         </div>
     );

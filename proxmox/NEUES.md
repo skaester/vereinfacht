@@ -4,7 +4,8 @@ Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
 ## v1.13.1
 
-- **Mitgliederliste:** Die Spalte „Sparten“ verschwindet beim Sortieren und Blättern nicht mehr. Sie erscheint, sobald jemand im Verein eine Sparte hat. In schmalen Fenstern wird sie weiterhin ausgeblendet.
+- **Mitgliederliste:** Die Spalte „Sparten“ verschwindet beim Sortieren und Blättern nicht mehr. Sie erscheint, sobald jemand im Verein eine Sparte hat.
+- **Schmale Fenster:** Listen blenden keine Spalten mehr aus. Passt nicht alles nebeneinander, erscheint unten ein Scrollbalken. Name und Aktionen bleiben dabei stehen.
 
 ## v1.13.0
 

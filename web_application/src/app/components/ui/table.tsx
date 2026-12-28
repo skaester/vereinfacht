@@ -10,7 +10,7 @@ const Table = React.forwardRef<
 >(({ className, frameRef, ...props }, ref) => (
     <div
         ref={frameRef}
-        className="relative w-full overflow-visible rounded-b-none md:overflow-x-auto md:rounded-b-2xl md:bg-white"
+        className="relative w-full [scrollbar-width:none] overflow-visible rounded-b-none md:overflow-x-auto md:rounded-b-2xl md:bg-white [&::-webkit-scrollbar]:hidden"
     >
         <table
             ref={ref}

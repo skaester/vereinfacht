@@ -48,7 +48,6 @@ export default function UsersTable({ users }: Props) {
             accessorKey: 'email',
             meta: {
                 mobileLabel: t('general.email'),
-                hide: 3,
             } as any,
             header: t('general.email'),
             cell: ({ row }) => <TextCell>{row.getValue('email')}</TextCell>,
@@ -90,7 +89,6 @@ export default function UsersTable({ users }: Props) {
             header: t('general.created_at'),
             meta: {
                 mobileLabel: t('general.created_at'),
-                hide: 2,
             } as any,
             cell: ({ row }) => <DateField value={row.getValue('createdAt')} />,
         },
@@ -99,7 +97,6 @@ export default function UsersTable({ users }: Props) {
             header: t('general.updated_at'),
             meta: {
                 mobileLabel: t('general.updated_at'),
-                hide: 1,
             } as any,
             cell: ({ row }) => <DateField value={row.getValue('updatedAt')} />,
         },
