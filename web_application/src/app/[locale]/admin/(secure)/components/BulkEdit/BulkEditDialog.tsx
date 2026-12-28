@@ -97,6 +97,24 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
                       required: true,
                       options: yesNo,
                   },
+                  ...(may(access, 'update weapons')
+                      ? [
+                            {
+                                name: 'weaponCard',
+                                label: t('weapon.card'),
+                                type: 'select' as const,
+                                required: true,
+                                options: (['no', 'yellow', 'yes'] as const).map(
+                                    (value) => ({
+                                        value,
+                                        label: t(
+                                            `weapon.card_options.${value}`,
+                                        ),
+                                    }),
+                                ),
+                            },
+                        ]
+                      : []),
                   {
                       name: 'isRangeSupervisor',
                       label: t('supervisor.short'),

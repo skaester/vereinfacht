@@ -41,18 +41,14 @@ export default async function Page({ searchParams }: WithSearchParams) {
         ? await listWeaponLicenses()
         : null;
     const departures = Object.fromEntries(
-        (weapons && !('error' in weapons) ? weapons.licenses : [])
-            .filter((item) => item.memberId && item.hasLeft)
+        (weapons && !('error' in weapons) ? weapons.departures : [])
+            .filter(
+                (item) => item.memberId && item.hasLeft && !item.isDismissed,
+            )
             .map((item) => [item.memberId, item.informedOn]),
     );
     const weaponCards =
-        weapons && !('error' in weapons)
-            ? Object.fromEntries(
-                  weapons.licenses
-                      .filter((item) => item.memberId)
-                      .map((item) => [item.memberId, item.isYellow]),
-              )
-            : undefined;
+        weapons && !('error' in weapons) ? weapons.cards : undefined;
     const members = deserialize(
         response as DocumentObject,
     ) as TMemberDeserialized[];

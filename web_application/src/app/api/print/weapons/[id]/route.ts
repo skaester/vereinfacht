@@ -25,7 +25,7 @@ export async function GET(
 <div class="sender">${[club.name, club.address, club.city].filter(Boolean).map(e).join(' · ')}</div>
 <div class="to">${e(item.authority) || 'Name und Anschrift der Waffenbehörde'}</div>
 <p class="right">${e([club.place, day(today())].filter(Boolean).join(', '))}</p>
-<h1>Ausscheiden eines Mitglieds mit Waffenbesitzkarte</h1>
+<h1>${e(item.subject)}</h1>
 <p>Sehr geehrte Damen und Herren,</p>
 <p>${sentence}</p>
 <p><strong>${e(item.name)}</strong>${item.birthday ? `<br>geboren am ${day(item.birthday)}` : ''}${[
@@ -35,7 +35,7 @@ export async function GET(
             .filter(Boolean)
             .map((line) => `<br>${e(line)}`)
             .join('')}</p>
-<p>Nach unserer Kenntnis besitzt die genannte Person eine Waffenbesitzkarte. Wir teilen Ihnen das Ausscheiden nach § 15 Absatz 5 des Waffengesetzes mit.</p>
+<p>${e(item.reason)}</p>
 ${club.email ? `<p>Für Rückfragen erreichen Sie uns unter ${e(club.email)}.</p>` : ''}
 <p>Mit freundlichen Grüßen</p><p style="margin-top:18mm">${e(club.name)}</p></div>`,
         'Zum Ändern einfach in den Text klicken. Änderungen gelten nur für diesen Ausdruck.',

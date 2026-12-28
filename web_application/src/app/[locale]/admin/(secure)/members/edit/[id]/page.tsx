@@ -1,3 +1,4 @@
+import { listWeaponLicenses } from '@/actions/club-areas';
 import { getCurrentClub } from '@/actions/clubs/getCurrent';
 import { getMember } from '@/actions/members/get';
 import { getRecordOptions, saveRecord } from '@/actions/members/record';
@@ -35,6 +36,21 @@ export default async function Page({ params }: Props) {
         notFound();
     }
 
+    const weapons = may(access, 'update weapons')
+        ? await listWeaponLicenses()
+        : null;
+    const isYellow =
+        weapons && !('error' in weapons) ? weapons.cards[id] : undefined;
+    // Left out when it is unknown, so saving cannot remove a card
+    const weaponCard =
+        !weapons || 'error' in weapons
+            ? undefined
+            : isYellow === undefined
+              ? 'no'
+              : isYellow
+                ? 'yellow'
+                : 'yes';
+
     return (
         <CreateForm
             action={saveRecord.bind(null, id)}
@@ -44,6 +60,7 @@ export default async function Page({ params }: Props) {
                 may(access, 'view memberships') &&
                 may(access, 'update memberships')
             }
+            weaponCard={weaponCard}
             today={today()}
             club={{
                 hasConsentedMediaPublicationDefaultValue:

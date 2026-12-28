@@ -26,7 +26,7 @@ class MemberPermitSort implements SortField
             $query->orderBy('members.has_hunting_license', $direction);
         } elseif (auth()->user()?->can('view weapons')) {
             // Yellow cards first, then the others. The order alone would already reveal who has one
-            $query->orderBy(WeaponLicense::query()->selectRaw('1 + is_yellow')->whereColumn('weapon_licenses.member_id', 'members.id'), $direction);
+            $query->orderBy(WeaponLicense::query()->selectRaw('1 + is_yellow')->where('has_card', true)->whereColumn('weapon_licenses.member_id', 'members.id'), $direction);
         }
 
         return $query->orderBy('members.last_name')->orderBy('members.first_name')->orderBy('members.id');

@@ -1,8 +1,6 @@
 'use client';
 
 import {
-    addWeaponLicense,
-    deleteWeaponLicense,
     mailWeaponLicense,
     saveWeaponLicense,
     type WeaponLicense,
@@ -16,57 +14,6 @@ import { useState, useTransition } from 'react';
 
 const button =
     'inline-flex h-10 cursor-pointer items-center rounded-lg border border-slate-500 bg-white px-4 text-sm font-medium hover:bg-slate-50 disabled:cursor-default disabled:opacity-50';
-
-export function AddWeaponLicense({
-    members,
-}: {
-    members: { id: string; name: string; number: number | null }[];
-}) {
-    const t = useTranslations('weapon');
-    const [id, setId] = useState('');
-    const [error, setError] = useState('');
-    const [isBusy, start] = useTransition();
-
-    return (
-        <div className="mt-4">
-            {error && <MessageBox preset="error" message={error} />}
-            <label className="text-sm font-medium" htmlFor="weapon-member">
-                {t('add')}
-            </label>
-            <div className="mt-1 flex flex-wrap gap-3">
-                <select
-                    id="weapon-member"
-                    className="h-10 min-w-0 flex-1 rounded-lg border border-slate-500 bg-white px-3"
-                    value={id}
-                    onChange={(event) => setId(event.target.value)}
-                >
-                    <option value="">{t('choose')}</option>
-                    {members.map(({ id, name, number }) => (
-                        <option key={id} value={id}>
-                            {name}
-                            {number ? ` (Nr. ${number})` : ''}
-                        </option>
-                    ))}
-                </select>
-                <button
-                    type="button"
-                    className={button}
-                    disabled={!id || isBusy}
-                    data-cy="weapon-add"
-                    onClick={() =>
-                        start(async () => {
-                            const result = await addWeaponLicense(id);
-                            setError('error' in result ? result.error : '');
-                            setId('');
-                        })
-                    }
-                >
-                    {t('add_button')}
-                </button>
-            </div>
-        </div>
-    );
-}
 
 export function WeaponLicenseItem({
     item,
@@ -82,7 +29,6 @@ export function WeaponLicenseItem({
     const t = useTranslations('weapon');
     const [authority, setAuthority] = useState(item.authority ?? '');
     const [email, setEmail] = useState(item.authorityEmail ?? '');
-    const [isYellow, setIsYellow] = useState(item.isYellow);
     const [text, setText] = useState(item.report ?? '');
     const [isWriting, setIsWriting] = useState(false);
     const [informedOn, setInformedOn] = useState(item.informedOn ?? '');
@@ -95,6 +41,12 @@ export function WeaponLicenseItem({
             date: formatDate(item.leftOn, 'de'),
         });
 
+    const values = (isDismissed = item.isDismissed) => ({
+        authority: authority.trim() || null,
+        authorityEmail: email.trim() || null,
+        informedOn: informedOn || null,
+        isDismissed,
+    });
     const run = (action: () => Promise<object>) => {
         setError('');
         setIsSaved(false);
@@ -113,12 +65,13 @@ export function WeaponLicenseItem({
                     <span className="text-textSecondary text-sm">
                         {[
                             item.number && `Nr. ${item.number}`,
-                            item.isYellow && t('yellow'),
-                            item.applied && t('applied'),
+                            item.hasCard &&
+                                t(item.isYellow ? 'has_yellow' : 'has_yes'),
+                            item.hunter && t('has_hunter'),
                             !item.memberId && t('former'),
                             left,
-                            item.hasLeft &&
-                                item.informedOn &&
+                            item.isDismissed && t('dismissed'),
+                            item.informedOn &&
                                 t('informed', {
                                     date: formatDate(item.informedOn, 'de'),
                                 }),
@@ -130,17 +83,16 @@ export function WeaponLicenseItem({
             </summary>
             <div className="flex flex-col gap-4 pb-5 pl-6">
                 {error && <MessageBox preset="error" message={error} />}
-                <label className="flex w-fit items-center gap-2 text-sm font-medium">
-                    <input
-                        type="checkbox"
-                        className="h-5 w-5"
-                        checked={isYellow}
-                        disabled={!mayChange}
-                        data-cy="weapon-yellow"
-                        onChange={(event) => setIsYellow(event.target.checked)}
-                    />
-                    {t('yellow_long')}
-                </label>
+                {!item.hasCard && !item.informedOn && !item.isDismissed && (
+                    <p className="text-textSecondary max-w-2xl text-sm">
+                        {t('hunter_help')}
+                    </p>
+                )}
+                {item.isSuggested && (
+                    <p className="text-textSecondary text-sm">
+                        {t('suggested')}
+                    </p>
+                )}
                 <label className="text-sm">
                     <span className="mb-1 block font-medium">
                         {t('authority')}
@@ -194,14 +146,7 @@ export function WeaponLicenseItem({
                             disabled={isBusy}
                             data-cy="weapon-save"
                             onClick={() =>
-                                run(() =>
-                                    saveWeaponLicense(item.id, {
-                                        authority: authority.trim() || null,
-                                        authorityEmail: email.trim() || null,
-                                        informedOn: informedOn || null,
-                                        isYellow,
-                                    }),
-                                )
+                                run(() => saveWeaponLicense(item.id, values()))
                             }
                         >
                             {t('save')}
@@ -229,18 +174,22 @@ export function WeaponLicenseItem({
                             {t('mail')}
                         </button>
                     )}
-                    {mayChange && (
+                    {mayChange && !item.informedOn && (
                         <button
                             type="button"
-                            className="cursor-pointer text-sm text-red-600 underline"
+                            className="cursor-pointer text-sm underline"
                             disabled={isBusy}
+                            data-cy="weapon-dismiss"
                             onClick={() =>
-                                confirm(
-                                    t('remove_confirm', { name: item.name }),
-                                ) && run(() => deleteWeaponLicense(item.id))
+                                run(() =>
+                                    saveWeaponLicense(
+                                        item.id,
+                                        values(!item.isDismissed),
+                                    ),
+                                )
                             }
                         >
-                            {t('remove')}
+                            {t(item.isDismissed ? 'reopen' : 'dismiss')}
                         </button>
                     )}
                     {seesMembers && item.memberId && (

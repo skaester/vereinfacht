@@ -126,7 +126,7 @@ class PublicMembershipApplicationTest extends TestCase
         [$jane, $john] = Member::withoutGlobalScopes()->where('club_id', $club->id)->orderBy('id')->get()->all();
         $this->assertSame([false, true], [$jane->has_hunting_license, $john->has_hunting_license]);
         $license = \App\Models\WeaponLicense::where('club_id', $club->id)->sole();
-        $this->assertSame([$jane->id, true, true, false], [$license->member_id, $license->is_yellow, $license->describe()['applied'], $license->describe()['hasLeft']]);
+        $this->assertSame([$jane->id, true, false], [$license->member_id, $license->is_yellow, $license->describe()['hasLeft']]);
 
         // The list can be sorted by both, by the weapon card only with the right to see it
         setPermissionsTeamId($club);

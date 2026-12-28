@@ -146,6 +146,7 @@ const memberTexts = [
     'email',
     'birthday',
     'chosenAgeClass',
+    'weaponCard',
     'phoneNumber',
     'address',
     'zipCode',

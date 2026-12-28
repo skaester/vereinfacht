@@ -13,6 +13,7 @@ use App\JsonApi\Filters\MemberSupervisorFilter;
 use App\JsonApi\Filters\PaymentPeriodFilter;
 use App\Models\Member;
 use App\Models\Membership;
+use App\Models\WeaponLicense;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -63,6 +64,8 @@ class MemberBulkController extends Controller
         $changes = $this->check($clubId, $input['changes'], $isMembers);
         abort_if(Arr::hasAny($changes, ['waiveAdmissionFee', ...array_keys(self::MEMBERSHIP)]) && !$user->can('update memberships'), 403);
 
+        abort_if(Arr::has($changes, 'weaponCard') && !$user->can('update weapons'), 403);
+
         $query = $this->select($clubId, $isMembers, $input);
         if (!($input['confirm'] ?? false)) {
             return response()->json(['count' => $query->count()]);
@@ -105,6 +108,7 @@ class MemberBulkController extends Controller
                 ...array_fill_keys(['zipCode', 'city', 'country', 'nationality'], ['nullable', 'string', 'max:255']),
                 'functions' => ['nullable', 'string', 'max:2000'],
                 'hasHuntingLicense' => ['sometimes', 'required', 'boolean'],
+                'weaponCard' => ['sometimes', 'required', Rule::in(['no', 'yes', 'yellow'])],
                 'isRangeSupervisor' => ['sometimes', 'required', 'boolean'],
                 'associationJoinedAt' => ['nullable', ...$date],
                 'stateAssociationJoinedAt' => ['nullable', ...$date],
@@ -160,6 +164,9 @@ class MemberBulkController extends Controller
         $member = Member::withoutGlobalScopes()->where('club_id', $clubId)->lockForUpdate()->findOrFail($id);
         $member->fill(collect(Arr::only($changes, self::MEMBER))->mapWithKeys(fn ($value, $name) => [str($name)->snake()->value() => $value])->all())->save();
 
+        if (Arr::has($changes, 'weaponCard')) {
+            WeaponLicense::setCard($member, $changes['weaponCard']);
+        }
         if ($rest = Arr::only($changes, ['membershipType', 'membershipStatus'])) {
             $membership = $member->membership_id ? Membership::withoutGlobalScopes()->where('club_id', $clubId)->find($member->membership_id) : null;
             if (!$membership) {

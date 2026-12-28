@@ -76,7 +76,12 @@ export type WeaponLicense = {
     hunter: boolean;
     /** The card for sport shooters. */
     isYellow: boolean;
-    applied: boolean;
+    /** A weapon possession card of any kind. */
+    hasCard: boolean;
+    /** Somebody decided that no report is needed. */
+    isDismissed: boolean;
+    /** The authority is the one of another member from the same town. */
+    isSuggested?: boolean;
     authority: string | null;
     authorityEmail: string | null;
     /** Text of the email to the authority, only after a departure. */
@@ -87,6 +92,8 @@ export type WeaponLicense = {
     informedOn: string | null;
 };
 export type WeaponLetter = WeaponLicense & {
+    subject: string;
+    reason: string;
     club: ClubAddress & { email: string | null; place: string | null };
 };
 export type WorkRules = {
@@ -270,8 +277,9 @@ export async function getTrainingRecord(
 
 export async function listWeaponLicenses() {
     return request<{
-        licenses: WeaponLicense[];
-        members: Name[];
+        departures: WeaponLicense[];
+        /** Members with a weapon card and whether it is the yellow one. */
+        cards: Record<string, boolean>;
         mailReady: boolean;
     }>('weapon-licenses');
 }
@@ -280,17 +288,11 @@ export async function getWeaponLetter(id: string) {
     return request<WeaponLetter>(`weapon-licenses/${Number(id)}`);
 }
 
-export async function addWeaponLicense(member: string) {
-    return request<WeaponLicense>('weapon-licenses', 'POST', {
-        member: Number(member),
-    });
-}
-
 export async function saveWeaponLicense(
     id: string,
     values: Pick<
         WeaponLicense,
-        'authority' | 'authorityEmail' | 'informedOn' | 'isYellow'
+        'authority' | 'authorityEmail' | 'informedOn' | 'isDismissed'
     >,
 ) {
     return request<WeaponLicense>(
@@ -309,10 +311,6 @@ export async function mailWeaponLicense(
         'POST',
         values,
     );
-}
-
-export async function deleteWeaponLicense(id: string) {
-    return request<{ ok: true }>(`weapon-licenses/${Number(id)}`, 'DELETE');
 }
 
 export async function getChangeLog(values: {

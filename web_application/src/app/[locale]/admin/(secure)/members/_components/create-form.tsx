@@ -29,6 +29,8 @@ interface Props {
     options: RecordOptions;
     /** Whether the user may see and change fee, bank account and status. */
     withMembership: boolean;
+    /** Only for those who may change it, new members are asked a question instead. */
+    weaponCard?: 'no' | 'yes' | 'yellow';
     today: string;
     club: Pick<
         Club,
@@ -57,6 +59,7 @@ export default function CreateForm({
     action,
     options,
     withMembership,
+    weaponCard,
     today,
     club,
 }: Props) {
@@ -442,6 +445,24 @@ export default function CreateForm({
 
             {(['more', 'association'] as const).map((section) => (
                 <Section key={section} title={t(`member.${section}`)}>
+                    {section === 'more' && weaponCard && (
+                        <FormField errors={state.errors?.weaponCard}>
+                            <SelectInput
+                                id="weaponCard"
+                                name="weaponCard"
+                                label={t('weapon.card')}
+                                defaultValue={weaponCard}
+                                options={(['no', 'yellow', 'yes'] as const).map(
+                                    (value) => ({
+                                        value,
+                                        label: t(
+                                            `weapon.card_options.${value}`,
+                                        ),
+                                    }),
+                                )}
+                            />
+                        </FormField>
+                    )}
                     {memberExtraFields[section]
                         .filter(
                             ({ name }) =>

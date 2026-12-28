@@ -102,8 +102,10 @@ export default async function MemberShowPage({ params }: Props) {
         : null;
     const license =
         weapons && !('error' in weapons)
-            ? weapons.licenses.find((item) => item.memberId === String(id))
+            ? weapons.departures.find((item) => item.memberId === String(id))
             : null;
+    const card =
+        weapons && !('error' in weapons) ? weapons.cards[String(id)] : null;
     const years = values.membershipYears;
     // Kept by the direct debit, encrypted
     const session = await auth();
@@ -127,7 +129,7 @@ export default async function MemberShowPage({ params }: Props) {
     return (
         <div className="col-span-2 container flex flex-col gap-8">
             <EditButton href={`/admin/members/edit/${id}`} />
-            {license?.hasLeft && (
+            {license?.hasLeft && !license.isDismissed && (
                 <Link href="/admin/weapons" className="w-fit">
                     <DepartureBadge informedOn={license.informedOn} />
                 </Link>
@@ -369,8 +371,19 @@ export default async function MemberShowPage({ params }: Props) {
                 <div key={name}>
                     {section(
                         t(`member.${name}`),
-                        list(
-                            memberExtraFields[name]
+                        list([
+                            ...(name === 'more' && card !== null
+                                ? [
+                                      {
+                                          name: 'weaponCard',
+                                          label: t('weapon.card'),
+                                          value: t(
+                                              `weapon.card_options.${card === undefined ? 'no' : card ? 'yellow' : 'yes'}`,
+                                          ),
+                                      },
+                                  ]
+                                : []),
+                            ...memberExtraFields[name]
                                 .filter(
                                     (field) =>
                                         field.name !== 'isRangeSupervisor',
@@ -384,7 +397,7 @@ export default async function MemberShowPage({ params }: Props) {
                                             : undefined,
                                     value: values[field.name],
                                 })),
-                        ),
+                        ]),
                     )}
                 </div>
             ))}
@@ -414,7 +427,6 @@ export default async function MemberShowPage({ params }: Props) {
                 </section>
             )}
             {(may(access, 'view trainings') ||
-                may(access, 'view weapons') ||
                 may(access, 'view changeLog')) && (
                 <nav className="flex flex-wrap gap-x-6 gap-y-2">
                     {may(access, 'view trainings') && (
@@ -423,11 +435,6 @@ export default async function MemberShowPage({ params }: Props) {
                             href={`/admin/training/${id}`}
                         >
                             {t('training.title')}: {t('training.record')}
-                        </Link>
-                    )}
-                    {may(access, 'view weapons') && (
-                        <Link className="underline" href="/admin/weapons">
-                            {license ? t('weapon.has') : t('weapon.to_list')}
                         </Link>
                     )}
                     {may(access, 'view changeLog') && (

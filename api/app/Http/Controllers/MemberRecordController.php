@@ -118,6 +118,9 @@ class MemberRecordController extends Controller
             if ($data['hasYellowWeaponLicense'] ?? false) {
                 WeaponLicense::addYellow($member);
             }
+            if (isset($data['weaponCard']) && $request->user()->can('update weapons')) {
+                WeaponLicense::setCard($member, $data['weaponCard']);
+            }
 
             if ($withMembership) {
                 $this->saveMembership($member, $membership, $data);
@@ -150,7 +153,7 @@ class MemberRecordController extends Controller
             ...array_fill_keys(self::TEXTS, ['nullable', 'string', 'max:255']),
             ...array_fill_keys(self::DATES, $date),
             // Asked for everybody who joins, there is no default answer
-            ...$isNew ? ['hasHuntingLicense' => ['required', 'boolean'], 'hasYellowWeaponLicense' => ['required', 'boolean']] : ['hasHuntingLicense' => ['nullable', 'boolean']],
+            ...$isNew ? ['hasHuntingLicense' => ['required', 'boolean'], 'hasYellowWeaponLicense' => ['required', 'boolean']] : ['hasHuntingLicense' => ['nullable', 'boolean'], 'weaponCard' => ['nullable', Rule::in(['no', 'yes', 'yellow'])]],
             'isRangeSupervisor' => ['nullable', 'boolean'],
             'chosenAgeClass' => ['nullable', Rule::in(AgeClass::keys())],
             'hasConsentedMediaPublication' => ['nullable', 'boolean'],

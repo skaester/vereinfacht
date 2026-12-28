@@ -78,6 +78,12 @@ class MemberRecordTest extends TestCase
 
         // Later changes have their own page
         $this->store(['hasYellowWeaponLicense' => null], "/$id")->assertOk();
+        $card = fn () => \App\Models\WeaponLicense::where('member_id', $id)->sole()->card();
+        $this->assertSame('yellow', $card());
+        $this->store(['weaponCard' => 'yes'], "/$id")->assertOk();
+        $this->assertSame('yes', $card());
+        $this->store(['weaponCard' => 'no'], "/$id")->assertOk();
+        $this->assertSame('no', $card());
         $this->store()->assertOk();
         $this->assertSame(2, \App\Models\WeaponLicense::where('club_id', $this->club->id)->count());
     }

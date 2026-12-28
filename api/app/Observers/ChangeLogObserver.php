@@ -56,18 +56,27 @@ class ChangeLogObserver
 
         // Whoever is back in the club can leave it again
         if ($model instanceof Membership && $model->wasChanged('status') && !in_array($model->status, ['cancelled', 'deceased'], true)) {
-            WeaponLicense::whereIn('member_id', $model->members()->withoutGlobalScopes()->select('id'))->update(['informed_on' => null]);
+            WeaponLicense::whereIn('member_id', $model->members()->withoutGlobalScopes()->select('id'))->update(['informed_on' => null, 'is_dismissed' => false]);
         }
     }
 
     public function deleting(Model $model): void
     {
-        if ($model instanceof Member && $license = WeaponLicense::where('member_id', $model->id)->first()) {
-            $license->update([
-                'former' => WeaponLicense::person($model),
-                'left_on' => WeaponLicense::endOf(Membership::withoutGlobalScopes()->find($model->membership_id)) ?? today()->toDateString(),
-            ]);
+        if (!$model instanceof Member) {
+            return;
         }
+        $license = WeaponLicense::firstOrNew(['member_id' => $model->id], ['club_id' => $model->club_id, 'has_card' => false]);
+        $membership = Membership::withoutGlobalScopes()->find($model->membership_id);
+        // Whoever only applied never was a member, nobody has to be told
+        if ($membership?->status === 'applied' || !($license->has_card || $model->has_hunting_license)) {
+            $license->exists && $license->delete();
+
+            return;
+        }
+        $license->fill([
+            'former' => WeaponLicense::person($model) + ['hunter' => (bool) $model->has_hunting_license],
+            'left_on' => WeaponLicense::endOf($membership) ?? today()->toDateString(),
+        ])->save();
     }
 
     public function deleted(Model $model): void

@@ -89,12 +89,6 @@ export default async function Navigation() {
                     icon: <HammerIcon {...outline} />,
                     activeIcon: <HammerIcon {...bold} />,
                 },
-                {
-                    href: '/admin/weapons',
-                    title: t('weapon.title'),
-                    icon: <FileBadgeIcon {...outline} />,
-                    activeIcon: <FileBadgeIcon {...bold} />,
-                },
             ],
         },
         {
@@ -117,6 +111,12 @@ export default async function Navigation() {
                     title: t('tool.jubilee'),
                     icon: <CakeIcon {...outline} />,
                     activeIcon: <CakeIcon {...bold} />,
+                },
+                {
+                    href: '/admin/weapons',
+                    title: t('weapon.title'),
+                    icon: <FileBadgeIcon {...outline} />,
+                    activeIcon: <FileBadgeIcon {...bold} />,
                 },
             ],
         },

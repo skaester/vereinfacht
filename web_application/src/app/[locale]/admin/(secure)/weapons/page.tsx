@@ -4,7 +4,7 @@ import Text from '@/app/components/Text/Text';
 import { getPermissions } from '@/tools/access';
 import { may } from '@/utils/may';
 import { getTranslations } from 'next-intl/server';
-import { AddWeaponLicense, WeaponLicenseItem } from './weapon-license';
+import { WeaponLicenseItem } from './weapon-license';
 
 export default async function Page() {
     const t = await getTranslations('weapon');
@@ -18,15 +18,18 @@ export default async function Page() {
     }
 
     const mayChange = may(access, 'update weapons');
-    const { licenses } = result;
-    const open = licenses.filter((item) => item.hasLeft && !item.informedOn);
-    const done = licenses.filter((item) => item.hasLeft && item.informedOn);
-    const holders = licenses.filter((item) => !item.hasLeft);
+    const { departures } = result;
+    const isDone = (item: WeaponLicense) =>
+        Boolean(item.informedOn) || item.isDismissed;
+    const open = departures.filter((item) => item.hasLeft && !isDone(item));
+    const planned = departures.filter((item) => !item.hasLeft && !isDone(item));
+    const done = departures.filter(isDone);
     const list = (items: WeaponLicense[]) => (
         <div className="mt-3 divide-y divide-slate-200 border-t border-slate-200">
             {items.map((item) => (
                 <WeaponLicenseItem
-                    key={item.id}
+                    // Shows the saved state after a report or a dismissal
+                    key={`${item.id}-${item.informedOn}-${item.isDismissed}`}
                     item={item}
                     mayChange={mayChange}
                     mailReady={result.mailReady}
@@ -46,13 +49,14 @@ export default async function Page() {
                 <Text className="mt-2">{t('open_help')}</Text>
                 {open.length > 0 && list(open)}
             </section>
-            <section className={card} data-cy="weapons-holders">
-                <Text preset="headline" tag="h2">
-                    {t('holders', { count: holders.length })}
-                </Text>
-                {mayChange && <AddWeaponLicense members={result.members} />}
-                {holders.length > 0 && list(holders)}
-            </section>
+            {planned.length > 0 && (
+                <section className={card} data-cy="weapons-planned">
+                    <Text preset="headline" tag="h2">
+                        {t('planned')}
+                    </Text>
+                    {list(planned)}
+                </section>
+            )}
             {done.length > 0 && (
                 <section className={card} data-cy="weapons-done">
                     <Text preset="headline" tag="h2">

@@ -104,15 +104,20 @@ class ClubAreasTest extends TestCase
         }
         $this->actingAs($this->user(['weapons' => 'view']));
         $this->getJson('/api/v1/weapon-licenses')->assertOk();
-        $this->postJson('/api/v1/weapon-licenses', ['member' => $this->member->id])->assertForbidden();
+        WeaponLicense::setCard($this->member, 'yes');
+        $this->postJson('/api/v1/weapon-licenses/' . WeaponLicense::sole()->id, ['authority' => 'X'])->assertForbidden();
     }
 
     public function test_a_departure_has_to_be_reported_even_after_the_member_was_deleted(): void
     {
         $membership = $this->membership();
         $this->actingAs($this->user(['weapons' => 'edit']));
-        $this->postJson('/api/v1/weapon-licenses', ['member' => $this->foreign->id])->assertNotFound();
-        $id = $this->postJson('/api/v1/weapon-licenses', ['member' => $this->member->id])->assertCreated()->assertJson(['hasLeft' => false])->json('id');
+        WeaponLicense::setCard($this->foreign, 'yes');
+        $this->getJson('/api/v1/weapon-licenses/' . WeaponLicense::sole()->id)->assertNotFound();
+        WeaponLicense::setCard($this->member, 'yes');
+        $id = WeaponLicense::where('member_id', $this->member->id)->sole()->id;
+        // Only whoever leaves is part of the list
+        $this->getJson('/api/v1/weapon-licenses')->assertOk()->assertJsonCount(0, 'departures')->assertJsonPath('cards', [$this->member->id => false]);
 
         $membership->update(['status' => 'cancelled', 'ended_at' => now()->addMonth()]);
         $this->getJson("/api/v1/weapon-licenses/$id")->assertJson(['hasLeft' => false, 'leftOn' => now()->addMonth()->toDateString()]);
@@ -157,8 +162,10 @@ class ClubAreasTest extends TestCase
     {
         $this->membership(['status' => 'cancelled', 'ended_at' => now()->subDays(3)]);
         $this->actingAs($this->user(['weapons' => 'edit', 'changeLog' => 'view']));
-        $id = $this->postJson('/api/v1/weapon-licenses', ['member' => $this->member->id])->json('id');
-        $mail = ['email' => 'waffen@behoerde.test', 'text' => $this->getJson('/api/v1/weapon-licenses')->json('licenses.0.report')];
+        WeaponLicense::setCard($this->member, 'yes');
+        Membership::withoutGlobalScopes()->find($this->member->membership_id)->update(['status' => 'cancelled', 'ended_at' => now()->subDay()]);
+        $id = WeaponLicense::sole()->id;
+        $mail = ['email' => 'waffen@behoerde.test', 'text' => $this->getJson('/api/v1/weapon-licenses')->json('departures.0.report')];
         $this->assertStringContainsString($this->member->last_name, $mail['text']);
         $this->assertStringContainsString('01.05.1980', $mail['text']);
 
@@ -208,5 +215,43 @@ class ClubAreasTest extends TestCase
         ChangeLog::query()->update(['created_at' => now()->subYears(4)]);
         ChangeLog::prune();
         $this->assertSame(0, ChangeLog::count());
+    }
+
+    public function test_departures_with_a_hunting_license_are_listed_by_themselves(): void
+    {
+        $this->actingAs($this->user(['weapons' => 'edit']));
+        $list = fn () => collect($this->getJson('/api/v1/weapon-licenses')->assertOk()->json('departures'));
+        $membership = $this->membership(['status' => 'cancelled', 'ended_at' => now()->subDays(3)]);
+        $this->assertCount(0, $list());
+
+        $this->member->update(['has_hunting_license' => true, 'zip_code' => '12345', 'city' => 'Musterstadt']);
+        $item = $list()->sole();
+        $this->assertSame([true, false, true, false], [$item['hunter'], $item['hasCard'], $item['hasLeft'], $item['isDismissed']]);
+        $this->assertStringContainsString('einen Jagdschein', $item['report']);
+        // The duty of the law is only about weapon cards
+        $this->assertStringNotContainsString('§ 15', $item['report']);
+        WeaponLicense::setCard($this->member, 'yellow');
+        $this->assertStringContainsString('eine Waffenbesitzkarte und einen Jagdschein', $list()->sole()['report']);
+        $this->assertStringContainsString('§ 15', $list()->sole()['report']);
+
+        $this->postJson("/api/v1/weapon-licenses/{$item['id']}", ['authorityEmail' => 'waffen@behoerde.test', 'isDismissed' => true])->assertOk()->assertJson(['isDismissed' => true]);
+        $membership->fresh()->update(['status' => 'active', 'ended_at' => null]);
+        $this->assertFalse(WeaponLicense::sole()->is_dismissed);
+
+        // Deleted at once, and from the same town
+        $other = Member::factory()->create(['club_id' => $this->member->club_id, 'has_hunting_license' => true, 'zip_code' => '12345', 'city' => 'Musterstadt', 'membership_id' => $membership->id]);
+        $name = $other->full_name;
+        $other->delete();
+        $item = $list()->sole();
+        $this->assertSame([$name, true, null, 'waffen@behoerde.test', true], [$item['name'], $item['hunter'], $item['memberId'], $item['authorityEmail'], $item['isSuggested']]);
+    }
+
+    public function test_rejected_applications_need_no_report(): void
+    {
+        $this->member->update(['has_hunting_license' => true]);
+        WeaponLicense::setCard($this->member, 'yellow');
+        $this->membership(['status' => 'applied']);
+        $this->member->fresh()->delete();
+        $this->assertSame(0, WeaponLicense::count());
     }
 }

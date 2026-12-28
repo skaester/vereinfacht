@@ -75,6 +75,17 @@ class MemberBulkTest extends TestCase
         }
         $this->assertSame(['Alt', 'active'], [$this->fresh($c)->city, $this->fresh($c)->membership->status]);
 
+        // Weapon cards need a right of their own
+        $card = ['ids' => [$a->id, $b->id], 'changes' => ['weaponCard' => 'yellow']];
+        $reader = $this->user();
+        $reader->roles->each(fn ($role) => $role->revokePermissionTo('update weapons'));
+        $this->bulk($card, $reader->fresh())->assertForbidden();
+        $reader->roles->each(fn ($role) => $role->givePermissionTo('update weapons'));
+        $this->bulk($card)->assertOk()->assertJson(['saved' => 2]);
+        $this->bulk(['ids' => [$b->id], 'changes' => ['weaponCard' => 'no']])->assertOk();
+        $this->assertSame([$a->id], \App\Models\WeaponLicense::where('has_card', true)->where('is_yellow', true)->pluck('member_id')->all());
+        $this->bulk(['ids' => [$a->id], 'changes' => ['weaponCard' => 'x']])->assertUnprocessable();
+
         // An empty value clears the field
         $this->bulk(['ids' => [$a->id], 'changes' => ['city' => null]])->assertOk();
         $this->assertNull($this->fresh($a)->city);

@@ -46,8 +46,9 @@ export default async function DashboardPage() {
         : null;
     const unreported =
         weapons && !('error' in weapons)
-            ? weapons.licenses.filter(
-                  (item) => item.hasLeft && !item.informedOn,
+            ? weapons.departures.filter(
+                  (item) =>
+                      item.hasLeft && !item.informedOn && !item.isDismissed,
               ).length
             : 0;
     const statistics = may(access, 'view members')

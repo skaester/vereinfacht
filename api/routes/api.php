@@ -187,11 +187,9 @@ Route::middleware(['auth:sanctum'])
         Route::delete('trainings/{id}', [\App\Http\Controllers\TrainingController::class, 'destroy'])->whereNumber('id');
         Route::get('trainings/members/{id}', [\App\Http\Controllers\TrainingController::class, 'show'])->whereNumber('id');
         Route::get('weapon-licenses', [\App\Http\Controllers\WeaponLicenseController::class, 'index']);
-        Route::post('weapon-licenses', [\App\Http\Controllers\WeaponLicenseController::class, 'store']);
         Route::get('weapon-licenses/{id}', [\App\Http\Controllers\WeaponLicenseController::class, 'show'])->whereNumber('id');
         Route::post('weapon-licenses/{id}', [\App\Http\Controllers\WeaponLicenseController::class, 'update'])->whereNumber('id');
         Route::post('weapon-licenses/{id}/mail', [\App\Http\Controllers\WeaponLicenseController::class, 'mail'])->whereNumber('id');
-        Route::delete('weapon-licenses/{id}', [\App\Http\Controllers\WeaponLicenseController::class, 'destroy'])->whereNumber('id');
         Route::get('change-log', [\App\Http\Controllers\ChangeLogController::class, 'index']);
         Route::post('tools/mandate-changes', [\App\Http\Controllers\ChangeLogController::class, 'mandates']);
         Route::get('tools/divisions', [\App\Http\Controllers\ToolsController::class, 'divisions']);

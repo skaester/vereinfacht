@@ -69,6 +69,6 @@ class ChangeLog extends Model
     {
         $limit = now()->subYears(self::KEEP_YEARS);
         self::where('created_at', '<', $limit)->delete();
-        DB::table('weapon_licenses')->whereNull('member_id')->where('informed_on', '<', $limit->toDateString())->delete();
+        DB::table('weapon_licenses')->whereNull('member_id')->where(fn ($query) => $query->where('informed_on', '<', $limit->toDateString())->orWhere(fn ($query) => $query->where('is_dismissed', true)->where('updated_at', '<', $limit)))->delete();
     }
 }
