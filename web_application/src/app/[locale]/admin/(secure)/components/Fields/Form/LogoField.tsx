@@ -1,5 +1,6 @@
 'use client';
 
+import LogoImage from '@/app/components/LogoImage';
 import Button from '@/app/components/Button/Button';
 import HelpText from '@/app/components/HelpText';
 import InputLabel from '@/app/components/Input/InputLabel';
@@ -94,10 +95,10 @@ export default function LogoField({ id, name, label, defaultValue }: Props) {
                 className="hidden"
             />
             {value && (
-                <img
+                <LogoImage
                     src={value}
                     alt={label}
-                    className="max-h-28 max-w-60 rounded-md bg-white object-contain p-2"
+                    className="max-h-28 max-w-60 object-contain"
                 />
             )}
             <div className="flex flex-wrap gap-2">

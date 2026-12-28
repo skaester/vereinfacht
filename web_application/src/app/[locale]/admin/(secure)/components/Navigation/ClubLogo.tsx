@@ -1,3 +1,4 @@
+import LogoImage from '@/app/components/LogoImage';
 import Link from 'next/link';
 
 interface Props {
@@ -12,10 +13,10 @@ export default function ClubLogo({ logoUrl, title }: Props) {
             className="flex min-w-0 items-center gap-3"
         >
             {logoUrl ? (
-                <img
+                <LogoImage
                     src={logoUrl}
                     alt={title ? '' : 'Logo'}
-                    className="dark:bg-white-solid shrink-0 object-contain dark:rounded-md dark:p-0.5"
+                    className="shrink-0 object-contain"
                     height={40}
                     width={36}
                 />

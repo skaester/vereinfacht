@@ -1,3 +1,4 @@
+import LogoImage from '@/app/components/LogoImage';
 import Empty from '@/app/components/Empty';
 
 interface Props {
@@ -10,8 +11,8 @@ export default function ImageField({ value }: Props) {
     }
 
     return (
-        <picture className="flex h-12 items-center">
-            <img src={value} alt="Logo" height={48} width={48} />
-        </picture>
+        <div className="flex h-12 items-center">
+            <LogoImage src={value} alt="Logo" height={48} width={48} />
+        </div>
     );
 }

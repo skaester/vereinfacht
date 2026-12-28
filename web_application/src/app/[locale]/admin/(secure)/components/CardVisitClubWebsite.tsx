@@ -1,3 +1,4 @@
+import LogoImage from '@/app/components/LogoImage';
 import { useTranslations } from 'next-intl';
 import Text from '@/app/components/Text/Text';
 import Card from '@/app/components/Card/Card';
@@ -18,15 +19,13 @@ export default function CardVisitClubWebsite({ url, logoUrl }: Props) {
                 className="flex h-full flex-col items-center justify-center p-4"
             >
                 {logoUrl && (
-                    <picture>
-                        <img
-                            src={logoUrl}
-                            alt={`Club Logo`}
-                            height={48}
-                            width={48}
-                            className="mb-2"
-                        />
-                    </picture>
+                    <LogoImage
+                        src={logoUrl}
+                        alt={`Club Logo`}
+                        height={48}
+                        width={48}
+                        className="mb-2"
+                    />
                 )}
                 <Text preset="headline" tag="h3" className="text-headline">
                     {t('admin.visit_club_website')}

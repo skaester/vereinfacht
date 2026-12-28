@@ -2,6 +2,10 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.17.1
+
+- **Vereinslogo im Dunkeln:** Weiße Ecken rund um das Logo werden ausgeblendet, statt es auf einen weißen Kasten zu setzen. Nur sehr dunkle Logos und Logos von fremden Webadressen behalten einen weißen Hintergrund, damit man sie erkennt. Dein hochgeladenes Bild bleibt unverändert.
+
 ## v1.17.0
 
 - **Neues Aussehen:** vereinfacht sieht jetzt aus wie die Admin-Konsole, mit derselben Schrift, denselben Farben, Karten, Knöpfen und Feldern. Das gilt auch für alle Werkzeugseiten und die Anmeldung.
