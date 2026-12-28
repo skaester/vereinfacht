@@ -31,6 +31,7 @@ export function mayOpen(access: Permissions | null, href: string) {
         return may(access, 'view tools') && may(access, 'view members');
     if (area === 'supervisors')
         return may(access, 'view supervisors') || may(access, 'view members');
+    if (area === 'cleanup') return may(access, 'delete members');
     if (area === 'change-log') return may(access, 'view changeLog');
     if (area === 'club') return may(access, 'update own club');
 

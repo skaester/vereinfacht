@@ -2,6 +2,12 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.19.0
+
+- **Mitglieder aufräumen:** Unter Werkzeuge steht, wer schon lange ausgetreten oder verstorben ist und gelöscht werden kann. Vorgeschlagen wird drei Jahre nach Ende des Austrittsjahres, die Frist änderst du dort. Gelöscht wird nur, wen du ankreuzt und bestätigst. Offene Beiträge, ein Einzug in den letzten 14 Monaten und eine fehlende Meldung an die Waffenbehörde sperren das Löschen.
+- **Ausnahmen:** Mit „Nicht vorschlagen“ bleibt jemand dauerhaft gespeichert, zum Beispiel ein Ehrenmitglied.
+- **Vereinskonto nur einmal eintragen:** IBAN und Gläubiger-ID stehen nur noch bei der Sammellastschrift. Die Einzellastschrift zeigt sie an oder verweist mit einem Link dorthin, wenn noch etwas fehlt. Steht das Konto schon unter Umsätze, übernimmst du die IBAN mit einem Klick.
+
 ## v1.18.0
 
 - **Lastschrift aufgeteilt:** Unter Finanzen gibt es jetzt **Sammellastschrift** für den Jahreseinzug und **Einzellastschrift** für einzelne oder neue Mitglieder. Dort suchst du Personen und fügst sie hinzu, neue Anträge stehen ganz oben. Mandate, Vereinsdaten und bisherige Einzüge gelten für beide, auch die Warnung „Schon eingezogen“.

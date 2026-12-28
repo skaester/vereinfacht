@@ -55,6 +55,7 @@ textarea{font:inherit;color:inherit;font-weight:400;width:100%;padding:8px;borde
 .meaning{display:grid;grid-template-columns:minmax(150px,1fr) repeat(3,minmax(170px,1fr));gap:8px 14px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.meaning>b{align-self:center;overflow-wrap:anywhere}.meaning label{font-weight:400}.meaning .inline{padding-bottom:9px}
 @media(max-width:760px){.meaning{grid-template-columns:1fr}.versus{grid-template-columns:1fr}.versus>.cap:not(.key){display:none}}
 .fix{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0}.fix label{font-weight:400}.fix select{padding:5px 6px;min-width:170px}#iFix{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:12px 14px;margin-top:12px}
+#ibanTake{text-align:left}#ibanTake button{text-align:left}
 button.link,button.link:not(:disabled):hover{border:0;background:none;box-shadow:none;color:var(--main);padding:0;font-weight:400;font-size:.87rem;text-decoration:underline}
 table.mand :is(th,td):is(:nth-child(1),:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7)){display:none}
 .inline{display:flex;gap:8px;align-items:center;font-weight:400}
@@ -113,10 +114,11 @@ ul{margin:6px 0;padding-left:20px}
  <label><span class="file">Export der Mitgliedschaften (CSV)</span><input type="file" id="fCsv" accept=".csv,text/csv"><span class="hint" id="hCsv">In vereinfacht: Export der Mitgliedschaften</span></label>
 </div><button class="srv" id="bReload1">Neu laden</button></section>
 
-<section><details id="clubBox" open><summary>2. Verein<span class="soft" id="clubLine"></span></summary>
+<section class="one" id="clubInfo"><h2>2. Konto des Vereins</h2><p id="clubSay"></p></section>
+<section class="all"><details id="clubBox" open><summary>2. Verein<span class="soft" id="clubLine"></span></summary>
 <div class="grid" id="club">
  <label>Name des Vereins (Kontoinhaber)<input id="cName" maxlength="70"><span class="hint err" id="eName"></span></label>
- <label>IBAN des Vereins<input id="cIban" autocomplete="off"><span class="hint err" id="eIban"></span></label>
+ <label>IBAN des Vereins<input id="cIban" autocomplete="off"><span class="hint err" id="eIban"></span><span class="srv" id="ibanTake" hidden></span></label>
  <label>Gläubiger-ID<input id="cId" autocomplete="off"><span class="hint err" id="eId"></span></label>
  <label class="srv">Neue Mandatsreferenzen beginnen mit<input id="cPrefix" maxlength="20" placeholder="MITGLIED"><span class="hint soft" id="hPrefix"></span></label>
 </div>
@@ -384,6 +386,7 @@ let data = { version: 1, club: { name: '', iban: '', id: '' }, purpose: 'Mitglie
   letter: { sender: '', place: '', info: '', sign: 'Mit freundlichen Grüßen\n\n\n', logo: '', subject: '', body: '', salute: 'formal', mode: 'auto', kind: 'text', lower: '30', mailLogo: '' } };
 let rows = [], periods = [], dirty = false, busy = false;
 const SERVER = document.documentElement.hasAttribute('data-server');
+let dataReady = !SERVER; // vorher ist noch nicht bekannt, was fehlt
 
 /* ---------- Prüfungen ---------- */
 const mod97 = s => { let r = 0; for (const c of s) { const v = parseInt(c, 36); r = (v > 9 ? r * 100 + v : r * 10 + v) % 97; } return r; };
@@ -697,6 +700,23 @@ function markAll(on) { rows.forEach(r => { r.mark = on && !r.ui.tr.hidden && !r.
 const typeOf = r => members.find(m => m.id === r.owner)?.type;
 const numberOf = r => members.find(m => m.id === r.owner)?.number || r.id;
 let current = [];
+// Eingetragen wird das Konto nur bei der Sammellastschrift, hier steht, was gilt oder noch fehlt
+function drawClubInfo(e) {
+  if (!dataReady) return;
+  const c = data.club, lacks = [e.eName && 'Name des Vereins', e.eIban && 'IBAN', e.eId && 'Gläubiger-ID'].filter(Boolean), list = lacks.length > 1 ? lacks.slice(0, -1).join(', ') + ' und ' + lacks.at(-1) : lacks[0];
+  const key = JSON.stringify([c.name, c.iban, c.id, lacks]); if ($('clubSay').dataset.key === key) return; $('clubSay').dataset.key = key;
+  $('clubSay').className = lacks.length ? 'warn' : '';
+  $('clubSay').replaceChildren(lacks.length ? 'Noch nicht eingerichtet: ' + list + (lacks.length > 1 ? ' fehlen oder stimmen nicht. ' : ' fehlt oder stimmt nicht. ') : c.name + ', Konto …' + clean(c.iban).slice(-4) + ', Gläubiger-ID ' + clean(c.id) + '. ',
+    el('button', { type: 'button', className: 'link', id: 'clubGo', onclick: () => { go('sepa'); $('clubBox').open = true; const field = e.eName ? 'cName' : e.eIban ? 'cIban' : e.eId ? 'cId' : 'cName'; $(field).focus({ preventScroll: true }); $('clubBox').scrollIntoView({ block: 'center' }); } }, lacks.length ? 'Jetzt in der Sammellastschrift eintragen' : 'In der Sammellastschrift ändern'));
+}
+// Das Konto steht oft schon unter Umsätze, dann muss es niemand abtippen
+let ownAccounts = null;
+function drawIbanTake() {
+  const lacks = SERVER && dataReady && !clean(data.club.iban); $('ibanTake').hidden = !lacks || !ownAccounts?.length;
+  if (!lacks) return;
+  if (!ownAccounts) { ownAccounts = []; api('bank-transactions').then(list => { ownAccounts = list.filter(a => a.iban && !ibanError(a.iban)); drawIbanTake(); }).catch(() => {}); return; }
+  $('ibanTake').replaceChildren(...ownAccounts.map(a => el('button', { type: 'button', className: 'link', onclick: () => { data.club.iban = $('cIban').value = clean(a.iban).replace(/(.{4})(?=.)/g, '$1 '); dirty = true; refresh(); } }, '„' + a.title + '“ (…' + clean(a.iban).slice(-4) + ') aus den Umsätzen übernehmen')));
+}
 function general() {
   const online = data.club.onlineMandate !== false, ready = sepa(data.club.name, 70) && !creditorError(data.club.id);
   $('cOnline').checked = online; $('hOnline').className = 'hint srv ' + (online && !ready ? 'warn' : 'soft');
@@ -708,6 +728,7 @@ function general() {
   const min = nextBankDay(addDays(today(), 1));
   let dueErr = !due ? 'Datum fehlt' : due < min ? 'Frühestens ' + de(min) : !bankDay(due) ? 'Kein Bankarbeitstag, nächster: ' + de(nextBankDay(due)) : due > addDays(today(), 364) ? 'Zu weit in der Zukunft' : '';
   for (const k in e) $(k).textContent = e[k];
+  drawClubInfo(e); drawIbanTake();
   $('eDue').className = 'hint ' + (dueErr ? 'err' : due < addDays(today(), 14) ? 'warn' : 'soft');
   $('eDue').textContent = dueErr || (due < addDays(today(), 14) ? 'Weniger als 14 Tage: nur zulässig, wenn mit den Mitgliedern eine kürzere Ankündigungsfrist vereinbart ist.' : 'Mitglieder rechtzeitig vorher informieren (normalerweise 14 Tage).');
   return [e.eName && 'Vereinsname', e.eIban && 'IBAN des Vereins', e.eId && 'Gläubiger-ID', dueErr && 'Einzugsdatum'].filter(Boolean);
@@ -1081,7 +1102,7 @@ function problems() {
   const unknown = [...used].filter(k => { k = plainKey(k); return !all.has(k) && !sepaKeys.includes(k) && !other.includes(k); });
   if (unknown.length) out.push('Unbekanntes Feld: ' + unknown.map(k => '{' + k + '}').join(', '));
   if ([...used].some(k => { k = plainKey(k); return other.includes(k) && !more.includes(k) && !all.has(k); })) out.push('Der Text enthält Felder, die zu dieser Empfängerliste nicht passen. Bitte die Vorlage oder die Auswahl bei „An wen?“ ändern.');
-  if (src === 'claims' && ['vereinsiban', 'verein'].some(k => [...used].map(plainKey).includes(k)) && (ibanError(data.club.iban) || !data.club.name.trim())) out.push('Bitte unter „Lastschrift“ Name und IBAN des Vereins eintragen.');
+  if (src === 'claims' && ['vereinsiban', 'verein'].some(k => [...used].map(plainKey).includes(k)) && (ibanError(data.club.iban) || !data.club.name.trim())) out.push('Bitte unter „Sammellastschrift“ Name und IBAN des Vereins eintragen.');
   if (src !== 'sepa' && [...used].some(k => sepaKeys.includes(plainKey(k)))) out.push('Felder zur Lastschrift gehen nur, wenn du oben bei „An wen?“ die Ankündigung wählst.');
   if ($('lSource').value === 'sepa' && (general().length)) out.push('Bitte in der Lastschrift zuerst ergänzen: ' + general().join(', '));
   if (wordMode()) { if (!word.word) out.push('Bitte zuerst eine Word-Vorlage laden.'); }
@@ -2266,6 +2287,7 @@ async function startServer() {
     const j = await r.json(); if (j.data) applyData(j.data); rev = j.rev;
   } catch (e) { blocked = e.message; state(e.message, true); refresh(); return; }
   ALL.forEach(v => $(v).inert = false);
+  dataReady = true; refresh();
   await Promise.all([pull1(), pull2(), loadMailer(), loadFiles(), loadReminder()]); drawExtra(); drawLetters();
   // Wer sich online ohne Mandat angemeldet hat, bekommt hier seine Referenz
   if (members.length && giveRefs(rows.filter(isApplied))) { drawRows(); refresh(); }

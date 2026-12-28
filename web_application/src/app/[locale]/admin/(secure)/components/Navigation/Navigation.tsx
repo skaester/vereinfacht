@@ -27,6 +27,7 @@ import {
     RefreshCwIcon,
     ShieldCheckIcon,
     TrophyIcon,
+    UserXIcon,
 } from 'lucide-react';
 import Menu from './Menu';
 import { getPermissions } from '@/tools/access';
@@ -174,6 +175,12 @@ export default async function Navigation() {
                     title: t('tool.age_classes'),
                     icon: <TrophyIcon {...outline} />,
                     activeIcon: <TrophyIcon {...bold} />,
+                },
+                {
+                    href: '/admin/cleanup',
+                    title: t('admin.cleanup'),
+                    icon: <UserXIcon {...outline} />,
+                    activeIcon: <UserXIcon {...bold} />,
                 },
                 {
                     href: '/admin/change-log',

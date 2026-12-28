@@ -74,6 +74,7 @@ class Member extends Model implements HasLocalePreference, HasMedia
 
     protected $casts = [
         'has_hunting_license' => 'boolean',
+        'keep_data' => 'boolean',
         'hunting_license_valid_until' => 'date',
         'is_range_supervisor' => 'boolean',
         'supervisor_issued_at' => 'date',

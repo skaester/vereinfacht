@@ -45,7 +45,8 @@
             "light": "Hell",
             "dark": "Dunkel",
             "system": "System"
-        }
+        },
+        "cleanup": "Mitglieder aufräumen"
     },
     "application": {
         "add_person": "Person hinzufügen",
@@ -1356,7 +1357,9 @@
             "work_hours": "Arbeitsstunden gelöscht",
             "document": "Dokument",
             "work_charges": "Ersatzbeträge für Arbeitsstunden",
-            "log_cleared": "Protokoll geleert"
+            "log_cleared": "Protokoll geleert",
+            "keep_data": "Nicht zum Löschen vorschlagen",
+            "cleanup_years": "Löschen vorschlagen nach (Jahren)"
         },
         "clear": "Protokoll leeren",
         "clear_confirm": "Wirklich alle Einträge des Änderungsprotokolls endgültig löschen? Die Daten der Mitglieder bleiben unverändert. Dass du das Protokoll geleert hast, bleibt als Eintrag stehen."
@@ -1404,5 +1407,51 @@
         "delete_confirm": "„{name}“ endgültig löschen?",
         "too_big": "Die Datei darf höchstens 10 MB groß sein.",
         "failed": "Das Hochladen hat nicht geklappt. Bitte noch einmal versuchen."
+    },
+    "cleanup": {
+        "period": "Wann soll jemand vorgeschlagen werden?",
+        "years_before": "Vorschlagen nach",
+        "years_after": "Jahren",
+        "years_label": "Jahre bis zum Vorschlag",
+        "years_help": "Gezählt wird ab dem Ende des Jahres, in dem jemand ausgetreten oder verstorben ist. Wer {left} ausgetreten ist, wird ab dem 01.01.{from} vorgeschlagen.",
+        "save": "Speichern",
+        "saved": "Gespeichert.",
+        "due": "{count, plural, =0 {Niemand kann gelöscht werden} one {1 Person kann gelöscht werden} other {# Personen können gelöscht werden}}",
+        "due_help": "Gelöscht wird nur, wen du ankreuzt und danach noch einmal bestätigst. Von selbst löscht vereinfacht niemanden.",
+        "later": "{count, plural, one {Eine weitere Person folgt} other {# weitere Personen folgen}}, frühestens ab dem {date}.",
+        "select_all": "Alle ohne Hinderungsgrund ankreuzen",
+        "select": "{name} ankreuzen",
+        "name": "Name",
+        "number": "Nr.",
+        "left": "Ausgetreten am",
+        "deceased": "{date} (verstorben)",
+        "state": "Was spricht dagegen?",
+        "actions": "Aktionen",
+        "free": "nichts",
+        "block": {
+            "claim": "Beitrag noch offen",
+            "debit": "Letzter Einzug am {date}, das Mandat muss bis {until} nachweisbar bleiben",
+            "weapon": "Austritt noch nicht an die Waffenbehörde gemeldet",
+            "shared": "Die Mitgliedschaft gehört noch zu anderen Personen"
+        },
+        "keep": "Nicht vorschlagen",
+        "unkeep": "Wieder vorschlagen",
+        "delete": "{count, plural, =0 {Ausgewählte löschen} one {1 Person endgültig löschen} other {# Personen endgültig löschen}}",
+        "confirm": "{count, plural, one {Diese Person} other {Diese # Personen}} endgültig löschen?",
+        "confirm_more": "und {count} weitere",
+        "confirm_end": "Das lässt sich nur über eine Sicherung rückgängig machen.",
+        "deleted": "{count, plural, =0 {Niemand wurde gelöscht.} one {1 Person wurde gelöscht.} other {# Personen wurden gelöscht.}}",
+        "skipped": "{count, plural, one {Eine Person wurde} other {# Personen wurden}} übersprungen, weil sich inzwischen etwas geändert hat.",
+        "leftovers": "Die Mandatsdaten konnten nicht entfernt werden. Lösche sie in der Sammellastschrift unter „Alte Mandatsdaten löschen“.",
+        "partly": "Danach gab es einen Fehler: {error}",
+        "what": "Was wird gelöscht?",
+        "gone": "**Gelöscht** werden Anschrift, Kontakt- und Bankdaten, Vertrag, Mandat, erledigte Einträge unter „Offene Beiträge“, Vermerke und hochgeladene Dokumente.",
+        "stays": "**Erhalten bleiben** Umsätze, Buchungen und Spendenbescheinigungen, weil für sie längere Fristen gelten, und die Summen früherer Einzüge. Eine Meldung an die Waffenbehörde bleibt als Nachweis bis drei Jahre nach dem Meldedatum gespeichert.",
+        "backups": "**In älteren Sicherungen** sind die Daten noch enthalten, bis diese gelöscht werden. Das gilt auch für heruntergeladene Dateien und Papier.",
+        "undated": "Ohne Austrittsdatum",
+        "undated_help": "Hier kann vereinfacht die Frist nicht berechnen. Trage das Austritts- oder Sterbedatum beim Mitglied nach.",
+        "add_date": "Datum nachtragen",
+        "kept": "Nicht vorgeschlagen",
+        "kept_help": "Diese Personen bleiben gespeichert, bis du sie wieder vorschlagen lässt."
     }
 }

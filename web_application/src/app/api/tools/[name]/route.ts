@@ -10,7 +10,7 @@ const reads: Record<string, string> = {
     divisions: 'divisions',
     import: 'import',
     finances: 'finances',
-    'work-charges': 'work-charges',
+    'bank-transactions': 'bank-transactions',
 };
 const writes: Record<string, [string, number]> = {
     mail: ['mail', 3_000_000],

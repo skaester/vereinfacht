@@ -176,6 +176,10 @@ Route::middleware(['auth:sanctum'])
         Route::get('weapon-licenses/{id}', [\App\Http\Controllers\WeaponLicenseController::class, 'show'])->whereNumber('id');
         Route::post('weapon-licenses/{id}', [\App\Http\Controllers\WeaponLicenseController::class, 'update'])->whereNumber('id');
         Route::post('weapon-licenses/{id}/mail', [\App\Http\Controllers\WeaponLicenseController::class, 'mail'])->whereNumber('id');
+        Route::get('member-cleanup', [\App\Http\Controllers\MemberCleanupController::class, 'index']);
+        Route::post('member-cleanup/years', [\App\Http\Controllers\MemberCleanupController::class, 'years']);
+        Route::post('member-cleanup/delete', [\App\Http\Controllers\MemberCleanupController::class, 'destroy']);
+        Route::post('member-cleanup/{id}/keep', [\App\Http\Controllers\MemberCleanupController::class, 'keep'])->whereNumber('id');
         Route::get('change-log', [\App\Http\Controllers\ChangeLogController::class, 'index']);
         Route::delete('change-log', [\App\Http\Controllers\ChangeLogController::class, 'clear']);
         Route::post('tools/mandate-changes', [\App\Http\Controllers\ChangeLogController::class, 'mandates']);
