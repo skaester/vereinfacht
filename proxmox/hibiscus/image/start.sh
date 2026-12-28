@@ -20,9 +20,12 @@ setze $P.webadmin.Plugin         listener.http.port            8080
 setze $P.system.Config           jameica.system.rmi.shareservices false
 setze $P.services.UpdateService  update.check                  false
 setze $P.hbci.HBCI               umsatz.fetchnotbooked         false
+# Bei jedem Abruf auch die letzten 80 Tage prüfen, falls ein früherer Abruf scheiterte.
+# Ab 90 Tagen verlangt die Bank immer eine Freigabe
+setze $P.hbci.HBCI               umsatz.startdate.offset       -80
 setze $P.hbci.xmlrpc.Plugin      quoting.char                  ""
 setze $P.hbci.xmlrpc.Plugin      xmlrpc.supports.null          false
-# Nur Lastschriften übertragen, keine Umsätze oder Salden abrufen
+# Von sich aus nur Lastschriften. Umsätze holt vereinfacht auf Knopfdruck ab
 setze $P.hbci.HBCI               sync.konto.default.sepalast    true
 setze $P.hbci.HBCI               sync.konto.default.saldo       false
 setze $P.hbci.HBCI               sync.konto.default.kontoauszug false

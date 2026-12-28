@@ -91,7 +91,7 @@ In der Web-Anwendung stehen links im Menü unter **Kommunikation** die **Serien-
 - **Neue Mitglieder und Aufnahmegebühr:** Anträge stehen in der Lastschrift unter **Neue Anträge**. Hake an, wer aufgenommen ist. Am Tag des Einzugs wird aus „Beantragt“ automatisch „Aktiv“. Die Aufnahmegebühr kommt einmalig zum ersten Beitrag dazu, außer du verzichtest darauf: dort oder beim Mitglied. Wer überweist oder bar zahlt, steht unter **Offene Beiträge → Neue Anträge ohne SEPA-Mandat** und wird aktiv, sobald du den Beitrag als bezahlt bestätigst.
 - **Mitgliedschaftsstatus:** Bei „Inaktiv“ wird kein Beitrag eingezogen. Bei „Verstorben“ auch nicht, und die Person bekommt keine Briefe, E-Mails und Glückwünsche mehr, außer du wählst sie einzeln aus.
 - **Mitgliedsnummern** werden fortlaufend vergeben, auch gelöschte nicht noch einmal. Beim Mitglied kannst du sie mit **Nummer ändern** nach einer Sicherheitsabfrage neu vergeben.
-- **Offene Beiträge:** Rücklastschriften und passende Zahlungen werden aus den importierten Kontoauszügen vorgeschlagen, du bestätigst jeden Vorschlag. Beiträge von Mitgliedern ohne SEPA-Mandat trägst du gesammelt ein, alles andere einzeln. Die Zahlungserinnerung geht per E-Mail oder Brief raus, das Datum wird vermerkt. Neue Umsätze erscheinen erst, wenn du den Kontoauszug in vereinfacht importiert hast.
+- **Offene Beiträge:** Rücklastschriften und passende Zahlungen werden aus den abgerufenen oder importierten Umsätzen vorgeschlagen, du bestätigst jeden Vorschlag. Beiträge von Mitgliedern ohne SEPA-Mandat trägst du gesammelt ein, alles andere einzeln. Die Zahlungserinnerung geht per E-Mail oder Brief raus, das Datum wird vermerkt. Neue Umsätze erscheinen erst, wenn du den Kontoauszug in vereinfacht importiert hast.
 - **Geburtstage & Jubiläen:** Listen für jedes Jahr, mit Glückwunsch per E-Mail oder Brief. Auf Wunsch erinnert der Server den Verein vorher per E-Mail. Dafür muss der [E-Mail-Versand](#e-mail-versand) eingerichtet sein und der Dienst `vereinfacht-sicherung` laufen. Geprüft wird täglich ab 7 Uhr. War der Server aus, wird es nachgeholt, solange der Tag noch nicht vorbei ist.
 - **Spenden:** Bescheinigungen für Geldspenden, einzeln oder als Sammelbestätigung, nach dem [amtlichen Muster](https://www.lfst.bayern.de/formulare/weitere-themen-a-bis-z/spenden). Trage zuerst die Angaben aus dem Bescheid des Finanzamts ein. Eine eigene Word-Vorlage ist möglich, muss aber den amtlichen Wortlaut enthalten. Jede Bescheinigung von Hand unterschreiben und ein Doppel aufheben. Sachspenden und Mitgliedsbeiträge sind nicht vorgesehen.
 - **Export nach Excel:** Alle Mitglieder und Mitgliedschaften in einer Excel-Datei, auf Wunsch mit Bankdaten und Mandaten. Eine zweite Datei enthält Buchungen, Geschäftspartner und Umsätze, auf Wunsch für einen Zeitraum. Die Dateien sind nicht verschlüsselt.
@@ -210,7 +210,15 @@ Beim ersten Mal wird Hibiscus gebaut, das dauert einige Minuten. Danach fragt da
 - **chipTAN:** Die animierte Grafik wird nicht angezeigt, die Daten müssen von Hand in den TAN-Generator.
 - **Wer darf senden?** Jeder Benutzer des Vereins, der die Finanzkonten in vereinfacht sehen darf. Zur Bank kommt trotzdem nichts ohne deine Freigabe.
 - **Sicherheit:** Hibiscus speichert die PIN verschlüsselt, der Schlüssel liegt aber auf demselben Server. Dasselbe gilt für die Backups. Halte beides unter Verschluss und nutze HTTPS.
-- **Kontoumsätze** werden nicht automatisch übernommen, der Kontoauszug-Import bleibt wie bisher.
+- **Kontoumsätze abrufen:** siehe unten.
+
+**Kontoumsätze abrufen:** Unter **Finanzen → Umsätze** auf **Umsätze von der Bank abrufen** klicken. Von allein meldet sich Hibiscus nie bei der Bank an.
+
+- **Vorher** muss dort ein Bankkonto mit derselben IBAN angelegt sein. Umsätze vor dem Startdatum des Kontos werden nicht übernommen, sie stecken schon im Anfangssaldo.
+- **Freigabe:** Beim ersten Abruf und danach etwa alle 90 Tage verlangt die Bank meist eine Freigabe. Sie erscheint auf derselben Seite.
+- **Wie weit zurück?** Das bestimmt die Bank, oft sind es 90 Tage bis etwa ein Jahr. Ältere Umsätze liest du vorher aus einer Datei ein. Hole die Umsätze mindestens alle zwei Monate ab, damit keine Lücke entsteht.
+- **Doppelte Umsätze** werden erkannt, auch wenn du früher schon Dateien eingelesen hast. Umgekehrt gilt das nicht: Lies für einen abgerufenen Zeitraum keine Datei mehr ein, denn Umsätze lassen sich nicht löschen.
+- **Wer darf abrufen?** Wer Werkzeuge und Finanzkonten ansehen und Umsätze anlegen darf.
 
 PIN oder TAN-Verfahren geändert? `vereinfacht bank` noch einmal ausführen. Abschalten:
 

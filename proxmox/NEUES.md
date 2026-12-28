@@ -2,6 +2,10 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.12.0
+
+- **Kontoumsätze direkt von der Bank:** Unter **Finanzen → Umsätze** holst du sie mit einem Klick ab, wenn die Bankanbindung (Hibiscus) eingerichtet ist. Verlangt die Bank eine Freigabe, erscheint sie gleich dort. Schon vorhandene Umsätze werden erkannt, Lastschriften werden dabei nie gesendet.
+
 ## v1.11.0
 
 - **Turnierergebnisse beim Mitglied:** Unter **Training → Turnierergebnisse einlesen** wählst du die Turnierdatei aus dem Wurfscheiben-Turnierprogramm. Eure Mitglieder werden an Name und Jahrgang erkannt. Ergebnis, Runden, Platz und Schüsse stehen danach als Wettkampf im Training, in der Jahresübersicht und auf dem Schießnachweis.

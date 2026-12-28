@@ -71,8 +71,8 @@ export async function mayUse(access: Access) {
     return permissions && !may(permissions, 'view tools') ? 403 : status;
 }
 
-/** Passes a request on to the add-on's part of the API, which checks the permission. */
-export async function callApi(access: Access, name: string, body?: string) {
+/** Asks the add-on's part of the API, which checks the permission. */
+export async function requestApi(access: Access, name: string, body?: string) {
     const response = await fetch(`${API}/tools/${name}`, {
         method: body ? 'POST' : 'GET',
         headers: {
@@ -84,10 +84,16 @@ export async function callApi(access: Access, name: string, body?: string) {
         cache: 'no-store',
     }).catch(() => null);
 
-    return json(
-        (await response?.json().catch(() => null)) ?? {},
-        response?.status ?? 502,
-    );
+    return {
+        status: response?.status ?? 502,
+        body: (await response?.json().catch(() => null)) ?? {},
+    };
+}
+
+export async function callApi(access: Access, name: string, body?: string) {
+    const result = await requestApi(access, name, body);
+
+    return json(result.body, result.status);
 }
 
 export const isResource = (value: string): value is Resource =>

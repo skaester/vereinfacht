@@ -7,6 +7,9 @@ import {
     loadListStatementsSearchParams,
 } from '@/utils/search-params';
 import { deserialize, DocumentObject } from 'jsonapi-fractal';
+import { getPermissions } from '@/tools/access';
+import { may } from '@/utils/may';
+import BankFetch from './_components/bank-fetch';
 import AccountsList from './_components/accounts-list';
 import StatementsTable from './_components/statements-table';
 import TableToolbarActions from '../../components/TableToolbarActions';
@@ -37,7 +40,10 @@ async function getStatementsFromApi(params: ListStatementSearchParamsType) {
 
 export default async function Page({ searchParams }: WithSearchParams) {
     const params = await loadListStatementsSearchParams(searchParams);
-    const response = await getStatementsFromApi(params);
+    const [response, access] = await Promise.all([
+        getStatementsFromApi(params),
+        getPermissions(),
+    ]);
     const statements = deserialize(
         response as DocumentObject,
     ) as TStatementDeserialized[];
@@ -47,6 +53,9 @@ export default async function Page({ searchParams }: WithSearchParams) {
     return (
         <>
             <TableToolbarActions createHref="/admin/finances/statements/create" />
+            {may(access, 'create statements') &&
+                may(access, 'view tools') &&
+                may(access, 'view financeAccounts') && <BankFetch />}
             <div className="col-span-2 flex min-w-0 gap-6">
                 <AccountsList />
                 <StatementsTable

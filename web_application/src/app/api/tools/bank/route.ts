@@ -1,4 +1,4 @@
-import { answerTan, bankAllowed, send, status } from '@/tools/bank';
+import { answerTan, bankAllowed, fetchTransactions, send, status } from '@/tools/bank';
 import { getAccess, json } from '@/tools/server';
 
 export const dynamic = 'force-dynamic';
@@ -33,6 +33,10 @@ export async function POST(request: Request) {
         const value = body.tan.value;
         const known = answerTan(body.tan.id, value === null ? null : String(value ?? '').trim());
         return json({}, known ? 200 : 409);
+    }
+    if (body?.fetch === true) {
+        const result = await fetchTransactions(access);
+        return json({ message: result.message ?? '' }, result.status);
     }
     if (body?.order && Array.isArray(body.order.items)) {
         const result = await send(access, body.order);

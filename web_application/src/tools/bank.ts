@@ -1,6 +1,6 @@
 import type { Access } from '@/tools/server';
 import { fetchPermissions } from '@/tools/access';
-import { readData } from '@/tools/server';
+import { readData, requestApi } from '@/tools/server';
 import { may } from '@/utils/may';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -51,12 +51,25 @@ export type Order = {
     items: Item[];
 };
 
+/** Fetching transactions. Lost on a restart, then it is simply done again. */
+export type Fetching = {
+    status: 'laeuft' | 'fertig' | 'fehler';
+    message: string;
+    accounts: { title: string; added: number; known: number }[];
+};
+
 // Route handlers are bundled separately, so shared state lives on globalThis
 const state = ((globalThis as any).__toolsBank ??= {
     tan: null,
     tanCount: 0,
     running: null,
-}) as { tan: Tan | null; tanCount: number; running: string | null };
+    fetching: null,
+}) as {
+    tan: Tan | null;
+    tanCount: number;
+    running: string | null;
+    fetching: Fetching | null;
+};
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -230,16 +243,29 @@ const isRunning = async () =>
         await hibiscus('/hibiscus/index.html'),
     );
 
-/** Messages since the job was created, newest first in the log of Hibiscus. */
+type LogLine = { level: string; text: string; date: string };
+
+/** Newest first. */
+const readLog = async (count: number) =>
+    JSON.parse(await hibiscus(`/webadmin/rest/log/last/${count}`)) as LogLine[];
+
+/** Messages since the job was created. */
 async function bankMessages() {
     try {
-        const lines = JSON.parse(
-            await hibiscus('/webadmin/rest/log/last/400'),
-        ) as any[];
+        const lines = await readLog(400);
         const start = lines.findIndex((line) =>
             String(line.text).startsWith('created bundle transfer'),
         );
-        const recent = lines.slice(0, start < 0 ? 0 : start);
+
+        return describe(lines.slice(0, start < 0 ? 0 : start));
+    } catch {
+        return '';
+    }
+}
+
+/** What went wrong, in the words of the bank if possible. */
+function describe(recent: LogLine[]) {
+    try {
         if (recent.some((line) => /\b3956\b/.test(String(line.text)))) {
             return 'Die Freigabe lag der Bank noch nicht vor.';
         }
@@ -323,14 +349,51 @@ async function settle(entry: Entry) {
     return record({ ...entry, status: 'unklar', message: messages });
 }
 
+const postForm = (pathname: string, form: Record<string, string>) =>
+    hibiscus(pathname, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(form).toString(),
+    });
+
+const execute = () => postForm('/hibiscus/index.html', { action: 'execute' });
+
+/**
+ * Chooses what the next synchronisation does with an account. Debits and
+ * transactions never run together: fetching cannot send a debit by accident.
+ */
+async function choose(
+    account: string,
+    ...parts: ('sepalast' | 'umsatz' | 'saldo' | 'camt')[]
+) {
+    const url = `/hibiscus/account.html?id=${encodeURIComponent(account)}`;
+    // Hibiscus would list old transactions twice if the format changed later
+    const camt = (await hibiscus(url))
+        .match(/<input[^>]*>/g)
+        ?.some(
+            (input) => /name="camt"/.test(input) && /\bchecked\b/.test(input),
+        );
+
+    return postForm(url, {
+        action: 'store',
+        id: account,
+        ...(camt ? { camt: '1' } : {}),
+        ...Object.fromEntries(parts.map((part) => [part, '1'])),
+    });
+}
+
+async function listAccounts() {
+    return ((await rpc('konto.find')) as any[]).map((account) => ({
+        id: String(account.id),
+        iban: String(account.iban || ''),
+        name: String(account.bezeichnung || ''),
+    }));
+}
+
 async function run(entry: Entry) {
     const start = Date.now();
     try {
-        await hibiscus('/hibiscus/index.html', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: 'action=execute',
-        });
+        await execute();
 
         for (let idle = 0; idle < 3 && Date.now() - start < RUN_LIMIT;) {
             await sleep(2000);
@@ -414,6 +477,7 @@ export async function send(
         await record(entry);
 
         try {
+            await choose(order.account, 'sepalast');
             await rpc('sepasammellastschrift.create', {
                 name: order.id,
                 konto: order.account,
@@ -454,6 +518,181 @@ export async function send(
     }
 }
 
+/* ---------- Fetching transactions ---------- */
+const plainIban = (iban: string) => iban.replace(/\s/g, '').toUpperCase();
+/** "1.234,56", "1234.56" or "75": the separator depends on the language of Hibiscus. */
+export function cents(amount: unknown) {
+    const [, sign, whole, rest = ''] =
+        /^(-?)([\d.,]*?\d)(?:[.,](\d{1,2}))?$/.exec(String(amount).trim()) ??
+        [];
+    if (!whole) throw new Error(`Unbekannter Betrag: ${amount}`);
+    const value =
+        Number(whole.replace(/[.,]/g, '')) * 100 + Number(rest.padEnd(2, '0'));
+
+    return sign ? -value : value;
+}
+
+type Target = { id: string; bankId: string; title: string };
+
+const listTransactions = async (account: string) =>
+    (await rpc('umsatz.list', { konto_id: account })) as Record<
+        string,
+        string
+    >[];
+
+async function fetchNow(access: Access, targets: Target[], others: string[]) {
+    const start = Date.now();
+    const result: Fetching = { status: 'laeuft', message: '', accounts: [] };
+    state.fetching = result;
+    try {
+        for (const id of others) await choose(id);
+        for (const { bankId } of targets) {
+            // The balance makes Hibiscus ask for recent transactions only next
+            // time. So not before older ones have really arrived once.
+            const has = (await listTransactions(bankId)).length > 0;
+            // The newer format is only used if the bank offers it
+            await choose(bankId, 'umsatz', has ? 'saldo' : 'camt');
+        }
+        const last = JSON.stringify((await readLog(1))[0] ?? null);
+        await execute();
+        for (let idle = 0; idle < 3;) {
+            if (Date.now() - start > RUN_LIMIT)
+                throw new Error('Die Bank hat nicht rechtzeitig geantwortet.');
+            await sleep(2000);
+            idle = (await isRunning()) ? 0 : idle + 1;
+        }
+
+        const lines = await readLog(2000);
+        const from = lines.findIndex((line) => JSON.stringify(line) === last);
+        const recent = from < 0 ? lines : lines.slice(0, from);
+        const done = recent.filter((line) =>
+            String(line.text).includes('umsatz list fetched successfully'),
+        ).length;
+
+        for (const target of targets) {
+            const list = await listTransactions(target.bankId);
+            const { status, body } = await requestApi(
+                access,
+                'bank-transactions',
+                JSON.stringify({
+                    account: Number(target.id),
+                    rows: list.map((item) => ({
+                        date: item.datum || item.valuta,
+                        valued: item.valuta || item.datum,
+                        cents: cents(item.betrag),
+                        iban: item.empfaenger_konto || null,
+                        name: item.empfaenger_name || null,
+                        kind: item.art || null,
+                        text: item.zweck || null,
+                        gvc: item.gvcode || null,
+                    })),
+                }),
+            );
+            if (status !== 201) {
+                throw new Error(
+                    status === 401
+                        ? 'Deine Anmeldung ist abgelaufen. Bitte neu anmelden und noch einmal abrufen.'
+                        : `Die Umsätze konnten nicht gespeichert werden (${status}).`,
+                );
+            }
+            result.accounts.push({
+                title: target.title,
+                added: body.added,
+                known: body.known,
+            });
+        }
+        if (done < targets.length) {
+            throw new Error(
+                describe(recent) ||
+                    'Die Bank hat nicht alle Umsätze geliefert. Vielleicht fehlte die Freigabe.',
+            );
+        }
+        state.fetching = { ...result, status: 'fertig' };
+    } catch (error) {
+        console.error('Hibiscus:', (error as Error).message);
+        state.fetching = {
+            ...result,
+            status: 'fehler',
+            message: (error as Error).message.slice(0, 500),
+        };
+    } finally {
+        for (const id of [...targets.map(({ bankId }) => bankId), ...others])
+            await choose(id, 'sepalast').catch(() => null);
+        state.running = null;
+    }
+}
+
+export async function fetchTransactions(
+    access: Access,
+): Promise<{ status: number; message?: string }> {
+    if (state.running)
+        return { status: 409, message: 'Es läuft bereits eine Übertragung.' };
+    state.running = 'fetch';
+
+    let started = false;
+    try {
+        const { status, body } = await requestApi(access, 'bank-transactions');
+        if (status !== 200) {
+            return {
+                status,
+                message:
+                    status === 403
+                        ? 'Dir fehlt die Berechtigung dafür.'
+                        : 'Die Konten konnten nicht geladen werden.',
+            };
+        }
+        if (
+            (await isRunning()) ||
+            (await readJournal()).some((entry) => entry.status === 'laeuft')
+        ) {
+            return {
+                status: 409,
+                message:
+                    'Hibiscus ist gerade beschäftigt. Bitte in einer Minute erneut versuchen.',
+            };
+        }
+        const accounts = await listAccounts();
+        const targets = accounts.flatMap((account) => {
+            const own = (
+                body as { id: string; title: string; iban: string }[]
+            ).find(
+                (item) => item.iban && item.iban === plainIban(account.iban),
+            );
+
+            return own
+                ? [{ id: own.id, bankId: account.id, title: own.title }]
+                : [];
+        });
+        if (!targets.length) {
+            return {
+                status: 422,
+                message: accounts.length
+                    ? `Lege hier zuerst ein Bankkonto mit dieser IBAN an: ${accounts.map(({ iban }) => iban).join(' oder ')}`
+                    : 'Es ist noch kein Bankzugang eingerichtet.',
+            };
+        }
+
+        started = true;
+        void fetchNow(
+            access,
+            targets,
+            accounts
+                .map(({ id }) => id)
+                .filter((id) => !targets.some(({ bankId }) => bankId === id)),
+        );
+
+        return { status: 202 };
+    } catch (error) {
+        console.error('Hibiscus:', (error as Error).message);
+        return {
+            status: 502,
+            message: 'Hibiscus ist gerade nicht erreichbar.',
+        };
+    } finally {
+        if (!started) state.running = null;
+    }
+}
+
 let settling = false;
 
 export async function status() {
@@ -475,11 +714,7 @@ export async function status() {
 
     let accounts: { id: string; iban: string; name: string }[] | null = null;
     try {
-        accounts = ((await rpc('konto.find')) as any[]).map((account) => ({
-            id: String(account.id),
-            iban: String(account.iban || ''),
-            name: String(account.bezeichnung || ''),
-        }));
+        accounts = await listAccounts();
     } catch {
         accounts = null;
     }
@@ -488,6 +723,7 @@ export async function status() {
         active: true,
         accounts,
         tan: pendingTan(),
+        fetching: state.fetching,
         runs: (await readJournal()).slice(-20),
     };
 }
