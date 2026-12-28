@@ -9,6 +9,8 @@ import { memberExtraFields } from './extra-fields';
 const API = `${process.env.API_DOMAIN || ''}${process.env.API_PATH || ''}`;
 
 export type RecordOptions = {
+    /** Whether any member of the club has a division. */
+    usesDivisions?: boolean;
     types: {
         id: string;
         title: string;

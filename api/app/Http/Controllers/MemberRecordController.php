@@ -65,6 +65,8 @@ class MemberRecordController extends Controller
                     'divisions' => $type->divisions()->withoutGlobalScopes()->get()
                         ->map(fn (Division $division) => ['id' => (string) $division->id, 'title' => (string) $division->title]),
                 ]),
+            // The list shows the column when anybody in the club has one, not only on the current page
+            'usesDivisions' => Member::withoutGlobalScopes()->where('club_id', $clubId)->whereHas('divisions', fn ($query) => $query->withoutGlobalScopes())->exists(),
             'ageClasses' => [
                 'year' => AgeClass::today()->year,
                 'disabled' => Club::disabledAgeClasses($clubId),

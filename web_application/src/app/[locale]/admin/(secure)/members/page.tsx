@@ -1,3 +1,4 @@
+import { getRecordOptions } from '@/actions/members/record';
 import { listMembers } from '@/actions/members/list';
 import { listWeaponLicenses } from '@/actions/club-areas';
 import { getPermissions } from '@/tools/access';
@@ -32,7 +33,10 @@ async function getMembershipFromApi(params: ListMembersSearchParamsType) {
 
 export default async function Page({ searchParams }: WithSearchParams) {
     const params = await loadListMembersSearchParams(searchParams);
-    const response = await getMembershipFromApi(params);
+    const [response, options] = await Promise.all([
+        getMembershipFromApi(params),
+        getRecordOptions(),
+    ]);
     const weapons = may(await getPermissions(), 'view weapons')
         ? await listWeaponLicenses()
         : null;
@@ -63,6 +67,7 @@ export default async function Page({ searchParams }: WithSearchParams) {
             extended={true}
             departures={departures}
             weaponCards={weaponCards}
+            hasDivisions={options.usesDivisions}
         />
     );
 }

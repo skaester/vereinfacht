@@ -35,6 +35,8 @@ interface Props {
     departures?: Record<string, string | null>;
     /** Members with a weapon card and whether it is the yellow one. Only for those who may see it. */
     weaponCards?: Record<string, boolean>;
+    /** Whether anybody in the club has a division, so sorting never changes the columns. */
+    hasDivisions?: boolean;
 }
 
 export default function MembersTable({
@@ -44,6 +46,7 @@ export default function MembersTable({
     extended = false,
     departures = {},
     weaponCards,
+    hasDivisions = false,
 }: Props) {
     const t = useTranslations();
     const access = useAccess();
@@ -65,8 +68,6 @@ export default function MembersTable({
         filter,
         label: (member: TMemberDeserialized) => member.fullName ?? '',
     });
-
-    const hasDivisions = members.some(({ divisions }) => divisions?.length);
 
     const divisionsColumn: ColumnDef<TMemberDeserialized> = {
         accessorKey: 'divisions',

@@ -2,6 +2,10 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.13.1
+
+- **Mitgliederliste:** Die Spalte „Sparten“ verschwindet beim Sortieren und Blättern nicht mehr. Sie erscheint, sobald jemand im Verein eine Sparte hat. In schmalen Fenstern wird sie weiterhin ausgeblendet.
+
 ## v1.13.0
 
 - **Gelbe WBK und Jagdschein auch bei Papieranträgen:** Trägst du ein neues Mitglied selbst ein, musst du beide Fragen mit Ja oder Nein beantworten, in der Web-Anwendung und im Admin-Panel. Ein Ja zur WBK steht danach unter Waffenbesitzkarten.

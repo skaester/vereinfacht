@@ -82,6 +82,17 @@ class MemberRecordTest extends TestCase
         $this->assertSame(2, \App\Models\WeaponLicense::where('club_id', $this->club->id)->count());
     }
 
+    public function test_options_tell_whether_the_club_uses_divisions(): void
+    {
+        $member = $this->member($this->store()->json('id'));
+        $uses = fn () => $this->actingAs($this->user())->getJson('/api/v1/member-records/options')->assertOk()->json('usesDivisions');
+        $this->assertFalse($uses());
+        $division = \App\Models\Division::withoutGlobalScopes()->forceCreate(['title' => 'Trap', 'club_id' => $this->club->id]);
+        $this->assertFalse($uses());
+        $member->divisions()->withoutGlobalScopes()->attach($division->id);
+        $this->assertTrue($uses());
+    }
+
     public function test_member_and_membership_are_saved_together(): void
     {
         $id = $this->store()->assertOk()->json('id');
