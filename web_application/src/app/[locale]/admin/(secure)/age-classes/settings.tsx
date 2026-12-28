@@ -5,6 +5,7 @@ import {
     type AgeClassSettings as Settings,
 } from '@/actions/members/record';
 import MessageBox from '@/app/components/MessageBox';
+import ScrollFrame from '@/app/components/Table/ScrollFrame';
 import Text from '@/app/components/Text/Text';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -58,7 +59,7 @@ export default function AgeClassSettings({
                     <MessageBox preset="error" message={error} />
                 </div>
             )}
-            <div className="mt-4 overflow-x-auto">
+            <ScrollFrame className="mt-4">
                 <table className="text-textPrimary w-full border-collapse text-base">
                     <thead className="text-textSecondary border-b border-slate-300 text-sm">
                         <tr>
@@ -85,7 +86,7 @@ export default function AgeClassSettings({
                                     item.isOn ? '' : 'text-textSecondary'
                                 }
                             >
-                                <td className="px-4 py-2.5">
+                                <td className="px-4 py-2.5 md:sticky md:left-0 md:z-10 md:bg-white">
                                     <label className="flex w-fit cursor-pointer items-center gap-3">
                                         <input
                                             type="checkbox"
@@ -120,7 +121,7 @@ export default function AgeClassSettings({
                         ))}
                     </tbody>
                 </table>
-            </div>
+            </ScrollFrame>
             <Text preset="body-sm" className="mt-4">
                 {t('hint')}{' '}
                 <Link className="underline" href="/admin/members?startsUp=true">

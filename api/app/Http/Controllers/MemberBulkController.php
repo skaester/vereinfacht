@@ -14,6 +14,7 @@ use App\JsonApi\Filters\PaymentPeriodFilter;
 use App\Models\Member;
 use App\Models\Membership;
 use App\Models\WeaponLicense;
+use App\Support\AgeClass;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -55,20 +56,28 @@ class MemberBulkController extends Controller
             'filter.status.*' => ['string'],
             'filter.paymentPeriod' => ['nullable', 'array'],
             'filter.paymentPeriod.*' => ['string'],
-            'changes' => ['required', 'array'],
+            'changes' => ['present', 'array'],
+            // The web application stores the mandates, it only needs to know whose they are
+            'mandates' => ['boolean'],
             'confirm' => ['boolean'],
         ]);
         $isMembers = $input['area'] === 'members';
         abort_unless($clubId && $user->can('view ' . $input['area']) && $user->can('update ' . $input['area']), 403);
 
-        $changes = $this->check($clubId, $input['changes'], $isMembers);
+        $withMandates = $input['mandates'] ?? false;
+        abort_if($withMandates && !$user->can('update memberships'), 403);
+        $changes = $withMandates && !$input['changes'] ? [] : $this->check($clubId, $input['changes'], $isMembers);
         abort_if(Arr::hasAny($changes, ['waiveAdmissionFee', ...array_keys(self::MEMBERSHIP)]) && !$user->can('update memberships'), 403);
 
         abort_if(Arr::has($changes, 'weaponCard') && !$user->can('update weapons'), 403);
 
         $query = $this->select($clubId, $isMembers, $input);
+        $memberships = $withMandates ? ['memberships' => $this->memberships($query, $isMembers)] : [];
         if (!($input['confirm'] ?? false)) {
-            return response()->json(['count' => $query->count()]);
+            return response()->json(['count' => $query->count(), ...$memberships]);
+        }
+        if (!$changes) {
+            return response()->json(['count' => $count = $query->count(), 'saved' => $count, 'failed' => [], ...$memberships]);
         }
 
         set_time_limit(300);
@@ -93,7 +102,23 @@ class MemberBulkController extends Controller
             }
         }
 
-        return response()->json(['count' => $saved + count($failed), 'saved' => $saved, 'failed' => $failed]);
+        return response()->json(['count' => $saved + count($failed), 'saved' => $saved, 'failed' => $failed, ...$memberships]);
+    }
+
+    /** Those who can have a mandate: everybody still in the club, once per membership. */
+    private function memberships($query, bool $isMembers): array
+    {
+        $ids = (clone $query)->pluck($isMembers ? 'membership_id' : 'id')->filter()->unique();
+        $today = AgeClass::today()->toDateString();
+
+        return $ids->chunk(1000)->flatMap(fn ($chunk) => Membership::withoutGlobalScopes()->whereIn('id', $chunk)
+            ->with(['owner' => fn ($owner) => $owner->withoutGlobalScopes()])->get())
+            ->filter(fn (Membership $item) => $item->owner && $item->status !== 'deceased'
+                && !($item->status === 'cancelled' && (!$item->ended_at || $item->ended_at->toDateString() < $today)))
+            ->map(fn (Membership $item) => ['id' => (string) $item->id, 'number' => $item->owner->member_number ?: $item->owner->id, 'name' => $item->owner->full_name,
+                // Given online, the web application may not have taken it over yet
+                'online' => $item->mandate_reference && $item->mandate_accepted_at ? ['ref' => $item->mandate_reference, 'signed' => $item->mandate_accepted_at->timezone('Europe/Berlin')->toDateString()] : null])
+            ->values()->all();
     }
 
     private function check(int $clubId, array $changes, bool $isMembers): array

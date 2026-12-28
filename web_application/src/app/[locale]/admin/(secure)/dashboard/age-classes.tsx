@@ -1,4 +1,5 @@
 import type { MemberStatistics } from '@/actions/members/record';
+import ScrollFrame from '@/app/components/Table/ScrollFrame';
 import Text from '@/app/components/Text/Text';
 import { toGermanDate } from '@/utils/german-date';
 import { getTranslations } from 'next-intl/server';
@@ -26,11 +27,11 @@ export default async function AgeClasses({
             <Text preset="headline" tag="h2">
                 {t('title', { year: String(year) })}
             </Text>
-            <div className="mt-3 overflow-x-auto">
+            <ScrollFrame className="mt-3">
                 <table className="text-textPrimary w-full border-collapse text-base">
                     <thead className="text-textSecondary text-sm">
                         <tr>
-                            <td />
+                            <td className="md:sticky md:left-0 md:z-10 md:bg-white" />
                             {sides.map((side) => (
                                 <th
                                     key={side}
@@ -46,7 +47,7 @@ export default async function AgeClasses({
                         <tr className="border-b border-slate-300">
                             <th
                                 scope="col"
-                                className="px-4 py-2.5 text-left font-medium"
+                                className="px-4 py-2.5 text-left font-medium md:sticky md:left-0 md:z-10 md:bg-white"
                             >
                                 {t('class')}
                             </th>
@@ -74,7 +75,7 @@ export default async function AgeClasses({
                             <tr key={row.name} data-cy="age-class">
                                 <th
                                     scope="row"
-                                    className="px-4 py-2.5 text-left font-[inherit]"
+                                    className="px-4 py-2.5 text-left font-[inherit] md:sticky md:left-0 md:z-10 md:bg-white"
                                 >
                                     {row.name || t('none')}
                                 </th>
@@ -104,7 +105,10 @@ export default async function AgeClasses({
                             </tr>
                         ))}
                         <tr className="border-t-2 border-slate-400! font-semibold">
-                            <th scope="row" className="px-4 py-2.5 text-left">
+                            <th
+                                scope="row"
+                                className="px-4 py-2.5 text-left md:sticky md:left-0 md:z-10 md:bg-white"
+                            >
                                 {t('total')}
                             </th>
                             {sides.map((side) => (
@@ -124,7 +128,7 @@ export default async function AgeClasses({
                         </tr>
                     </tbody>
                 </table>
-            </div>
+            </ScrollFrame>
             <Text preset="body-sm" className="mt-3">
                 {t('hint')}
                 {ages.some(({ name }) => !name) && ` ${t('none_hint')}`}

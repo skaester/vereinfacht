@@ -10,6 +10,8 @@ use App\Models\MembershipType;
 use App\Observers\ChangeLogObserver;
 use App\Observers\MemberObserver;
 use App\Observers\MembershipObserver;
+use App\Models\User;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
@@ -47,7 +49,8 @@ class EventServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // The admin panel, only fired once the code of the second factor was right
+        Event::listen(fn (Login $event) => $event->user instanceof User && $event->user->noteLogin());
     }
 
     /**

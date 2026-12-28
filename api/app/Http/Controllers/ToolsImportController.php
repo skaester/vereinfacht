@@ -198,7 +198,7 @@ class ToolsImportController extends Controller
         }
         // Added to what is there already, only once and only if it says more than the membership type
         $type = MembershipType::withoutGlobalScopes()->find($membership->membership_type_id)?->title;
-        if (($note = trim($data['note'] ?? '')) !== '' && mb_strtolower($note) !== mb_strtolower(trim((string) $type)) && !str_contains((string) $membership->notes, $note)) {
+        if (($note = trim($data['note'] ?? '')) !== '' && !MembershipType::isRepeatedBy($note, $type) && !str_contains((string) $membership->notes, $note)) {
             $membership->notes = trim($membership->notes . "\n" . $note);
         }
         $membership->bank_account_holder = $membership->bank_account_holder ?: $member->full_name;

@@ -56,7 +56,7 @@ class ChangeLogObserver
 
         // Whoever is back in the club can leave it again
         if ($model instanceof Membership && $model->wasChanged('status') && !in_array($model->status, ['cancelled', 'deceased'], true)) {
-            WeaponLicense::whereIn('member_id', $model->members()->withoutGlobalScopes()->select('id'))->update(['informed_on' => null, 'is_dismissed' => false]);
+            WeaponLicense::whereIn('member_id', $model->members()->withoutGlobalScopes()->select('id'))->update(['informed_on' => null, 'is_dismissed' => false, 'is_hidden' => false]);
         }
     }
 
@@ -68,7 +68,8 @@ class ChangeLogObserver
         $license = WeaponLicense::firstOrNew(['member_id' => $model->id], ['club_id' => $model->club_id, 'has_card' => false]);
         $membership = Membership::withoutGlobalScopes()->find($model->membership_id);
         // Whoever only applied never was a member, nobody has to be told
-        if ($membership?->status === 'applied' || !($license->has_card || $model->has_hunting_license)) {
+        // A report that was cleared from the list is not kept any longer than the member
+        if ($membership?->status === 'applied' || $license->is_hidden || !($license->has_card || $model->has_hunting_license)) {
             $license->exists && $license->delete();
 
             return;

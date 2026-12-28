@@ -17,7 +17,6 @@ import {
     CakeIcon,
     DatabaseBackupIcon,
     FileSpreadsheetIcon,
-    HammerIcon,
     HeartHandshakeIcon,
     HistoryIcon,
     FileBadgeIcon,
@@ -26,7 +25,6 @@ import {
     PrinterIcon,
     RefreshCwIcon,
     ShieldCheckIcon,
-    TargetIcon,
     TrophyIcon,
 } from 'lucide-react';
 import Menu from './Menu';
@@ -76,18 +74,6 @@ export default async function Navigation() {
                     title: t('supervisor.title'),
                     icon: <ShieldCheckIcon {...outline} />,
                     activeIcon: <ShieldCheckIcon {...bold} />,
-                },
-                {
-                    href: '/admin/training',
-                    title: t('training.title'),
-                    icon: <TargetIcon {...outline} />,
-                    activeIcon: <TargetIcon {...bold} />,
-                },
-                {
-                    href: '/admin/work-hours',
-                    title: t('work.title'),
-                    icon: <HammerIcon {...outline} />,
-                    activeIcon: <HammerIcon {...bold} />,
                 },
             ],
         },

@@ -47,7 +47,8 @@ class ChangeLogController extends ClubAreaController
     /** The mandates are kept by the web application, so it reports their changes. */
     public function mandates(Request $request)
     {
-        $clubId = $this->clubFor($request, 'view tools');
+        // Either from the direct debit or from the administration of the members
+        $clubId = $this->clubFor($request, $request->user()?->can('update memberships') ? 'update memberships' : 'view tools');
         $data = $request->validate([
             'changes' => ['required', 'array', 'max:5000'],
             'changes.*.membership' => ['required', 'integer'],

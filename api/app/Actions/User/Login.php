@@ -52,6 +52,8 @@ class Login
             throw ValidationException::withMessages(['code' => [$problem]]);
         }
 
+        $user->noteLogin();
+
         return new LoginActionResult(
             $user->createToken('Club Admin Auth Token', ['*'], now()->addWeek())->plainTextToken,
             $user,

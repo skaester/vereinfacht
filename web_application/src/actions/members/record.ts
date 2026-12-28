@@ -1,7 +1,19 @@
 'use server';
 
 import type { FormActionState } from '@/types/form-actions';
+import { getPermissions } from '@/tools/access';
+import {
+    applyBulk,
+    applyMandate,
+    changeMandates,
+    checkMandate,
+    readMandates,
+    type BulkMandates,
+    type BulkMembership,
+} from '@/tools/mandates';
 import { auth } from '@/utils/auth';
+import { today } from '@/utils/dates';
+import { may } from '@/utils/may';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { memberExtraFields } from './extra-fields';
@@ -67,6 +79,16 @@ export type MemberStatistics = {
     moved: { id: string; name: string; type: string; date: string }[];
 };
 
+type Occasion = { id: string; name: string; number: number; date: string };
+export type Birthday = Occasion & { round: boolean };
+export type Jubilee = Occasion & { since: string };
+export type Occasions = {
+    month: string;
+    birthdays: Birthday[];
+    /** Of this year. Null without the right to see it. */
+    jubilees: { year: number; members: Jubilee[] } | null;
+};
+
 export type NumberResult = {
     number?: number;
     same?: boolean;
@@ -114,6 +136,12 @@ export async function getRecordOptions(): Promise<RecordOptions> {
 
 export async function getMemberStatistics(): Promise<MemberStatistics | null> {
     const { status, data } = await request('/statistics');
+
+    return status === 200 ? data : null;
+}
+
+export async function getOccasions(): Promise<Occasions | null> {
+    const { status, data } = await request('/occasions');
 
     return status === 200 ? data : null;
 }
@@ -204,10 +232,62 @@ export async function saveRecord(
         body.waiveAdmissionFee = form.get('waiveAdmissionFee') === 'true';
     }
 
+    // Kept by the web application, so it is checked and stored here
+    const isNew = !id;
+    const mayMandate =
+        Boolean(body.membershipType) &&
+        may(
+            await getPermissions(),
+            isNew ? 'create memberships' : 'update memberships',
+        );
+    const mandate = {
+        ref: String(form.get('mandateReference') ?? '').trim(),
+        signed: String(form.get('mandateSignedAt') ?? '').trim(),
+        isNew: form.get('newMandate') === 'true',
+    };
+    const showsMandate = mayMandate && form.has('showsMandate');
+    if (showsMandate) {
+        const problems = checkMandate(
+            await readMandates(),
+            String(form.get('membershipId') ?? '') || null,
+            mandate,
+            today(),
+        );
+        if (Object.keys(problems).length) {
+            return { success: false, errors: problems };
+        }
+    }
+
     const { status, data } = await request(id ? `/${Number(id)}` : '', body);
 
     if (status === 200) {
+        let isStored = true;
+        if (data.membershipId && (showsMandate || (isNew && mayMandate))) {
+            isStored = await changeMandates((stored) =>
+                applyMandate(
+                    stored,
+                    data.membershipId,
+                    data.number ?? data.id,
+                    mandate,
+                    isNew,
+                ),
+            ).catch((error) => {
+                console.error('mandate', error);
+                return false;
+            });
+        }
         revalidatePath('/', 'layout');
+        // Saving a new member again would add it twice
+        if (!isStored && !isNew) {
+            return {
+                success: false,
+                errors: {
+                    form: [
+                        'Das Mitglied ist gespeichert, die Mandatsdaten aber nicht. Bitte noch einmal speichern.',
+                    ],
+                },
+            };
+        }
 
         return { success: true };
     }
@@ -262,12 +342,20 @@ export type BulkOrder = {
         supervisor?: boolean;
     };
     changes: Record<string, string | boolean | null>;
+    mandates?: BulkMandates;
 };
 
 export type BulkResult = {
     count?: number;
     saved?: number;
     failed?: { id: string; name: string; message: string }[];
+    /** "others": a different date was there already. */
+    mandates?: {
+        references: number;
+        signed: number;
+        others: number;
+        example: string;
+    };
     error?: string;
 };
 
@@ -276,7 +364,16 @@ export async function changeRecords(
     order: BulkOrder,
     confirm: boolean,
 ): Promise<BulkResult> {
-    const { status, data } = await request('/bulk', { ...order, confirm });
+    const { mandates, ...rest } = order;
+    if (mandates?.signed && mandates.signed > today()) {
+        return { error: 'Das Unterschriftsdatum liegt in der Zukunft.' };
+    }
+    // The API checks the rights and tells whose memberships they are
+    const { status, data } = await request('/bulk', {
+        ...rest,
+        confirm,
+        ...(mandates ? { mandates: true } : {}),
+    });
 
     if (status !== 200) {
         return {
@@ -288,9 +385,31 @@ export async function changeRecords(
                 failure(status),
         };
     }
+    const { memberships, ...answer } = data as BulkResult & {
+        memberships?: BulkMembership[];
+    };
+    if (mandates && memberships) {
+        const wanted = { ...mandates, replace: confirm && mandates.replace };
+        if (confirm) {
+            const isStored = await changeMandates((stored) => {
+                answer.mandates = applyBulk(stored, memberships, wanted);
+            }).catch(() => false);
+            if (!isStored) {
+                return {
+                    error: 'Die Mandatsdaten wurden nicht gespeichert. Bitte noch einmal versuchen.',
+                };
+            }
+        } else {
+            answer.mandates = applyBulk(
+                structuredClone((await readMandates()) ?? {}),
+                memberships,
+                wanted,
+            );
+        }
+    }
     if (confirm) revalidatePath('/', 'layout');
 
-    return data;
+    return answer;
 }
 
 /** Saves the order of the membership types on the current page. */

@@ -45,60 +45,9 @@ class ClubAreasTest extends TestCase
         return $membership->fresh();
     }
 
-    public function test_tournament_results_are_added_to_the_members(): void
-    {
-        $this->actingAs($this->user(['trainings' => 'edit']));
-        $this->member->update(['first_name' => 'Jörg Peter', 'last_name' => 'Müller']);
-        $match = fn (...$row) => $this->postJson('/api/v1/trainings/tournament/match', ['rows' => [array_combine(['first', 'last', 'birthYear'], $row)]])->assertOk()->json('matches.0');
-        $id = (string) $this->member->id;
-        $this->assertSame(['memberId' => $id, 'sure' => true], $match('Joerg Peter', 'MUELLER', 1980));
-        $this->assertSame(['memberId' => $id, 'sure' => false], $match('Jörg', 'Müller', 1980));
-        $this->assertSame(['memberId' => $id, 'sure' => false], $match('Jörg Peter', 'Müller', null));
-        $this->assertNull($match('Hans', 'Müller', 1980));
-        $this->assertNull($match($this->foreign->first_name, $this->foreign->last_name, $this->foreign->birthday?->year));
-
-        $day = now()->subDays(3)->toDateString();
-        $row = ['member' => $this->member->id, 'score' => 69, 'scoreMax' => 75, 'series' => '23, 24, 22', 'place' => 2, 'shots' => 75];
-        $file = ['date' => $day, 'event' => 'Vereinspokal', 'discipline' => 'Trap', 'starters' => 18, 'rows' => [$row]];
-        $url = '/api/v1/trainings/tournament';
-        $this->postJson($url, $file)->assertCreated()->assertJson(['saved' => 1, 'conflicts' => []]);
-        $this->postJson($url, ['rows' => [['score' => 70] + $row]] + $file)->assertCreated();
-        $this->getJson("/api/v1/trainings?date=$day")->assertJsonCount(1, 'entries')->assertJsonPath('entries.0.kind', 'competition')
-            ->assertJsonPath('entries.0.shots', 75)->assertJsonPath('entries.0.result', 'Vereinspokal: 70 von 75 (23, 24, 22), Platz 2 von 18');
-        $this->postJson($url, ['event' => 'Anderes Turnier'] + $file)->assertCreated()->assertJson(['saved' => 0, 'conflicts' => [$this->member->fresh()->full_name]]);
-        $this->postJson($url, ['rows' => [$row, $row]] + $file)->assertUnprocessable();
-        $this->postJson($url, ['rows' => [['member' => $this->foreign->id] + $row]] + $file)->assertUnprocessable();
-
-        $this->actingAs($this->user(['trainings' => 'view']));
-        $this->postJson($url, $file)->assertForbidden();
-        $this->postJson("$url/match", ['rows' => []])->assertForbidden();
-    }
-
-    public function test_trainings_are_counted_once_and_stay_within_the_club(): void
-    {
-        $this->actingAs($this->user(['trainings' => 'edit']));
-        $day = now()->subDays(3)->toDateString();
-        $entry = ['date' => $day, 'discipline' => 'Trap', 'weapon' => 'long', 'kind' => 'training', 'members' => [$this->member->id]];
-
-        $this->postJson('/api/v1/trainings', $entry)->assertCreated()->assertJson(['added' => 1]);
-        $this->postJson('/api/v1/trainings', $entry)->assertCreated()->assertJson(['added' => 0]);
-        $this->postJson('/api/v1/trainings', ['discipline' => 'Skeet'] + $entry)->assertCreated();
-        $this->postJson('/api/v1/trainings', ['members' => [$this->foreign->id]] + $entry)->assertUnprocessable();
-        $this->postJson('/api/v1/trainings', ['date' => now()->addDays(2)->toDateString()] + $entry)->assertUnprocessable();
-
-        $this->getJson("/api/v1/trainings?date=$day")->assertOk()->assertJsonCount(2, 'entries')->assertJsonCount(1, 'members')->assertJsonPath('members.0.hunter', false)->assertJsonPath("days.{$this->member->id}", 1);
-        $this->getJson("/api/v1/trainings/members/{$this->member->id}")->assertOk()
-            ->assertJsonPath('summary.all.days', 1)->assertJsonPath('summary.long.months', 1)->assertJsonCount(2, 'entries');
-        $this->getJson("/api/v1/trainings/members/{$this->member->id}?from=2001-01-01&to=2001-12-31")->assertOk()->assertJsonCount(0, 'entries');
-        $this->getJson("/api/v1/trainings/members/{$this->foreign->id}")->assertNotFound();
-
-        $this->actingAs($this->user(['trainings' => 'view']));
-        $this->postJson('/api/v1/trainings', $entry)->assertForbidden();
-    }
-
     public function test_each_area_needs_its_own_permission(): void
     {
-        foreach (['trainings', 'weapon-licenses', 'change-log'] as $path) {
+        foreach (['weapon-licenses', 'change-log'] as $path) {
             $this->actingAs($this->user(['members' => 'edit', 'memberships' => 'edit', 'tools' => 'edit']));
             $this->getJson("/api/v1/$path")->assertForbidden();
         }
@@ -132,30 +81,6 @@ class ClubAreasTest extends TestCase
         $this->member->fresh()->delete();
         $this->assertStringNotContainsString($this->member->last_name, (string) WeaponLicense::find($id)->getRawOriginal('former'));
         $this->getJson("/api/v1/weapon-licenses/$id")->assertOk()->assertJson(['hasLeft' => true, 'memberId' => null, 'name' => $name, 'birthday' => '1980-05-01']);
-    }
-
-    public function test_shots_are_added_up_per_year_and_discipline(): void
-    {
-        $this->actingAs($this->user(['trainings' => 'edit']));
-        $id = $this->member->id;
-        $entry = ['date' => '2025-03-01', 'discipline' => 'Trap', 'weapon' => 'long', 'kind' => 'training', 'shots' => 25, 'members' => [$id]];
-        $this->postJson('/api/v1/trainings', $entry)->assertCreated();
-        $this->postJson('/api/v1/trainings', ['date' => '2025-04-01', 'memberShots' => [$id => 75]] + $entry)->assertCreated();
-        $this->postJson('/api/v1/trainings', ['date' => '2025-04-01', 'discipline' => 'Skeet', 'shots' => null] + $entry)->assertCreated();
-        $this->postJson('/api/v1/trainings', ['date' => '2024-12-31'] + $entry)->assertCreated();
-        $this->postJson('/api/v1/trainings', ['shots' => 0] + $entry)->assertUnprocessable();
-
-        $year = $this->getJson('/api/v1/trainings/years/2025')->assertOk()->assertJsonCount(1, 'shooters')
-            ->assertJsonPath('total', ['days' => 2, 'months' => 2, 'shots' => 100, 'missing' => 1])
-            ->assertJsonPath('shooters.0.disciplines.0', ['name' => 'Trap', 'days' => 2, 'months' => 2, 'shots' => 100, 'missing' => 0]);
-        $this->assertContains(2024, $year->json('years'));
-
-        $skeet = collect($year->json('shooters.0.entries'))->firstWhere('discipline', 'Skeet')['id'];
-        $this->patchJson("/api/v1/trainings/$skeet", ['shots' => 50])->assertOk()->assertJson(['shots' => 50]);
-        $this->getJson("/api/v1/trainings/members/$id?from=2025-01-01&to=2025-12-31")->assertOk()->assertJsonPath('summary.all.shots', 150)->assertJsonPath('summary.all.missing', 0);
-
-        $this->actingAs($this->user(['trainings' => 'view']));
-        $this->patchJson("/api/v1/trainings/$skeet", ['shots' => 1])->assertForbidden();
     }
 
     public function test_a_departure_can_be_reported_by_email(): void
@@ -269,5 +194,95 @@ class ClubAreasTest extends TestCase
         $this->deleteJson('/api/v1/change-log')->assertOk();
         $this->getJson('/api/v1/change-log')->assertJson(['mayClear' => true, 'total' => 1])->assertJsonPath('entries.0.field', 'log_cleared')->assertJsonPath('entries.0.by', $user->name);
         $this->assertSame([$foreign, 'Neustadt'], [ChangeLog::where('club_id', $this->foreign->club_id)->count(), $this->member->fresh()->city]);
+    }
+
+    public function test_finished_reports_can_be_cleared_from_the_list(): void
+    {
+        $this->actingAs($this->user(['weapons' => 'edit']));
+        $membership = $this->membership(['status' => 'cancelled', 'ended_at' => now()->subDays(3)]);
+        WeaponLicense::setCard($this->member, 'yellow');
+        $id = WeaponLicense::sole()->id;
+        $list = fn () => collect($this->getJson('/api/v1/weapon-licenses')->assertOk()->json('departures'));
+
+        // Still to be reported
+        $this->postJson('/api/v1/weapon-licenses/clear', ['ids' => [$id]])->assertOk()->assertJson(['count' => 0]);
+        $day = now()->toDateString();
+        $this->postJson("/api/v1/weapon-licenses/$id", ['informedOn' => $day])->assertOk();
+        $this->postJson('/api/v1/weapon-licenses/clear', ['ids' => [$id]])->assertOk()->assertJson(['count' => 1]);
+        $this->assertSame([true, $day], [$list()->sole()['isHidden'], $list()->sole()['informedOn']]);
+
+        // Back in the club, and gone again
+        $membership->fresh()->update(['status' => 'active', 'ended_at' => null]);
+        $membership->fresh()->update(['status' => 'cancelled', 'ended_at' => now()->subDay()]);
+        $this->assertSame([false, null], [$list()->sole()['isHidden'], $list()->sole()['informedOn']]);
+
+        // Nothing is left of deleted members once their report is cleared
+        $this->member->fresh()->delete();
+        $this->postJson("/api/v1/weapon-licenses/$id", ['isDismissed' => true])->assertOk();
+        $this->postJson('/api/v1/weapon-licenses/clear', ['ids' => [$id]])->assertJson(['count' => 1]);
+        $this->assertSame(0, WeaponLicense::count());
+
+        $this->actingAs($this->user(['weapons' => 'view']));
+        $this->postJson('/api/v1/weapon-licenses/clear', ['ids' => [1]])->assertForbidden();
+    }
+
+    public function test_the_dashboard_lists_birthdays_and_anniversaries(): void
+    {
+        $this->travelTo('2026-12-15 12:00:00');
+        $this->membership(['started_at' => '2001-03-01']);
+        $this->member->forceFill(['birthday' => '1976-12-03'])->save();
+        $this->foreign->forceFill(['birthday' => '1976-12-04'])->save();
+        $type = $this->member->membership->membership_type_id;
+        $add = function (string $birthday, array $values) use ($type) {
+            $member = Member::factory()->create(['club_id' => $this->club->id, 'birthday' => $birthday]);
+            $membership = Membership::factory()->create(['club_id' => $this->club->id, 'owner_member_id' => $member->id, 'membership_type_id' => $type, 'ended_at' => null, ...$values]);
+            $member->forceFill(['membership_id' => $membership->id])->save();
+
+            return (string) $member->id;
+        };
+        $add('1980-12-05', ['status' => 'deceased', 'started_at' => '2016-01-01', 'ended_at' => '2026-12-10']);
+        $add('1980-12-06', ['status' => 'cancelled', 'started_at' => '2016-01-01', 'ended_at' => '2026-06-30']);
+        // Left before the anniversary
+        $leaving = $add('1980-01-06', ['status' => 'cancelled', 'started_at' => '1976-10-01', 'ended_at' => '2026-06-30']);
+        $old = $add('1950-07-01', ['status' => 'active', 'started_at' => '1976-02-01']);
+
+        $this->actingAs($this->user(['memberships' => 'view']));
+        $data = $this->getJson('/api/v1/member-records/occasions')->assertOk()->assertJsonPath('month', '2026-12')->json();
+        $this->assertSame([[(string) $this->member->id, 50, '2026-12-03', true]], array_map(fn ($item) => [$item['id'], $item['number'], $item['date'], $item['round']], $data['birthdays']));
+        $this->assertSame([[$old, 50], [(string) $this->member->id, 25]], array_map(fn ($item) => [$item['id'], $item['number']], $data['jubilees']['members']));
+        $this->assertSame(2026, $data['jubilees']['year']);
+        $this->assertNotContains($leaving, array_column($data['jubilees']['members'], 'id'));
+
+        $this->actingAs($this->user(['members' => 'view']));
+        $this->getJson('/api/v1/member-records/occasions')->assertOk()->assertJsonPath('jubilees', null);
+    }
+
+    public function test_the_bulk_edit_names_the_memberships_for_the_mandates(): void
+    {
+        $membership = $this->membership();
+        $this->actingAs($this->user(['members' => 'edit', 'memberships' => 'edit']));
+        $order = ['area' => 'members', 'ids' => [$this->member->id, $this->foreign->id], 'changes' => []];
+        $this->postJson('/api/v1/member-records/bulk', $order)->assertUnprocessable();
+        $this->postJson('/api/v1/member-records/bulk', $order + ['mandates' => true, 'confirm' => true])->assertOk()
+            ->assertJson(['count' => 1, 'saved' => 1])->assertJsonPath('memberships', [['id' => (string) $membership->id, 'number' => $this->member->member_number ?: $this->member->id, 'name' => $this->member->full_name, 'online' => null]]);
+        $membership->update(['status' => 'cancelled', 'ended_at' => now()->subWeek()]);
+        $this->postJson('/api/v1/member-records/bulk', $order + ['mandates' => true])->assertJsonCount(0, 'memberships');
+
+        $this->actingAs($this->user(['members' => 'edit']));
+        $this->postJson('/api/v1/member-records/bulk', $order + ['mandates' => true])->assertForbidden();
+    }
+
+    public function test_the_last_login_is_noted(): void
+    {
+        $user = $this->user(['members' => 'view']);
+        $user->forceFill(['password' => 'geheim1234'])->save();
+        $this->postJson('/api/v1/users/login', ['email' => $user->email, 'password' => 'falsch'])->assertStatus(422);
+        $this->assertNull($user->fresh()->last_login_at);
+        $this->postJson('/api/v1/users/login', ['email' => $user->email, 'password' => 'geheim1234'])->assertSuccessful();
+        $this->assertNotNull($user->fresh()->last_login_at);
+
+        $user->forceFill(['last_login_at' => null])->save();
+        \Illuminate\Support\Facades\Auth::guard('web')->login($user);
+        $this->assertNotNull($user->fresh()->last_login_at);
     }
 }

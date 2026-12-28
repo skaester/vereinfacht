@@ -15,7 +15,7 @@ export default function ClearButton() {
         <>
             <button
                 type="button"
-                className="ml-auto h-10 cursor-pointer rounded-lg border border-red-600 bg-white px-4 font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                className="h-10 cursor-pointer rounded-lg border border-red-600 bg-white px-4 font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
                 disabled={isBusy}
                 data-cy="log-clear"
                 onClick={() => {

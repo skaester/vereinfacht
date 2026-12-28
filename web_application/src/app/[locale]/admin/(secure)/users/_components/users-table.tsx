@@ -15,6 +15,16 @@ import TableToolbarActions from '../../components/TableToolbarActions';
 import { Badge } from '@/app/components/ui/badge';
 import LinkCell from '@/app/components/Table/LinkCell';
 
+const formatLogin = (value: string) =>
+    new Date(value).toLocaleString('de-DE', {
+        timeZone: 'Europe/Berlin',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+
 interface Props {
     users: TUserDeserialized[];
 }
@@ -81,6 +91,32 @@ export default function UsersTable({ users }: Props) {
                             </Badge>
                         ))}
                     </div>
+                );
+            },
+        },
+        {
+            accessorKey: 'lastLoginAt',
+            header: ({ column }) => (
+                <HeaderSort
+                    parser={listUserSearchParams.sort}
+                    columnId={column.id}
+                    columnTitle={t('user.last_login')}
+                />
+            ),
+            meta: {
+                mobileLabel: t('user.last_login'),
+            } as any,
+            cell: ({ row }) => {
+                const { lastLoginAt } = row.original as {
+                    lastLoginAt?: string | null;
+                };
+
+                return (
+                    <TextCell>
+                        {lastLoginAt
+                            ? formatLogin(lastLoginAt)
+                            : t('user.never')}
+                    </TextCell>
                 );
             },
         },

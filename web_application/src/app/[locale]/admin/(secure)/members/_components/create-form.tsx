@@ -31,6 +31,8 @@ interface Props {
     withMembership: boolean;
     /** Only for those who may change it, new members are asked a question instead. */
     weaponCard?: 'no' | 'yes' | 'yellow';
+    /** As stored for the direct debit, only for existing members. */
+    mandate?: { ref?: string; signed?: string };
     today: string;
     club: Pick<
         Club,
@@ -60,6 +62,7 @@ export default function CreateForm({
     options,
     withMembership,
     weaponCard,
+    mandate,
     today,
     club,
 }: Props) {
@@ -89,6 +92,7 @@ export default function CreateForm({
     const [isWaived, setIsWaived] = useState(
         membership?.admissionFeeState === 'waived',
     );
+    const [isRenewed, setIsRenewed] = useState(false);
     const [state, formAction] = useActionState<FormActionState, FormData>(
         action,
         { success: false },
@@ -355,6 +359,51 @@ export default function CreateForm({
                         t('membership.bank_iban.label'),
                         { autoComplete: 'off' },
                         membership?.bankIban,
+                    )}
+                    <input type="hidden" name="showsMandate" value="1" />
+                    <input
+                        type="hidden"
+                        name="membershipId"
+                        value={membership?.id ?? ''}
+                    />
+                    {data ? (
+                        input(
+                            'mandateReference',
+                            t('membership.mandate.reference'),
+                            {
+                                maxLength: 35,
+                                autoComplete: 'off',
+                                disabled: isRenewed,
+                                help: t('membership.mandate.automatic'),
+                            },
+                            mandate?.ref,
+                        )
+                    ) : (
+                        <Text preset="body-sm" className="self-center">
+                            {t('membership.mandate.new_member')}
+                        </Text>
+                    )}
+                    {input(
+                        'mandateSignedAt',
+                        t('membership.mandate.signed_at'),
+                        {
+                            type: 'date',
+                            help: t('membership.mandate.signed_help'),
+                        },
+                        mandate?.signed,
+                    )}
+                    {mandate?.ref && (
+                        <div className="lg:col-span-2">
+                            <Checkbox
+                                id="newMandate"
+                                name="newMandate"
+                                label={t('membership.mandate.renew')}
+                                defaultValue={false}
+                                handleChange={(event) =>
+                                    setIsRenewed(event.target.checked)
+                                }
+                            />
+                        </div>
                     )}
                     <SelectInput
                         id="feeWaivedYear"

@@ -730,8 +730,12 @@
         "mandate": {
             "reference": "SEPA-Mandatsreferenz",
             "signed_at": "SEPA-Mandat unterschrieben am",
-            "help": "Zum Ändern: Finanzen → Lastschrift, Abschnitt 4.",
-            "online": "SEPA-Mandat online erteilt"
+            "help": "Ändern kannst du das unter „Bearbeiten“ oder in der Lastschrift.",
+            "online": "SEPA-Mandat online erteilt",
+            "automatic": "Bleibt das Feld leer, vergibt vereinfacht die Referenz mit der Mitgliedsnummer, sobald ein Unterschriftsdatum eingetragen ist.",
+            "new_member": "Die Mandatsreferenz wird mit der Mitgliedsnummer automatisch vergeben.",
+            "signed_help": "Nur das Datum eintragen, das auf dem unterschriebenen Mandat steht.",
+            "renew": "Neues Mandat unterschrieben: neue Referenz vergeben"
         }
     },
     "membership_type": {
@@ -1054,7 +1058,9 @@
             "other": "Benutzer*innen"
         },
         "create": "Benutzer*in erstellen",
-        "edit": "Benutzer*in bearbeiten"
+        "edit": "Benutzer*in bearbeiten",
+        "last_login": "Letzter Login",
+        "never": "noch nie"
     },
     "tool": {
         "letters": "Serienbriefe",
@@ -1094,6 +1100,23 @@
             "title": "Jagdscheine, die bald ablaufen",
             "ends": "gültig bis {date}",
             "ended": "abgelaufen am {date}"
+        },
+        "birthdays": {
+            "title": "Geburtstage im {month}",
+            "day": "Tag",
+            "name": "Name",
+            "age": "Wird",
+            "empty": "In diesem Monat hat niemand Geburtstag.",
+            "round": "runder Geburtstag"
+        },
+        "jubilees": {
+            "title": "Vereinsjubiläen {year}",
+            "years": "{count} Jahre",
+            "jubilee": "Jubiläum",
+            "name": "Name",
+            "since": "Eintritt",
+            "empty": "In diesem Jahr gibt es kein Jubiläum.",
+            "print": "Liste drucken"
         }
     },
     "order": {
@@ -1134,7 +1157,14 @@
         "done": "{saved, plural, one {# Eintrag wurde geändert.} other {# Einträge wurden geändert.}}",
         "failed": "{count, plural, one {Bei einer Person hat es nicht geklappt:} other {Bei # Personen hat es nicht geklappt:}}",
         "unchanged_rest": "Alles andere bleibt unverändert.",
-        "fee_waiver": "Mitgliedsbeitrag"
+        "fee_waiver": "Mitgliedsbeitrag",
+        "mandate_reference": "SEPA-Mandatsreferenz",
+        "mandate_missing": "vergeben, wo sie fehlt",
+        "mandate_references": "{count, plural, =0 {Alle haben schon eine Mandatsreferenz.} one {1 Mandatsreferenz wird vergeben, z. B. {example}.} other {# Mandatsreferenzen werden vergeben, z. B. {example}.}}",
+        "mandate_signed": "{count, plural, =0 {Kein Unterschriftsdatum wird neu eingetragen.} one {1 Unterschriftsdatum wird neu eingetragen.} other {# Unterschriftsdaten werden neu eingetragen.}}",
+        "mandate_replace": "{count, plural, one {Bei 1 Person steht schon ein anderes Datum. Auch dort ersetzen} other {Bei # Personen steht schon ein anderes Datum. Auch dort ersetzen}}",
+        "mandate_hint": "Trage nur ein Datum ein, das wirklich auf den unterschriebenen Mandaten steht. Ausgetretene und Verstorbene werden bei den Mandatsdaten übersprungen.",
+        "mandate_done": "Mandatsreferenzen vergeben: {references}. Unterschriftsdaten eingetragen: {signed}."
     },
     "age_classes": {
         "title": "Altersklassen (Flinte), Sportjahr {year}",
@@ -1173,86 +1203,6 @@
             "missing": "Bescheinigung fehlt",
             "ending": "Läuft bald ab",
             "expired": "Abgelaufen"
-        }
-    },
-    "training": {
-        "title": "Training",
-        "enter": "Trainingstag eintragen",
-        "date": "Datum",
-        "discipline": "Disziplin",
-        "discipline_example": "z. B. Trap",
-        "weapon": "Waffenart",
-        "kind": "Art",
-        "weapons": {
-            "long": "Langwaffe",
-            "short": "Kurzwaffe"
-        },
-        "kinds": {
-            "training": "Training",
-            "competition": "Wettkampf"
-        },
-        "search": "Name oder Nummer suchen",
-        "hunters": "Mitglieder mit Jagdschein anzeigen ({count})",
-        "hunters_help": "Für Jagdwaffen genügt der Jagdschein, ein Schießnachweis ist nicht nötig.",
-        "hunter": "Jagdschein",
-        "no_proof": "Für Jagdwaffen genügt der Jagdschein, ein Schießnachweis ist nicht nötig. Eingetragene Tage kannst du trotzdem ausdrucken.",
-        "days": "{count, plural, =0 {kein Tag} one {1 Tag} other {# Tage}} in 12 Monaten",
-        "chosen": "{count, plural, =0 {Niemand ausgewählt} one {1 Mitglied ausgewählt} other {# Mitglieder ausgewählt}}",
-        "save": "Eintragen",
-        "added": "{count, plural, =0 {Alle waren schon eingetragen.} one {1 Mitglied eingetragen.} other {# Mitglieder eingetragen.}}",
-        "that_day": "Eingetragen am {date}",
-        "none": "An diesem Tag ist noch niemand eingetragen.",
-        "nobody": "Kein Mitglied gefunden.",
-        "delete": "Eintrag löschen",
-        "delete_confirm": "Eintrag von {name} ({discipline}) löschen?",
-        "record": "Nachweis",
-        "print": "Nachweis drucken",
-        "from": "Von",
-        "to": "Bis",
-        "show": "Anzeigen",
-        "number": "Nr. {number}",
-        "back": "Zurück zum Training",
-        "summary": "{days, plural, =0 {Kein Tag} one {1 Tag} other {# Tage}} in {months, plural, one {1 Monat} other {# verschiedenen Monaten}}",
-        "empty": "In diesem Zeitraum ist nichts eingetragen.",
-        "all": "Gesamt",
-        "no_day": "Kein Tag",
-        "shots": "Schüsse",
-        "shots_each": "Schüsse pro Person",
-        "shots_example": "z. B. 25",
-        "shots_count": "{count, plural, =0 {Schüsse nicht eingetragen} one {1 Schuss} other {# Schüsse}}",
-        "missing": "{count, plural, one {bei 1 Eintrag fehlt die Anzahl} other {bei # Einträgen fehlt die Anzahl}}",
-        "days_head": "Tage",
-        "days_count": "{count, plural, one {1 Tag} other {# Tage}}",
-        "year": "Jahresübersicht aller Schützen",
-        "year_title": "{year}: {count, plural, =0 {noch niemand eingetragen} one {1 Person hat geschossen} other {# Personen haben geschossen}}",
-        "year_empty": "In diesem Jahr ist nichts eingetragen.",
-        "year_print": "Jahr drucken",
-        "whole_year": "Ganzes Jahr {year}",
-        "to_record": "Übersicht und Nachweis öffnen",
-        "tournament": "Turnierergebnisse einlesen",
-        "results": {
-            "title": "Turnierergebnisse einlesen",
-            "help": "Klicke im Turnierprogramm oben auf „Turnier speichern“ und wähle die Datei hier aus. Übernommen werden nur eure Mitglieder, die Datei selbst wird nicht gespeichert.",
-            "file": "Turnierdatei (.json)",
-            "invalid": "Das ist keine Datei aus dem Turnierprogramm.",
-            "no_scores": "In diesem Turnier sind noch keine Ergebnisse eingetragen.",
-            "event": "Name des Turniers",
-            "event_example": "z. B. Vereinspokal",
-            "date_help": "Das Datum steht nicht in der Datei.",
-            "place": "Platz {place} von {starters}",
-            "member": "Mitglied",
-            "shots": "Schüsse",
-            "skip": "nicht übernehmen",
-            "duplicate": "Dieses Mitglied ist zweimal ausgewählt.",
-            "score": "{score} von {max}",
-            "shots_help": "Bei den Schüssen ist eine Patrone je Scheibe vorgeschlagen. Für zweite Schüsse kannst du die Zahl erhöhen.",
-            "save": "{count, plural, =0 {Niemand zugeordnet} one {1 Ergebnis übernehmen} other {# Ergebnisse übernehmen}}",
-            "saved": "{count, plural, =0 {Nichts übernommen.} one {1 Ergebnis übernommen.} other {# Ergebnisse übernommen.}}",
-            "conflicts": "Nicht übernommen, weil am selben Tag schon ein anderes Turnier in dieser Disziplin eingetragen ist: {names}",
-            "maybe": "Ist das {name}? Name oder Jahrgang weicht ab. Zum Übernehmen klicken.",
-            "others": "Schützen ohne passendes Mitglied anzeigen ({count})",
-            "no_date": "Bitte noch das Datum eintragen.",
-            "to_day": "Trainingstag ansehen"
         }
     },
     "weapon": {
@@ -1295,7 +1245,11 @@
             "no": "Nein",
             "yellow": "Ja, gelbe WBK (Sportschützen)",
             "yes": "Ja, andere WBK"
-        }
+        },
+        "clear": "Liste leeren",
+        "clear_one": "Aus der Liste löschen",
+        "clear_confirm": "{count, plural, one {Diese erledigte Meldung aus der Liste löschen?} other {Alle # erledigten Meldungen aus der Liste löschen?}} Bei Mitgliedern bleibt das Datum der Meldung auf ihrer Seite stehen.",
+        "clear_former": "{count, plural, one {Achtung: 1 Eintrag gehört zu einem gelöschten Mitglied. Dessen Meldedatum ist danach endgültig weg.} other {Achtung: # Einträge gehören zu gelöschten Mitgliedern. Deren Meldedaten sind danach endgültig weg.}}"
     },
     "change_log": {
         "title": "Änderungsprotokoll",
@@ -1410,69 +1364,5 @@
         "delete_confirm": "„{name}“ endgültig löschen?",
         "too_big": "Die Datei darf höchstens 10 MB groß sein.",
         "failed": "Das Hochladen hat nicht geklappt. Bitte noch einmal versuchen."
-    },
-    "work": {
-        "title": "Arbeitsstunden",
-        "enter": "Stunden eintragen",
-        "date": "Datum",
-        "hours_each": "Stunden pro Person",
-        "hours_example": "z. B. 2,5",
-        "task": "Was wurde gemacht?",
-        "task_example": "z. B. Stand gereinigt",
-        "search": "Name oder Nummer suchen",
-        "number": "Nr. {number}",
-        "save": "Eintragen",
-        "chosen": "{count, plural, =0 {Niemand ausgewählt} one {1 Mitglied ausgewählt} other {# Mitglieder ausgewählt}}",
-        "added": "{count, plural, one {Für 1 Mitglied eingetragen.} other {Für # Mitglieder eingetragen.}}",
-        "overview": "Übersicht {year}",
-        "sum": "Geleistet: {done} Stunden. Es fehlen: {missing} Stunden.",
-        "sum_amount": "Ersatzbeträge: {amount}.",
-        "done": "{hours} Std.",
-        "missing": "es fehlen {hours} Std.",
-        "is_exempt": "befreit",
-        "exempt": "Muss keine Arbeitsstunden leisten",
-        "empty": "In diesem Jahr ist nichts eingetragen.",
-        "nobody": "Kein Mitglied gefunden.",
-        "print": "Liste drucken",
-        "delete": "Eintrag löschen",
-        "delete_confirm": "Eintrag „{task}“ von {name} löschen?",
-        "filter": {
-            "label": "Anzeigen",
-            "all": "Alle Mitglieder",
-            "missing": "Nur mit fehlenden Stunden",
-            "done": "Nur mit Einträgen"
-        },
-        "rules": {
-            "title": "Regeln für den Verein",
-            "help": "Gilt für alle Jahre. Bei 0 Pflichtstunden werden die Stunden nur gezählt.",
-            "required": "Pflichtstunden pro Jahr",
-            "fee": "Ersatzbetrag pro fehlender Stunde (€)",
-            "fromAge": "Ab diesem Alter",
-            "toAge": "Bis zu diesem Alter",
-            "types": "Gilt für diese Mitgliedschaftsarten",
-            "save": "Regeln speichern",
-            "saved": "Gespeichert.",
-            "invalid": "Bitte überall eine Zahl eintragen.",
-            "no_type": "Bitte mindestens eine Mitgliedschaftsart ankreuzen."
-        },
-        "charge": {
-            "open": "{amount} freigegeben",
-            "billed": "{amount} unter „Offene Beiträge“",
-            "collected": "{amount} eingezogen",
-            "paid": "{amount} bezahlt",
-            "waived": "{amount} erlassen"
-        },
-        "release": {
-            "title": "Ersatzbeträge einziehen",
-            "help": "Prüfe zuerst, ob alle Stunden eingetragen sind. Nach der Freigabe schlägt die Lastschrift die Beträge beim nächsten Einzug einmalig vor.",
-            "too_early": "Freigeben kannst du die Beträge ab dem {date}, wenn das Jahr vorbei ist.",
-            "released": "{count, plural, =0 {Kein Betrag wartet noch auf den Einzug.} one {Freigegeben: 1 Mitglied, {amount}.} other {Freigegeben: # Mitglieder, {amount}.}}{settled, plural, =0 {} other { Schon erledigt oder erlassen: #.}}",
-            "outdated": "Die Stunden oder Regeln wurden seit der Freigabe geändert.",
-            "go": "Für die Lastschrift freigeben",
-            "update": "Freigabe aktualisieren",
-            "confirm": "{count, plural, =0 {Danach ist kein Betrag für {year} mehr offen.} one {{amount} für {year} bei 1 Mitglied freigeben?} other {Zusammen {amount} für {year} bei # Mitgliedern freigeben?}}\n\nSind wirklich alle geleisteten Stunden eingetragen?",
-            "withdraw": "Freigabe zurücknehmen",
-            "withdraw_confirm": "Freigabe zurücknehmen? Schon eingezogene, bezahlte und erlassene Beträge bleiben, wie sie sind."
-        }
     }
 }

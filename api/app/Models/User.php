@@ -61,6 +61,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_super_admin' => 'boolean',
+            'last_login_at' => 'datetime',
             'app_authentication_secret' => 'encrypted',
             'app_authentication_recovery_codes' => 'encrypted:array',
         ];
@@ -88,6 +89,12 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function isSuperAdmin(): bool
     {
         return (bool) $this->is_super_admin;
+    }
+
+    /** Only the last time is kept, there is no list of all logins. */
+    public function noteLogin(): void
+    {
+        self::withoutGlobalScopes()->whereKey($this->getKey())->toBase()->update(['last_login_at' => now()]);
     }
 
     /**

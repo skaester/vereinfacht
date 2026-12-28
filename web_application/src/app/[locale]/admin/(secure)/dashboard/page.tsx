@@ -4,7 +4,8 @@ import { auth } from '@/utils/auth';
 import { getPermissions } from '@/tools/access';
 import { may } from '@/utils/may';
 import { redirect } from 'next/navigation';
-import { getMemberStatistics } from '@/actions/members/record';
+import { getMemberStatistics, getOccasions } from '@/actions/members/record';
+import Occasions from './occasions';
 import AgeClasses from './age-classes';
 import { listWeaponLicenses } from '@/actions/club-areas';
 import MessageBox from '@/app/components/MessageBox';
@@ -51,9 +52,9 @@ export default async function DashboardPage() {
                       item.hasLeft && !item.informedOn && !item.isDismissed,
               ).length
             : 0;
-    const statistics = may(access, 'view members')
-        ? await getMemberStatistics()
-        : null;
+    const [statistics, occasions] = may(access, 'view members')
+        ? await Promise.all([getMemberStatistics(), getOccasions()])
+        : [null, null];
 
     return (
         <div className="col-span-2 grid w-full max-w-[100rem] gap-6 xl:grid-cols-2">
@@ -140,6 +141,7 @@ export default async function DashboardPage() {
                     />
                 )}
             </div>
+            {occasions && <Occasions occasions={occasions} />}
             {statistics && <AgeClasses statistics={statistics} />}
         </div>
     );

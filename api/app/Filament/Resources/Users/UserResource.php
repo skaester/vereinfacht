@@ -87,6 +87,11 @@ class UserResource extends Resource
                     ->label(__('user.is_super_admin'))
                     ->boolean()
                     ->sortable(),
+                TextColumn::make('last_login_at')
+                    ->label(__('user.last_login'))
+                    ->dateTime('d.m.Y, H:i', 'Europe/Berlin')
+                    ->placeholder(__('user.never'))
+                    ->sortable(),
                 IconColumn::make('two_factor')
                     ->label(__('user.two_factor'))
                     ->state(fn(User $record): bool => TwoFactor::isOn($record))

@@ -4,6 +4,7 @@ import Text from '@/app/components/Text/Text';
 import { getPermissions } from '@/tools/access';
 import { may } from '@/utils/may';
 import { getTranslations } from 'next-intl/server';
+import ClearReports from './clear-reports';
 import { WeaponLicenseItem } from './weapon-license';
 
 export default async function Page() {
@@ -18,7 +19,7 @@ export default async function Page() {
     }
 
     const mayChange = may(access, 'update weapons');
-    const { departures } = result;
+    const departures = result.departures.filter((item) => !item.isHidden);
     const isDone = (item: WeaponLicense) =>
         Boolean(item.informedOn) || item.isDismissed;
     const open = departures.filter((item) => item.hasLeft && !isDone(item));
@@ -59,9 +60,12 @@ export default async function Page() {
             )}
             {done.length > 0 && (
                 <section className={card} data-cy="weapons-done">
-                    <Text preset="headline" tag="h2">
-                        {t('done')}
-                    </Text>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <Text preset="headline" tag="h2">
+                            {t('done')}
+                        </Text>
+                        {mayChange && <ClearReports items={done} />}
+                    </div>
                     {list(done)}
                 </section>
             )}

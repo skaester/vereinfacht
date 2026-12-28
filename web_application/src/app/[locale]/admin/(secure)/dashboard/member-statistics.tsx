@@ -1,4 +1,5 @@
 import type { MemberStatistics } from '@/actions/members/record';
+import ScrollFrame from '@/app/components/Table/ScrollFrame';
 import Text from '@/app/components/Text/Text';
 import { getTranslations } from 'next-intl/server';
 
@@ -15,7 +16,10 @@ export default async function MemberStatisticsTable({
     const cell = 'px-4 py-2.5 text-right tabular-nums';
     const line = (name: keyof typeof rows, className = '') => (
         <tr key={name} className={className} data-cy={`statistics-${name}`}>
-            <th scope="row" className="px-4 py-2.5 text-left font-[inherit]">
+            <th
+                scope="row"
+                className="px-4 py-2.5 text-left font-[inherit] md:sticky md:left-0 md:z-10 md:bg-white"
+            >
                 {t(name)}
             </th>
             {types.map(({ id }) => (
@@ -35,11 +39,11 @@ export default async function MemberStatisticsTable({
             <Text preset="headline" tag="h2">
                 {t('title')}
             </Text>
-            <div className="mt-3 overflow-x-auto">
+            <ScrollFrame className="mt-3">
                 <table className="text-textPrimary w-full border-collapse text-base">
                     <thead>
                         <tr className="text-textSecondary border-b border-slate-300 text-sm">
-                            <td />
+                            <td className="md:sticky md:left-0 md:z-10 md:bg-white" />
                             {types.map(({ id, title }) => (
                                 <th
                                     key={id}
@@ -63,7 +67,7 @@ export default async function MemberStatisticsTable({
                         {line('license', 'text-textSecondary')}
                     </tbody>
                 </table>
-            </div>
+            </ScrollFrame>
             <Text preset="body-sm" className="mt-3">
                 {t('hint', { year: String(statistics.year) })}
             </Text>

@@ -10,7 +10,6 @@ use App\Models\Receipt;
 use App\Models\Statement;
 use App\Models\Transaction;
 use App\Models\User;
-use App\Models\WorkCharge;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -121,9 +120,6 @@ class ToolsController extends Controller
             'items.*.activate_on' => ['nullable', 'date_format:Y-m-d'],
             'items.*.activate' => ['sometimes', 'accepted'],
             'items.*.fee_waived_year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
-            'work' => ['sometimes', 'array', 'max:5000'],
-            'work.*.id' => ['required', 'integer'],
-            'work.*.state' => ['required', Rule::in(WorkCharge::STATES)],
         ]);
 
         DB::transaction(function () use ($input) {
@@ -148,24 +144,10 @@ class ToolsController extends Controller
                     }
                     $membership->save();
                 });
-            foreach (collect($input['work'] ?? [])->groupBy('state') as $state => $list) {
-                WorkCharge::where('club_id', getPermissionsTeamId())->whereIn('id', $list->pluck('id'))->update(['state' => $state]);
-            }
         });
         Membership::followDates((int) getPermissionsTeamId());
 
         return response()->json(['ok' => true]);
-    }
-
-    /** Released amounts for missing hours that can still be collected or were waived. */
-    public function workCharges(Request $request)
-    {
-        abort_unless($request->user()->can('view tools') && $request->user()->can('view memberships'), 403);
-
-        return response()->json(WorkCharge::where('club_id', getPermissionsTeamId())->whereIn('state', ['open', 'waived'])
-            ->with('member:id,membership_id')->orderBy('year')->orderBy('id')->get()
-            ->filter(fn (WorkCharge $item) => $item->member?->membership_id)
-            ->map(fn (WorkCharge $item) => ['id' => $item->id, 'mid' => (string) $item->member->membership_id, 'year' => $item->year, 'cents' => $item->cents, 'state' => $item->state])->values());
     }
 
     /** Names of the divisions per member, they are missing in the export of vereinfacht. */

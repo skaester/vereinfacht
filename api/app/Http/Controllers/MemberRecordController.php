@@ -17,6 +17,7 @@ use App\Support\AgeClass;
 use App\Support\Iban;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use App\Console\Commands\ToolsRemind;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -77,6 +78,34 @@ class MemberRecordController extends Controller
         ]);
     }
 
+    /** For the dashboard: the birthdays of this month and the anniversaries of this and the next year. */
+    public function occasions(Request $request)
+    {
+        $clubId = $this->authorizeFor($request, 'view members');
+        $today = ToolsRemind::today();
+        $years = array_values(array_map('intval', ToolsRemind::settings($clubId)['years'] ?? ToolsRemind::YEARS));
+        $list = fn (array $wanted, $from, $until) => collect(ToolsRemind::events($clubId, $wanted, $from, $until))
+            ->reject(function (array $event) use ($today) {
+                $membership = $event['membership'];
+
+                return $membership?->status === 'deceased' || $membership?->status === 'applied'
+                    || ($membership?->status === 'cancelled' && (!$membership->ended_at || $membership->ended_at->toDateString() < $today->toDateString()));
+            })
+            ->map(fn (array $event) => ['id' => (string) $event['member']->id, 'name' => $event['name'], 'number' => $event['number'], 'date' => $event['date']->format('Y-m-d'), 'since' => $event['day']]);
+
+        return response()->json([
+            'month' => $today->format('Y-m'),
+            'birthdays' => $list(['every' => true, 'birthdays' => [], 'years' => []], $today->startOfMonth(), $today->endOfMonth())
+                ->map(fn (array $item) => Arr::except($item, 'since') + ['round' => $item['number'] === 18 || $item['number'] % 10 === 0 || ($item['number'] >= 65 && $item['number'] % 5 === 0)])->values(),
+            // The date of entry is part of the membership
+            'jubilees' => !$request->user()->can('view memberships') ? null : [
+                'year' => $today->year,
+                'members' => $list(['every' => false, 'birthdays' => [], 'years' => $years], $today->startOfYear(), $today->endOfYear())
+                    ->sortBy([['number', 'desc'], ['since', 'asc'], ['name', 'asc']])->values(),
+            ],
+        ]);
+    }
+
     public function store(Request $request)
     {
         $clubId = $this->authorizeFor($request, 'create members');
@@ -133,7 +162,7 @@ class MemberRecordController extends Controller
             }
         });
 
-        return response()->json(['id' => $member->id, 'number' => $member->member_number]);
+        return response()->json(['id' => $member->id, 'number' => $member->member_number, 'membershipId' => $member->membership_id ? (string) $member->membership_id : null]);
     }
 
     private function check(Request $request, int $clubId, ?Membership $membership, bool $withMembership, bool $isNew): array

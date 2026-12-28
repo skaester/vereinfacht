@@ -140,4 +140,12 @@ class MembershipType extends Model implements Sortable
             set: fn (?string $value) => $sanitizer->get($value),
         );
     }
+
+    /** Whether a note only says what the membership type says already, like "Aktiv" for "Aktives Mitglied". */
+    public static function isRepeatedBy(string $note, ?string $title): bool
+    {
+        [$note, $title] = [mb_strtolower(trim($note)), mb_strtolower(trim((string) $title))];
+
+        return $note !== '' && ($note === $title || (in_array($note, ['aktiv', 'passiv'], true) && str_starts_with($title, $note)));
+    }
 }

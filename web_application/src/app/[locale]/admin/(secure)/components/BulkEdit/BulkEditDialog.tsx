@@ -56,6 +56,7 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
     const [values, setValues] = useState<Record<string, string>>({});
     const [checked, setChecked] = useState<BulkResult | null>(null);
     const [result, setResult] = useState<BulkResult | null>(null);
+    const [replaces, setReplaces] = useState(false);
 
     const year = new Date().getFullYear();
     const yesNo = [
@@ -86,10 +87,30 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
                 })),
         },
     ];
+    const mandates: Field[] = may(access, 'update memberships')
+        ? [
+              {
+                  name: 'mandateReference',
+                  label: t('bulk.mandate_reference'),
+                  type: 'select',
+                  required: true,
+                  options: [
+                      { value: 'missing', label: t('bulk.mandate_missing') },
+                  ],
+              },
+              {
+                  name: 'mandateSignedAt',
+                  label: t('membership.mandate.signed_at'),
+                  type: 'date',
+                  required: true,
+              },
+          ]
+        : [];
     const fields: Field[] =
         area === 'members'
             ? [
                   ...(may(access, 'update memberships') ? contract : []),
+                  ...mandates,
                   {
                       name: 'hasHuntingLicense',
                       label: t('member.has_hunting_license.label'),
@@ -160,6 +181,7 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
               ]
             : [
                   ...contract,
+                  ...mandates,
                   {
                       name: 'startedAt',
                       label: t('membership.started_at.label'),
@@ -226,6 +248,7 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
         setValues({});
         setChecked(null);
         setResult(null);
+        setReplaces(false);
         if (open && !options) getRecordOptions().then(setOptions);
     }
 
@@ -251,15 +274,26 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
                 area,
                 ...target,
                 changes: Object.fromEntries(
-                    chosen.map(({ name, type }) => [
-                        name,
-                        type === 'boolean'
-                            ? values[name] === 'true'
-                            : values[name] === EMPTY
-                              ? null
-                              : values[name].trim() || null,
-                    ]),
+                    chosen
+                        .filter(({ name }) => !name.startsWith('mandate'))
+                        .map(({ name, type }) => [
+                            name,
+                            type === 'boolean'
+                                ? values[name] === 'true'
+                                : values[name] === EMPTY
+                                  ? null
+                                  : values[name].trim() || null,
+                        ]),
                 ),
+                ...(chosen.some(({ name }) => name.startsWith('mandate'))
+                    ? {
+                          mandates: {
+                              references: 'mandateReference' in values,
+                              signed: values.mandateSignedAt || undefined,
+                              replace: replaces,
+                          },
+                      }
+                    : {}),
             },
             confirm,
         ).catch((): BulkResult => ({
@@ -303,6 +337,11 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
                     </DialogDescription>
                 </DialogHeader>
 
+                {result?.mandates && (
+                    <Text data-cy="bulk-mandates-done">
+                        {t('bulk.mandate_done', result.mandates)}
+                    </Text>
+                )}
                 {result ? (
                     Boolean(result.failed?.length) && (
                         <div role="alert" data-cy="bulk-failed">
@@ -321,21 +360,63 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
                         </div>
                     )
                 ) : isConfirming ? (
-                    <dl
-                        className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2"
-                        data-cy="bulk-summary"
-                    >
-                        {chosen.map((field) => (
-                            <div key={field.name} className="contents">
-                                <dt className="text-textSecondary">
-                                    {field.label}
-                                </dt>
-                                <dd className="font-medium wrap-anywhere">
-                                    {shown(field)}
-                                </dd>
+                    <>
+                        <dl
+                            className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2"
+                            data-cy="bulk-summary"
+                        >
+                            {chosen.map((field) => (
+                                <div key={field.name} className="contents">
+                                    <dt className="text-textSecondary">
+                                        {field.label}
+                                    </dt>
+                                    <dd className="font-medium wrap-anywhere">
+                                        {shown(field)}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                        {checked?.mandates && (
+                            <div
+                                className="mt-4 flex flex-col gap-2"
+                                data-cy="bulk-mandates"
+                            >
+                                {'mandateReference' in values && (
+                                    <p>
+                                        {t('bulk.mandate_references', {
+                                            count: checked.mandates.references,
+                                            example: checked.mandates.example,
+                                        })}
+                                    </p>
+                                )}
+                                {'mandateSignedAt' in values && (
+                                    <p>
+                                        {t('bulk.mandate_signed', {
+                                            count: checked.mandates.signed,
+                                        })}
+                                    </p>
+                                )}
+                                {checked.mandates.others > 0 && (
+                                    <label className="flex cursor-pointer items-start gap-3">
+                                        <input
+                                            type="checkbox"
+                                            className="accent-btnBgPrimary mt-0.5 h-5 w-5 shrink-0"
+                                            checked={replaces}
+                                            data-cy="bulk-replace"
+                                            onChange={(event) =>
+                                                setReplaces(
+                                                    event.target.checked,
+                                                )
+                                            }
+                                        />
+                                        {t('bulk.mandate_replace', {
+                                            count: checked.mandates.others,
+                                        })}
+                                    </label>
+                                )}
                             </div>
-                        ))}
-                    </dl>
+                        )}
+                    </>
                 ) : (
                     <div className="flex flex-col divide-y divide-slate-200">
                         {fields.map((field) => {
@@ -357,7 +438,15 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
                                                 change(
                                                     name,
                                                     event.target.checked
-                                                        ? ''
+                                                        ? // Nothing to choose from
+                                                          field.options
+                                                              ?.length === 1
+                                                            ? String(
+                                                                  field
+                                                                      .options[0]
+                                                                      .value,
+                                                              )
+                                                            : ''
                                                         : null,
                                                 )
                                             }
@@ -398,6 +487,9 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
                             {chosen.some(
                                 (field) => !field.required && !field.options,
                             ) && <p>{t('bulk.empty_hint')}</p>}
+                            {chosen.some(({ name }) =>
+                                name.startsWith('mandate'),
+                            ) && <p>{t('bulk.mandate_hint')}</p>}
                             {'membershipStatus' in values && (
                                 <p>{t('bulk.deceased_hint')}</p>
                             )}

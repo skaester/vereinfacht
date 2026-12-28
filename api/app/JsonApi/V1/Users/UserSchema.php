@@ -40,6 +40,7 @@ class UserSchema extends Schema
             Str::make('preferredLocale')->sortable(),
             DateTime::make('createdAt')->sortable()->readOnly(),
             DateTime::make('updatedAt')->sortable()->readOnly(),
+            DateTime::make('lastLoginAt')->sortable()->readOnly(),
             BelongsToMany::make('roles')->type('roles'),
             BelongsToMany::make('clubs')->type('clubs'),
             BelongsTo::make('club')->type('clubs'),

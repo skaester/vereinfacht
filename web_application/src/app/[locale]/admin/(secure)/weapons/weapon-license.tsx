@@ -6,6 +6,7 @@ import {
     type WeaponLicense,
 } from '@/actions/club-areas';
 import DateInput from '@/app/components/Input/DateInput';
+import ClearReports from './clear-reports';
 import MessageBox from '@/app/components/MessageBox';
 import { formatDate } from '@/utils/dates';
 import { useTranslations } from 'next-intl';
@@ -191,6 +192,9 @@ export function WeaponLicenseItem({
                         >
                             {t(item.isDismissed ? 'reopen' : 'dismiss')}
                         </button>
+                    )}
+                    {mayChange && (item.informedOn || item.isDismissed) && (
+                        <ClearReports items={[item]} single />
                     )}
                     {seesMembers && item.memberId && (
                         <Link

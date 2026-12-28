@@ -2,6 +2,18 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.15.0
+
+- **Achtung, Training und Arbeitsstunden entfallen:** Beide Bereiche werden entfernt, auch der Ersatzbetrag in der Lastschrift. **Eingetragene Trainings und Stunden werden beim Update gelöscht.** Vor dem Update wird automatisch gesichert.
+- **Mandatsreferenz automatisch:** Neue Mitglieder bekommen sie von selbst, zum Beispiel „MITGLIED-533“. Fehlende vergibst du in der Mehrfachbearbeitung oder in der Lastschrift für alle auf einmal. Vorhandene bleiben unverändert.
+- **Unterschriftsdatum für mehrere:** In der Mehrfachbearbeitung trägst du es gemeinsam ein. Referenz und Datum stehen jetzt auch beim Bearbeiten eines Mitglieds.
+- **Dashboard:** neue Listen mit den Geburtstagen des Monats und den Vereinsjubiläen des Jahres zum Ausdrucken. Die Erinnerungs-E-Mail nennt nur noch Geburtstage.
+- **Waffenbehörde:** Erledigte Meldungen lassen sich einzeln oder alle auf einmal aus der Liste löschen. Das Meldedatum bleibt beim Mitglied stehen.
+- **Lastschrift:** Die Tabelle zeigt die Mitgliedschaft und hat einen eigenen Scrollbalken. Bei gleicher IBAN und verschiedenen Kontoinhabern erscheint eine Warnung.
+- **Scrollbalken:** Passt eine Liste nicht ins Fenster, erscheint überall unten ein Balken. Der Name bleibt beim Schieben stehen.
+- **Benutzer:** Die Liste zeigt den letzten Login. Gezählt wird ab diesem Update.
+- **Aufgeräumt:** Der Kasten für die Sicherungsdatei ist von allen Werkzeugseiten verschwunden. Vermerke wie „Aktiv“, die nur die Mitgliedschaftsart wiederholen, werden entfernt.
+
 ## v1.14.1
 
 - **Überflüssige Vermerke entfernt:** Vermerke, die nur die Mitgliedschaftsart wiederholen, zum Beispiel „Passiv“, werden beim Update gelöscht. Alle anderen Vermerke bleiben stehen, auch „Anschrift unbekannt“. Der Excel-Import legt solche Vermerke nicht mehr an.

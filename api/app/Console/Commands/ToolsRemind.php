@@ -11,14 +11,17 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\HtmlString;
 
 /**
- * Tells the club by email about coming birthdays and anniversaries. The
+ * Tells the club by email about coming birthdays. The
  * service outside of Docker calls this once a day.
  */
 class ToolsRemind extends Command
 {
+    /** Anniversaries of the membership, unless the club chose others. */
+    public const YEARS = [10, 25, 40, 50, 60, 70, 75];
+
     protected $signature = 'tools:remind';
 
-    protected $description = 'Reminds clubs of birthdays and membership anniversaries';
+    protected $description = 'Reminds clubs of birthdays';
 
     public function handle(): int
     {
@@ -47,7 +50,7 @@ class ToolsRemind extends Command
             }
 
             try {
-                $events = self::events($clubId, $settings, $from, $until);
+                $events = self::events($clubId, ['years' => []] + $settings, $from, $until);
                 if ($events) {
                     self::send($clubId, $settings['to'], $events);
                 }
@@ -82,14 +85,14 @@ class ToolsRemind extends Command
     /** Sends what the next 60 days would bring and returns the number of entries. */
     public static function test(int $clubId, array $settings): int
     {
-        $events = self::events($clubId, $settings, self::today(), self::today()->addDays(60));
+        $events = self::events($clubId, ['years' => []] + $settings, self::today(), self::today()->addDays(60));
         self::send($clubId, $settings['to'], $events, true);
 
         return count($events);
     }
 
-    /** @return array<int, array{date: CarbonImmutable, name: string, text: string}> */
-    private static function events(int $clubId, array $settings, CarbonImmutable $from, CarbonImmutable $until): array
+    /** @return array<int, array{date: CarbonImmutable, name: string, text: string, number: int, day: string, member: Member, membership: ?Membership}> */
+    public static function events(int $clubId, array $settings, CarbonImmutable $from, CarbonImmutable $until): array
     {
         $members = Member::withoutGlobalScopes()->where('club_id', $clubId)->where('status', '!=', 'inactive')->get();
         $memberships = Membership::withoutGlobalScopes()->whereIn('id', $members->pluck('membership_id')->filter())->get()->keyBy('id');
@@ -114,7 +117,7 @@ class ToolsRemind extends Command
                     }
                     $date = self::anniversary($day, $year);
                     if ($date->gte($from) && $date->lte($until) && !($ended && $ended < $date->format('Y-m-d'))) {
-                        $events[] = ['date' => $date, 'name' => $member->full_name, 'text' => sprintf($text, $number)];
+                        $events[] = ['date' => $date, 'name' => $member->full_name, 'text' => sprintf($text, $number), 'number' => $number, 'day' => $day, 'member' => $member, 'membership' => $membership];
                     }
                 }
             }
@@ -138,7 +141,7 @@ class ToolsRemind extends Command
     {
         $club = Club::withoutGlobalScopes()->findOrFail($clubId);
         $days = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
-        $lines = array_map(fn ($event) => $days[$event['date']->dayOfWeek] . ' ' . $event['date']->format('d.m.Y') . ': ' . $event['name'] . ' ' . ($event['text'][0] === 'w' ? '' : '– ') . $event['text'], $events);
+        $lines = array_map(fn ($event) => $days[$event['date']->dayOfWeek] . ' ' . $event['date']->format('d.m.Y') . ': ' . $event['name'] . ' ' . $event['text'], $events);
         $intro = $test ? 'Das ist eine Probe-E-Mail. In den nächsten 60 Tagen stehen an:' : 'Demnächst stehen an:';
         if (!$lines) {
             $lines = ['Nichts in diesem Zeitraum.'];
@@ -149,10 +152,10 @@ class ToolsRemind extends Command
 
         config(['mail.mailers.smtp.timeout' => 15]);
         Mail::send(['html' => new HtmlString($html), 'raw' => $text], [], fn ($mail) => $mail->to($to)
-            ->subject(($test ? 'Probe: ' : '') . 'Geburtstage und Jubiläen')->from(config('mail.from.address'), $club->title));
+            ->subject(($test ? 'Probe: ' : '') . 'Geburtstage')->from(config('mail.from.address'), $club->title));
     }
 
-    private static function today(): CarbonImmutable
+    public static function today(): CarbonImmutable
     {
         return CarbonImmutable::now('Europe/Berlin')->startOfDay();
     }

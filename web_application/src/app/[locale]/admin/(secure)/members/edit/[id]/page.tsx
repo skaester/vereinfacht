@@ -3,6 +3,7 @@ import { getCurrentClub } from '@/actions/clubs/getCurrent';
 import { getMember } from '@/actions/members/get';
 import { getRecordOptions, saveRecord } from '@/actions/members/record';
 import { getPermissions } from '@/tools/access';
+import { readMandates } from '@/tools/mandates';
 import { EditPageParams } from '@/types/params';
 import { today } from '@/utils/dates';
 import { may } from '@/utils/may';
@@ -51,6 +52,22 @@ export default async function Page({ params }: Props) {
                 ? 'yellow'
                 : 'yes';
 
+    const membership = (member as Record<string, any>).membership;
+    const mandate =
+        membership && may(access, 'update memberships')
+            ? ((await readMandates().catch(() => null))?.mandates?.[
+                  membership.id
+              ] ?? {
+                  ref: membership.mandateReference,
+                  signed:
+                      membership.mandateAcceptedAt &&
+                      new Date(membership.mandateAcceptedAt).toLocaleDateString(
+                          'sv-SE',
+                          { timeZone: 'Europe/Berlin' },
+                      ),
+              })
+            : undefined;
+
     return (
         <CreateForm
             action={saveRecord.bind(null, id)}
@@ -61,6 +78,7 @@ export default async function Page({ params }: Props) {
                 may(access, 'update memberships')
             }
             weaponCard={weaponCard}
+            mandate={mandate}
             today={today()}
             club={{
                 hasConsentedMediaPublicationDefaultValue:

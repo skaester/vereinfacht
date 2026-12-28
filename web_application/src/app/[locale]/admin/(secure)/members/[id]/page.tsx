@@ -110,7 +110,7 @@ export default async function MemberShowPage({ params }: Props) {
     // Kept by the direct debit, encrypted
     const session = await auth();
     const mandate =
-        membership && seesMembership && !isShared && may(access, 'view tools')
+        membership && seesMembership && !isShared
             ? ((
                   (await readData(String(session?.club_id)).catch(() => null))
                       ?.data as any
@@ -426,25 +426,14 @@ export default async function MemberShowPage({ params }: Props) {
                     />
                 </section>
             )}
-            {(may(access, 'view trainings') ||
-                may(access, 'view changeLog')) && (
-                <nav className="flex flex-wrap gap-x-6 gap-y-2">
-                    {may(access, 'view trainings') && (
-                        <Link
-                            className="underline"
-                            href={`/admin/training/${id}`}
-                        >
-                            {t('training.title')}: {t('training.record')}
-                        </Link>
-                    )}
-                    {may(access, 'view changeLog') && (
-                        <Link
-                            className="underline"
-                            href={`/admin/change-log?member=${id}`}
-                        >
-                            {t('change_log.of_member')}
-                        </Link>
-                    )}
+            {may(access, 'view changeLog') && (
+                <nav>
+                    <Link
+                        className="underline"
+                        href={`/admin/change-log?member=${id}`}
+                    >
+                        {t('change_log.of_member')}
+                    </Link>
                 </nav>
             )}
             {section(

@@ -16,7 +16,7 @@ class WeaponLicense extends Model
 {
     protected $guarded = [];
 
-    protected $casts = ['has_card' => 'boolean', 'is_dismissed' => 'boolean', 'is_yellow' => 'boolean', 'informed_on' => 'date', 'left_on' => 'date', 'former' => 'encrypted:array'];
+    protected $casts = ['has_card' => 'boolean', 'is_dismissed' => 'boolean', 'is_hidden' => 'boolean', 'is_yellow' => 'boolean', 'informed_on' => 'date', 'left_on' => 'date', 'former' => 'encrypted:array'];
 
     public function member(): BelongsTo
     {
@@ -136,6 +136,8 @@ class WeaponLicense extends Model
             'hunter' => (bool) ($this->member ? $this->member->has_hunting_license : ($this->former['hunter'] ?? false)),
             'hasCard' => (bool) $this->has_card,
             'isDismissed' => (bool) $this->is_dismissed,
+            // Cleared from the list, the member keeps the date of the report
+            'isHidden' => (bool) $this->is_hidden,
             'isYellow' => (bool) $this->is_yellow,
             'authority' => $this->authority,
             'authorityEmail' => $this->authority_email,

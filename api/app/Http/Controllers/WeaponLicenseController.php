@@ -107,6 +107,21 @@ class WeaponLicenseController extends ClubAreaController
         ]);
     }
 
+    /**
+     * Clears one or all of the finished reports from the list. Members keep the
+     * date, so they do not turn up again. Of deleted ones there is nothing else.
+     */
+    public function clear(Request $request)
+    {
+        $clubId = $this->clubFor($request, 'update weapons');
+        $ids = $request->validate(['ids' => ['required', 'array', 'max:20000'], 'ids.*' => ['integer']])['ids'];
+        $done = WeaponLicense::where('club_id', $clubId)->whereIn('id', $ids)
+            ->where(fn ($query) => $query->whereNotNull('informed_on')->orWhere('is_dismissed', true))->get();
+        $done->each(fn (WeaponLicense $license) => $license->member ? $license->update(['is_hidden' => true]) : $license->delete());
+
+        return response()->json(['count' => $done->count()]);
+    }
+
     private function find(Request $request, string $permission, int $id): WeaponLicense
     {
         return WeaponLicense::where('club_id', $this->clubFor($request, $permission))->findOrFail($id);

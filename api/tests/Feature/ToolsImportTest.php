@@ -111,6 +111,21 @@ class ToolsImportTest extends TestCase
         }
     }
 
+    public function test_aktiv_says_nothing_about_an_active_member(): void
+    {
+        $this->type->update(['title' => ['de' => 'Aktives Mitglied']]);
+        $id = $this->import([$this->row([], ['note' => 'Aktiv'])])->json('results.0.id');
+        $membership = fn () => Member::withoutGlobalScopes()->find($id)->membership;
+        $this->assertNull($membership()->notes);
+
+        $migration = require database_path('migrations/2027_01_15_120000_remove_notes_like_aktiv.php');
+        foreach (['Aktiv' => null, "aktiv\nAnschrift unbekannt" => 'Anschrift unbekannt', 'Passiv' => 'Passiv', 'Aktiv seit 2010' => 'Aktiv seit 2010'] as $before => $after) {
+            $membership()->forceFill(['notes' => $before])->save();
+            $migration->up();
+            $this->assertSame($after, $membership()->notes);
+        }
+    }
+
     public function test_a_note_is_added_once(): void
     {
         $id = $this->import([$this->row([], ['note' => 'Anschrift unbekannt'])])->json('results.0.id');

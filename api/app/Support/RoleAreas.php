@@ -37,17 +37,9 @@ class RoleAreas
                 'view' => ['view supervisors'],
                 'edit' => ['update supervisors', 'view supervisors'],
             ],
-            'trainings' => [
-                'view' => ['view trainings'],
-                'edit' => ['update trainings', 'view trainings'],
-            ],
             'weapons' => [
                 'view' => ['view weapons'],
                 'edit' => ['update weapons', 'view weapons'],
-            ],
-            'workHours' => [
-                'view' => ['view workHours'],
-                'edit' => ['update workHours', 'view workHours'],
             ],
             'finances' => [
                 'view' => self::FINANCES,
