@@ -254,4 +254,20 @@ class ClubAreasTest extends TestCase
         $this->member->fresh()->delete();
         $this->assertSame(0, WeaponLicense::count());
     }
+
+    public function test_only_super_admins_empty_the_change_log(): void
+    {
+        $foreign = ChangeLog::where('club_id', $this->foreign->club_id)->count();
+        $user = $this->user(['changeLog' => 'view']);
+        $this->actingAs($user);
+        $this->getJson('/api/v1/change-log')->assertOk()->assertJson(['mayClear' => false]);
+        $this->deleteJson('/api/v1/change-log')->assertForbidden();
+        $this->member->update(['city' => 'Neustadt']);
+
+        $user->forceFill(['is_super_admin' => true])->save();
+        $this->actingAs($user->fresh());
+        $this->deleteJson('/api/v1/change-log')->assertOk();
+        $this->getJson('/api/v1/change-log')->assertJson(['mayClear' => true, 'total' => 1])->assertJsonPath('entries.0.field', 'log_cleared')->assertJsonPath('entries.0.by', $user->name);
+        $this->assertSame([$foreign, 'Neustadt'], [ChangeLog::where('club_id', $this->foreign->club_id)->count(), $this->member->fresh()->city]);
+    }
 }

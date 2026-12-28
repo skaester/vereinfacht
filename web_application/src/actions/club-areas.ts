@@ -142,6 +142,8 @@ export type MemberDocument = {
     date: string;
 };
 export type ChangeLog = {
+    /** Only super admins may empty the log. */
+    mayClear: boolean;
     entries: {
         id: string;
         memberId: string | null;
@@ -319,6 +321,10 @@ export async function getChangeLog(values: {
     page?: string;
 }) {
     return request<ChangeLog>(`change-log?${query(values)}`);
+}
+
+export async function clearChangeLog() {
+    return request<{ ok: true }>('change-log', 'DELETE');
 }
 
 export async function getWorkYear(year?: string) {

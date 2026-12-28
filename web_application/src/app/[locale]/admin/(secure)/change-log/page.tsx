@@ -5,6 +5,7 @@ import { getPermissions } from '@/tools/access';
 import { may } from '@/utils/may';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
+import ClearButton from './clear-button';
 
 export default async function Page({
     searchParams,
@@ -55,6 +56,7 @@ export default async function Page({
                         {t('all')}
                     </Link>
                 )}
+                {result.mayClear && <ClearButton />}
             </form>
             <div className="mt-4 overflow-x-auto">
                 <table className="w-full border-collapse text-base">

@@ -1361,8 +1361,11 @@
             "hunting_license_valid_until": "Jagdschein gültig bis",
             "work_hours": "Arbeitsstunden gelöscht",
             "document": "Dokument",
-            "work_charges": "Ersatzbeträge für Arbeitsstunden"
-        }
+            "work_charges": "Ersatzbeträge für Arbeitsstunden",
+            "log_cleared": "Protokoll geleert"
+        },
+        "clear": "Protokoll leeren",
+        "clear_confirm": "Wirklich alle Einträge des Änderungsprotokolls endgültig löschen? Die Daten der Mitglieder bleiben unverändert. Dass du das Protokoll geleert hast, bleibt als Eintrag stehen."
     },
     "two_factor": {
         "title": "Zwei-Faktor-Anmeldung",

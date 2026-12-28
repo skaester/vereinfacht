@@ -6,6 +6,7 @@ use App\Models\ChangeLog;
 use App\Models\Member;
 use App\Models\Membership;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ChangeLogController extends ClubAreaController
 {
@@ -25,8 +26,22 @@ class ChangeLogController extends ClubAreaController
                 'id' => (string) $item->id, 'memberId' => $item->member_id ? (string) $item->member_id : null, 'subject' => $item->subject, 'field' => $item->field,
                 'old' => $item->old, 'new' => $item->new, 'by' => $item->changed_by, 'at' => $item->created_at->toIso8601String(),
             ]),
+            'mayClear' => $request->user()->isSuperAdmin(),
             'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'total' => $page->total(),
         ]);
+    }
+
+    /** Only for super admins. One entry stays, so nobody can empty it unnoticed. */
+    public function clear(Request $request)
+    {
+        $clubId = $this->clubFor($request, 'view changeLog');
+        abort_unless($request->user()->isSuperAdmin(), 403);
+        DB::transaction(function () use ($clubId) {
+            $count = ChangeLog::where('club_id', $clubId)->delete();
+            ChangeLog::add($clubId, null, 'log_cleared', null, "$count Einträge gelöscht");
+        });
+
+        return response()->json(['ok' => true]);
     }
 
     /** The mandates are kept by the web application, so it reports their changes. */

@@ -191,6 +191,7 @@ Route::middleware(['auth:sanctum'])
         Route::post('weapon-licenses/{id}', [\App\Http\Controllers\WeaponLicenseController::class, 'update'])->whereNumber('id');
         Route::post('weapon-licenses/{id}/mail', [\App\Http\Controllers\WeaponLicenseController::class, 'mail'])->whereNumber('id');
         Route::get('change-log', [\App\Http\Controllers\ChangeLogController::class, 'index']);
+        Route::delete('change-log', [\App\Http\Controllers\ChangeLogController::class, 'clear']);
         Route::post('tools/mandate-changes', [\App\Http\Controllers\ChangeLogController::class, 'mandates']);
         Route::get('tools/divisions', [\App\Http\Controllers\ToolsController::class, 'divisions']);
         Route::post('tools/paper', [\App\Http\Controllers\ToolsController::class, 'paper']);

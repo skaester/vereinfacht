@@ -7,6 +7,7 @@ Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 - **WBK wie der Jagdschein:** Die Waffenbesitzkarte stellst du jetzt direkt beim Mitglied ein, unter „Weitere Angaben“, oder für mehrere auf einmal in der Mehrfachbearbeitung. Vorhandene Einträge bleiben erhalten.
 - **Waffenbehörde:** Der Punkt „Waffenbesitzkarten“ heißt jetzt so und steht unter Kommunikation. Tritt jemand mit WBK oder Jagdschein aus, erscheint das Mitglied dort von selbst, bis der Austritt gemeldet ist. Kennt vereinfacht die Behörde schon von einem Mitglied aus demselben Ort, ist sie vorausgefüllt.
 - **Keine Meldung nötig:** Damit erledigst du einen Austritt, ohne ihn zu melden. Abgelehnte Anträge, die du löschst, erscheinen dort gar nicht erst.
+- **Änderungsprotokoll leeren:** Der Super-Administrator kann alle Einträge auf einmal löschen, zum Beispiel nach dem Ausprobieren. Die Daten der Mitglieder ändern sich dadurch nicht. Wer wann geleert hat, bleibt als Eintrag stehen.
 
 ## v1.13.1
 
