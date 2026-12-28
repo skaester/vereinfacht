@@ -82,6 +82,7 @@ export function WeaponLicenseItem({
     const t = useTranslations('weapon');
     const [authority, setAuthority] = useState(item.authority ?? '');
     const [email, setEmail] = useState(item.authorityEmail ?? '');
+    const [isYellow, setIsYellow] = useState(item.isYellow);
     const [text, setText] = useState(item.report ?? '');
     const [isWriting, setIsWriting] = useState(false);
     const [informedOn, setInformedOn] = useState(item.informedOn ?? '');
@@ -112,6 +113,8 @@ export function WeaponLicenseItem({
                     <span className="text-textSecondary text-sm">
                         {[
                             item.number && `Nr. ${item.number}`,
+                            item.isYellow && t('yellow'),
+                            item.applied && t('applied'),
                             !item.memberId && t('former'),
                             left,
                             item.hasLeft &&
@@ -127,6 +130,17 @@ export function WeaponLicenseItem({
             </summary>
             <div className="flex flex-col gap-4 pb-5 pl-6">
                 {error && <MessageBox preset="error" message={error} />}
+                <label className="flex w-fit items-center gap-2 text-sm font-medium">
+                    <input
+                        type="checkbox"
+                        className="h-5 w-5"
+                        checked={isYellow}
+                        disabled={!mayChange}
+                        data-cy="weapon-yellow"
+                        onChange={(event) => setIsYellow(event.target.checked)}
+                    />
+                    {t('yellow_long')}
+                </label>
                 <label className="text-sm">
                     <span className="mb-1 block font-medium">
                         {t('authority')}
@@ -185,6 +199,7 @@ export function WeaponLicenseItem({
                                         authority: authority.trim() || null,
                                         authorityEmail: email.trim() || null,
                                         informedOn: informedOn || null,
+                                        isYellow,
                                     }),
                                 )
                             }

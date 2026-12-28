@@ -23,8 +23,14 @@ type ApplicationSteps = [
     ApplicationStep<'membership'>,
 ];
 
-export interface FormMember extends Omit<Member, 'divisions'> {
+export interface FormMember extends Omit<
+    Member,
+    'divisions' | 'hasHuntingLicense'
+> {
     divisions: Omit<Division, 'title' | 'createdAt' | 'updatedAt'>[];
+    /** Must be answered, so it is null at first. */
+    hasYellowWeaponLicense: boolean | null;
+    hasHuntingLicense: boolean | null;
 }
 export interface Application {
     steps: ApplicationSteps;
@@ -61,6 +67,8 @@ export function getInitialMemberData(hasConsentedMediaPublication: boolean) {
         phoneNumber: '',
         email: '',
         divisions: [],
+        hasYellowWeaponLicense: null,
+        hasHuntingLicense: null,
         hasConsentedMediaPublication,
     };
 }

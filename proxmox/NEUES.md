@@ -4,6 +4,8 @@ Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
 ## v1.12.0
 
+- **Gelbe WBK und Jagdschein im Online-Antrag:** Beide Fragen sind Pflicht und müssen mit Ja oder Nein beantwortet werden. Wer eine gelbe WBK hat, steht danach von selbst unter Waffenbesitzkarten.
+- **Mitgliederliste nach WBK und Jagdschein sortieren:** Beide haben jetzt eine eigene Spalte, und über der Liste gibt es die Auswahl **Sortieren nach**. Die WBK sieht nur, wessen Rolle Waffenbesitzkarten ansehen darf.
 - **Kontoumsätze direkt von der Bank:** Unter **Finanzen → Umsätze** holst du sie mit einem Klick ab, wenn die Bankanbindung (Hibiscus) eingerichtet ist. Verlangt die Bank eine Freigabe, erscheint sie gleich dort. Schon vorhandene Umsätze werden erkannt, Lastschriften werden dabei nie gesendet.
 
 ## v1.11.0

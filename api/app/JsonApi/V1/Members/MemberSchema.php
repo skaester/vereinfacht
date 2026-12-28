@@ -9,6 +9,7 @@ use App\JsonApi\Filters\MembershipStatusFilter;
 use App\JsonApi\Filters\MemberStartsUpFilter;
 use App\JsonApi\Filters\MemberSupervisorFilter;
 use App\JsonApi\Sorting\FullNameSort;
+use App\JsonApi\Sorting\MemberPermitSort;
 use App\JsonApi\Sorting\MemberStartedAtSort;
 use App\JsonApi\V1\PagePagination;
 use App\Models\Member;
@@ -122,6 +123,8 @@ class MemberSchema extends Schema
         return [
             FullNameSort::make('fullName'),
             MemberStartedAtSort::make('startedAt'),
+            MemberPermitSort::make('huntingLicense'),
+            MemberPermitSort::make('weaponLicense'),
         ];
     }
 

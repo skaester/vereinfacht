@@ -13,6 +13,10 @@ export const memberSortingOptions = [
     '-city',
     'startedAt',
     '-startedAt',
+    'huntingLicense',
+    '-huntingLicense',
+    'weaponLicense',
+    '-weaponLicense',
 ] as const;
 
 export const listMembersSchema = z.object({

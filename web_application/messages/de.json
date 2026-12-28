@@ -87,7 +87,15 @@
                 "your_membership": "Deine Mitgliedschaft"
             }
         },
-        "total_division_costs": "Zusätzliche Kosten durch Spartenauswahl"
+        "total_division_costs": "Zusätzliche Kosten durch Spartenauswahl",
+        "permits": {
+            "hasYellowWeaponLicense": "Gelbe Waffenbesitzkarte (WBK für Sportschützen) vorhanden?",
+            "hasHuntingLicense": "Jagdschein vorhanden?",
+            "yes": "Ja",
+            "no": "Nein",
+            "help": "Der Verein braucht diese Angaben für Schießnachweise und seine Meldepflichten.",
+            "summary": "Gelbe WBK: {card, select, true {ja} other {nein}} · Jagdschein: {hunter, select, true {ja} other {nein}}"
+        }
     },
     "auth": {
         "login": "Login",
@@ -604,6 +612,20 @@
         "other": "Sonstiges",
         "hunting_license_valid_until": {
             "label": "Jagdschein gültig bis"
+        },
+        "permit": {
+            "card": "WBK",
+            "yes": "ja",
+            "yellow": "gelb"
+        },
+        "sort": {
+            "label": "Sortieren nach",
+            "none": "Eintritt",
+            "other": "Eigene Sortierung",
+            "fullName": "Name",
+            "memberNumber": "Mitgliedsnummer",
+            "huntingLicense": "Jagdschein",
+            "weaponLicense": "WBK"
         }
     },
     "membership": {
@@ -1240,7 +1262,7 @@
         "choose": "Mitglied auswählen",
         "add_button": "Hinzufügen",
         "open": "{count, plural, =0 {Keine offenen Meldungen} one {1 Austritt ist noch zu melden} other {# Austritte sind noch zu melden}}",
-        "open_help": "Tritt jemand mit Waffenbesitzkarte aus, muss der Verein das der Waffenbehörde melden. Zuständig ist meist die Behörde am Wohnort des Mitglieds.",
+        "open_help": "Tritt jemand mit Waffenbesitzkarte aus, muss der Verein das der Waffenbehörde melden. Zuständig ist meist die Behörde am Wohnort des Mitglieds. War jemand nie Mitglied, zum Beispiel nach einem abgelehnten Antrag, entfernst du den Eintrag.",
         "holders": "{count, plural, =0 {Noch niemand mit Waffenbesitzkarte eingetragen} one {1 Mitglied mit Waffenbesitzkarte} other {# Mitglieder mit Waffenbesitzkarte}}",
         "done": "Gemeldete Austritte",
         "left": "Ausgetreten am {date}",
@@ -1267,7 +1289,10 @@
         "mail_confirm_again": "Der Austritt von {name} ist schon als gemeldet eingetragen. Trotzdem noch einmal an {email} senden?",
         "badge_informed": "Austritt gemeldet am {date}",
         "badge_open": "Austritt noch nicht gemeldet",
-        "has": "Waffenbesitzkarte: ja"
+        "has": "Waffenbesitzkarte: ja",
+        "yellow": "Gelbe WBK",
+        "yellow_long": "Gelbe WBK (für Sportschützen)",
+        "applied": "Mitgliedschaft beantragt"
     },
     "change_log": {
         "title": "Änderungsprotokoll",

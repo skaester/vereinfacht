@@ -11,7 +11,7 @@ class WeaponLicense extends Model
 {
     protected $guarded = [];
 
-    protected $casts = ['informed_on' => 'date', 'left_on' => 'date', 'former' => 'encrypted:array'];
+    protected $casts = ['is_yellow' => 'boolean', 'informed_on' => 'date', 'left_on' => 'date', 'former' => 'encrypted:array'];
 
     public function member(): BelongsTo
     {
@@ -68,6 +68,8 @@ class WeaponLicense extends Model
             'memberId' => $this->member ? (string) $this->member_id : null,
             ...$this->member ? self::person($this->member) : $this->former,
             'hunter' => (bool) $this->member?->has_hunting_license,
+            'isYellow' => (bool) $this->is_yellow,
+            'applied' => $membership?->status === 'applied',
             'authority' => $this->authority,
             'authorityEmail' => $this->authority_email,
             'leftOn' => $end,

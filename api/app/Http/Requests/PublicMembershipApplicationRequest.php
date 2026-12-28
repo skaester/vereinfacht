@@ -101,6 +101,9 @@ class PublicMembershipApplicationRequest extends FormRequest
             'members.*.phoneNumber' => ['nullable', 'string', 'max:255'],
             'members.*.email' => ['required', 'email', 'max:255'],
             'members.*.hasConsentedMediaPublication' => [$consentRule, 'boolean'],
+            // Always asked, there is no default answer
+            'members.*.hasYellowWeaponLicense' => ['required', 'boolean'],
+            'members.*.hasHuntingLicense' => ['required', 'boolean'],
             'members.*.divisions' => ['nullable', 'array'],
             'members.*.divisions.*.id' => ['required', Rule::in($divisionIds)],
         ];

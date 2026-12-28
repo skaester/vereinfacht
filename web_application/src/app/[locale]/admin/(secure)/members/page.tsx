@@ -41,6 +41,14 @@ export default async function Page({ searchParams }: WithSearchParams) {
             .filter((item) => item.memberId && item.hasLeft)
             .map((item) => [item.memberId, item.informedOn]),
     );
+    const weaponCards =
+        weapons && !('error' in weapons)
+            ? Object.fromEntries(
+                  weapons.licenses
+                      .filter((item) => item.memberId)
+                      .map((item) => [item.memberId, item.isYellow]),
+              )
+            : undefined;
     const members = deserialize(
         response as DocumentObject,
     ) as TMemberDeserialized[];
@@ -54,6 +62,7 @@ export default async function Page({ searchParams }: WithSearchParams) {
             total={meta?.page?.total}
             extended={true}
             departures={departures}
+            weaponCards={weaponCards}
         />
     );
 }

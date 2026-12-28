@@ -202,6 +202,20 @@ export default function SummaryForm({ club, mandate }: SummaryFormProps) {
                                     )}
                                 </Text>
                             </DataDisplay>
+                            {members.map((member, index) => (
+                                <p key={index} data-cy="summary-permits">
+                                    {members.length > 1 &&
+                                        `${member.firstName} ${member.lastName}: `}
+                                    {t('application.permits.summary', {
+                                        card: String(
+                                            member.hasYellowWeaponLicense,
+                                        ),
+                                        hunter: String(
+                                            member.hasHuntingLicense,
+                                        ),
+                                    })}
+                                </p>
+                            ))}
                             <TextAreaInput
                                 id="notes"
                                 name="notes"

@@ -30,7 +30,8 @@ export default function HeaderSort({ parser, columnTitle, columnId }: Props) {
                     setSort((previous) => {
                         const currentSort = previous?.[0];
 
-                        if (!currentSort) {
+                        // Also when another column was sorted before
+                        if (!currentSort?.endsWith(columnId)) {
                             return [`-${columnId}`];
                         }
 

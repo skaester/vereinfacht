@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Models\ChangeLog;
 use App\Models\Club;
+use App\Models\WeaponLicense;
 use App\Models\Member;
 use App\Models\Membership;
 use App\Enums\MemberStatusEnum;
@@ -89,12 +91,18 @@ class PublicClubController extends Controller
                     'birthday' => $memberData['birthday'],
                     'phone_number' => $memberData['phoneNumber'] ?? null,
                     'email' => $memberData['email'],
+                    'has_hunting_license' => (bool) $memberData['hasHuntingLicense'],
                     'consented_media_publication_at' => ($memberData['hasConsentedMediaPublication'] ?? false) ? now() : null,
                     'status' => MemberStatusEnum::INACTIVE->value,
                 ]);
                 $member->club()->associate($club);
                 $member->membership()->associate($membership);
                 $member->save();
+
+                if ($memberData['hasYellowWeaponLicense']) {
+                    WeaponLicense::create(['club_id' => $club->id, 'member_id' => $member->id, 'is_yellow' => true]);
+                    ChangeLog::add($club->id, $member, 'weapon_license', null, 'ja');
+                }
 
                 $member->divisions()->sync(collect($memberData['divisions'] ?? [])->pluck('id')->all());
 

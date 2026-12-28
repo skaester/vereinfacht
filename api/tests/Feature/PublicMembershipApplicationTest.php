@@ -64,6 +64,8 @@ class PublicMembershipApplicationTest extends TestCase
             'phoneNumber' => '0123456789',
             'email' => $email,
             'hasConsentedMediaPublication' => true,
+            'hasYellowWeaponLicense' => false,
+            'hasHuntingLicense' => false,
             'divisions' => [['id' => (string) $division->id]],
         ];
     }
@@ -107,6 +109,36 @@ class PublicMembershipApplicationTest extends TestCase
     public function test_public_club_data_returns_not_found_for_unknown_slug(): void
     {
         $this->getJson('/api/v1/public/clubs/does-not-exist')->assertNotFound();
+    }
+
+    public function test_weapon_card_and_hunting_license_must_be_answered(): void
+    {
+        [$club, $type, $period, $division] = $this->createApplicableClub();
+        $url = "/api/v1/public/clubs/{$club->slug}/membership-applications";
+        $payload = $this->applicationPayload($type, $period, $division);
+        unset($payload['members'][0]['hasYellowWeaponLicense'], $payload['members'][1]['hasHuntingLicense']);
+        $send = fn (array $payload) => $this->postJson($url, $payload);
+        $send($payload)->assertUnprocessable()->assertJsonValidationErrors(['members.0.hasYellowWeaponLicense', 'members.1.hasHuntingLicense']);
+
+        $payload['members'][0]['hasYellowWeaponLicense'] = true;
+        $payload['members'][1]['hasHuntingLicense'] = true;
+        $send($payload)->assertCreated();
+        [$jane, $john] = Member::withoutGlobalScopes()->where('club_id', $club->id)->orderBy('id')->get()->all();
+        $this->assertSame([false, true], [$jane->has_hunting_license, $john->has_hunting_license]);
+        $license = \App\Models\WeaponLicense::where('club_id', $club->id)->sole();
+        $this->assertSame([$jane->id, true, true, false], [$license->member_id, $license->is_yellow, $license->describe()['applied'], $license->describe()['hasLeft']]);
+
+        // The list can be sorted by both, by the weapon card only with the right to see it
+        setPermissionsTeamId($club);
+        $user = \App\Models\User::factory()->create();
+        $user->assignRole('club admin');
+        $ids = fn (string $sort) => $this->actingAs($user->fresh())->getJson("/api/v1/members?sort=$sort", ['Accept' => 'application/vnd.api+json'])->assertOk()->json('data.*.id');
+        $this->assertSame([(string) $john->id, (string) $jane->id], $ids('-huntingLicense'));
+        $this->assertSame([(string) $jane->id, (string) $john->id], $ids('-weaponLicense'));
+        $this->assertSame([(string) $john->id, (string) $jane->id], $ids('weaponLicense'));
+        \Spatie\Permission\Models\Role::create(['name' => 'leser', 'guard_name' => 'web'])->givePermissionTo(['view clubs', 'view members']);
+        $user->syncRoles('leser');
+        $this->assertSame([(string) $jane->id, (string) $john->id], $ids('weaponLicense'));
     }
 
     public function test_the_mandate_is_kept_with_the_application(): void

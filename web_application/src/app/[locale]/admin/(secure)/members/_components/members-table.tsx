@@ -1,6 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { useQueryStates } from 'nuqs';
+import { useQueryState, useQueryStates } from 'nuqs';
 
 import { membershipStatusOptions } from '@/actions/memberships/list.schema';
 import BelongsToManyCell from '@/app/components/Table/BelongsToManyCell';
@@ -23,6 +23,7 @@ import { ShieldCheck, StickyNote } from 'lucide-react';
 import { useAccess } from '../../components/AccessProvider';
 import DepartureBadge from '../../weapons/departure-badge';
 import CheckboxFilter from './checkbox-filter';
+import SortSelect from './sort-select';
 import LinkCell from '@/app/components/Table/LinkCell';
 
 interface Props {
@@ -32,6 +33,8 @@ interface Props {
     extended?: boolean;
     /** Members with a weapon card who left, and when that was reported. */
     departures?: Record<string, string | null>;
+    /** Members with a weapon card and whether it is the yellow one. Only for those who may see it. */
+    weaponCards?: Record<string, boolean>;
 }
 
 export default function MembersTable({
@@ -40,6 +43,7 @@ export default function MembersTable({
     total,
     extended = false,
     departures = {},
+    weaponCards,
 }: Props) {
     const t = useTranslations();
     const access = useAccess();
@@ -51,6 +55,8 @@ export default function MembersTable({
         startsUp: listMemberSearchParams.startsUp,
         supervisor: listMemberSearchParams.supervisor,
     });
+    const [sort] = useQueryState('sort', listMemberSearchParams.sort);
+    const isSorted = (id: string) => sort?.[0]?.endsWith(id) ?? false;
     const bulk = useBulkEdit({
         area: 'members',
         isEnabled: extended,
@@ -76,6 +82,38 @@ export default function MembersTable({
             />
         ),
     };
+
+    const weaponColumn = (
+        cards: Record<string, boolean>,
+    ): ColumnDef<TMemberDeserialized> => ({
+        id: 'weaponLicense',
+        accessorFn: (row) => cards[String(row.id)],
+        meta: {
+            mobileLabel: t('member.permit.card'),
+            keep: isSorted('weaponLicense'),
+        } as any,
+        header: ({ column }) =>
+            extended ? (
+                <HeaderSort
+                    parser={listMemberSearchParams.sort}
+                    columnId={column.id}
+                    columnTitle={t('member.permit.card')}
+                />
+            ) : (
+                t('member.permit.card')
+            ),
+        cell: ({ row }) => {
+            const isYellow = row.getValue('weaponLicense');
+
+            return (
+                <TextCell>
+                    {isYellow === undefined
+                        ? '–'
+                        : t(`member.permit.${isYellow ? 'yellow' : 'yes'}`)}
+                </TextCell>
+            );
+        },
+    });
 
     const columns: ColumnDef<TMemberDeserialized>[] = [
         {
@@ -189,6 +227,32 @@ export default function MembersTable({
             header: t('member.age_class.label'),
             cell: ({ row }) => <AgeClassCell member={row.original} />,
         },
+        {
+            id: 'huntingLicense',
+            accessorFn: (row) => (row as any).hasHuntingLicense,
+            meta: {
+                mobileLabel: t('member.has_hunting_license.label'),
+                keep: isSorted('huntingLicense'),
+            } as any,
+            header: ({ column }) =>
+                extended ? (
+                    <HeaderSort
+                        parser={listMemberSearchParams.sort}
+                        columnId={column.id}
+                        columnTitle={t('member.has_hunting_license.label')}
+                    />
+                ) : (
+                    t('member.has_hunting_license.label')
+                ),
+            cell: ({ row }) => (
+                <TextCell>
+                    {row.getValue('huntingLicense')
+                        ? t('member.permit.yes')
+                        : '–'}
+                </TextCell>
+            ),
+        },
+        ...(weaponCards ? [weaponColumn(weaponCards)] : []),
         ...(hasDivisions ? [divisionsColumn] : []),
     ];
 
@@ -214,6 +278,7 @@ export default function MembersTable({
                             name="supervisor"
                             label={t('supervisor.filter')}
                         />
+                        <SortSelect hasCards={Boolean(weaponCards)} />
                     </div>
                 </>
             )}

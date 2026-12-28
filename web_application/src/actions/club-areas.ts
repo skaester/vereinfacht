@@ -74,6 +74,9 @@ export type WeaponLicense = {
     address: string | null;
     city: string;
     hunter: boolean;
+    /** The card for sport shooters. */
+    isYellow: boolean;
+    applied: boolean;
     authority: string | null;
     authorityEmail: string | null;
     /** Text of the email to the authority, only after a departure. */
@@ -285,7 +288,10 @@ export async function addWeaponLicense(member: string) {
 
 export async function saveWeaponLicense(
     id: string,
-    values: Pick<WeaponLicense, 'authority' | 'authorityEmail' | 'informedOn'>,
+    values: Pick<
+        WeaponLicense,
+        'authority' | 'authorityEmail' | 'informedOn' | 'isYellow'
+    >,
 ) {
     return request<WeaponLicense>(
         `weapon-licenses/${Number(id)}`,
