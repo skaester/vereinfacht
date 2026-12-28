@@ -3,7 +3,24 @@ import { baseListSchema } from '../base/list.schema';
 
 export const queryFilterSchema = z.string().optional();
 
-export const receiptSortingOptions = ['amount', '-amount'] as const;
+export const receiptSortingOptions = [
+    'receiptType',
+    '-receiptType',
+    'referenceNumber',
+    '-referenceNumber',
+    'bookingDate',
+    '-bookingDate',
+    'status',
+    '-status',
+    'media',
+    '-media',
+    'financeContact',
+    '-financeContact',
+    'transactions',
+    '-transactions',
+    'amount',
+    '-amount',
+] as const;
 
 export const receiptTypeOptions = ['income', 'expense'] as const;
 export const receiptStatusOptions = [

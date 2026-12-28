@@ -23,7 +23,6 @@ import {
     transactionSortingOptions,
     transactionStatusOptions,
 } from '@/actions/transactions/list.schema';
-import { userSortingOptions } from '@/actions/users/list.schema';
 import {
     createLoader,
     inferParserType,
@@ -127,13 +126,6 @@ export const listReceiptSearchParams = {
     bookingDateTo: parseAsString.withOptions({ shallow: false }),
 };
 
-export const listUserSearchParams = {
-    page: paginationSearchParamParser,
-    sort: parseAsArrayOf(parseAsStringLiteral(userSortingOptions)).withOptions({
-        shallow: false,
-    }),
-};
-
 export const listTaxAccountSearchParams = {
     page: paginationSearchParamParser,
     sort: parseAsArrayOf(
@@ -210,8 +202,6 @@ export const loadListTaxAccountsSearchParams = createLoader(
     listTaxAccountSearchParams,
 );
 
-export const loadListUsersSearchParams = createLoader(listUserSearchParams);
-
 export const loadListDivisionsSearchParams = createLoader(
     listDivisionSearchParams,
 );
@@ -236,10 +226,6 @@ export type ListStatementSearchParamsType = inferParserType<
 
 export type ListFinanceContactSearchParamsType = inferParserType<
     typeof listFinanceContactSearchParams
->;
-
-export type ListUserSearchParamsType = inferParserType<
-    typeof listUserSearchParams
 >;
 
 export type ListTaxAccountSearchParamsType = inferParserType<

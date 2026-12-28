@@ -2,15 +2,13 @@
 
 namespace App\JsonApi\V1\Members;
 
+use App\JsonApi\Sorting\MemberSorts;
 use App\JsonApi\Filters\MemberMembershipFilter;
 use App\JsonApi\Filters\MemberNotesFilter;
 use App\JsonApi\Filters\MemberSearchFilter;
 use App\JsonApi\Filters\MembershipStatusFilter;
 use App\JsonApi\Filters\MemberStartsUpFilter;
 use App\JsonApi\Filters\MemberSupervisorFilter;
-use App\JsonApi\Sorting\FullNameSort;
-use App\JsonApi\Sorting\MemberPermitSort;
-use App\JsonApi\Sorting\MemberStartedAtSort;
 use App\JsonApi\V1\PagePagination;
 use App\Models\Member;
 use LaravelJsonApi\Eloquent\Contracts\Paginator;
@@ -58,7 +56,7 @@ class MemberSchema extends Schema
             Str::make('phoneNumber'),
             Str::make('email'),
             Str::make('status'),
-            Number::make('memberNumber')->sortable(),
+            Number::make('memberNumber'),
             Str::make('title'),
             Str::make('company'),
             Str::make('mobileNumber'),
@@ -120,12 +118,7 @@ class MemberSchema extends Schema
 
     public function sortables(): iterable
     {
-        return [
-            FullNameSort::make('fullName'),
-            MemberStartedAtSort::make('startedAt'),
-            MemberPermitSort::make('huntingLicense'),
-            MemberPermitSort::make('weaponLicense'),
-        ];
+        return MemberSorts::forMembers();
     }
 
     /**

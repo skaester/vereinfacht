@@ -2,6 +2,14 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.16.0
+
+- **Jede Spalte sortierbar:** In allen Listen steht neben der Spalte ein Pfeil. Ein Klick sortiert aufsteigend, der nächste absteigend, der dritte stellt die übliche Reihenfolge wieder her. Sortiert wird die ganze Liste, Einträge ohne Angabe stehen immer am Ende. Beim Beitrag zählt der Betrag für ein ganzes Jahr.
+- **Haken und Eingaben bleiben:** Auch in der Lastschrift und beim Import geht beim Sortieren nichts verloren.
+- **Aufsichten und Waffenbehörde:** Diese Listen haben keine Spalten, dort gibt es die Auswahl „Sortieren nach“.
+- **Lastschrift, „Nur neue Mitglieder“:** Ein Klick wählt alle, die im laufenden Jahr eingetreten sind und bei denen noch nie eingezogen wurde. Alle anderen sind abgewählt, der Turnus spielt keine Rolle. Ein zweiter Klick stellt die vorige Auswahl wieder her.
+- **Mitgliederübersicht:** Das Dashboard zeigt nur noch Aktiv, Passiv und Gesamt. Junioren zählen weiter nach dem Alter.
+
 ## v1.15.0
 
 - **Achtung, Training und Arbeitsstunden entfallen:** Beide Bereiche werden entfernt, auch der Ersatzbetrag in der Lastschrift. **Eingetragene Trainings und Stunden werden beim Update gelöscht.** Vor dem Update wird automatisch gesichert.

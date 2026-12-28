@@ -9,7 +9,6 @@ import MembershipStatusBadge from '@/app/components/Table/MembershipStatusBadge'
 import TableSearch from '@/app/components/Table/TableSearch';
 import { DataTable } from '@/app/components/Table/DataTable';
 import { HeaderOptionFilter } from '@/app/components/Table/HeaderOptionFilter';
-import HeaderSort from '@/app/components/Table/HeaderSort';
 import TextCell from '@/app/components/Table/TextCell';
 import { ResourceName } from '@/resources/resource';
 import {
@@ -69,16 +68,7 @@ export default function MembershipsTable({
             id: 'fullName',
             accessorFn: (row) => ownerOf(row)?.fullName,
             meta: { isMobileHeader: true } as any,
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderSort
-                        parser={listMembershipSearchParams.sort}
-                        columnId={column.id}
-                        columnTitle={t('member.name.label')}
-                    />
-                ) : (
-                    t('member.name.label')
-                ),
+            header: t('member.name.label'),
             cell: ({ row }) => {
                 const owner = ownerOf(row.original);
 
@@ -102,16 +92,7 @@ export default function MembershipsTable({
             meta: {
                 mobileLabel: t('member.member_number.short'),
             } as any,
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderSort
-                        parser={listMembershipSearchParams.sort}
-                        columnId={column.id}
-                        columnTitle={t('member.member_number.short')}
-                    />
-                ) : (
-                    t('member.member_number.short')
-                ),
+            header: t('member.member_number.short'),
             cell: ({ row }) => (
                 <TextCell>{row.getValue('memberNumber') ?? '–'}</TextCell>
             ),
@@ -142,16 +123,7 @@ export default function MembershipsTable({
             meta: {
                 mobileLabel: t('membership.started_at.short'),
             } as any,
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderSort
-                        parser={listMembershipSearchParams.sort}
-                        columnId={column.id}
-                        columnTitle={t('membership.started_at.short')}
-                    />
-                ) : (
-                    t('membership.started_at.short')
-                ),
+            header: t('membership.started_at.short'),
             cell: ({ row }) => <DateField value={row.getValue('startedAt')} />,
         },
         {
@@ -211,6 +183,9 @@ export default function MembershipsTable({
                 </div>
             )}
             <DataTable
+                sortParser={
+                    extended ? listMembershipSearchParams.sort : undefined
+                }
                 data={memberships}
                 columns={columns}
                 resourceName={'memberships' as ResourceName}

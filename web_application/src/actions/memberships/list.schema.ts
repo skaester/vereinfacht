@@ -18,6 +18,14 @@ export const membershipSortingOptions = [
     '-fullName',
     'memberNumber',
     '-memberNumber',
+    'membershipType',
+    '-membershipType',
+    'fee',
+    '-fee',
+    'email',
+    '-email',
+    'status',
+    '-status',
 ] as const;
 
 export const listMembershipsSchema = z.object({

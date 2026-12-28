@@ -3,12 +3,10 @@ import { useTranslations } from 'next-intl';
 import { roleName } from '@/utils/role-name';
 
 import { DataTable } from '@/app/components/Table/DataTable';
-import HeaderSort from '@/app/components/Table/HeaderSort';
 import TextCell from '@/app/components/Table/TextCell';
 import { ResourceName } from '@/resources/resource';
 import { TUserDeserialized } from '@/types/resources';
 import { createDeleteFormAction } from '@/utils/deleteActions';
-import { listUserSearchParams } from '@/utils/search-params';
 import { ColumnDef } from '@tanstack/react-table';
 import DateField from '../../components/Fields/Detail/DateField';
 import TableToolbarActions from '../../components/TableToolbarActions';
@@ -36,13 +34,7 @@ export default function UsersTable({ users }: Props) {
     const columns: ColumnDef<TUserDeserialized>[] = [
         {
             accessorKey: 'name',
-            header: ({ column }) => (
-                <HeaderSort
-                    parser={listUserSearchParams.sort}
-                    columnId={column.id}
-                    columnTitle={t('user.title.label')}
-                />
-            ),
+            header: t('user.title.label'),
             cell: ({ row }) => {
                 const user = row.original;
 
@@ -67,6 +59,10 @@ export default function UsersTable({ users }: Props) {
             header: t('role.title.other'),
             meta: {
                 mobileLabel: t('role.title.other'),
+                sortValue: (row: TUserDeserialized) =>
+                    ((row.roles as { name: string }[] | undefined) ?? [])
+                        .map(roleName)
+                        .join(', '),
             } as any,
             cell: ({ row }) => {
                 const roles = row.original.roles as
@@ -96,13 +92,7 @@ export default function UsersTable({ users }: Props) {
         },
         {
             accessorKey: 'lastLoginAt',
-            header: ({ column }) => (
-                <HeaderSort
-                    parser={listUserSearchParams.sort}
-                    columnId={column.id}
-                    columnTitle={t('user.last_login')}
-                />
-            ),
+            header: t('user.last_login'),
             meta: {
                 mobileLabel: t('user.last_login'),
             } as any,

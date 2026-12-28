@@ -2,11 +2,11 @@
 
 namespace App\JsonApi\V1\FinanceContacts;
 
+use App\JsonApi\Sorting\FinanceSorts;
 use App\Models\FinanceContact;
 use LaravelJsonApi\Eloquent\Filters\Where;
 use LaravelJsonApi\Eloquent\Schema;
 use App\JsonApi\Filters\QueryFilter;
-use App\JsonApi\Sorting\FullNameSort;
 use LaravelJsonApi\Eloquent\Fields\Boolean;
 use LaravelJsonApi\Eloquent\Fields\ID;
 use LaravelJsonApi\Eloquent\Fields\Str;
@@ -35,11 +35,11 @@ class FinanceContactSchema extends Schema
             Str::make('lastName'),
             Str::make('firstName'),
             Str::make('fullName'),
-            Str::make('companyName')->sortable(),
+            Str::make('companyName'),
             Str::make('gender'),
             Str::make('address'),
             Str::make('zipCode'),
-            Str::make('city')->sortable(),
+            Str::make('city'),
             Str::make('country'),
             Str::make('phoneNumber'),
             Str::make('email'),
@@ -76,9 +76,7 @@ class FinanceContactSchema extends Schema
 
     public function sortables(): iterable
     {
-        return [
-            FullNameSort::make('fullName'),
-        ];
+        return FinanceSorts::forContacts();
     }
 
     public function includePaths(): array

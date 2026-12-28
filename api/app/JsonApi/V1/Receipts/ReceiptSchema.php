@@ -2,7 +2,7 @@
 
 namespace App\JsonApi\V1\Receipts;
 
-use App\JsonApi\Sorting\ReceiptAmountSort;
+use App\JsonApi\Sorting\FinanceSorts;
 use App\JsonApi\V1\PagePagination;
 use App\Models\Receipt;
 use LaravelJsonApi\Eloquent\Schema;
@@ -37,7 +37,7 @@ class ReceiptSchema extends Schema
             ID::make(),
             Str::make('referenceNumber'),
             Str::make('receiptType'),
-            DateTime::make('bookingDate')->sortable(),
+            DateTime::make('bookingDate'),
             Str::make('status')->readOnly(),
             Str::make('amount'),
             DateTime::make('createdAt')->readOnly(),
@@ -84,9 +84,7 @@ class ReceiptSchema extends Schema
 
     public function sortables(): iterable
     {
-        return [
-            ReceiptAmountSort::make('amount'),
-        ];
+        return FinanceSorts::forReceipts();
     }
 
     public function includePaths(): array

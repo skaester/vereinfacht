@@ -1,7 +1,14 @@
 import { z } from 'zod';
 import { baseListSchema } from '../base/list.schema';
 
-export const membershipTypeSortingOptions = ['title', '-title'] as const;
+export const membershipTypeSortingOptions = [
+    'title',
+    '-title',
+    'description',
+    '-description',
+    'monthlyFee',
+    '-monthlyFee',
+] as const;
 
 export const listMembershipTypesSchema = z.object({
     ...baseListSchema.shape,

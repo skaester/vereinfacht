@@ -20,6 +20,9 @@ export default function RolesTable({ roles, defaultPermissions }: Props) {
         {
             accessorKey: 'role',
             header: t('role.title.label'),
+            meta: {
+                sortValue: (row: TRoleDeserialized) => roleName(row),
+            } as any,
             cell: ({ row }) => (
                 <Badge
                     variant={
@@ -36,6 +39,8 @@ export default function RolesTable({ roles, defaultPermissions }: Props) {
             accessorKey: 'permissions',
             meta: {
                 mobileLabel: t('permission.title.other'),
+                sortValue: (row: TRoleDeserialized) =>
+                    (row.permissions as unknown[] | undefined)?.length ?? 0,
             } as any,
             header: t('permission.title.other'),
             cell: ({ row }) => (

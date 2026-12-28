@@ -190,7 +190,7 @@ class MemberRecordTest extends TestCase
 
         $result = $this->actingAs($this->user())->getJson('/api/v1/member-records/statistics')->assertOk()->json('rows');
         $this->assertSame(['men' => 1, 'women' => 1, 'juniors' => 1, 'other' => 1, 'total' => 4, 'license' => 3], array_map(fn ($row) => $row['total'], $result));
-        $this->assertSame(3, $result['total']['types'][$this->type->id]);
+        $this->assertSame(['active' => 4, 'passive' => 0, 'total' => 4], $result['total']);
     }
 
     public function test_search_and_status_filter(): void

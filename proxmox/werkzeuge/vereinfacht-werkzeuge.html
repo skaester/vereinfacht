@@ -132,7 +132,9 @@ ul{margin:6px 0;padding-left:20px}
  <button id="bTpl" disabled>Mandatsliste für Excel speichern</button>
  <button id="bImp" disabled>Ausgefüllte Mandatsliste einlesen</button><input type="file" id="fMand" accept=".csv" hidden>
  <label style="display:flex;gap:8px;align-items:center;font-weight:400">Anzeigen<select id="view" style="width:auto"><option value="due">Alle, die dran sind</option><option value="sel">Nur ausgewählte</option><option value="mand" id="vMand">Mandat unvollständig</option><option value="err">Nur mit fehlenden Angaben</option><option value="free" id="vFree">Vom Einzug befreit</option><option value="all">Alle Mitgliedschaften</option></select></label>
+ <button id="bNew" aria-pressed="false" disabled>Nur neue Mitglieder</button>
 </div>
+<p id="hNew" class="soft" role="status" style="margin-top:8px" hidden></p>
 <p class="soft srv">Unter dem Betrag schaltest du ab, was nicht eingezogen werden soll. Der Mitgliedsbeitrag ist dann nur in diesem Kalenderjahr ausgesetzt, auf die Aufnahmegebühr wird dauerhaft verzichtet.</p>
 <p id="mMsg" role="status" style="margin-top:8px"></p>
 <div id="mdBox" hidden><b>Mandatsdaten für mehrere eintragen</b><p class="soft" style="margin:4px 0 8px">Kreuze unten in der Spalte „Mitglied“ an, wer gemeint ist. Trage nur ein, was wirklich auf den unterschriebenen Mandaten steht. Beides geht auch unter „Mitglieder“ mit „Bearbeiten“ für mehrere. Einzeln geht es am schnellsten in der Spalte „Unterschrieben am“: Mit Enter springst du zum nächsten fehlenden Datum.</p>
@@ -586,12 +588,17 @@ function findTwins() {
   for (const r of rows) if (r.iban && r.holder && !['inactive', 'deceased'].includes(r.status) && !(r.end && r.end < today())) by.set(r.iban, [...(by.get(r.iban) || []), r]);
   for (const list of by.values()) for (const r of list) { const other = list.filter(o => holderKey(o) !== holderKey(r)); if (other.length) twins.set(r.id, other.slice(0, 3).map(o => o.name + ' (' + o.holder + ')').join(', ')); }
 }
+// Nur neue Mitglieder: im laufenden Jahr eingetreten und noch nie eingezogen. Der Turnus zählt dabei nicht
+let onlyNew = false;
+const isNewcomer = r => !!r.start && [yearOf(today()), yearOf($('due').value)].includes(yearOf(r.start)) && !data.mandates[r.id]?.last;
+$('bNew').onclick = () => { onlyNew = !onlyNew; rows.forEach(r => r.pickNew = null); if (onlyNew) $('view').value = 'due'; refresh(); };
 // Ergebnis: skip = nicht dran, err = Angaben fehlen, warn = bitte ansehen
 function check(r, dupRefs) {
   const p = periods.find(x => x.title === r.period), due = $('due').value, m = data.mandates[r.id] || {}, err = [], warn = [];
-  const off = feeOff(r, due), base = off ? 0 : r.amount ?? feeFor(r, p.months), adm = admOf(r), cents = base + adm, fresh = isApplied(r);
+  const off = feeOff(r, due), base = off ? 0 : r.amount ?? feeFor(r, p.months), adm = admOf(r), cents = base + adm, fresh = isApplied(r), only = onlyNew && !fresh;
   let skip = '';
-  if (!periodOn(p) && !fresh) skip = 'Turnus nicht dran';
+  if (only && !isNewcomer(r)) skip = 'Kein neues Mitglied oder schon einmal eingezogen';
+  else if (!periodOn(p) && !fresh && !only) skip = 'Turnus nicht dran';
   else if (!fresh && r.status !== 'active' && !(r.status === 'cancelled' && r.end)) skip = { applied: 'Antrag noch offen', cancelled: 'Gekündigt', inactive: 'Inaktiv, kein Beitrag', deceased: 'Verstorben' }[r.status] || 'Nicht aktiv';
   else if (r.start && r.start > due) skip = 'Beginnt erst am ' + de(r.start);
   else if (r.end && r.end < due) skip = 'Beendet am ' + de(r.end);
@@ -601,7 +608,7 @@ function check(r, dupRefs) {
   if (!r.holder || !sepa(r.holder, 70)) err.push('Kontoinhaber fehlt');
   const ie = ibanError(r.iban); if (ie) err.push(ie);
   if (!(cents > 0) || !(base >= 0)) err.push('Betrag fehlt oder ist 0');
-  if (fresh && !periodOn(p)) warn.push('Der Turnus wäre sonst nicht dran: Betrag prüfen');
+  if ((fresh || only) && !periodOn(p)) warn.push('Der Turnus wäre sonst nicht dran: Betrag prüfen');
   if (!m.ref) err.push('Mandatsreferenz fehlt');
   else if (m.ref.length > 35 || sepa(m.ref, 99) !== m.ref) err.push('Mandatsreferenz enthält unerlaubte Zeichen oder ist länger als 35');
   else if (dupRefs.has(m.ref.toUpperCase())) err.push('Mandatsreferenz doppelt vergeben');
@@ -616,7 +623,7 @@ function check(r, dupRefs) {
   if (m.lastIban && m.lastIban !== r.iban) warn.push('Neue IBAN, wird der Bank als Kontowechsel gemeldet');
   const debt = data.claims.filter(x => x.status === 'open' && x.mid === r.id).reduce((a, x) => a + x.cents + x.fee, 0);
   if (debt) warn.push('Noch offen: ' + euro(debt) + ' €');
-  return { p, base, adm, cents, skip, err, warn, sel: !skip && !err.length && (r.pick ?? (!dup && !fresh)) };
+  return { p, base, adm, cents, skip, err, warn, sel: !skip && !err.length && ((only ? r.pickNew : r.pick) ?? (!dup && !fresh)) };
 }
 
 /* ---------- Anzeige ---------- */
@@ -632,7 +639,7 @@ function drawRows() {
   const table = rows.map(r => {
     const m = data.mandates[r.id] || {}, set = (k, v) => { mandate(r.id)[k] = v; dirty = true; refresh(); };
     r.ui = {
-      pick: el('input', { type: 'checkbox', ariaLabel: r.name + ' einziehen', onchange: e => { r.pick = e.target.checked; refresh(); } }),
+      pick: el('input', { type: 'checkbox', ariaLabel: r.name + ' einziehen', onchange: e => { r[onlyNew && !isApplied(r) ? 'pickNew' : 'pick'] = e.target.checked; refresh(); } }),
       amount: el('input', { className: 'amount', inputMode: 'decimal', ariaLabel: 'Betrag ' + r.name, onchange: e => { const c = parseCents(e.target.value); r.amount = isNaN(c) ? 0 : c; refresh(); } }),
       ref: el('input', { value: m.ref || '', maxLength: 35, ariaLabel: 'Mandatsreferenz ' + r.name, onchange: e => set('ref', e.target.value.trim()) }),
       signed: el('input', { type: 'date', value: m.signed || '', ariaLabel: 'Unterschrieben am ' + r.name, onchange: e => set('signed', e.target.value), onkeydown: e => { if (e.key === 'Enter') nextMissing(e); } }),
@@ -674,7 +681,7 @@ function refresh() {
   const bad = general(), seen = new Set(), dup = new Set(), view = $('view').value;
   for (const id in data.mandates) { const x = (data.mandates[id].ref || '').toUpperCase(); if (x) { if (seen.has(x)) dup.add(x); seen.add(x); } }
   periods.forEach(p => p.box.checked = periodOn(p)); findTwins();
-  current = []; let sum = 0, missing = 0, open = 0;
+  current = []; let sum = 0, missing = 0, open = 0, fresh = 0;
   for (const r of rows) {
     const c = check(r, dup), u = r.ui;
     u.pick.checked = c.sel; u.pick.disabled = !!c.skip || c.err.length > 0;
@@ -685,10 +692,14 @@ function refresh() {
     u.note.replaceChildren(...(c.skip ? [line('', c.skip)] : [...c.err.map(t => line('err', t)), ...c.warn.map(t => line('warn', t)), ...(!c.err.length && !c.warn.length ? [line('good', 'In Ordnung')] : []), ...(isOnline(r) ? [line('soft', 'Mandat online erteilt')] : [])]));
     u.tr.hidden = isApplied(r) ? false : view === 'free' ? !freed(r, $('due').value) : view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'mand' ? !lacksMandate(r) : view === 'err' ? !!c.skip || !c.err.length : false;
     u.markBox.hidden = view !== 'mand' || !lacksMandate(r); if (lacksMandate(r)) open++;
+    u.tr.cells[6].dataset.sort = c.cents > 0 ? euro(c.cents) : '';
+    if (onlyNew && !c.skip && !isApplied(r)) fresh++;
     if (c.sel) { current.push({ r, c, m: data.mandates[r.id] }); sum += c.cents; }
     if (!c.skip && c.err.length && !isApplied(r)) missing++;
   }
   $('vMand').textContent = 'Mandat unvollständig (' + open + ')'; $('mdBox').hidden = view !== 'mand' || !open; for (const id of ['rows', 'newRows']) $(id).parentNode.classList.toggle('mand', view === 'mand'); drawMand();
+  $('bNew').disabled = !rows.length; $('bNew').setAttribute('aria-pressed', onlyNew); $('bNew').className = onlyNew ? 'main' : ''; $('bNew').textContent = onlyNew ? 'Wieder alle Mitglieder' : 'Nur neue Mitglieder';
+  $('hNew').hidden = !onlyNew; $('hNew').textContent = (fresh ? fresh + (fresh === 1 ? ' neues Mitglied' : ' neue Mitglieder') : 'Kein neues Mitglied') + (fresh > 1 ? ', bei denen' : ', bei dem') + ' noch nie eingezogen wurde. Alle anderen sind abgewählt, der Turnus zählt hier nicht. Wer schon bar oder per Überweisung bezahlt hat, den nimmst du von Hand heraus.' + (rows.some(isApplied) ? ' Neue Anträge hakst du weiter unten selbst an.' : '');
   $('newBox').hidden = !rows.some(isApplied);
   $('total').textContent = current.length ? current.length + (current.length === 1 ? ' Lastschrift, ' : ' Lastschriften, ') + euro(sum) + ' €' : 'Noch nichts ausgewählt';
   $('open').replaceChildren(...[bad.length && el('p', { className: 'err' }, 'Noch offen: ' + bad.join(', ')), missing && el('p', { className: 'warn' }, missing + ' Mitgliedschaft(en) wären dran, werden wegen fehlender Angaben aber nicht eingezogen.')].filter(Boolean));
@@ -795,8 +806,8 @@ $('bSave').onclick = saveData;
 // Hält den Einzug fest, bevor irgendetwas das Haus verlässt
 async function book(list, due, sum, bank) {
   const run = { due, sum, created: today(), before: {}, items: {}, ...(bank && { bank }) };
-  for (const { r, m, c } of list) { run.items[r.id] = c.cents; run.before[r.id] = { last: m.last, lastIban: m.lastIban }; m.last = due; m.lastIban = r.iban; r.pick = null; if (c.adm) (run.admission ??= {})[r.id] = c.adm; if (isApplied(r)) (run.activate ??= []).push(r.id); }
-  data.runs.push(run); dirty = true;
+  for (const { r, m, c } of list) { run.items[r.id] = c.cents; run.before[r.id] = { last: m.last, lastIban: m.lastIban }; m.last = due; m.lastIban = r.iban; r.pick = r.pickNew = null; if (c.adm) (run.admission ??= {})[r.id] = c.adm; if (isApplied(r)) (run.activate ??= []).push(r.id); }
+  onlyNew = false; data.runs.push(run); dirty = true;
   if (!SERVER) return run;
   // Erst auf dem Server festhalten, dann ausgeben: sonst ginge der Schutz vor Doppeleinzug verloren
   busy = true; refresh();

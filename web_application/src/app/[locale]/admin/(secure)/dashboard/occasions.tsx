@@ -2,11 +2,16 @@
 
 import type { Occasions as Data } from '@/actions/members/record';
 import ScrollFrame from '@/app/components/Table/ScrollFrame';
+import SortButton, {
+    nextSort,
+    type SortState,
+} from '@/app/components/Table/SortButton';
 import Text from '@/app/components/Text/Text';
 import { toGermanDate } from '@/utils/german-date';
+import { sortBy } from '@/utils/sort';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 const cell = 'px-4 py-2.5 text-left whitespace-nowrap';
 
@@ -15,26 +20,56 @@ function List({
     rows,
 }: {
     head: string[];
-    rows: [string, ReactNode[]][];
+    /** Key, cells and what counts for the order of each column. */
+    rows: [string, ReactNode[], (string | number)[]][];
 }) {
+    const [sort, setSort] = useState<{ at: number; state: SortState }>({
+        at: 0,
+        state: undefined,
+    });
+    const sorted = sort.state
+        ? sortBy(
+              rows,
+              ([, , values]) => values[sort.at],
+              sort.state === 'descending',
+          )
+        : rows;
     return (
         <ScrollFrame className="mt-3">
             <table className="text-textPrimary w-full border-collapse text-base">
                 <thead className="text-textSecondary border-b border-slate-300 text-sm">
                     <tr>
-                        {head.map((title) => (
-                            <th
-                                key={title}
-                                scope="col"
-                                className={`${cell} font-medium`}
-                            >
-                                {title}
-                            </th>
-                        ))}
+                        {head.map((title, at) => {
+                            const state =
+                                sort.at === at ? sort.state : undefined;
+                            return (
+                                <th
+                                    key={title}
+                                    scope="col"
+                                    aria-sort={state}
+                                    className={`${cell} font-medium`}
+                                >
+                                    <span className="flex items-center gap-x-1">
+                                        {title}
+                                        <SortButton
+                                            id={String(at)}
+                                            label={title}
+                                            state={state}
+                                            onSort={() =>
+                                                setSort({
+                                                    at,
+                                                    state: nextSort(state),
+                                                })
+                                            }
+                                        />
+                                    </span>
+                                </th>
+                            );
+                        })}
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
-                    {rows.map(([key, cells]) => (
+                    {sorted.map(([key, cells]) => (
                         <tr key={key} data-cy="occasion">
                             {cells.map((content, index) => (
                                 <td
@@ -101,6 +136,7 @@ export default function Occasions({ occasions }: { occasions: Data }) {
                                     item.number
                                 ),
                             ],
+                            [item.date, item.name, item.number],
                         ])}
                     />
                 ) : (
@@ -131,6 +167,7 @@ export default function Occasions({ occasions }: { occasions: Data }) {
                                         link(item.id, item.name),
                                         toGermanDate(item.since),
                                     ],
+                                    [item.number, item.name, item.since],
                                 ])}
                             />
                             <a

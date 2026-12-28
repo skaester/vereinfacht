@@ -4,15 +4,26 @@ import { listMemberSearchParams } from '@/utils/search-params';
 import { useTranslations } from 'next-intl';
 import { useQueryState } from 'nuqs';
 
-/** Also for small screens, where the column or the whole header is hidden. */
-export default function SortSelect({ hasCards }: { hasCards: boolean }) {
+/** Also for small screens, where the header is hidden. */
+export default function SortSelect({
+    hasCards,
+    hasDivisions,
+    hasMemberships,
+}: {
+    hasCards: boolean;
+    hasDivisions: boolean;
+    hasMemberships: boolean;
+}) {
     const t = useTranslations('member.sort');
     const [sort, setSort] = useQueryState('sort', listMemberSearchParams.sort);
     const options = [
         'fullName',
         'memberNumber',
+        ...(hasMemberships ? (['type', 'status'] as const) : []),
+        'ageClass',
         '-huntingLicense',
         ...(hasCards ? (['-weaponLicense'] as const) : []),
+        ...(hasDivisions ? (['divisions'] as const) : []),
     ] as const;
     const current = options.find((option) => option === sort?.[0]);
 

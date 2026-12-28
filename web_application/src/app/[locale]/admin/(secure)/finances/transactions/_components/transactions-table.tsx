@@ -87,6 +87,8 @@ export default function TransactionsTable({
             accessorKey: 'status',
             meta: {
                 mobileLabel: t('transaction.status.label'),
+                sortValue: (row: TTransactionDeserialized) =>
+                    row.status === 'completed' ? 1 : 0,
             } as any,
             header: t('transaction.status.label'),
             cell: ({ row }) => (

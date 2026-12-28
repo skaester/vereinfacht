@@ -1,13 +1,29 @@
 import { listWeaponLicenses, type WeaponLicense } from '@/actions/club-areas';
 import MessageBox from '@/app/components/MessageBox';
+import SortParamSelect from '@/app/components/Table/SortParamSelect';
 import Text from '@/app/components/Text/Text';
 import { getPermissions } from '@/tools/access';
 import { may } from '@/utils/may';
+import { sortBy } from '@/utils/sort';
 import { getTranslations } from 'next-intl/server';
 import ClearReports from './clear-reports';
 import { WeaponLicenseItem } from './weapon-license';
 
-export default async function Page() {
+const orders: Record<string, (item: WeaponLicense) => unknown> = {
+    name: ({ name }) => name,
+    number: ({ number }) => number,
+    leftOn: ({ leftOn }) => leftOn,
+    informedOn: ({ informedOn }) => informedOn,
+    authority: ({ authority }) => authority,
+    city: ({ city }) => city,
+};
+
+export default async function Page({
+    searchParams,
+}: {
+    searchParams: Promise<{ sort?: string }>;
+}) {
+    const { sort = '' } = await searchParams;
     const t = await getTranslations('weapon');
     const [result, access] = await Promise.all([
         listWeaponLicenses(),
@@ -27,22 +43,33 @@ export default async function Page() {
     const done = departures.filter(isDone);
     const list = (items: WeaponLicense[]) => (
         <div className="mt-3 divide-y divide-slate-200 border-t border-slate-200">
-            {items.map((item) => (
-                <WeaponLicenseItem
-                    // Shows the saved state after a report or a dismissal
-                    key={`${item.id}-${item.informedOn}-${item.isDismissed}`}
-                    item={item}
-                    mayChange={mayChange}
-                    mailReady={result.mailReady}
-                    seesMembers={may(access, 'view members')}
-                />
-            ))}
+            {(orders[sort] ? sortBy(items, orders[sort]) : items).map(
+                (item) => (
+                    <WeaponLicenseItem
+                        // Shows the saved state after a report or a dismissal
+                        key={`${item.id}-${item.informedOn}-${item.isDismissed}`}
+                        item={item}
+                        mayChange={mayChange}
+                        mailReady={result.mailReady}
+                        seesMembers={may(access, 'view members')}
+                    />
+                ),
+            )}
         </div>
     );
     const card = 'shadow-card rounded-3xl bg-white p-6';
 
     return (
         <div className="col-span-2 flex max-w-4xl flex-col gap-6">
+            {departures.length > 1 && (
+                <SortParamSelect
+                    value={orders[sort] ? sort : ''}
+                    options={['', ...Object.keys(orders)].map((key) => [
+                        key,
+                        t(`sort.${key || 'none'}` as 'sort.none'),
+                    ])}
+                />
+            )}
             <section className={card} data-cy="weapons-open">
                 <Text preset="headline" tag="h2">
                     {t('open', { count: open.length })}

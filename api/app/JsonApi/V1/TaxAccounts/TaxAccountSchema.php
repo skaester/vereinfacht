@@ -2,6 +2,7 @@
 
 namespace App\JsonApi\V1\TaxAccounts;
 
+use App\JsonApi\Sorting\ColumnSort;
 use App\Models\TaxAccount;
 use LaravelJsonApi\Eloquent\Schema;
 use App\JsonApi\Filters\QueryFilter;
@@ -27,7 +28,7 @@ class TaxAccountSchema extends Schema
     {
         return [
             ID::make(),
-            Str::make('accountNumber')->sortable(),
+            Str::make('accountNumber'),
             Str::make('description')->sortable(),
             BelongsTo::make('taxAccountChart')->type('tax-account-charts'),
             BelongsTo::make('club')->type('clubs'),
@@ -52,5 +53,11 @@ class TaxAccountSchema extends Schema
     public function pagination(): ?Paginator
     {
         return PagePagination::make();
+    }
+
+    public function sortables(): iterable
+    {
+        // Numbers, although the column may contain letters
+        return [ColumnSort::value('accountNumber', 'tax_accounts.account_number + 0')->then('tax_accounts.account_number')];
     }
 }

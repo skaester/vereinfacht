@@ -6,7 +6,6 @@ import BadgeCount from '@/app/components/Table/BadgeCount';
 import CurrencyCell from '@/app/components/Table/CurrencyCell';
 import { DataTable } from '@/app/components/Table/DataTable';
 import { HeaderOptionFilter } from '@/app/components/Table/HeaderOptionFilter';
-import HeaderSort from '@/app/components/Table/HeaderSort';
 import TextCell from '@/app/components/Table/TextCell';
 import { Badge } from '@/app/components/ui/badge';
 import { ResourceName } from '@/resources/resource';
@@ -53,6 +52,7 @@ export default function StatementsTable({
             accessorKey: 'transactions',
             meta: {
                 mobileLabel: t('statement.type.label'),
+                sortKey: 'statementType',
             } as any,
             header: () => (
                 <HeaderOptionFilter
@@ -94,13 +94,7 @@ export default function StatementsTable({
             meta: {
                 mobileLabel: t('statement.date.label'),
             } as any,
-            header: ({ column }) => (
-                <HeaderSort
-                    parser={listStatementSearchParams.sort}
-                    columnId={column.id}
-                    columnTitle={t('statement.date.label')}
-                />
-            ),
+            header: t('statement.date.label'),
             cell: ({ row }) => (
                 <TextCell>
                     {formatDate(row.getValue('date'), locale, 'dd.MM.yyyy')}
@@ -130,6 +124,7 @@ export default function StatementsTable({
             accessorKey: 'financeAccount.title',
             meta: {
                 mobileLabel: t('finance_account.title.one'),
+                sortKey: 'financeAccount',
             } as any,
             header: () => (
                 <span className={accountId !== null ? 'text-slate-900' : ''}>
@@ -145,19 +140,14 @@ export default function StatementsTable({
             meta: {
                 mobileLabel: t('statement.amount.label'),
             } as any,
-            header: ({ column }) => (
-                <HeaderSort
-                    parser={listStatementSearchParams.sort}
-                    columnId={column.id}
-                    columnTitle={t('statement.amount.label')}
-                />
-            ),
+            header: t('statement.amount.label'),
             cell: ({ row }) => <CurrencyCell value={row.getValue('amount')} />,
         },
     ];
 
     return (
         <DataTable
+            sortParser={listStatementSearchParams.sort}
             className="min-w-0 flex-1"
             data={statements}
             columns={columns}

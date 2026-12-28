@@ -1,13 +1,28 @@
-import { listSupervisors } from '@/actions/supervisors';
+import { listSupervisors, type Supervisor } from '@/actions/supervisors';
 import MessageBox from '@/app/components/MessageBox';
+import SortParamSelect from '@/app/components/Table/SortParamSelect';
 import Text from '@/app/components/Text/Text';
 import { getPermissions } from '@/tools/access';
 import { may } from '@/utils/may';
+import { sortBy } from '@/utils/sort';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import SupervisorDetails, { SupervisorState } from './supervisor-details';
 
-export default async function Page() {
+const orders: Record<string, (member: Supervisor) => unknown> = {
+    number: ({ number }) => number,
+    issuedAt: ({ issuedAt }) => issuedAt,
+    validUntil: ({ validUntil }) => validUntil,
+    // Those without a proof first
+    files: ({ files }) => Math.min(files.length, 1),
+};
+
+export default async function Page({
+    searchParams,
+}: {
+    searchParams: Promise<{ sort?: string }>;
+}) {
+    const { sort = '' } = await searchParams;
     const t = await getTranslations('supervisor');
     const [result, access] = await Promise.all([
         listSupervisors(),
@@ -18,6 +33,9 @@ export default async function Page() {
         return <MessageBox preset="error" message={result.error} />;
     }
 
+    const members = orders[sort]
+        ? sortBy(result.members, orders[sort])
+        : result.members;
     const seesMembers = may(access, 'view members');
     const mayChange =
         may(access, 'update supervisors') || may(access, 'update members');
@@ -35,8 +53,19 @@ export default async function Page() {
                     </Link>
                 </Text>
             )}
+            {members.length > 1 && (
+                <div className="mt-4">
+                    <SortParamSelect
+                        value={orders[sort] ? sort : ''}
+                        options={['', ...Object.keys(orders)].map((key) => [
+                            key,
+                            t(`sort.${key || 'name'}` as 'sort.name'),
+                        ])}
+                    />
+                </div>
+            )}
             <div className="mt-4 divide-y divide-slate-200 border-t border-slate-200">
-                {result.members.map((member) => (
+                {members.map((member) => (
                     <details key={member.id} data-cy="supervisor">
                         <summary className="cursor-pointer py-3">
                             <span className="ml-2 inline-flex flex-wrap items-center gap-x-4 gap-y-1 align-middle">

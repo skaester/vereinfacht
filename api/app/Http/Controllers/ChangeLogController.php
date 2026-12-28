@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\JsonApi\Sorting\ColumnSort;
 use App\Models\ChangeLog;
 use App\Models\Member;
 use App\Models\Membership;
@@ -13,13 +14,16 @@ class ChangeLogController extends ClubAreaController
     public function index(Request $request)
     {
         $clubId = $this->clubFor($request, 'view changeLog');
-        $input = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'member' => ['nullable', 'integer'], 'page' => ['nullable', 'integer', 'min:1']]);
+        $input = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'member' => ['nullable', 'integer'], 'page' => ['nullable', 'integer', 'min:1'],
+            'sort' => ['nullable', 'regex:/^-?(when|who|what|field|old|new)$/'],
+            // The names of the fields are only known to the web application, so it sends their order
+            'fields' => ['nullable', 'string', 'max:3000', 'regex:/^[a-zA-Z_,]+$/']]);
         ChangeLog::prune();
         $like = '%' . addcslashes($input['search'] ?? '', '%_\\') . '%';
         $page = ChangeLog::where('club_id', $clubId)
             ->when($input['member'] ?? null, fn ($query, $id) => $query->where('member_id', $id))
             ->when($input['search'] ?? null, fn ($query) => $query->where(fn ($either) => $either->where('subject', 'like', $like)->orWhere('changed_by', 'like', $like)))
-            ->orderByDesc('id')->paginate(50);
+            ->tap(fn ($query) => $this->order($query, $input['sort'] ?? '-when', $input['fields'] ?? ''))->paginate(50);
 
         return response()->json([
             'entries' => collect($page->items())->map(fn (ChangeLog $item) => [
@@ -29,6 +33,24 @@ class ChangeLogController extends ClubAreaController
             'mayClear' => $request->user()->isSuperAdmin(),
             'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'total' => $page->total(),
         ]);
+    }
+
+    /** The newest entries come first among those with the same value. */
+    private function order($query, string $sort, string $fields): void
+    {
+        $column = ltrim($sort, '-');
+        $direction = $sort === $column ? 'asc' : 'desc';
+        if ($column === 'when') {
+            $query->orderBy('id', $direction);
+
+            return;
+        }
+        $names = array_values(array_unique(array_filter(explode(',', $fields))));
+        $value = match (true) {
+            $column === 'field' && $names !== [] => ColumnSort::value($column, 'CASE field ' . implode(' ', array_map(fn (string $name, int $rank) => "WHEN '$name' THEN $rank", $names, array_keys($names))) . ' END'),
+            default => ColumnSort::text($column, ['who' => 'changed_by', 'what' => 'subject', 'field' => 'field', 'old' => 'change_logs.old', 'new' => 'change_logs.new'][$column]),
+        };
+        $value->newestFirst()->sort($query, $direction);
     }
 
     /** Only for super admins. One entry stays, so nobody can empty it unnoticed. */

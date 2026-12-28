@@ -2,7 +2,7 @@
 
 namespace App\JsonApi\V1\Statements;
 
-use App\JsonApi\Sorting\TransactionAmountSort;
+use App\JsonApi\Sorting\FinanceSorts;
 use App\Models\Statement;
 use LaravelJsonApi\Eloquent\Schema;
 use LaravelJsonApi\Eloquent\Fields\ID;
@@ -35,9 +35,9 @@ class StatementSchema extends Schema
             ID::make(),
             Str::make('identifier'),
             Str::make('title'),
-            DateTime::make('date')->sortable(),
+            DateTime::make('date'),
             Str::make('status'),
-            Str::make('statementType')->sortable()->readOnly(),
+            Str::make('statementType')->readOnly(),
             DateTime::make('createdAt')->sortable()->readOnly(),
             DateTime::make('updatedAt')->sortable()->readOnly(),
             Number::make('amount')->extractUsing(
@@ -60,9 +60,7 @@ class StatementSchema extends Schema
 
     public function sortables(): iterable
     {
-        return [
-            TransactionAmountSort::make('amount'),
-        ];
+        return FinanceSorts::forStatements();
     }
 
     /**

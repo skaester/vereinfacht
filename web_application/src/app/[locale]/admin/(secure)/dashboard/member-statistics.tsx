@@ -9,7 +9,7 @@ export default async function MemberStatisticsTable({
     statistics: MemberStatistics;
 }) {
     const t = await getTranslations('dashboard.members');
-    const { rows, types } = statistics;
+    const { rows } = statistics;
     const names = (['men', 'women', 'juniors', 'other'] as const).filter(
         (name) => name !== 'other' || rows.other.total > 0,
     );
@@ -22,9 +22,9 @@ export default async function MemberStatisticsTable({
             >
                 {t(name)}
             </th>
-            {types.map(({ id }) => (
-                <td key={id} className={cell}>
-                    {rows[name].types[id] ?? 0}
+            {(['active', 'passive'] as const).map((side) => (
+                <td key={side} className={cell}>
+                    {rows[name][side]}
                 </td>
             ))}
             <td className={`${cell} font-semibold`}>{rows[name].total}</td>
@@ -44,13 +44,13 @@ export default async function MemberStatisticsTable({
                     <thead>
                         <tr className="text-textSecondary border-b border-slate-300 text-sm">
                             <td className="md:sticky md:left-0 md:z-10 md:bg-white" />
-                            {types.map(({ id, title }) => (
+                            {(['active', 'passive'] as const).map((side) => (
                                 <th
-                                    key={id}
+                                    key={side}
                                     scope="col"
                                     className={`${cell} font-medium`}
                                 >
-                                    {title}
+                                    {t(side)}
                                 </th>
                             ))}
                             <th scope="col" className={`${cell} font-medium`}>

@@ -2,8 +2,16 @@ import { z } from 'zod';
 import { baseListSchema } from '../base/list.schema';
 
 export const statementSortingOptions = [
+    'title',
+    '-title',
+    'statementType',
+    '-statementType',
     'date',
     '-date',
+    'status',
+    '-status',
+    'financeAccount',
+    '-financeAccount',
     'amount',
     '-amount',
 ] as const;

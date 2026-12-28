@@ -2,7 +2,6 @@
 import { useTranslations } from 'next-intl';
 
 import { DataTable } from '@/app/components/Table/DataTable';
-import HeaderSort from '@/app/components/Table/HeaderSort';
 import { ResourceName } from '@/resources/resource';
 import { TTaxAccountDeserialized } from '@/types/resources';
 import { createDeleteFormAction } from '@/utils/deleteActions';
@@ -21,13 +20,7 @@ export default function TaxAccountsTable({ taxAccounts, totalPages }: Props) {
 
     const columns: ColumnDef<TTaxAccountDeserialized>[] = [
         {
-            header: ({ column }) => (
-                <HeaderSort
-                    parser={listTaxAccountSearchParams.sort}
-                    columnId={column.id}
-                    columnTitle={t('tax_account.account_number.label')}
-                />
-            ),
+            header: t('tax_account.account_number.label'),
             accessorKey: 'accountNumber',
             cell: ({ row }) => {
                 const taxAccount = row.original;
@@ -41,13 +34,7 @@ export default function TaxAccountsTable({ taxAccounts, totalPages }: Props) {
             },
         },
         {
-            header: ({ column }) => (
-                <HeaderSort
-                    parser={listTaxAccountSearchParams.sort}
-                    columnId={column.id}
-                    columnTitle={t('tax_account.description.label')}
-                />
-            ),
+            header: t('tax_account.description.label'),
             accessorKey: 'description',
             meta: {
                 mobileLabel: t('tax_account.description.label'),
@@ -57,6 +44,7 @@ export default function TaxAccountsTable({ taxAccounts, totalPages }: Props) {
 
     return (
         <DataTable
+            sortParser={listTaxAccountSearchParams.sort}
             data={taxAccounts}
             columns={columns}
             resourceName={'tax-accounts' as ResourceName}

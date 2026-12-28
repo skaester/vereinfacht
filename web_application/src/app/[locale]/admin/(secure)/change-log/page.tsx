@@ -4,20 +4,29 @@ import ScrollFrame from '@/app/components/Table/ScrollFrame';
 import Text from '@/app/components/Text/Text';
 import { getPermissions } from '@/tools/access';
 import { may } from '@/utils/may';
+import { sortBy } from '@/utils/sort';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import ClearButton from './clear-button';
+import SortColumn from './sort-column';
 
 export default async function Page({
     searchParams,
 }: {
     searchParams: Promise<Record<string, string | undefined>>;
 }) {
-    const { search, member, page } = await searchParams;
-    const [result, access, t] = await Promise.all([
-        getChangeLog({ search, member, page }),
+    const { search, member, page, sort: wanted = '' } = await searchParams;
+    const t = await getTranslations('change_log');
+    const sort = /^-?(when|who|what|field|old|new)$/.test(wanted)
+        ? wanted
+        : undefined;
+    const names = t.raw('fields') as Record<string, string>;
+    const fields = sort?.endsWith('field')
+        ? sortBy(Object.keys(names), (key) => names[key]).join(',')
+        : undefined;
+    const [result, access] = await Promise.all([
+        getChangeLog({ search, member, page, sort, fields }),
         getPermissions(),
-        getTranslations('change_log'),
     ]);
 
     if ('error' in result) {
@@ -28,6 +37,7 @@ export default async function Page({
         `/admin/change-log?${new URLSearchParams({
             ...(search ? { search } : {}),
             ...(member ? { member } : {}),
+            ...(sort ? { sort } : {}),
             page: String(next),
         })}`;
     const when = new Intl.DateTimeFormat('de-DE', {
@@ -56,6 +66,7 @@ export default async function Page({
                 <button className="h-10 cursor-pointer rounded-lg border border-slate-500 bg-white px-4 font-medium hover:bg-slate-50">
                     {t('search_button')}
                 </button>
+                {sort && <input type="hidden" name="sort" value={sort} />}
                 {(search || member) && (
                     <Link className="underline" href="/admin/change-log">
                         {t('all')}
@@ -75,15 +86,31 @@ export default async function Page({
                                     'old',
                                     'new',
                                 ] as const
-                            ).map((name) => (
-                                <th
-                                    key={name}
-                                    className={`${cell} ${name === 'what' ? sticky : ''}`}
-                                    scope="col"
-                                >
-                                    {t(name)}
-                                </th>
-                            ))}
+                            ).map((name) => {
+                                const state =
+                                    sort === name
+                                        ? 'ascending'
+                                        : sort === `-${name}`
+                                          ? 'descending'
+                                          : undefined;
+                                return (
+                                    <th
+                                        key={name}
+                                        className={`${cell} ${name === 'what' ? sticky : ''}`}
+                                        scope="col"
+                                        aria-sort={state}
+                                    >
+                                        <span className="flex items-center gap-x-1 whitespace-nowrap">
+                                            {t(name)}
+                                            <SortColumn
+                                                name={name}
+                                                label={t(name)}
+                                                state={state}
+                                            />
+                                        </span>
+                                    </th>
+                                );
+                            })}
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">

@@ -1,4 +1,7 @@
 'use client';
+import type { ParserBuilder } from 'nuqs';
+import SortButton from './SortButton';
+import { useColumnSort } from './useColumnSort';
 import { useTranslations } from 'next-intl';
 
 import type { ReactNode } from 'react';
@@ -63,6 +66,8 @@ interface DataTableProps<TData, TValue> {
     /** Shows a handle in front of each row to change the order. */
     order?: TableOrder;
     toolbar?: ReactNode;
+    /** For lists with several pages: the server sorts. Otherwise the rows are sorted here. */
+    sortParser?: ParserBuilder<any[]>;
 }
 
 interface TableActionsProps {
@@ -94,11 +99,13 @@ export function DataTable<TData extends Model, TValue>({
     selection,
     order,
     toolbar,
+    sortParser,
 }: DataTableProps<TData, TValue>) {
     const frame = useRef<HTMLDivElement>(null);
+    const { rows, sortOf } = useColumnSort(data, columns, sortParser);
     const table = useReactTable({
         defaultColumn,
-        data,
+        data: rows,
         columns,
         getCoreRowModel: getCoreRowModel(),
     });
@@ -116,7 +123,7 @@ export function DataTable<TData extends Model, TValue>({
     // The name stays in view while the table is moved sideways
     const stickyNameClass =
         'md:sticky md:left-0 md:z-10 md:shadow-[inset_-1px_0_0_0_#cbd5e1]';
-    const pageIds = data.map(({ id }) => String(id));
+    const pageIds = rows.map(({ id }) => String(id));
     const isPageSelected =
         !!selection &&
         pageIds.length > 0 &&
@@ -207,9 +214,12 @@ export function DataTable<TData extends Model, TValue>({
                                 </TableHead>
                             )}
                             {headerGroup.headers.map((header, index) => {
+                                const sort = sortOf(header.column);
+
                                 return (
                                     <TableHead
                                         key={header.id}
+                                        aria-sort={sort?.state}
                                         className={
                                             index === 0
                                                 ? `${stickyNameClass} md:bg-bgSurfaceSolidSubtle`
@@ -217,11 +227,14 @@ export function DataTable<TData extends Model, TValue>({
                                         }
                                     >
                                         {header.isPlaceholder ? null : (
-                                            <div className="text-textSecondary text-sm font-medium">
+                                            <div className="text-textSecondary flex items-center gap-x-1 text-sm font-medium whitespace-nowrap">
                                                 {flexRender(
                                                     header.column.columnDef
                                                         .header,
                                                     header.getContext(),
+                                                )}
+                                                {sort && (
+                                                    <SortButton {...sort} />
                                                 )}
                                             </div>
                                         )}

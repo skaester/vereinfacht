@@ -31,6 +31,17 @@ export default function MembersTable({
     const t = useTranslations();
     const deleteAction = createDeleteFormAction('members');
 
+    const totalCost = (member: TMemberDeserialized) => {
+        const divisions = (member.divisions as TDivisionDeserialized[]) ?? [];
+
+        return divisions.reduce((sum, div) => {
+            const divisionMembershipType = divisionMembershipTypes?.find(
+                (item) => item.division?.id === div.id,
+            );
+
+            return sum + Number(divisionMembershipType?.monthlyFee ?? 0);
+        }, 0);
+    };
     const columns: ColumnDef<TMemberDeserialized>[] = [
         {
             accessorKey: 'fullName',
@@ -70,23 +81,10 @@ export default function MembersTable({
             header: t('member.total_cost.label'),
             meta: {
                 mobileLabel: t('member.total_cost.label'),
+                sortValue: totalCost,
             } as any,
             cell: ({ row }) => {
-                const divisions =
-                    (row.original.divisions as TDivisionDeserialized[]) ?? [];
-
-                const totalCost = divisions.reduce((sum, div) => {
-                    const divisionMembershipType =
-                        divisionMembershipTypes?.find(
-                            (item) => item.division?.id === div.id,
-                        );
-
-                    return (
-                        sum + Number(divisionMembershipType?.monthlyFee ?? 0)
-                    );
-                }, 0);
-
-                return <CurrencyCell value={totalCost} />;
+                return <CurrencyCell value={totalCost(row.original)} />;
             },
         },
         {

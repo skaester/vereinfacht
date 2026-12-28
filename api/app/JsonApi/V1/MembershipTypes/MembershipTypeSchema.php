@@ -2,6 +2,7 @@
 
 namespace App\JsonApi\V1\MembershipTypes;
 
+use App\JsonApi\Sorting\ColumnSort;
 use App\JsonApi\V1\Fields\StrSanitized;
 use App\Models\MembershipType;
 use LaravelJsonApi\Eloquent\Contracts\Paginator;
@@ -36,7 +37,7 @@ class MembershipTypeSchema extends Schema
     {
         return [
             ID::make(),
-            Str::make('title')->sortable()->readOnly(),
+            Str::make('title')->readOnly(),
             ArrayHash::make('titleTranslations', 'title')->extractUsing(
                 static fn($model, $column) => $model->getTranslations($column)
             ),
@@ -88,6 +89,17 @@ class MembershipTypeSchema extends Schema
         return [
             'divisions',
             'divisionMembershipTypes.division',
+        ];
+    }
+
+    public function sortables(): iterable
+    {
+        return [
+            ColumnSort::text('title', ColumnSort::german('membership_types.title')),
+            // The description may start with a paragraph
+            ColumnSort::text('description', "REPLACE(REPLACE(" . ColumnSort::german('membership_types.description') . ", '<p>', ''), '<strong>', '')")->then(ColumnSort::german('membership_types.title')),
+            // For a whole year, so monthly and yearly fees can be compared
+            ColumnSort::value('monthlyFee', 'membership_types.monthly_fee * 12.0 / COALESCE(NULLIF(membership_types.fee_months, 0), 1)')->then(ColumnSort::german('membership_types.title')),
         ];
     }
 }

@@ -8,7 +8,6 @@ import { DataTable } from '@/app/components/Table/DataTable';
 import { HeaderOptionFilter } from '@/app/components/Table/HeaderOptionFilter';
 import MembershipStatusBadge from '@/app/components/Table/MembershipStatusBadge';
 import TableSearch from '@/app/components/Table/TableSearch';
-import HeaderSort from '@/app/components/Table/HeaderSort';
 import TextCell from '@/app/components/Table/TextCell';
 import AgeClassCell from '@/app/components/Table/AgeClassCell';
 import { ResourceName } from '@/resources/resource';
@@ -90,16 +89,7 @@ export default function MembersTable({
         meta: {
             mobileLabel: t('member.permit.card'),
         } as any,
-        header: ({ column }) =>
-            extended ? (
-                <HeaderSort
-                    parser={listMemberSearchParams.sort}
-                    columnId={column.id}
-                    columnTitle={t('member.permit.card')}
-                />
-            ) : (
-                t('member.permit.card')
-            ),
+        header: t('member.permit.card'),
         cell: ({ row }) => {
             const isYellow = row.getValue('weaponLicense');
 
@@ -117,16 +107,7 @@ export default function MembersTable({
         {
             accessorKey: 'fullName',
             meta: { isMobileHeader: true } as any,
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderSort
-                        parser={listMemberSearchParams.sort}
-                        columnId={column.id}
-                        columnTitle={t('member.name.label')}
-                    />
-                ) : (
-                    t('member.name.label')
-                ),
+            header: t('member.name.label'),
             cell: ({ row }) => {
                 const member = row.original as TMemberDeserialized;
 
@@ -174,16 +155,7 @@ export default function MembersTable({
         {
             accessorKey: 'memberNumber',
             meta: { mobileLabel: t('member.member_number.short') } as any,
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderSort
-                        parser={listMemberSearchParams.sort}
-                        columnId={column.id}
-                        columnTitle={t('member.member_number.short')}
-                    />
-                ) : (
-                    t('member.member_number.short')
-                ),
+            header: t('member.member_number.short'),
             cell: ({ row }) => (
                 <TextCell>{row.getValue('memberNumber') ?? '–'}</TextCell>
             ),
@@ -230,16 +202,7 @@ export default function MembersTable({
             meta: {
                 mobileLabel: t('member.has_hunting_license.label'),
             } as any,
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderSort
-                        parser={listMemberSearchParams.sort}
-                        columnId={column.id}
-                        columnTitle={t('member.has_hunting_license.label')}
-                    />
-                ) : (
-                    t('member.has_hunting_license.label')
-                ),
+            header: t('member.has_hunting_license.label'),
             cell: ({ row }) => (
                 <TextCell>
                     {row.getValue('huntingLicense')
@@ -274,11 +237,16 @@ export default function MembersTable({
                             name="supervisor"
                             label={t('supervisor.filter')}
                         />
-                        <SortSelect hasCards={Boolean(weaponCards)} />
+                        <SortSelect
+                            hasCards={Boolean(weaponCards)}
+                            hasDivisions={Boolean(hasDivisions)}
+                            hasMemberships={may(access, 'view memberships')}
+                        />
                     </div>
                 </>
             )}
             <DataTable
+                sortParser={extended ? listMemberSearchParams.sort : undefined}
                 data={members}
                 columns={columns}
                 resourceName={'members' as ResourceName}

@@ -2,7 +2,6 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { DataTable } from '@/app/components/Table/DataTable';
-import HeaderSort from '@/app/components/Table/HeaderSort';
 import TextCell from '@/app/components/Table/TextCell';
 import { ResourceName } from '@/resources/resource';
 import { TMembershipTypeDeserialized } from '@/types/resources';
@@ -61,18 +60,9 @@ export default function MembershipTypesTable({
     const columns: ColumnDef<TMembershipTypeDeserialized>[] = [
         {
             accessorKey: 'title',
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderSort
-                        parser={listMembershipTypesSearchParams.sort}
-                        columnId={column.id}
-                        columnTitle={t('membership_type.title.label', {
-                            count: 1,
-                        })}
-                    />
-                ) : (
-                    t('membership_type.title.label', { count: 1 })
-                ),
+            header: t('membership_type.title.label', {
+                count: 1,
+            }),
             cell: ({ row }) => {
                 const membershipType = row.original;
                 const title =
@@ -104,6 +94,8 @@ export default function MembershipTypesTable({
             accessorKey: 'monthlyFee',
             meta: {
                 mobileLabel: t('membership_type.monthly_fee.label'),
+                sortValue: (row: TMembershipTypeDeserialized) =>
+                    Number(row.monthlyFee) / (Number(row.feeMonths) || 1),
             } as any,
             header: t('membership_type.monthly_fee.label'),
             cell: ({ getValue, row }) => {
@@ -129,6 +121,9 @@ export default function MembershipTypesTable({
                 <TableToolbarActions createHref="/admin/membership-types/create" />
             )}
             <DataTable
+                sortParser={
+                    extended ? listMembershipTypesSearchParams.sort : undefined
+                }
                 data={rows}
                 columns={columns}
                 resourceName={'membership-types' as ResourceName}

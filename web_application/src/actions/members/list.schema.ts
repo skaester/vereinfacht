@@ -9,14 +9,20 @@ export const memberSortingOptions = [
     '-memberNumber',
     'fullName',
     '-fullName',
-    'city',
-    '-city',
     'startedAt',
     '-startedAt',
+    'type',
+    '-type',
+    'status',
+    '-status',
+    'ageClass',
+    '-ageClass',
     'huntingLicense',
     '-huntingLicense',
     'weaponLicense',
     '-weaponLicense',
+    'divisions',
+    '-divisions',
 ] as const;
 
 export const listMembersSchema = z.object({

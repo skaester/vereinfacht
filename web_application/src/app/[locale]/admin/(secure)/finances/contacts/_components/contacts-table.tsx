@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import { financeContactTypeOptions } from '@/actions/financeContacts/list.schema';
 import { DataTable } from '@/app/components/Table/DataTable';
 import { HeaderOptionFilter } from '@/app/components/Table/HeaderOptionFilter';
-import HeaderSort from '@/app/components/Table/HeaderSort';
 import TextCell from '@/app/components/Table/TextCell';
 import { ResourceName } from '@/resources/resource';
 import { TFinanceContactDeserialized } from '@/types/resources';
@@ -46,13 +45,7 @@ export default function ContactsTable({ contacts, totalPages }: Props) {
         {
             accessorKey: 'fullName',
             meta: { isMobileHeader: true } as any,
-            header: ({ column }) => (
-                <HeaderSort
-                    parser={listFinanceContactSearchParams.sort}
-                    columnId={column.id}
-                    columnTitle={t('contact.name.label')}
-                />
-            ),
+            header: t('contact.name.label'),
             cell: ({ row }) => {
                 const contact = row.original as TFinanceContactDeserialized;
 
@@ -67,13 +60,7 @@ export default function ContactsTable({ contacts, totalPages }: Props) {
         {
             accessorKey: 'companyName',
             meta: { mobileLabel: t('contact.company_name.label') } as any,
-            header: ({ column }) => (
-                <HeaderSort
-                    parser={listFinanceContactSearchParams.sort}
-                    columnId={column.id}
-                    columnTitle={t('contact.company_name.label')}
-                />
-            ),
+            header: t('contact.company_name.label'),
             cell: ({ row }) => (
                 <TextCell>{row.getValue('companyName')}</TextCell>
             ),
@@ -81,13 +68,7 @@ export default function ContactsTable({ contacts, totalPages }: Props) {
         {
             accessorKey: 'city',
             meta: { mobileLabel: t('contact.city.label') } as any,
-            header: ({ column }) => (
-                <HeaderSort
-                    parser={listFinanceContactSearchParams.sort}
-                    columnId={column.id}
-                    columnTitle={t('contact.city.label')}
-                />
-            ),
+            header: t('contact.city.label'),
             cell: ({ row }) => <TextCell>{row.getValue('city')}</TextCell>,
         },
         {
@@ -100,6 +81,7 @@ export default function ContactsTable({ contacts, totalPages }: Props) {
 
     return (
         <DataTable
+            sortParser={listFinanceContactSearchParams.sort}
             data={contacts}
             columns={columns}
             resourceName={'finances/contacts' as ResourceName}

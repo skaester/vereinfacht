@@ -2,9 +2,9 @@
 
 namespace App\JsonApi\V1\Memberships;
 
+use App\JsonApi\Sorting\MemberSorts;
 use App\JsonApi\Filters\MembershipQueryFilter;
 use App\JsonApi\Filters\PaymentPeriodFilter;
-use App\JsonApi\Sorting\MembershipOwnerSort;
 use App\Models\User;
 use App\Models\Membership;
 use LaravelJsonApi\Eloquent\Contracts\Paginator;
@@ -62,7 +62,7 @@ class MembershipSchema extends Schema
             DateTime::make('mandateAcceptedAt')->readOnly()->hidden($restricted),
             Str::make('mandateText')->readOnly()->hidden($restricted),
             Number::make('feeWaivedYear')->readOnly()->hidden($restricted),
-            DateTime::make('startedAt')->sortable(),
+            DateTime::make('startedAt'),
             DateTime::make('endedAt')->sortable(),
             DateTime::make('createdAt')->sortable()->readOnly(),
             DateTime::make('updatedAt')->sortable()->readOnly(),
@@ -92,10 +92,7 @@ class MembershipSchema extends Schema
 
     public function sortables(): iterable
     {
-        return [
-            MembershipOwnerSort::make('fullName'),
-            MembershipOwnerSort::make('memberNumber'),
-        ];
+        return MemberSorts::forMemberships();
     }
 
     /**

@@ -3,7 +3,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import BelongsToManyCell from '@/app/components/Table/BelongsToManyCell';
 import { DataTable } from '@/app/components/Table/DataTable';
-import HeaderSort from '@/app/components/Table/HeaderSort';
 import {
     TDivisionDeserialized,
     TMembershipTypeDeserialized,
@@ -33,16 +32,7 @@ export default function DivisionsTable({
         {
             accessorKey: 'title',
             meta: { isMobileHeader: true } as any,
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderSort
-                        parser={listDivisionSearchParams.sort}
-                        columnId={column.id}
-                        columnTitle={t('division.title.label', { count: 1 })}
-                    />
-                ) : (
-                    t('division.title.label', { count: 1 })
-                ),
+            header: t('division.title.label', { count: 1 }),
             cell: ({ row }) => {
                 const division = row.original as TDivisionDeserialized;
                 const title =
@@ -89,6 +79,9 @@ export default function DivisionsTable({
                 <TableToolbarActions createHref="/admin/divisions/create" />
             )}
             <DataTable
+                sortParser={
+                    extended ? listDivisionSearchParams.sort : undefined
+                }
                 data={divisions}
                 columns={columns}
                 resourceName={'divisions'}

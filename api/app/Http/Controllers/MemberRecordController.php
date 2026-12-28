@@ -268,7 +268,7 @@ class MemberRecordController extends Controller
         ]);
     }
 
-    /** Active members by type of membership, everybody is counted once. */
+    /** Members with an active membership, everybody is counted once. */
     public function statistics(Request $request)
     {
         $clubId = $this->authorizeFor($request, 'view members');
@@ -279,10 +279,9 @@ class MemberRecordController extends Controller
             ->with('membership:id,membership_type_id,status')->get(['id', 'club_id', 'status', 'membership_id', 'gender', 'birthday', 'has_hunting_license', 'chosen_age_class', 'first_name', 'last_name', 'hunting_license_valid_until']);
 
         Membership::followDates($clubId);
-        $types = MembershipType::withoutGlobalScopes()->where('club_id', $clubId)->orderBy('sort_order')->get();
-        $passive = $types->mapWithKeys(fn (MembershipType $type) => [(string) $type->id => $type->isPassive()]);
+        $passive = MembershipType::withoutGlobalScopes()->where('club_id', $clubId)->get()->mapWithKeys(fn (MembershipType $type) => [(string) $type->id => $type->isPassive()]);
         $ages = [];
-        $rows = array_fill_keys(['men', 'women', 'juniors', 'other', 'total', 'license'], []);
+        $rows = array_fill_keys(['men', 'women', 'juniors', 'other', 'total', 'license'], ['active' => 0, 'passive' => 0, 'total' => 0]);
         foreach ($members as $member) {
             $type = (string) $member->membership->membership_type_id;
             $group = match (true) {
@@ -298,14 +297,14 @@ class MemberRecordController extends Controller
             $class = str_contains($key, '.') ? $class : '';
             $ages[$class][$key] = ($ages[$class][$key] ?? 0) + 1;
             foreach ([$group, 'total', ...$member->has_hunting_license ? ['license'] : []] as $row) {
-                $rows[$row][$type] = ($rows[$row][$type] ?? 0) + 1;
+                $rows[$row][$side]++;
+                $rows[$row]['total']++;
             }
         }
 
         return response()->json([
             'year' => $year,
-            'types' => $types->map(fn ($type) => ['id' => (string) $type->id, 'title' => (string) $type->title]),
-            'rows' => array_map(fn (array $row) => ['types' => (object) $row, 'total' => array_sum($row)], $rows),
+            'rows' => $rows,
             // Those without a class (or neither male nor female) come last, without a name
             'ages' => collect([...AgeClass::keys(), ''])->filter(fn (string $key) => isset($ages[$key]))
                 ->map(fn (string $key) => ['name' => $key ? AgeClass::name($key) : '', ...$ages[$key], 'total' => array_sum($ages[$key])])->values(),

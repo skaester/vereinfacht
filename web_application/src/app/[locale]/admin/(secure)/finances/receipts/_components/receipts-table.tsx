@@ -11,7 +11,6 @@ import CurrencyCell from '@/app/components/Table/CurrencyCell';
 import { DataTable } from '@/app/components/Table/DataTable';
 import { HeaderDatePicker } from '@/app/components/Table/HeaderDatePicker';
 import { HeaderOptionFilter } from '@/app/components/Table/HeaderOptionFilter';
-import HeaderSort from '@/app/components/Table/HeaderSort';
 import MediaCell from '@/app/components/Table/MediaCell';
 import TextCell from '@/app/components/Table/TextCell';
 import { TriStateHeaderFilter } from '@/app/components/Table/TriStateHeaderFilter';
@@ -49,6 +48,8 @@ export default function ReceiptsTable({
             accessorKey: 'receiptType',
             meta: {
                 mobileLabel: t('receipt.receipt_type.label'),
+                sortValue: (row: TReceiptDeserialized) =>
+                    t(`receipt.receipt_type.${row.receiptType}`),
             } as any,
             header: ({ column }) =>
                 extended ? (
@@ -109,6 +110,10 @@ export default function ReceiptsTable({
             accessorKey: 'status',
             meta: {
                 mobileLabel: t('receipt.status.label'),
+                sortValue: (row: TReceiptDeserialized) =>
+                    ['empty', 'incompleted', 'completed'].indexOf(
+                        String(row.status),
+                    ),
             } as any,
             header: ({ column }) =>
                 extended ? (
@@ -162,17 +167,12 @@ export default function ReceiptsTable({
             accessorKey: 'amount',
             meta: {
                 mobileLabel: t('receipt.amount.label'),
+                sortValue: (row: TReceiptDeserialized) =>
+                    row.receiptType === 'expense'
+                        ? -Number(row.amount)
+                        : Number(row.amount),
             } as any,
-            header: ({ column }) =>
-                extended ? (
-                    <HeaderSort
-                        parser={listReceiptSearchParams.sort}
-                        columnId={column.id}
-                        columnTitle={t('receipt.amount.label')}
-                    />
-                ) : (
-                    t('receipt.amount.label')
-                ),
+            header: t('receipt.amount.label'),
             cell: ({ row }) => {
                 const amount = row.getValue('amount') as number;
                 const receiptType = row.getValue('receiptType') as string;
@@ -253,6 +253,7 @@ export default function ReceiptsTable({
                 </TableToolbarActions>
             )}
             <DataTable
+                sortParser={extended ? listReceiptSearchParams.sort : undefined}
                 data={receipts}
                 columns={columns}
                 resourceName={'finances/receipts' as ResourceName}

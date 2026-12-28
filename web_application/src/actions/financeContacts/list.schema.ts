@@ -3,12 +3,16 @@ import { baseListSchema } from '../base/list.schema';
 import { queryFilterSchema } from '../receipts/list.schema';
 
 export const financeContactSortingOptions = [
+    'contactType',
+    '-contactType',
     'fullName',
     '-fullName',
     'companyName',
     '-companyName',
     'city',
     '-city',
+    'email',
+    '-email',
 ] as const;
 
 export const financeContactTypeOptions = ['person', 'company'] as const;

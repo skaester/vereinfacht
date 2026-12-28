@@ -2,6 +2,7 @@
 
 namespace App\JsonApi\V1\Divisions;
 
+use App\JsonApi\Sorting\ColumnSort;
 use App\Models\Division;
 use App\JsonApi\V1\PagePagination;
 use LaravelJsonApi\Eloquent\Schema;
@@ -32,7 +33,7 @@ class DivisionSchema extends Schema
     {
         return [
             ID::make(),
-            Str::make('title')->sortable()->readOnly(),
+            Str::make('title')->readOnly(),
             ArrayHash::make('titleTranslations', 'title')->extractUsing(
                 static fn($model, $column) => $model->getTranslations($column)
             ),
@@ -72,6 +73,15 @@ class DivisionSchema extends Schema
         return [
             'membershipTypes',
             'divisionMembershipTypes.membershipType',
+        ];
+    }
+
+    public function sortables(): iterable
+    {
+        return [
+            ColumnSort::text('title', ColumnSort::german('divisions.title')),
+            ColumnSort::text('membershipTypes', 'SELECT MIN(' . ColumnSort::german('membership_types.title') . ') FROM membership_types JOIN division_membership_type ON division_membership_type.membership_type_id = membership_types.id WHERE division_membership_type.division_id = divisions.id')
+                ->then(ColumnSort::german('divisions.title')),
         ];
     }
 }

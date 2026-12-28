@@ -164,6 +164,9 @@ export async function getChangeLog(values: {
     search?: string;
     member?: string;
     page?: string;
+    sort?: string;
+    /** All fields in the order of their German names. */
+    fields?: string;
 }) {
     return request<ChangeLog>(`change-log?${query(values)}`);
 }

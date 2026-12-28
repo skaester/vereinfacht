@@ -28,6 +28,10 @@ export default function DivisionMembershipTypesTable({
     const columns: ColumnDef<TDivisionMembershipTypeDeserialized>[] = [
         {
             id: 'division',
+            meta: {
+                sortValue: (row: TDivisionMembershipTypeDeserialized) =>
+                    row.division?.titleTranslations?.[locale],
+            } as any,
             header: t('division.title.label', { count: 1 }),
             cell: ({ row }) => (
                 <LinkCell

@@ -475,6 +475,12 @@
             "license": "Lizenz",
             "source": "Quellcode",
             "version": "Version {version}"
+        },
+        "sort": {
+            "label": "Sortieren nach",
+            "none": "Nach „{name}“ sortieren",
+            "ascending": "Nach „{name}“ aufsteigend sortiert. Klicken für absteigend",
+            "descending": "Nach „{name}“ absteigend sortiert. Klicken für die übliche Reihenfolge"
         }
     },
     "media": {
@@ -625,7 +631,11 @@
             "fullName": "Name",
             "memberNumber": "Mitgliedsnummer",
             "huntingLicense": "Jagdschein",
-            "weaponLicense": "WBK"
+            "weaponLicense": "WBK",
+            "type": "Art",
+            "status": "Mitgliedschaftsstatus",
+            "ageClass": "Altersklasse",
+            "divisions": "Sparte"
         }
     },
     "membership": {
@@ -1079,6 +1089,8 @@
             "women": "Frauen",
             "juniors": "Junioren (unter 21)",
             "other": "Divers / ohne Angabe",
+            "active": "Aktiv",
+            "passive": "Passiv",
             "total": "Gesamt",
             "license": "davon mit Jagdschein",
             "hint": "Gezählt werden aktive Mitgliedschaften. Für Junioren gilt das Alter im Sportjahr {year}."
@@ -1123,7 +1135,7 @@
         "title": "Reihenfolge",
         "handle": "{name} verschieben",
         "hint": "Ziehe eine Zeile am Griff, um die Reihenfolge zu ändern. Sie gilt auch im Mitgliedsantrag.",
-        "sorted": "Die Liste ist gerade nach Name sortiert. Klicke auf die Pfeile neben „Name“, bis die eigene Reihenfolge erscheint, dann kannst du sie ändern.",
+        "sorted": "Die Liste ist gerade nach einer Spalte sortiert. Klicke auf deren Pfeil, bis die eigene Reihenfolge erscheint, dann kannst du sie ändern.",
         "saving": "Wird gespeichert …",
         "failed": "Das Speichern hat nicht geklappt. Bitte versuche es noch einmal."
     },
@@ -1203,6 +1215,13 @@
             "missing": "Bescheinigung fehlt",
             "ending": "Läuft bald ab",
             "expired": "Abgelaufen"
+        },
+        "sort": {
+            "name": "Name",
+            "number": "Mitgliedsnummer",
+            "issuedAt": "Ausgestellt am",
+            "validUntil": "Gültig bis",
+            "files": "Bescheinigung fehlt zuerst"
         }
     },
     "weapon": {
@@ -1249,7 +1268,16 @@
         "clear": "Liste leeren",
         "clear_one": "Aus der Liste löschen",
         "clear_confirm": "{count, plural, one {Diese erledigte Meldung aus der Liste löschen?} other {Alle # erledigten Meldungen aus der Liste löschen?}} Bei Mitgliedern bleibt das Datum der Meldung auf ihrer Seite stehen.",
-        "clear_former": "{count, plural, one {Achtung: 1 Eintrag gehört zu einem gelöschten Mitglied. Dessen Meldedatum ist danach endgültig weg.} other {Achtung: # Einträge gehören zu gelöschten Mitgliedern. Deren Meldedaten sind danach endgültig weg.}}"
+        "clear_former": "{count, plural, one {Achtung: 1 Eintrag gehört zu einem gelöschten Mitglied. Dessen Meldedatum ist danach endgültig weg.} other {Achtung: # Einträge gehören zu gelöschten Mitgliedern. Deren Meldedaten sind danach endgültig weg.}}",
+        "sort": {
+            "none": "Übliche Reihenfolge",
+            "name": "Name",
+            "number": "Mitgliedsnummer",
+            "leftOn": "Austritt",
+            "informedOn": "Gemeldet am",
+            "authority": "Behörde",
+            "city": "Ort"
+        }
     },
     "change_log": {
         "title": "Änderungsprotokoll",

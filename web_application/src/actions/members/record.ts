@@ -53,11 +53,10 @@ export type AgeClassSettings = {
     }[];
 };
 
-type StatisticsRow = { types: Record<string, number>; total: number };
+type StatisticsRow = Record<'active' | 'passive' | 'total', number>;
 
 export type MemberStatistics = {
     year: number;
-    types: { id: string; title: string }[];
     rows: Record<
         'men' | 'women' | 'juniors' | 'other' | 'total' | 'license',
         StatisticsRow
