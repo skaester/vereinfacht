@@ -2,6 +2,11 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.13.0
+
+- **Gelbe WBK und Jagdschein auch bei Papieranträgen:** Trägst du ein neues Mitglied selbst ein, musst du beide Fragen mit Ja oder Nein beantworten, in der Web-Anwendung und im Admin-Panel. Ein Ja zur WBK steht danach unter Waffenbesitzkarten.
+- **Neue Mitglieder im Admin-Panel:** Das Anlegen endete mit einer Fehlermeldung, und dem Mitglied fehlte die Mitgliedsnummer. Das ist behoben, fehlende Nummern werden beim Update vergeben.
+
 ## v1.12.0
 
 - **Gelbe WBK und Jagdschein im Online-Antrag:** Beide Fragen sind Pflicht und müssen mit Ja oder Nein beantwortet werden. Wer eine gelbe WBK hat, steht danach von selbst unter Waffenbesitzkarten.

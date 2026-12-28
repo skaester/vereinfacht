@@ -54,7 +54,7 @@ class JuniorMembersTest extends TestCase
     private function add(string $type, int $born, string $start = '2024-05-01', array $more = []): Membership
     {
         $id = $this->actingAs($this->admin())->postJson('/api/v1/member-records', [
-            'firstName' => 'Kim', 'lastName' => "Muster$born", 'gender' => 'male', 'birthday' => "$born-12-30", 'hasHuntingLicense' => false,
+            'firstName' => 'Kim', 'lastName' => "Muster$born", 'gender' => 'male', 'birthday' => "$born-12-30", 'hasHuntingLicense' => false, 'hasYellowWeaponLicense' => false,
             'membershipType' => $this->types[$type]->id, 'paymentPeriod' => $this->period->id, 'membershipStatus' => 'active', 'startedAt' => $start, ...$more,
         ])->assertOk()->json('id');
 

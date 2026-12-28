@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Models\ChangeLog;
 use App\Models\Club;
 use App\Models\WeaponLicense;
 use App\Models\Member;
@@ -100,8 +99,7 @@ class PublicClubController extends Controller
                 $member->save();
 
                 if ($memberData['hasYellowWeaponLicense']) {
-                    WeaponLicense::create(['club_id' => $club->id, 'member_id' => $member->id, 'is_yellow' => true]);
-                    ChangeLog::add($club->id, $member, 'weapon_license', null, 'ja');
+                    WeaponLicense::addYellow($member);
                 }
 
                 $member->divisions()->sync(collect($memberData['divisions'] ?? [])->pluck('id')->all());

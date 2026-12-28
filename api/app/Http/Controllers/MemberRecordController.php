@@ -12,6 +12,7 @@ use App\Models\Membership;
 use App\Models\MembershipType;
 use App\Models\PaymentPeriod;
 use App\Models\User;
+use App\Models\WeaponLicense;
 use App\Support\AgeClass;
 use App\Support\Iban;
 use Illuminate\Http\Request;
@@ -96,7 +97,7 @@ class MemberRecordController extends Controller
         $withMembership = $request->has('membershipType') && $request->user()->can($permission)
             && (!$membership || $membership->owner_member_id === $member->id);
 
-        $data = $this->check($request, $clubId, $membership, $withMembership);
+        $data = $this->check($request, $clubId, $membership, $withMembership, !$member->exists);
 
         DB::transaction(function () use ($request, $member, $membership, $withMembership, $data, $clubId) {
             $member->fill([
@@ -112,6 +113,9 @@ class MemberRecordController extends Controller
                 }
             }
             $member->save();
+            if ($data['hasYellowWeaponLicense'] ?? false) {
+                WeaponLicense::addYellow($member);
+            }
 
             if ($withMembership) {
                 $this->saveMembership($member, $membership, $data);
@@ -127,7 +131,7 @@ class MemberRecordController extends Controller
         return response()->json(['id' => $member->id, 'number' => $member->member_number]);
     }
 
-    private function check(Request $request, int $clubId, ?Membership $membership, bool $withMembership): array
+    private function check(Request $request, int $clubId, ?Membership $membership, bool $withMembership, bool $isNew): array
     {
         $date = ['nullable', 'date_format:Y-m-d', 'after:1899-12-31'];
         $typeId = $withMembership ? $request->input('membershipType') : $membership?->membership_type_id;
@@ -143,7 +147,8 @@ class MemberRecordController extends Controller
             'functions' => ['nullable', 'string', 'max:2000'],
             ...array_fill_keys(self::TEXTS, ['nullable', 'string', 'max:255']),
             ...array_fill_keys(self::DATES, $date),
-            'hasHuntingLicense' => ['nullable', 'boolean'],
+            // Asked for everybody who joins, there is no default answer
+            ...$isNew ? ['hasHuntingLicense' => ['required', 'boolean'], 'hasYellowWeaponLicense' => ['required', 'boolean']] : ['hasHuntingLicense' => ['nullable', 'boolean']],
             'isRangeSupervisor' => ['nullable', 'boolean'],
             'chosenAgeClass' => ['nullable', Rule::in(AgeClass::keys())],
             'hasConsentedMediaPublication' => ['nullable', 'boolean'],
@@ -166,7 +171,7 @@ class MemberRecordController extends Controller
                 'feeWaivedYear' => ['nullable', 'integer', 'min:2000', 'max:2100'],
                 'admissionFeeNote' => ['nullable', 'string', 'max:255'],
             ],
-        ], ['endedAt.required' => 'Bitte das Sterbedatum eintragen.'], __('member.record'))->validate();
+        ], ['endedAt.required' => 'Bitte das Sterbedatum eintragen.', 'hasHuntingLicense.required' => 'Bitte Ja oder Nein auswählen.', 'hasYellowWeaponLicense.required' => 'Bitte Ja oder Nein auswählen.'], __('member.record'))->validate();
     }
 
     private function saveMembership(Member $member, ?Membership $membership, array $data): void

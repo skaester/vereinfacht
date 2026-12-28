@@ -7,6 +7,7 @@ import ActionForm from '@/app/[locale]/admin/(secure)/components/Form/ActionForm
 import FormField from '@/app/[locale]/admin/(secure)/components/Form/FormField';
 import Checkbox from '@/app/components/Input/Checkbox';
 import { MediaInput } from '@/app/components/Input/MediaInput';
+import PermitQuestions from '@/app/components/Input/PermitQuestions';
 import SelectInput from '@/app/components/Input/SelectInput';
 import TextInput, { TextInputProps } from '@/app/components/Input/TextInput';
 import MessageBox from '@/app/components/MessageBox';
@@ -233,6 +234,11 @@ export default function CreateForm({
                 {input('zipCode', t('contact.zip_code.label'))}
                 {input('city', t('contact.city.label'))}
                 {input('country', t('contact.country.label'))}
+                {!data && (
+                    <div className="grid gap-x-8 gap-y-4 lg:col-span-2 lg:grid-cols-2">
+                        <PermitQuestions errors={state.errors} />
+                    </div>
+                )}
             </Section>
 
             {withMembership && isShared && (
@@ -437,7 +443,12 @@ export default function CreateForm({
             {(['more', 'association'] as const).map((section) => (
                 <Section key={section} title={t(`member.${section}`)}>
                     {memberExtraFields[section]
-                        .filter(({ name }) => name !== 'mobileNumber')
+                        .filter(
+                            ({ name }) =>
+                                name !== 'mobileNumber' &&
+                                // Asked above for new members
+                                (data || name !== 'hasHuntingLicense'),
+                        )
                         .map((field) =>
                             'type' in field && field.type === 'boolean' ? (
                                 <FormField

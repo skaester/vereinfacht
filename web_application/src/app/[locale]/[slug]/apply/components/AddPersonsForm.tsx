@@ -201,7 +201,7 @@ function fillMemberFromFormData(
         }
 
         if (key === 'hasYellowWeaponLicense' || key === 'hasHuntingLicense') {
-            newMember[key] = formData.get(`members.${index}.${key}`) === 'yes';
+            newMember[key] = formData.get(`members.${index}.${key}`) === 'true';
             continue;
         }
 

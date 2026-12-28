@@ -41,7 +41,7 @@ class MemberRecordTest extends TestCase
     private function data(array $more = []): array
     {
         return [
-            'firstName' => 'Erika', 'lastName' => 'Muster', 'gender' => 'female', 'birthday' => '1980-05-01', 'hasHuntingLicense' => true,
+            'firstName' => 'Erika', 'lastName' => 'Muster', 'gender' => 'female', 'birthday' => '1980-05-01', 'hasHuntingLicense' => true, 'hasYellowWeaponLicense' => false,
             'membershipType' => $this->type->id, 'paymentPeriod' => $this->period->id, 'membershipStatus' => 'active', 'startedAt' => '2026-12-01',
             'endedAt' => null, 'bankAccountHolder' => '', 'bankIban' => 'DE02 1203 0000 0000 2020 51', ...$more,
         ];
@@ -55,6 +55,31 @@ class MemberRecordTest extends TestCase
     private function member(int $id): Member
     {
         return Member::withoutGlobalScopes()->findOrFail($id);
+    }
+
+    public function test_weapon_card_and_hunting_license_must_be_answered(): void
+    {
+        $this->store(['hasHuntingLicense' => null, 'hasYellowWeaponLicense' => null])->assertUnprocessable()->assertJsonValidationErrors(['hasHuntingLicense', 'hasYellowWeaponLicense']);
+        $id = $this->store(['hasYellowWeaponLicense' => true])->assertOk()->json('id');
+        $this->assertTrue(\App\Models\WeaponLicense::where('member_id', $id)->sole()->is_yellow);
+        $user = $this->user();
+        $user->assignRole(\Spatie\Permission\Models\Role::findOrCreate('super admin', 'web'));
+        $this->actingAs($user);
+        \Filament\Facades\Filament::setCurrentPanel('admin');
+        \Filament\Facades\Filament::setTenant($this->club);
+        \Filament\Facades\Filament::bootCurrentPanel();
+        $form = ['first_name' => 'Pia', 'last_name' => 'Panel', 'membership_id' => $this->member($id)->membership_id];
+        $page = fn (array $data) => \Livewire\Livewire::test(\App\Filament\Resources\Members\Pages\CreateMember::class)->fillForm($data)->call('create');
+        $page($form)->assertHasFormErrors(['has_hunting_license', 'has_yellow_weapon_license']);
+        $page([...$form, 'has_hunting_license' => 0, 'has_yellow_weapon_license' => 1])->assertHasNoFormErrors();
+        $pia = Member::withoutGlobalScopes()->where('last_name', 'Panel')->sole();
+        $this->assertGreaterThan($this->member($id)->member_number, $pia->member_number);
+        $this->assertSame([false, 1], [$pia->has_hunting_license, \App\Models\WeaponLicense::where('member_id', $pia->id)->where('club_id', $this->club->id)->count()]);
+
+        // Later changes have their own page
+        $this->store(['hasYellowWeaponLicense' => null], "/$id")->assertOk();
+        $this->store()->assertOk();
+        $this->assertSame(2, \App\Models\WeaponLicense::where('club_id', $this->club->id)->count());
     }
 
     public function test_member_and_membership_are_saved_together(): void

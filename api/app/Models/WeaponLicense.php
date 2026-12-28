@@ -18,6 +18,13 @@ class WeaponLicense extends Model
         return $this->belongsTo(Member::class)->withoutGlobalScopes();
     }
 
+    /** The answer "yes" when somebody joins. */
+    public static function addYellow(Member $member): void
+    {
+        self::updateOrCreate(['member_id' => $member->id], ['club_id' => $member->club_id, 'is_yellow' => true]);
+        ChangeLog::add($member->club_id, $member, 'weapon_license', null, 'ja');
+    }
+
     /** What a letter needs to name the person. */
     public static function person(Member $member): array
     {

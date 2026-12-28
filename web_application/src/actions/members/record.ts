@@ -175,7 +175,11 @@ export async function saveRecord(
     form: FormData,
 ): Promise<FormActionState> {
     const body: Record<string, unknown> = {
-        hasHuntingLicense: form.get('hasHuntingLicense') === 'true',
+        ...Object.fromEntries(
+            ['hasHuntingLicense', 'hasYellowWeaponLicense']
+                .filter((name) => form.has(name))
+                .map((name) => [name, form.get(name) === 'true']),
+        ),
         isRangeSupervisor: form.get('isRangeSupervisor') === 'true',
         hasConsentedMediaPublication:
             form.get('hasConsentedMediaPublication') === 'true',

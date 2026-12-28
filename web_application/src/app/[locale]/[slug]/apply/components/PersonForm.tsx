@@ -2,6 +2,7 @@
 import { useTranslations } from 'next-intl';
 
 import Checkbox from '@/app/components/Input/Checkbox';
+import PermitQuestions from '@/app/components/Input/PermitQuestions';
 import SelectInput from '@/app/components/Input/SelectInput';
 import TextInput from '@/app/components/Input/TextInput';
 import { sortOptions } from '@/app/components/MultiselectInput/MultiselectInput';
@@ -97,36 +98,7 @@ export default function PersonForm({
                         />
                     </div>
                 </div>
-                {(['hasYellowWeaponLicense', 'hasHuntingLicense'] as const).map(
-                    (name) => (
-                        <fieldset key={name} data-cy={`${name}-${index}`}>
-                            <legend className="font-medium">
-                                {t(`application.permits.${name}`)} *
-                            </legend>
-                            <div className="mt-2 flex gap-6">
-                                {(['yes', 'no'] as const).map((answer) => (
-                                    <label
-                                        key={answer}
-                                        className="flex cursor-pointer items-center gap-2"
-                                    >
-                                        <input
-                                            type="radio"
-                                            className="h-5 w-5"
-                                            name={`members.${index}.${name}`}
-                                            value={answer}
-                                            defaultChecked={
-                                                member[name] ===
-                                                (answer === 'yes')
-                                            }
-                                            required
-                                        />
-                                        {t(`application.permits.${answer}`)}
-                                    </label>
-                                ))}
-                            </div>
-                        </fieldset>
-                    ),
-                )}
+                <PermitQuestions prefix={`members.${index}.`} values={member} />
                 <p className="text-textSecondary text-sm">
                     {t('application.permits.help')}
                 </p>

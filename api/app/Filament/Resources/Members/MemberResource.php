@@ -14,6 +14,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Database\Eloquent\Model;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\DatePicker;
 use Filament\Schemas\Components\Fieldset;
@@ -93,7 +94,9 @@ class MemberResource extends Resource
                 Fieldset::make(__('member.more'))->schema([
                     ...collect(['mobile_number', 'work_phone_number', 'fax_number', 'company', 'nationality', 'functions'])
                         ->map(fn(string $name) => TextInput::make($name)->label(__("member.$name"))->maxLength(255)),
-                    Toggle::make('has_hunting_license')->label(__('member.has_hunting_license')),
+                    // Asked for everybody who joins, there is no default answer
+                    Radio::make('has_yellow_weapon_license')->label(__('member.has_yellow_weapon_license'))->boolean(__('member.yes'), __('member.no'))->inline()->required()->dehydrated(false)->visibleOn('create'),
+                    Radio::make('has_hunting_license')->label(__('member.has_hunting_license'))->boolean(__('member.yes'), __('member.no'))->inline()->required(),
                     DatePicker::make('hunting_license_valid_until')->label(__('member.hunting_license_valid_until')),
                     Toggle::make('is_range_supervisor')->label(__('member.is_range_supervisor')),
                 ]),
