@@ -118,6 +118,45 @@ class MemberDocumentsAndHoursTest extends TestCase
         $this->getJson('/api/v1/work-hours')->assertForbidden();
     }
 
+    public function test_amounts_for_missing_hours_are_released_once(): void
+    {
+        $this->actingAs($this->user(['workHours' => 'edit', 'tools' => 'edit', 'memberships' => 'edit']));
+        $year = now()->year - 1;
+        [$worker, $lazy] = [$this->member(), $this->member()];
+        $this->postJson('/api/v1/work-hours/rules', ['required' => 10, 'fee' => 12.5, 'fromAge' => 18, 'toAge' => 65, 'types' => [$this->type->id]])->assertOk();
+        $this->postJson('/api/v1/work-hours', ['date' => "$year-05-01", 'task' => 'Aufbau', 'hours' => 8, 'members' => [$worker->id]])->assertCreated();
+
+        $this->getJson('/api/v1/tools/work-charges')->assertOk()->assertJsonCount(0);
+        $this->postJson('/api/v1/work-hours/release', ['year' => $year + 1])->assertUnprocessable();
+        $this->postJson('/api/v1/work-hours/release', ['year' => $year])->assertOk()->assertJsonPath('released', 2);
+        $charges = collect($this->getJson('/api/v1/tools/work-charges')->assertOk()->json())->keyBy('mid');
+        $this->assertSame([2500, 12500], [$charges[$worker->membership_id]['cents'], $charges[$lazy->membership_id]['cents']]);
+
+        // Collected once, and neither another release nor taking it back brings it up again
+        $id = $charges[$lazy->membership_id]['id'];
+        $this->postJson('/api/v1/tools/memberships', ['items' => [], 'work' => [['id' => $id, 'state' => 'collected']]])->assertOk();
+        $this->getJson("/api/v1/work-hours?year=$year")->assertJsonPath('isOver', true)->assertJsonPath('isOutdated', false);
+        $this->postJson('/api/v1/work-hours', ['date' => "$year-06-01", 'task' => 'Abbau', 'hours' => 2, 'members' => [$worker->id]])->assertCreated();
+        $this->getJson("/api/v1/work-hours?year=$year")->assertJsonPath('isOutdated', true);
+        $this->postJson('/api/v1/work-hours/release', ['year' => $year])->assertOk()->assertJsonPath('released', 0);
+        $this->getJson('/api/v1/tools/work-charges')->assertJsonCount(0);
+        $this->deleteJson('/api/v1/work-hours/release', ['year' => $year])->assertOk()->assertJsonPath('withdrawn', 0);
+        $this->assertSame('collected', \App\Models\WorkCharge::sole()->state);
+
+        // A cancelled debit makes it open again, another club cannot touch it
+        $this->postJson('/api/v1/tools/memberships', ['items' => [], 'work' => [['id' => $id, 'state' => 'open']]])->assertOk();
+        $this->getJson('/api/v1/tools/work-charges')->assertJsonCount(1);
+        setPermissionsTeamId(Club::factory()->create());
+        $this->actingAs($this->user(['tools' => 'edit', 'memberships' => 'edit']));
+        $this->postJson('/api/v1/tools/memberships', ['items' => [], 'work' => [['id' => $id, 'state' => 'paid']]]);
+        $this->assertSame('open', \App\Models\WorkCharge::sole()->state);
+
+        setPermissionsTeamId($this->club);
+        $this->actingAs($this->user(['workHours' => 'view']));
+        $this->postJson('/api/v1/work-hours/release', ['year' => $year])->assertForbidden();
+        $this->getJson('/api/v1/tools/work-charges')->assertForbidden();
+    }
+
     public function test_hunting_licences_are_listed_before_they_end(): void
     {
         $soon = $this->member(['has_hunting_license' => true, 'hunting_license_valid_until' => now()->addDays(30)->toDateString()]);

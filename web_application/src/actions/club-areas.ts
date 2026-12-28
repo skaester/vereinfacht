@@ -101,6 +101,10 @@ export type WorkMember = {
     done: number;
     missing: number;
     amount: number;
+    charge: {
+        state: 'open' | 'billed' | 'collected' | 'paid' | 'waived';
+        amount: number;
+    } | null;
     entries: {
         id: string;
         date: string;
@@ -116,6 +120,8 @@ export type WorkYear = {
     types: { id: string; title: string }[];
     tasks: string[];
     members: WorkMember[];
+    isOver: boolean;
+    isOutdated: boolean;
 };
 export type MemberDocument = {
     id: string;
@@ -298,6 +304,18 @@ export async function deleteWorkHours(id: string) {
 
 export async function saveWorkRules(rules: WorkRules) {
     return request<{ ok: true }>('work-hours/rules', 'POST', rules);
+}
+
+export async function releaseWorkCharges(year: number) {
+    return request<{ released: number }>('work-hours/release', 'POST', {
+        year,
+    });
+}
+
+export async function withdrawWorkCharges(year: number) {
+    return request<{ withdrawn: number }>('work-hours/release', 'DELETE', {
+        year,
+    });
 }
 
 export async function exemptFromWork(member: string, exempt: boolean) {

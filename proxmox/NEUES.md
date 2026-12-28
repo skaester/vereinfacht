@@ -5,6 +5,7 @@ Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 ## v1.9.0
 
 - **Arbeitsstunden:** neuer Punkt unter Allgemein. Du trägst ein, wer wie lange geholfen hat, und siehst, wem noch Stunden fehlen, auf Wunsch mit Ersatzbetrag.
+- **Ersatzbetrag in der Lastschrift:** Nach dem Jahresende gibst du die Beträge für fehlende Stunden frei. Der nächste Einzug enthält sie dann einmalig, einzeln abschaltbar.
 - **Dokumente beim Mitglied:** Antrag, SEPA-Mandat und Kündigung liegen als PDF oder Bild direkt beim Mitglied.
 - **Jagdschein gültig bis:** Läuft ein Jagdschein in den nächsten 90 Tagen ab, steht er auf dem Dashboard.
 - **Schnelles Klicken:** Wer zügig durch viele Seiten geht, bekommt keine Fehlermeldung mehr.

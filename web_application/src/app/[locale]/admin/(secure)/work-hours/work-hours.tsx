@@ -4,6 +4,8 @@ import {
     addWorkHours,
     deleteWorkHours,
     exemptFromWork,
+    releaseWorkCharges,
+    withdrawWorkCharges,
     type WorkMember,
     type WorkYear,
 } from '@/actions/club-areas';
@@ -15,6 +17,7 @@ import { Trash2Icon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
+import WorkRelease from './work-release';
 import WorkRules from './work-rules';
 
 const field =
@@ -270,6 +273,14 @@ export default function WorkHours({
                     {sum('amount') > 0 &&
                         ` ${t('sum_amount', { amount: euro(sum('amount')) })}`}
                 </p>
+                {mayChange && (
+                    <WorkRelease
+                        data={data}
+                        isBusy={isBusy}
+                        onRelease={() => run(() => releaseWorkCharges(year))}
+                        onWithdraw={() => run(() => withdrawWorkCharges(year))}
+                    />
+                )}
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <input
                         type="search"
@@ -314,6 +325,14 @@ export default function WorkHours({
                                         })}
                                         {member.amount > 0 &&
                                             ` (${euro(member.amount)})`}
+                                    </span>
+                                )}
+                                {member.charge && (
+                                    <span className="text-textSecondary text-sm">
+                                        {' · '}
+                                        {t(`charge.${member.charge.state}`, {
+                                            amount: euro(member.charge.amount),
+                                        })}
                                     </span>
                                 )}
                             </summary>

@@ -1286,7 +1286,8 @@
             "weapon_mail": "Austritt per E-Mail gemeldet an",
             "hunting_license_valid_until": "Jagdschein gültig bis",
             "work_hours": "Arbeitsstunden gelöscht",
-            "document": "Dokument"
+            "document": "Dokument",
+            "work_charges": "Ersatzbeträge für Arbeitsstunden"
         }
     },
     "two_factor": {
@@ -1376,6 +1377,25 @@
             "saved": "Gespeichert.",
             "invalid": "Bitte überall eine Zahl eintragen.",
             "no_type": "Bitte mindestens eine Mitgliedschaftsart ankreuzen."
+        },
+        "charge": {
+            "open": "{amount} freigegeben",
+            "billed": "{amount} unter „Offene Beiträge“",
+            "collected": "{amount} eingezogen",
+            "paid": "{amount} bezahlt",
+            "waived": "{amount} erlassen"
+        },
+        "release": {
+            "title": "Ersatzbeträge einziehen",
+            "help": "Prüfe zuerst, ob alle Stunden eingetragen sind. Nach der Freigabe schlägt die Lastschrift die Beträge beim nächsten Einzug einmalig vor.",
+            "too_early": "Freigeben kannst du die Beträge ab dem {date}, wenn das Jahr vorbei ist.",
+            "released": "{count, plural, =0 {Kein Betrag wartet noch auf den Einzug.} one {Freigegeben: 1 Mitglied, {amount}.} other {Freigegeben: # Mitglieder, {amount}.}}{settled, plural, =0 {} other { Schon erledigt oder erlassen: #.}}",
+            "outdated": "Die Stunden oder Regeln wurden seit der Freigabe geändert.",
+            "go": "Für die Lastschrift freigeben",
+            "update": "Freigabe aktualisieren",
+            "confirm": "{count, plural, =0 {Danach ist kein Betrag für {year} mehr offen.} one {{amount} für {year} bei 1 Mitglied freigeben?} other {Zusammen {amount} für {year} bei # Mitgliedern freigeben?}}\n\nSind wirklich alle geleisteten Stunden eingetragen?",
+            "withdraw": "Freigabe zurücknehmen",
+            "withdraw_confirm": "Freigabe zurücknehmen? Schon eingezogene, bezahlte und erlassene Beträge bleiben, wie sie sind."
         }
     }
 }

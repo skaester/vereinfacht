@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\ChangeLog;
 use App\Models\Member;
 use App\Models\MembershipType;
+use App\Models\WorkCharge;
 use App\Models\WorkHours;
 use App\Support\AgeClass;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -23,10 +25,78 @@ class WorkHoursController extends ClubAreaController
         $today = AgeClass::today();
         $year = (int) ($request->validate(['year' => ['nullable', 'integer', 'min:2000', 'max:2100']])['year'] ?? $today->year);
         $rules = $this->rules($clubId);
+        $charges = WorkCharge::where('club_id', $clubId)->where('year', $year)->get()->keyBy('member_id');
+        $members = $this->members($clubId, $year, $rules)->map(fn (array $member) => $member + [
+            'charge' => ($charge = $charges->get((int) $member['id'])) ? ['state' => $charge->state, 'amount' => $charge->cents / 100] : null,
+        ]);
+        $open = fn (Collection $list) => $list->sortKeys()->all();
+
+        return response()->json([
+            'year' => $year,
+            'years' => WorkHours::where('club_id', $clubId)->selectRaw('substr(worked_on, 1, 4) as y')->distinct()->pluck('y')
+                ->push($today->year, $today->year - 1, $year)->map(fn ($item) => (int) $item)->unique()->sortDesc()->values(),
+            'rules' => ['types' => array_map(strval(...), $rules['types'])] + $rules,
+            'types' => MembershipType::withoutGlobalScopes()->where('club_id', $clubId)->orderBy('sort_order')->get()
+                ->map(fn (MembershipType $type) => ['id' => (string) $type->id, 'title' => (string) $type->title]),
+            'tasks' => WorkHours::where('club_id', $clubId)->latest('id')->limit(300)->pluck('task')->unique()->take(20)->values(),
+            'members' => $members,
+            'isOver' => $year < $today->year,
+            // Hours or rules were changed after the release
+            'isOutdated' => $charges->isNotEmpty() && $open($this->due($members, $charges)) !== $open($charges->where('state', 'open')->map(fn ($charge) => $charge->cents)),
+        ]);
+    }
+
+    /** Hands the amounts of a finished year over to the direct debit. Doing it again brings them up to date. */
+    public function release(Request $request)
+    {
+        $clubId = $this->clubFor($request, 'update workHours');
+        $year = $this->finishedYear($request);
+        [$count, $cents] = DB::transaction(function () use ($clubId, $year) {
+            DB::table('clubs')->where('id', $clubId)->lockForUpdate()->first();
+            $charges = WorkCharge::where('club_id', $clubId)->where('year', $year)->get()->keyBy('member_id');
+            $due = $this->due($this->members($clubId, $year, $this->rules($clubId)), $charges);
+            WorkCharge::where('club_id', $clubId)->where('year', $year)->where('state', 'open')->whereNotIn('member_id', $due->keys())->delete();
+            foreach ($due as $member => $amount) {
+                WorkCharge::updateOrCreate(['member_id' => $member, 'year' => $year], ['club_id' => $clubId, 'cents' => $amount]);
+            }
+
+            return [$due->count(), $due->sum()];
+        });
+        ChangeLog::add($clubId, null, 'work_charges', null, $count . ' Mitglieder, ' . number_format($cents / 100, 2, ',', '.') . ' €', "Arbeitsstunden $year");
+
+        return response()->json(['released' => $count]);
+    }
+
+    /** Takes back what has neither been collected nor asked for. */
+    public function withdraw(Request $request)
+    {
+        $clubId = $this->clubFor($request, 'update workHours');
+        $year = $this->finishedYear($request);
+        $count = WorkCharge::where('club_id', $clubId)->where('year', $year)->where('state', 'open')->delete();
+        ChangeLog::add($clubId, null, 'work_charges', $count . ' Mitglieder', 'zurückgenommen', "Arbeitsstunden $year");
+
+        return response()->json(['withdrawn' => $count]);
+    }
+
+    private function finishedYear(Request $request): int
+    {
+        return (int) $request->validate(['year' => ['required', 'integer', 'min:2000', 'max:' . (AgeClass::today()->year - 1)]],
+            ['year.*' => 'Ersatzbeträge lassen sich erst freigeben, wenn das Jahr vorbei ist.'])['year'];
+    }
+
+    /** Cents by member, without those who are settled already. */
+    private function due(Collection $members, Collection $charges): Collection
+    {
+        return $members->filter(fn (array $member) => $member['amount'] > 0 && ($charges->get((int) $member['id'])?->state ?? 'open') === 'open')
+            ->mapWithKeys(fn (array $member) => [(int) $member['id'] => (int) round($member['amount'] * 100)]);
+    }
+
+    private function members(int $clubId, int $year, array $rules): Collection
+    {
         $entries = WorkHours::where('club_id', $clubId)->whereDate('worked_on', '>=', "$year-01-01")->whereDate('worked_on', '<=', "$year-12-31")
             ->orderBy('worked_on')->orderBy('id')->get()->groupBy('member_id');
 
-        $members = Member::withoutGlobalScopes()->where('club_id', $clubId)
+        return Member::withoutGlobalScopes()->where('club_id', $clubId)
             ->with(['membership' => fn ($query) => $query->withoutGlobalScopes()])->orderBy('last_name')->orderBy('first_name')->get()
             ->map(function (Member $member) use ($entries, $rules, $year) {
                 $own = $entries->get($member->id, collect());
@@ -58,17 +128,6 @@ class WorkHoursController extends ClubAreaController
                     ])->values(),
                 ];
             })->filter()->values();
-
-        return response()->json([
-            'year' => $year,
-            'years' => WorkHours::where('club_id', $clubId)->selectRaw('substr(worked_on, 1, 4) as y')->distinct()->pluck('y')
-                ->push($today->year, $year)->map(fn ($item) => (int) $item)->unique()->sortDesc()->values(),
-            'rules' => ['types' => array_map(strval(...), $rules['types'])] + $rules,
-            'types' => MembershipType::withoutGlobalScopes()->where('club_id', $clubId)->orderBy('sort_order')->get()
-                ->map(fn (MembershipType $type) => ['id' => (string) $type->id, 'title' => (string) $type->title]),
-            'tasks' => WorkHours::where('club_id', $clubId)->latest('id')->limit(300)->pluck('task')->unique()->take(20)->values(),
-            'members' => $members,
-        ]);
     }
 
     public function store(Request $request)

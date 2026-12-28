@@ -148,6 +148,7 @@ Route::middleware(['auth:sanctum'])
         Route::post('tools/mail-file', [\App\Http\Controllers\ToolsMailController::class, 'upload']);
         Route::get('tools/transactions', [\App\Http\Controllers\ToolsController::class, 'transactions']);
         Route::get('tools/finances', [\App\Http\Controllers\ToolsController::class, 'finances']);
+        Route::get('tools/work-charges', [\App\Http\Controllers\ToolsController::class, 'workCharges']);
         Route::post('tools/memberships', [\App\Http\Controllers\ToolsController::class, 'memberships']);
         Route::get('member-records/options', [\App\Http\Controllers\MemberRecordController::class, 'options']);
         Route::get('member-records/statistics', [\App\Http\Controllers\MemberRecordController::class, 'statistics']);
@@ -159,6 +160,8 @@ Route::middleware(['auth:sanctum'])
         Route::post('member-records/{id}', [\App\Http\Controllers\MemberRecordController::class, 'update'])->whereNumber('id');
         Route::get('work-hours', [\App\Http\Controllers\WorkHoursController::class, 'index']);
         Route::post('work-hours', [\App\Http\Controllers\WorkHoursController::class, 'store']);
+        Route::post('work-hours/release', [\App\Http\Controllers\WorkHoursController::class, 'release']);
+        Route::delete('work-hours/release', [\App\Http\Controllers\WorkHoursController::class, 'withdraw']);
         Route::post('work-hours/rules', [\App\Http\Controllers\WorkHoursController::class, 'saveRules']);
         Route::post('work-hours/members/{id}', [\App\Http\Controllers\WorkHoursController::class, 'exempt'])->whereNumber('id');
         Route::delete('work-hours/{id}', [\App\Http\Controllers\WorkHoursController::class, 'destroy'])->whereNumber('id');
