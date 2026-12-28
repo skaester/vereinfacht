@@ -112,7 +112,16 @@ export default async function MemberShowPage({ params }: Props) {
             ? ((
                   (await readData(String(session?.club_id)).catch(() => null))
                       ?.data as any
-              )?.mandates?.[membership.id] ?? {})
+              )?.mandates?.[membership.id] ?? {
+                  // Taken over as soon as somebody opens the direct debit
+                  ref: membership.mandateReference,
+                  signed:
+                      membership.mandateAcceptedAt &&
+                      new Date(membership.mandateAcceptedAt).toLocaleDateString(
+                          'sv-SE',
+                          { timeZone: 'Europe/Berlin' },
+                      ),
+              })
             : null;
 
     return (
@@ -303,6 +312,23 @@ export default async function MemberShowPage({ params }: Props) {
                                                   help: t(
                                                       'membership.mandate.help',
                                                   ),
+                                              },
+                                          ]
+                                        : []),
+                                    ...(membership.mandateText
+                                        ? [
+                                              {
+                                                  name: 'mandateText',
+                                                  label: t(
+                                                      'membership.mandate.online',
+                                                  ),
+                                                  value: `${new Date(
+                                                      membership.mandateAcceptedAt,
+                                                  ).toLocaleString('de-DE', {
+                                                      timeZone: 'Europe/Berlin',
+                                                      dateStyle: 'medium',
+                                                      timeStyle: 'short',
+                                                  })} Uhr (${membership.mandateReference}): ${membership.mandateText}`,
                                               },
                                           ]
                                         : []),

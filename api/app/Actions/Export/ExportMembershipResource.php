@@ -127,6 +127,14 @@ class ExportMembershipResource extends ExportResourceCsv
                 'header' => 'Activate On',
                 'callback' => fn ($membership) => $membership->activate_on?->format('Y-m-d') ?? '',
             ],
+            'mandate_reference' => [
+                'header' => 'Mandate Reference',
+                'attribute' => 'mandate_reference',
+            ],
+            'mandate_accepted_at' => [
+                'header' => 'Mandate Accepted At',
+                'callback' => fn ($membership) => $membership->mandate_accepted_at?->timezone('Europe/Berlin')->format('Y-m-d') ?? '',
+            ],
             'members_count' => [
                 'header' => 'Members Count',
                 'callback' => function ($membership) {

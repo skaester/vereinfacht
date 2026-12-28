@@ -109,6 +109,26 @@ class PublicMembershipApplicationTest extends TestCase
         $this->getJson('/api/v1/public/clubs/does-not-exist')->assertNotFound();
     }
 
+    public function test_the_mandate_is_kept_with_the_application(): void
+    {
+        [$club, $type, $period, $division] = $this->createApplicableClub();
+        $url = "/api/v1/public/clubs/{$club->slug}/membership-applications";
+        $payload = $this->applicationPayload($type, $period, $division);
+
+        $id = $this->postJson($url, $payload + ['mandateText' => 'Ich ermächtige den Verein.'])->assertCreated()->json('data.id');
+        $membership = Membership::withoutGlobalScopes()->find($id);
+        $this->assertSame("ONLINE-$id", $membership->mandate_reference);
+        $this->assertSame('Ich ermächtige den Verein.', $membership->mandate_text);
+        $this->assertTrue($membership->mandate_accepted_at->isToday());
+        $mail = fn (bool $isOwner) => (new \App\Mail\ApplicationReceivedMailable($membership, $isOwner))->render();
+        $this->assertStringContainsString("ONLINE-$id", $mail(true));
+        $this->assertStringNotContainsString("ONLINE-$id", $mail(false));
+
+        $id = $this->postJson($url, $payload)->assertCreated()->json('data.id');
+        $this->assertNull(Membership::withoutGlobalScopes()->find($id)->mandate_reference);
+        $this->postJson($url, $payload + ['mandateText' => str_repeat('x', 2001)])->assertUnprocessable();
+    }
+
     public function test_anyone_can_apply_for_membership(): void
     {
         [$club, $type, $period, $division] = $this->createApplicableClub();

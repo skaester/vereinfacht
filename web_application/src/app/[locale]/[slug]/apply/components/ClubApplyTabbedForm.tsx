@@ -15,10 +15,12 @@ import SummaryForm from './SummaryForm';
 
 interface ClubApplyTabbedFormProps {
     club: Club;
+    mandate: string | null;
 }
 
 export default function ClubApplyTabbedForm({
     club,
+    mandate,
 }: ClubApplyTabbedFormProps) {
     const tabs = useTabs();
     const { application, isStepSkipped } = useApplication();
@@ -87,7 +89,7 @@ export default function ClubApplyTabbedForm({
                     />
                 </TabPanel>
                 <TabPanel>
-                    <SummaryForm club={club} />
+                    <SummaryForm club={club} mandate={mandate} />
                 </TabPanel>
             </TabPanels>
         </TabGroup>

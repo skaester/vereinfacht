@@ -7,6 +7,7 @@ export interface MembershipApplication {
     membership: Membership;
     members: FormMember[];
     honeypot?: string;
+    mandateText?: string;
 }
 
 export class MembershipApplicationError extends Error {

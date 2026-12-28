@@ -111,7 +111,8 @@ ul{margin:6px 0;padding-left:20px}
  <label>Name des Vereins (Kontoinhaber)<input id="cName" maxlength="70"><span class="hint err" id="eName"></span></label>
  <label>IBAN des Vereins<input id="cIban" autocomplete="off"><span class="hint err" id="eIban"></span></label>
  <label>Gläubiger-ID<input id="cId" autocomplete="off"><span class="hint err" id="eId"></span></label>
-</div></section>
+</div>
+<label class="inline srv"><input type="checkbox" id="cOnline">SEPA-Mandat per Häkchen im Online-Antrag erteilen lassen</label><p class="hint srv" id="hOnline"></p></section>
 
 <section><h2>3. Einzug</h2>
 <div class="grid">
@@ -502,6 +503,13 @@ function monthsOf(title) {
 
 /* ---------- Mitgliedschaften ---------- */
 const mandate = id => data.mandates[id] || (data.mandates[id] = { ref: '', signed: '', last: '', lastIban: '' });
+// Im Online-Antrag erteilte Mandate übernehmen. Gibt es schon einen Eintrag, auch einen geleerten, gilt der.
+function adoptMandates() {
+  let n = 0;
+  for (const r of rows) { const ref = r.raw['Mandate Reference'], signed = r.raw['Mandate Accepted At']; if (!ref || !signed || data.mandates[r.id] || (r.end && r.end < today())) continue; Object.assign(mandate(r.id), { ref, signed }); n++; }
+  if (n) touch();
+}
+const isOnline = r => !!r.raw['Mandate Reference'] && data.mandates[r.id]?.ref === r.raw['Mandate Reference'];
 function loadMemberships(text) {
   const { head, list } = parseCsv(text);
   const need = ['ID', 'Owner Member ID', 'Owner Name', 'Payment Period', 'Status', 'Started At', 'Ended At', 'Bank Account Holder', 'Bank IBAN', 'Monthly Fee'];
@@ -511,7 +519,7 @@ function loadMemberships(text) {
     start: fromExport(r['Started At']), end: fromExport(r['Ended At']), fee: parseFloat(r['Monthly Fee']) * 100, adm: Math.round(parseFloat(r['Admission Fee'] || 0) * 100) || 0, admState: r['Admission Fee State'] || 'done', admNote: r['Admission Fee Note'] || '', feeOff: +r['Fee Waived Year'] || 0, pick: null, amount: null, raw: r }));
   periods = [...new Set(rows.map(r => r.period))].map(title => ({ title, months: monthsOf(title), first: rows.find(r => r.period === title).raw['Payment Period First Date'] || '', on: null, count: rows.filter(r => r.period === title).length }));
   periods.sort((a, b) => a.months - b.months);
-  suggestDue(); drawPeriods(); drawRows(); refresh();
+  if (SERVER) adoptMandates(); suggestDue(); drawPeriods(); drawRows(); refresh();
 }
 // Mit Datum am Turnus zählen dessen Termine (ein paar Tage Spielraum für Wochenenden), sonst der Kalendermonat
 function dueOn(p, day) {
@@ -639,6 +647,9 @@ function markAll(on) { rows.forEach(r => { r.mark = on && !r.ui.tr.hidden && !r.
 const numberOf = r => members.find(m => m.id === r.owner)?.number || r.id;
 let current = [];
 function general() {
+  const online = data.club.onlineMandate !== false, ready = sepa(data.club.name, 70) && !creditorError(data.club.id);
+  $('cOnline').checked = online; $('hOnline').className = 'hint srv ' + (online && !ready ? 'warn' : 'soft');
+  $('hOnline').textContent = !online ? 'Ausgeschaltet: Neue Mitglieder erteilen das Mandat auf Papier.' : ready ? 'Referenz und Datum kommen von selbst hierher, Text und Zeitpunkt stehen beim Mitglied. Frag eure Bank, ob sie Mandate ohne Unterschrift annimmt.' : 'Erscheint im Antrag, sobald hier Name und Gläubiger-ID des Vereins stimmen.';
   const c = data.club, due = $('due').value, e = {};
   e.eName = sepa(c.name, 70) ? '' : 'Name fehlt'; e.eIban = ibanError(c.iban); e.eId = creditorError(c.id);
   const min = nextBankDay(addDays(today(), 1));
@@ -660,7 +671,7 @@ function refresh() {
     if (!u.fees.contains(document.activeElement) || document.activeElement.type !== 'text') u.fees.replaceChildren(feeBox(r, $('due').value)); u.amount.disabled = SERVER && feeOff(r, $('due').value);
     u.tr.className = c.skip ? 'off' : '';
     const line = (cls, t) => el('div', { className: cls }, t);
-    u.note.replaceChildren(...(c.skip ? [line('', c.skip)] : [...c.err.map(t => line('err', t)), ...c.warn.map(t => line('warn', t)), ...(!c.err.length && !c.warn.length ? [line('good', 'In Ordnung')] : [])]));
+    u.note.replaceChildren(...(c.skip ? [line('', c.skip)] : [...c.err.map(t => line('err', t)), ...c.warn.map(t => line('warn', t)), ...(!c.err.length && !c.warn.length ? [line('good', 'In Ordnung')] : []), ...(isOnline(r) ? [line('soft', 'Mandat online erteilt')] : [])]));
     u.tr.hidden = isApplied(r) ? false : view === 'free' ? !freed(r, $('due').value) : view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'mand' ? !lacksMandate(r) : view === 'err' ? !!c.skip || !c.err.length : false;
     u.markBox.hidden = view !== 'mand' || !lacksMandate(r); if (lacksMandate(r)) open++;
     if (c.sel) { current.push({ r, c, m: data.mandates[r.id] }); sum += c.cents; }
@@ -740,7 +751,7 @@ function applyData(d) {
   for (const k of ['claims', 'txDone', 'donations']) if (!Array.isArray(d[k])) d[k] = [];
   const t = { issuer: '', kind: 'frei', office: '', number: '', date: '', period: '', purpose: '', place: '', fee: 'yes' }; for (const k in t) if (typeof d.tax?.[k] === 'string') t[k] = d.tax[k]; d.tax = t;
   d.templates = (Array.isArray(d.templates) ? d.templates : []).filter(t => ['name', 'subject', 'body'].every(k => typeof t?.[k] === 'string'));
-  data = d; dirty = false; showData(); showLetter(); drawRows(); refresh();
+  data = d; dirty = false; if (SERVER) adoptMandates(); showData(); showLetter(); drawRows(); refresh();
   return Object.keys(d.mandates).length + ' Mandate und ' + d.runs.length + ' frühere Einzüge geladen';
 }
 onFile('fMand', 'mMsg', t => {
@@ -853,6 +864,7 @@ $('bUndo').onclick = async () => {
   await unbook(run); refresh(); markDirty(); $('done').className = 'warn'; $('done').textContent = run.bank ? 'Zurückgenommen.' : 'Zurückgenommen. Lösche die alte XML-Datei' + (SERVER ? '.' : ' und speichere die Datendatei.');
 };
 for (const [id, k] of [['cName', 'name'], ['cIban', 'iban'], ['cId', 'id']]) $(id).oninput = e => { data.club[k] = e.target.value; dirty = true; refresh(); };
+$('cOnline').onchange = e => { data.club.onlineMandate = e.target.checked; dirty = true; refresh(); };
 $('purpose').oninput = e => { data.purpose = e.target.value; dirty = true; };
 addEventListener('input', () => setTimeout(markDirty)); addEventListener('change', () => setTimeout(markDirty)); addEventListener('click', () => setTimeout(markDirty));
 $('due').onchange = () => { dueSet = true; refresh(); }; $('view').onchange = refresh;

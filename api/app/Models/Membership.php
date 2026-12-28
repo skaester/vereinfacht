@@ -44,6 +44,7 @@ class Membership extends Model
             'started_at' => 'datetime',
             'ended_at' => 'datetime',
             'activate_on' => 'date',
+            'mandate_accepted_at' => 'datetime',
             'moved_on_at' => 'date',
             'fee_waived_year' => 'integer',
             'voluntary_contribution' => MoneyCast::class,

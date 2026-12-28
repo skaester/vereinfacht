@@ -22,9 +22,11 @@ import { TextLink } from '@/app/components/TextLink';
 
 interface SummaryFormProps {
     club: Club;
+    /** The SEPA mandate to agree to, if the club collects it online */
+    mandate: string | null;
 }
 
-export default function SummaryForm({ club }: SummaryFormProps) {
+export default function SummaryForm({ club, mandate }: SummaryFormProps) {
     const t = useTranslations();
     const tabs = useTabs();
     const { application, dispatch } = useApplication();
@@ -34,6 +36,7 @@ export default function SummaryForm({ club }: SummaryFormProps) {
     const [clubTermsAccepted, setClubTermsAccepted] = useState(false);
     const [vereinfachtTermsAccepted, setVereinfachtTermsAccepted] =
         useState(false);
+    const [mandateAccepted, setMandateAccepted] = useState(false);
     const [showError, setShowError] = useState<Error>();
     // Spam protection: hidden from humans, but filled in by bots.
     const [honeypot, setHoneypot] = useState('');
@@ -60,7 +63,11 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                 pathname.replace('apply', 'create-membership'),
                 {
                     method: 'POST',
-                    body: JSON.stringify({ application, honeypot }),
+                    body: JSON.stringify({
+                        application,
+                        honeypot,
+                        mandate: mandateAccepted ? mandate : null,
+                    }),
                 },
             );
             setIsLoading(false);
@@ -221,33 +228,60 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                             required
                             defaultValue={clubTermsAccepted}
                         >
-                            {t.rich('application.summary.checkbox.club_terms', {
-                                constitutionLink: (chunks) => (
-                                    <TextLink
-                                        href={club.constitutionUrl}
-                                        target="_blank"
-                                    >
-                                        {chunks}
-                                    </TextLink>
-                                ),
-                                contributionLink: (chunks) => (
-                                    <TextLink
-                                        href={club.contributionStatementUrl}
-                                        target="_blank"
-                                    >
-                                        {chunks}
-                                    </TextLink>
-                                ),
-                                privacyLink: (chunks) => (
-                                    <TextLink
-                                        href={club.privacyStatementUrl}
-                                        target="_blank"
-                                    >
-                                        {chunks}
-                                    </TextLink>
-                                ),
-                            })}
+                            {t.rich(
+                                mandate
+                                    ? 'application.summary.checkbox.club_terms_only'
+                                    : 'application.summary.checkbox.club_terms',
+                                {
+                                    constitutionLink: (chunks) => (
+                                        <TextLink
+                                            href={club.constitutionUrl}
+                                            target="_blank"
+                                        >
+                                            {chunks}
+                                        </TextLink>
+                                    ),
+                                    contributionLink: (chunks) => (
+                                        <TextLink
+                                            href={club.contributionStatementUrl}
+                                            target="_blank"
+                                        >
+                                            {chunks}
+                                        </TextLink>
+                                    ),
+                                    privacyLink: (chunks) => (
+                                        <TextLink
+                                            href={club.privacyStatementUrl}
+                                            target="_blank"
+                                        >
+                                            {chunks}
+                                        </TextLink>
+                                    ),
+                                },
+                            )}
                         </Checkbox>
+                        {mandate && (
+                            <Checkbox
+                                id="mandate-accepted"
+                                handleChange={(e) =>
+                                    setMandateAccepted(e.target.checked)
+                                }
+                                required
+                                defaultValue={mandateAccepted}
+                            >
+                                <strong>
+                                    {t('application.summary.checkbox.mandate')}
+                                </strong>{' '}
+                                {mandate}{' '}
+                                {t(
+                                    'application.summary.checkbox.mandate_account',
+                                    {
+                                        holder: membership.bankAccountHolder,
+                                        iban: membership.bankIban,
+                                    },
+                                )}
+                            </Checkbox>
+                        )}
                         <Checkbox
                             id="vereinfacht-terms-accepted"
                             handleChange={(e) =>

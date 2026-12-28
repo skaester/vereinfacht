@@ -69,6 +69,13 @@ class PublicClubController extends Controller
             $membership->club()->associate($club);
             $membership->paymentPeriod()->associate($membershipData['paymentPeriod']['id'] ?? null);
             $membership->save();
+            if (filled($data['mandateText'] ?? null)) {
+                $membership->forceFill([
+                    'mandate_reference' => 'ONLINE-' . $membership->id,
+                    'mandate_accepted_at' => now(),
+                    'mandate_text' => $data['mandateText'],
+                ])->save();
+            }
 
             foreach ($data['members'] as $memberData) {
                 $member = new Member([

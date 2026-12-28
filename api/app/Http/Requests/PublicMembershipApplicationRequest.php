@@ -81,6 +81,9 @@ class PublicMembershipApplicationRequest extends FormRequest
             ],
             'membership.paymentPeriod.id' => ['nullable', Rule::in($paymentPeriodIds)],
 
+            // Composed by the web application, see src/tools/mandate.ts
+            'mandateText' => ['nullable', 'string', 'max:2000'],
+
             'members' => [
                 'required',
                 'array',

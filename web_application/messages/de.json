@@ -69,6 +69,9 @@
         "summary": {
             "checkbox": {
                 "club_terms": "Ich stimme der <constitutionLink>Vereinssatzung</constitutionLink>, der <contributionLink>Beitragsordnung</contributionLink>, der <privacyLink>Datenschutzordnung</privacyLink> und der Abbuchung vom angegebenen Konto zu den entsprechenden Zyklen zu.",
+                "club_terms_only": "Ich stimme der <constitutionLink>Vereinssatzung</constitutionLink>, der <contributionLink>Beitragsordnung</contributionLink> und der <privacyLink>Datenschutzordnung</privacyLink> zu.",
+                "mandate": "SEPA-Lastschriftmandat:",
+                "mandate_account": "Kontoinhaber: {holder}, IBAN: {iban}. Die Mandatsreferenz steht in der Bestätigung per E-Mail.",
                 "vereinfacht_terms": "Ich habe die <privacyLink>Datenschutzerklärung</privacyLink> des Vereins zur Kenntnis genommen. Der Verein verarbeitet meine Angaben, um den Antrag zu bearbeiten und die Mitgliedschaft zu verwalten."
             },
             "label": {
@@ -705,7 +708,8 @@
         "mandate": {
             "reference": "SEPA-Mandatsreferenz",
             "signed_at": "SEPA-Mandat unterschrieben am",
-            "help": "Zum Ändern: Finanzen → Lastschrift, Abschnitt 4."
+            "help": "Zum Ändern: Finanzen → Lastschrift, Abschnitt 4.",
+            "online": "SEPA-Mandat online erteilt"
         }
     },
     "membership_type": {

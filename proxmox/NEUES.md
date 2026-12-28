@@ -2,6 +2,10 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.10.0
+
+- **SEPA-Mandat im Online-Antrag:** Wer Mitglied werden will, erteilt das Mandat mit einem Häkchen. Referenz und Datum stehen danach von selbst in der Lastschrift, der Wortlaut mit Zeitpunkt beim Mitglied und in der Bestätigung per E-Mail. Dafür muss in der Lastschrift eure Gläubiger-ID eingetragen sein. Dort schaltest du es auch aus.
+
 ## v1.9.0
 
 - **Arbeitsstunden:** neuer Punkt unter Allgemein. Du trägst ein, wer wie lange geholfen hat, und siehst, wem noch Stunden fehlen, auf Wunsch mit Ersatzbetrag.
