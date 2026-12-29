@@ -9,6 +9,8 @@ import { PropsWithChildren } from 'react';
 import ContentContainer from './components/ContentContainer';
 import { auth } from '@/utils/auth';
 import { getPermissions } from '@/tools/access';
+import { getBusinessYears } from '@/tools/business-year';
+import { getBusinessYear } from '@/utils/business-year';
 import { AccessProvider } from './components/AccessProvider';
 import { MenuProvider } from './components/Navigation/MenuProvider';
 import TopBar from './components/Navigation/TopBar';
@@ -17,6 +19,10 @@ export default async function SecureLayout({ children }: PropsWithChildren) {
     const club = await getCurrentClub();
     const session = await auth();
     const access = await getPermissions();
+    const businessYear = {
+        ...(await getBusinessYear()),
+        years: await getBusinessYears(),
+    };
     const clubPrimaryColor = club?.primaryColor ?? defaultClubPrimaryColor;
 
     return (
@@ -39,6 +45,7 @@ export default async function SecureLayout({ children }: PropsWithChildren) {
                         clubLogoUrl={club?.logoUrl}
                         clubTitle={club?.title}
                         userName={session?.user?.attributes?.name}
+                        businessYear={businessYear}
                     />
 
                     {/* "clip" instead of "hidden": the scroll bar of wide tables sticks to the window */}

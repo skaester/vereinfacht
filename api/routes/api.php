@@ -149,6 +149,7 @@ Route::middleware(['auth:sanctum'])
         Route::get('tools/transactions', [\App\Http\Controllers\ToolsController::class, 'transactions']);
         Route::get('tools/bank-transactions', [\App\Http\Controllers\BankTransactionController::class, 'show']);
         Route::post('tools/bank-transactions', [\App\Http\Controllers\BankTransactionController::class, 'store']);
+        Route::get('tools/business-year', [\App\Http\Controllers\BusinessYearController::class, 'show']);
         Route::get('tools/finances', [\App\Http\Controllers\ToolsController::class, 'finances']);
         Route::post('tools/memberships', [\App\Http\Controllers\ToolsController::class, 'memberships']);
         Route::get('member-records/options', [\App\Http\Controllers\MemberRecordController::class, 'options']);

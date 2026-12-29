@@ -7,6 +7,9 @@ import { deserialize, DocumentObject } from 'jsonapi-fractal';
 import { getPageSize } from '@/utils/page-size';
 import { TReceiptDeserialized } from '@/types/resources';
 import { listReceipts } from '@/actions/receipts/list';
+import { getBusinessYear } from '@/utils/business-year';
+import { yearRange } from '@/utils/business-years';
+import YearHint from '../../components/YearHint';
 import ReceiptsTable from './_components/receipts-table';
 
 async function getReceiptsFromApi(params: ListReceiptSearchParamsType) {
@@ -19,6 +22,14 @@ async function getReceiptsFromApi(params: ListReceiptSearchParamsType) {
     }
     if (toDate) {
         bookingDateFilter.to = toDate;
+    }
+
+    // Dates chosen in the filter may lie in any year
+    if (!fromDate && !toDate) {
+        Object.assign(
+            bookingDateFilter,
+            yearRange((await getBusinessYear()).year),
+        );
     }
 
     const response = await listReceipts({
@@ -49,12 +60,17 @@ export default async function Page({ searchParams }: WithSearchParams) {
     const totalPages = (meta?.page?.lastPage as number) ?? 1;
 
     return (
-        <ReceiptsTable
-            receipts={receipts}
-            allIds={meta.page?.allIds}
-            totalPages={totalPages}
-            total={meta?.page?.total}
-            extended={true}
-        />
+        <>
+            <ReceiptsTable
+                receipts={receipts}
+                allIds={meta.page?.allIds}
+                totalPages={totalPages}
+                total={meta?.page?.total}
+                extended={true}
+            />
+            {!params.bookingDateFrom && !params.bookingDateTo && (
+                <YearHint of="receipts" />
+            )}
+        </>
     );
 }

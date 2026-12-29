@@ -60,7 +60,7 @@ button.link,button.link:not(:disabled):hover{border:0;background:none;box-shadow
 table.mand :is(th,td):is(:nth-child(1),:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(10)){display:none}
 .inline{display:flex;gap:8px;align-items:center;font-weight:400}
 #mRows td{padding:6px 8px}.scroll{overflow-x:auto;margin-top:12px}.scroll table{min-width:760px}.scroll.long table{min-width:1200px}
-#viewSepa .long td:nth-child(9){min-width:210px}#viewSepa td.iban{white-space:normal;min-width:140px}#viewSepa .act{position:sticky;right:0;width:92px;min-width:92px;background:var(--card);box-shadow:inset 1px 0 0 var(--line);z-index:1;white-space:nowrap}#viewSepa th.act{z-index:3}.icon,.icon:not(:disabled):hover{border:0;background:none;box-shadow:none;padding:4px;line-height:0;color:var(--main)}.icon+.icon{margin-left:4px}.icon.del{color:var(--bad)}.icon svg{width:20px;height:20px}.item{display:flex;gap:8px;align-items:center;white-space:nowrap;margin-top:4px;font-size:.92em}.item.no{color:var(--soft)}.tick{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#00d13b;color:#fff}.no .tick{background:var(--line);color:var(--soft)}.new{display:inline-block;background:var(--sel);color:var(--main);border-radius:99px;padding:1px 9px;font-size:.8rem;margin-top:3px}dialog{color:var(--ink);background:var(--card);border:0;border-radius:16px;padding:24px;width:560px;max-width:calc(100vw - 32px);box-shadow:0 20px 50px #0004}dialog::backdrop{background:rgb(9 9 11/50%)}dialog h2{margin:0}dialog .part{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}dialog .part input.sum{width:110px;text-align:right}dialog .part>label{font-weight:400}dialog .wide{grid-column:1/-1}dialog .hint:empty{display:none}dialog .end{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0;font-weight:600}dialog .row{justify-content:flex-end}[data-mode=one] .all,[data-mode=all] .one{display:none!important}.row+p,.row+div>p:first-child{margin-top:12px}
+#viewSepa .long td:nth-child(9){min-width:210px}#viewSepa td.iban{white-space:normal;min-width:140px}#outBox{margin:12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}#outBox .hint{margin:4px 0 0}#outBox summary{cursor:pointer}.outs{display:flex;flex-wrap:wrap;gap:2px 18px;margin:4px 0}#viewSepa .act{position:sticky;right:0;width:92px;min-width:92px;background:var(--card);box-shadow:inset 1px 0 0 var(--line);z-index:1;white-space:nowrap}#viewSepa th.act{z-index:3}.icon,.icon:not(:disabled):hover{border:0;background:none;box-shadow:none;padding:4px;line-height:0;color:var(--main)}.icon+.icon{margin-left:4px}.icon.del{color:var(--bad)}.icon svg{width:20px;height:20px}.item{display:flex;gap:8px;align-items:center;white-space:nowrap;margin-top:4px;font-size:.92em}.item.no{color:var(--soft)}.tick{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#00d13b;color:#fff}.no .tick{background:var(--line);color:var(--soft)}.new{display:inline-block;background:var(--sel);color:var(--main);border-radius:99px;padding:1px 9px;font-size:.8rem;margin-top:3px}dialog{color:var(--ink);background:var(--card);border:0;border-radius:16px;padding:24px;width:560px;max-width:calc(100vw - 32px);box-shadow:0 20px 50px #0004}dialog::backdrop{background:rgb(9 9 11/50%)}dialog h2{margin:0}dialog .part{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}dialog .part input.sum{width:110px;text-align:right}dialog .part>label{font-weight:400}dialog .wide{grid-column:1/-1}dialog .hint:empty{display:none}dialog .end{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0;font-weight:600}dialog .row{justify-content:flex-end}[data-mode=one] .all,[data-mode=all] .one{display:none!important}.row+p,.row+div>p:first-child{margin-top:12px}
 :is(#clubBox,.fold) summary{list-style-position:outside;margin-left:18px;font-size:1rem}:is(#clubBox,.fold)[open] summary{margin-bottom:12px}:is(#clubBox,.fold) summary .soft{font-weight:400;margin-left:8px}
 th:has(>label.inline){width:1%}th label.inline{font-size:inherit;font-weight:inherit;display:inline-flex;cursor:pointer}.chosen{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:4px}.chosen span{font-weight:400;overflow-wrap:anywhere}
 .found{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;max-width:560px}.found li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 12px}.found li+li{border-top:1px solid var(--line)}
@@ -148,13 +148,14 @@ ul{margin:6px 0;padding-left:20px}
 <div class="row all">
  <button id="bTpl" disabled>Mandatsliste für Excel speichern</button>
  <button id="bImp" disabled>Ausgefüllte Mandatsliste einlesen</button><input type="file" id="fMand" accept=".csv" hidden>
- <label style="display:flex;gap:8px;align-items:center;font-weight:400">Anzeigen<select id="view" style="width:auto"><option value="due">Alle, die dran sind</option><option value="sel">Nur ausgewählte</option><option value="mand" id="vMand">Mandat unvollständig</option><option value="err">Nur mit fehlenden Angaben</option><option value="free" id="vFree">Vom Einzug befreit</option><option value="all">Alle Mitgliedschaften</option></select></label>
+ <label style="display:flex;gap:8px;align-items:center;font-weight:400">Anzeigen<select id="view" style="width:auto"><option value="due">Alle, die dran sind</option><option value="sel">Nur ausgewählte</option><option value="mand" id="vMand">Mandat unvollständig</option><option value="err">Nur mit fehlenden Angaben</option><option value="out" id="vOut">Herausgenommen (0)</option><option value="free" id="vFree">Vom Einzug befreit</option><option value="all">Alle Mitgliedschaften</option></select></label>
 </div>
 <p class="soft">Was eingezogen wird und wie viel, änderst du mit dem Stift am Ende der Zeile.</p>
 <p id="mMsg" role="status"></p>
 <div id="mdBox" hidden><b>Mandatsdaten für mehrere eintragen</b><p class="soft" style="margin:4px 0 8px">Kreuze unten in der Spalte „Mitglied“ an, wer gemeint ist. Trage nur ein, was wirklich auf den unterschriebenen Mandaten steht. Beides geht auch unter „Mitglieder“ mit „Bearbeiten“ für mehrere. Einzeln geht es am schnellsten in der Spalte „Unterschrieben am“: Mit Enter springst du zum nächsten fehlenden Datum.</p>
 <div class="grid"><label>Unterschrieben am<input type="date" id="mdDay"></label><label>Mandatsreferenz<input id="mdRef" maxlength="35" placeholder="leer lassen: nicht ändern"><span class="hint soft">{nr} steht für die Mitgliedsnummer, zum Beispiel MITGLIED-{nr}</span></label></div>
 <div class="row"><button id="mdRefs">Fehlende Referenzen vergeben</button><label class="inline"><input type="checkbox" id="mdAll">Alle angezeigten ankreuzen</label><button class="main" id="mdGo" disabled>Eintragen</button></div></div>
+<div id="outBox" class="all" hidden></div>
 <p id="oneNone" class="one"><b>Noch niemand hinzugefügt.</b></p>
 <p class="soft" id="rowsNo" role="status" hidden></p>
 <div class="scroll long" id="rowsBox"><table><thead><tr><th><label class="inline"><input type="checkbox" id="allRows" aria-label="Alle angezeigten auswählen">Einziehen</label></th><th>Mitglied</th><th>Mitgliedschaft</th><th>Kontoinhaber</th><th>IBAN</th><th>Betrag</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th><th class="act">Aktionen</th></tr></thead><tbody id="rows"></tbody></table></div></section>
@@ -593,12 +594,13 @@ const admOf = r => SERVER && r.admState === 'open' && r.adm > 0 && !inRun(r) && 
 // Die Aufnahmegebühr betrifft nur neue Mitglieder und verschwindet mit der ersten Lastschrift
 function admLine(r) {
   if (!SERVER || !(r.adm > 0) || inRun(r) || ['inactive', 'deceased'].includes(r.status)) return null;
-  if (admOf(r)) return { on: true, can: true };
+  if (admOf(r)) return admLater(r) ? { on: false, can: true, text: 'bleibt offen' } : { on: true, can: true };
   if (admClaim(r) && r.admState === 'open') return { text: 'steht unter „Offene Beiträge“' };
   if (!isNew(r)) return null;
   return { waived: { can: true, text: 'verzichtet' }, done: { can: true, text: 'gilt als bezahlt' }, exempt: { text: 'entfällt (Eintritt unter 21)' } }[r.admState] || null;
 }
 // Mit dem Stift geänderte Beträge, getrennt für Sammel- und Einzellastschrift
+const admLater = r => single && setOf(r).admOn === false;
 const setOf = r => r.sets[mode()], onlyNow = () => single || !SERVER;
 const feeOn = (r, d) => (onlyNow() ? setOf(r).feeOn : null) ?? !feeOff(r, d);
 const splitText = c => [(c.base || !(c.adm || c.extra)) && euro(c.base) + ' € Beitrag', c.adm && euro(c.adm) + ' € ' + ADM, c.extra && euro(c.extra) + ' € ' + c.why].filter(Boolean).join(' + ');
@@ -639,7 +641,7 @@ const icon = (svg, cls, title, name, onclick) => { const b = el('button', { type
 function amountCell(r, c) {
   const day = $('due').value, off = !feeOn(r, day), a = admLine(r), full = feeFor(r, c.p.months), nothing = isApplied(r) && !c.cents;
   return [el('b', {}, c.cents > 0 ? euro(c.cents) + '\u00a0€' : '–'),
-    ...(full > 0 || c.base || !SERVER ? [itemLine(!off, off ? 'Mitgliedsbeitrag' + (feeOff(r, day) ? ': ' + yearOf(day) + ' befreit' : ': dieses Mal nicht') : 'Mitgliedsbeitrag ' + euro(c.base) + '\u00a0€')] : []),
+    ...(full > 0 || c.base || !SERVER ? [itemLine(!off, off ? 'Mitgliedsbeitrag' + (feeOff(r, day) ? ': ' + yearOf(day) + ' befreit' : ': bleibt offen') : 'Mitgliedsbeitrag ' + euro(c.base) + '\u00a0€')] : []),
     ...(a ? [itemLine(a.on, a.on ? ADM + ' ' + euro(c.adm) + '\u00a0€' : ADM + ': ' + a.text)] : []),
     ...(c.extra ? [itemLine(true, c.why + ' ' + euro(c.extra) + '\u00a0€')] : []),
     ...(nothing && SERVER ? [joinFree(r)] : [])];
@@ -658,8 +660,8 @@ function editAmounts(r) {
   const whyBox = extra && el('label', { className: 'wide' }, 'Wofür? *', extra.why), noteBox = adm && el('label', { className: 'wide' }, 'Grund für den Verzicht', adm.why);
   function draw() {
     for (const x of [fee, adm, extra]) if (x) x.sum.disabled = !x.on.checked;
-    if (fee) { const off = !fee.on.checked; fee.hint.className = 'wide hint ' + (off ? 'warn' : 'soft'); fee.hint.textContent = !off ? '' : onlyNow() ? feeOff(r, day) ? 'Für ' + year + ' vom Beitrag befreit.' : 'Nur bei diesem Einzug nicht. Der Beitrag gilt nicht als erlassen.' : 'Für ' + year + ' vom Beitrag befreit, ' + (year + 1) + ' wird er wieder vorgeschlagen.'; }
-    if (adm) { const off = !adm.on.checked, asIs = off && r.admState === 'done'; noteBox.hidden = !off || asIs; adm.hint.className = 'wide hint ' + (off && !asIs ? 'warn' : 'soft'); adm.hint.textContent = asIs ? 'Gilt als bezahlt, weil das Mitglied importiert wurde. Setze den Haken nur, wenn sie noch fällig ist.' : off ? 'Der Verzicht gilt dauerhaft. Nach der ersten Lastschrift wird nicht mehr danach gefragt.' : ''; }
+    if (fee) { const off = !fee.on.checked; fee.hint.className = 'wide hint ' + (off ? 'warn' : 'soft'); fee.hint.textContent = !off ? '' : onlyNow() ? feeOff(r, day) ? 'Für ' + year + ' vom Beitrag befreit.' : 'Wird jetzt nicht eingezogen und bleibt offen. Du kannst ihn später einziehen.' : 'Für ' + year + ' vom Beitrag befreit, ' + (year + 1) + ' wird er wieder vorgeschlagen.'; }
+    if (adm) { const off = !adm.on.checked, asIs = off && r.admState === 'done'; noteBox.hidden = !off || asIs || single; adm.hint.className = 'wide hint ' + (off && !asIs && !(single && r.admState === 'waived') ? 'warn' : 'soft'); adm.hint.textContent = asIs ? 'Gilt als bezahlt, weil das Mitglied importiert wurde. Setze den Haken nur, wenn sie noch fällig ist.' : off && single ? r.admState === 'waived' ? 'Auf die Aufnahmegebühr wurde verzichtet. Setze den Haken nur, wenn sie doch fällig ist.' : 'Wird jetzt nicht eingezogen und bleibt offen. Du kannst sie später einziehen.' : off ? 'Der Verzicht gilt dauerhaft. Nach der ersten Lastschrift wird nicht mehr danach gefragt.' : ''; }
     if (extra) { whyBox.hidden = !extra.on.checked; extra.hint.textContent = extra.on.checked && extra.why.value.trim() ? 'Auf dem Kontoauszug: ' + purposeFor({ r, m: data.mandates[r.id] || {}, c: { base: cents(fee), adm: cents(adm), extra: 1, why: extra.why.value.trim() } }) : ''; }
     const all = cents(fee) + cents(adm) + cents(extra); sum.textContent = isNaN(all) ? '–' : euro(all) + ' €'; bad.textContent = '';
   }
@@ -670,7 +672,7 @@ function editAmounts(r) {
     if (fee) { if (fee.on.checked && cents(fee) !== full) next.fee = cents(fee); if (onlyNow()) { if (fee.on.checked === feeOff(r, day)) next.feeOn = fee.on.checked; } else if (fee.on.checked === feeOff(r, day)) { item.fee_waived_year = fee.on.checked ? null : year; if (!fee.on.checked) claims = open('fee'); } }
     if (adm) {
       if (adm.on.checked && cents(adm) !== r.adm) next.adm = cents(adm); const note = adm.why.value.trim();
-      if (adm.on.checked && !a.on) Object.assign(item, { admission: 'open', note: '' }); else if (!adm.on.checked && (a.on || (r.admState === 'waived' && note !== (r.admNote || '')))) { Object.assign(item, { admission: 'waived', note }); if (a.on) claims.push(...open('admission')); }
+      if (adm.on.checked && !admOf(r)) Object.assign(item, { admission: 'open', note: '' }); else if (single) { if (!adm.on.checked && admOf(r)) next.admOn = false; } else if (!adm.on.checked && (a.on || (r.admState === 'waived' && note !== (r.admNote || '')))) { Object.assign(item, { admission: 'waived', note }); if (a.on) claims.push(...open('admission')); }
     }
     if (extra?.on.checked) Object.assign(next, { extra: cents(extra), why: extra.why.value.trim() });
     r.sets[mode()] = next; ok.disabled = true;
@@ -693,6 +695,21 @@ function findTwins() {
   for (const r of rows) if (r.iban && r.holder && !['inactive', 'deceased'].includes(r.status) && !(r.end && r.end < today())) by.set(r.iban, [...(by.get(r.iban) || []), r]);
   for (const list of by.values()) for (const r of list) { const other = list.filter(o => holderKey(o) !== holderKey(r)); if (other.length) twins.set(r.id, other.slice(0, 3).map(o => o.name + ' (' + o.holder + ')').join(', ')); }
 }
+// Für einen Einzugstermin aus der Sammellastschrift genommen. Der Beitrag bleibt offen, bei jedem anderen Termin steht das Mitglied wieder da
+const outOf = () => data.later?.[$('due').value] || [], isOut = r => !single && outOf().includes(r.id);
+function putOut(ids, out) {
+  const day = $('due').value, list = outOf().filter(id => !ids.includes(id)), later = Object.fromEntries(Object.entries(data.later || {}).filter(([d]) => d >= addMonths(today(), -1)));
+  if (out) list.push(...ids); if (list.length) later[day] = list; else delete later[day];
+  data.later = later; dirty = true; refresh();
+}
+function drawOut() {
+  const list = single ? [] : rows.filter(isOut), LONG = 5, back = r => el('span', {}, r.name + ' (Nr. ' + numberOf(r) + ') ', el('button', { type: 'button', className: 'link', ariaLabel: r.name + ' zurückholen', onclick: () => putOut([r.id], false) }, 'Zurückholen'));
+  $('vOut').textContent = 'Herausgenommen (' + list.length + ')'; $('outBox').hidden = !list.length; if (!list.length) return;
+  const open = !!$('outBox').querySelector('details')?.open, names = el('span', { className: 'outs' }, ...list.map(back)), head = el('b', {}, list.length + (list.length === 1 ? ' Mitglied herausgenommen' : ' Mitglieder herausgenommen'));
+  $('outBox').replaceChildren(...(list.length > LONG ? [el('details', { open }, el('summary', {}, head), names)] : [head, names]),
+    ...(list.length > 1 ? [el('button', { type: 'button', className: 'link', onclick: () => putOut(list.map(r => r.id), false) }, 'Alle zurückholen')] : []),
+    el('p', { className: 'hint soft' }, (list.length === 1 ? 'Wird' : 'Sie werden') + ' zum ' + de($('due').value) + ' nicht mit der Sammellastschrift eingezogen. Der Beitrag bleibt offen.'));
+}
 const addable = () => rows.filter(r => isNew(r) && !isApplied(r) && !r.one);
 const addOne = list => { for (const r of list) Object.assign(r, { one: true, pickOne: null }); refresh(); };
 $('bNew').onclick = () => addOne(addable());
@@ -708,10 +725,11 @@ function drawHits() {
 // Ergebnis: skip = nicht dran, err = Angaben fehlen, warn = bitte ansehen
 function check(r, dupRefs) {
   const p = periods.find(x => x.title === r.period), due = $('due').value, m = data.mandates[r.id] || {}, err = [], warn = [];
-  const set = setOf(r), off = !feeOn(r, due), base = off ? 0 : set.fee ?? feeFor(r, p.months), adm = admOf(r) && (set.adm ?? r.adm), extra = (single && set.extra) || 0, why = extra ? set.why : '', cents = base + adm + extra, fresh = isApplied(r), only = single && !fresh;
+  const set = setOf(r), off = !feeOn(r, due), base = off ? 0 : set.fee ?? feeFor(r, p.months), adm = admLater(r) ? 0 : admOf(r) && (set.adm ?? r.adm), extra = (single && set.extra) || 0, why = extra ? set.why : '', cents = base + adm + extra, fresh = isApplied(r), only = single && !fresh;
   let skip = '';
   if (only && !r.one) skip = 'Nicht hinzugefügt';
   else if (fresh && !single) skip = 'Antrag: siehe Einzellastschrift';
+  else if (isOut(r)) skip = 'Für diesen Termin herausgenommen';
   else if (!periodOn(p) && !fresh && !only) skip = 'Turnus nicht dran';
   else if (!fresh && r.status !== 'active' && !(r.status === 'cancelled' && r.end)) skip = { applied: 'Antrag noch offen', cancelled: 'Gekündigt', inactive: 'Inaktiv, kein Beitrag', deceased: 'Verstorben' }[r.status] || 'Nicht aktiv';
   else if (r.start && r.start > due) skip = 'Beginnt erst am ' + de(r.start);
@@ -763,7 +781,7 @@ function drawRows() {
     const u = r.ui;
     const type = el('td', {}, typeOf(r) || '–', el('div', { className: 'soft' }, r.period)); type.dataset.sort = typeOf(r) || '';
     return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, u.markBox = el('label', { className: 'inline', hidden: true }, u.mark, 'ankreuzen'), r.name + ' (Nr. ' + numberOf(r) + ')', u.fresh = el('div', {}, el('span', { className: 'new' }, 'neu'))), type, el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), u.sum = el('td'), el('td', {}, u.ref), el('td', {}, u.signed), u.note,
-      el('td', { className: 'act' }, icon(PEN, '', 'Beträge bearbeiten', 'Beträge für ' + r.name + ' bearbeiten', () => editAmounts(r)), ...(isApplied(r) ? [] : [el('span', { className: 'one' }, icon(BIN, 'del', 'Aus dieser Liste entfernen', r.name + ' aus der Liste entfernen', () => { Object.assign(r, { one: false, pickOne: null }); r.sets.one = {}; refresh(); }))])));
+      el('td', { className: 'act' }, icon(PEN, '', 'Beträge bearbeiten', 'Beträge für ' + r.name + ' bearbeiten', () => editAmounts(r)), ...(isApplied(r) ? [] : [el('span', { className: 'all' }, u.bin = icon(BIN, 'del', 'Erst mal aus der Liste nehmen', r.name + ' aus der Liste nehmen', () => putOut([r.id], true))), el('span', { className: 'one' }, icon(BIN, 'del', 'Aus dieser Liste entfernen', r.name + ' aus der Liste entfernen', () => { Object.assign(r, { one: false, pickOne: null }); r.sets.one = {}; refresh(); }))])));
   });
   $('rows').replaceChildren(...table.filter((_, i) => !isApplied(rows[i]))); $('newRows').replaceChildren(...table.filter((_, i) => isApplied(rows[i])));
 }
@@ -820,11 +838,12 @@ function refresh() {
   for (const r of rows) {
     const c = check(r, dup), u = r.ui; r.dup = c.dup;
     u.pick.checked = c.sel; u.pick.disabled = !!c.skip || c.err.length > 0;
+    if (u.bin) u.bin.hidden = !!c.skip;
     u.sum.replaceChildren(...amountCell(r, c)); u.fresh.hidden = !isNew(r);
     u.tr.className = c.skip ? 'off' : '';
     const line = (cls, t) => el('div', { className: cls }, t);
     u.note.replaceChildren(...(c.skip ? [line('', c.skip)] : [...c.err.map(t => line('err', t)), ...c.warn.map(t => line('warn', t)), ...(!c.err.length && !c.warn.length ? [line('good', 'In Ordnung')] : []), ...(isOnline(r) ? [line('soft', 'Mandat online erteilt')] : [])]));
-    u.tr.hidden = single ? !isApplied(r) && !r.one : isApplied(r) ? true : view === 'free' ? !freed(r, $('due').value) : view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'mand' ? !lacksMandate(r) : view === 'err' ? !!c.skip || !c.err.length : false;
+    u.tr.hidden = single ? !isApplied(r) && !r.one : isApplied(r) ? true : view === 'out' ? !isOut(r) : view === 'free' ? !freed(r, $('due').value) : view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'mand' ? !lacksMandate(r) : view === 'err' ? !!c.skip || !c.err.length : false;
     u.markBox.hidden = single || view !== 'mand' || !lacksMandate(r); if (lacksMandate(r)) open++;
     u.sum.dataset.sort = c.cents > 0 ? euro(c.cents) : '';
     if (c.sel) { current.push({ r, c, m: data.mandates[r.id] }); sum += c.cents; }
@@ -836,7 +855,7 @@ function refresh() {
   $('bEmpty').hidden = !listed; $('oneNone').hidden = listed > 0; $('rowsBox').hidden = single && !listed;
   $('newBox').hidden = !applied; $('hOne').textContent = (applied ? '5' : '4') + '. Mitglieder auswählen'; $('hMake').textContent = (single && applied ? '6' : '5') + '. Erstellen';
   $('freshHint').hidden = !applied; if (applied) $('freshHint').replaceChildren(applied + (applied === 1 ? ' neuer Antrag wartet' : ' neue Anträge warten') + '. Der erste Beitrag wird unter „Einzellastschrift“ eingezogen. ', el('button', { type: 'button', className: 'link', onclick: () => go('single') }, 'Zur Einzellastschrift'));
-  drawRuns();
+  drawRuns(); drawOut();
   $('total').textContent = current.length ? current.length + (current.length === 1 ? ' Lastschrift, ' : ' Lastschriften, ') + euro(sum) + ' €' : 'Noch nichts ausgewählt';
   $('open').replaceChildren(...[bad.length && el('p', { className: 'err' }, 'Noch offen: ' + bad.join(', ')), missing && el('p', { className: 'warn' }, single ? 'Bei ' + missing + (missing === 1 ? ' Mitglied' : ' Mitgliedern') + ' fehlen Angaben, deshalb wird dort nicht eingezogen.' : missing + ' Mitgliedschaft(en) wären dran, werden wegen fehlender Angaben aber nicht eingezogen.')].filter(Boolean));
   drawParts();
@@ -943,6 +962,7 @@ function applyData(d) {
   d.letter = l;
   d.perFile = Number.isInteger(d.perFile) && d.perFile > 0 ? d.perFile : '';
   for (const k of ['claims', 'txDone', 'donations']) if (!Array.isArray(d[k])) d[k] = [];
+  d.later = Object.fromEntries(Object.entries(d.later && typeof d.later === 'object' ? d.later : {}).filter(([k, v]) => /^\d{4}-\d\d-\d\d$/.test(k) && Array.isArray(v)));
   const t = { issuer: '', kind: 'frei', office: '', number: '', date: '', period: '', purpose: '', place: '', fee: 'yes' }; for (const k in t) if (typeof d.tax?.[k] === 'string') t[k] = d.tax[k]; d.tax = t;
   d.templates = (Array.isArray(d.templates) ? d.templates : []).filter(t => ['name', 'subject', 'body'].every(k => typeof t?.[k] === 'string'));
   data = d; dirty = false; if (SERVER) adoptMandates(); showData(); showLetter(); drawRows(); refresh();
@@ -1311,6 +1331,7 @@ function go(to) {
 }
 const shown = () => now;
 if (SERVER) {
+  addEventListener('message', e => { if (e.origin === location.origin && e.source === parent && e.data?.year) drawDonations(); });
   addEventListener('message', e => { if (e.origin === location.origin && e.source === parent && Object.hasOwn(TOOLS, e.data?.tool) && TOOLS[e.data.tool] !== shown()) show(TOOLS[e.data.tool]); });
 }
 function announce(to) {
@@ -1828,11 +1849,15 @@ async function output(sets, form, t, day, useWord) {
   await printNodes(sets.flatMap(s => certNode(s, form, t, day)), false);
 }
 headBox('allDon', 'dRows', on => { donList().forEach(d => on ? offDon.delete(d.id) : offDon.add(d.id)); drawDonations(); });
+let yearSeen = '';
+const yearChosen = () => (document.cookie.match(/(?:^|; )business-year=(\d{4})(?:;|$)/) || [])[1] || today().slice(0, 4);
 function drawDonations() {
   if (!SERVER) return; const t = data.tax, form = $('dForm').value, useWord = $('dTpl').value === 'word';
   document.querySelectorAll('[data-t]').forEach(e => { if (document.activeElement !== e) e.value = t[e.dataset.t]; }); $('tFee').checked = t.fee !== 'no'; $('tPeriod').hidden = t.kind !== 'frei';
   const bad = taxProblems(); say('tMsg', bad.join(' ') || 'Angaben vollständig.', bad.length ? 'warn' : 'good');
-  const years = [...new Set([today().slice(0, 4), ...data.donations.map(d => d.date.slice(0, 4))])].sort().reverse(), y = $('dYear').value; $('dYear').replaceChildren(...years.map(v => option(v, v))); $('dYear').value = years.includes(y) ? y : years[0];
+  // Das Geschäftsjahr aus der Titelleiste gilt auch hier, bis unten ein anderes gewählt wird
+  const chosen = yearChosen(); if (chosen !== yearSeen) { yearSeen = chosen; $('dYear').append(option(chosen, chosen)); $('dYear').value = chosen; }
+  const years = [...new Set([today().slice(0, 4), chosen, ...data.donations.map(d => d.date.slice(0, 4))])].sort().reverse(), y = $('dYear').value; $('dYear').replaceChildren(...years.map(v => option(v, v))); $('dYear').value = years.includes(y) ? y : years[0];
   const who = $('dWho').value; $('dWho').replaceChildren(option('', 'Kein Mitglied'), ...members.map(m => option(m.id, m.last + ', ' + m.first))); $('dWho').value = who;
   const list = donList(), ready = donReady(), sets = groups(ready, form);
   $('dTotal').textContent = list.length ? list.length + (list.length === 1 ? ' Spende, ' : ' Spenden, ') + euro(list.reduce((a, d) => a + d.cents, 0)) + ' €' : 'Noch keine Spenden in diesem Jahr';

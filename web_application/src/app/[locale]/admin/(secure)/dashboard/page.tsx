@@ -12,6 +12,8 @@ import MessageBox from '@/app/components/MessageBox';
 import Text from '@/app/components/Text/Text';
 import { formatDate, today } from '@/utils/dates';
 import Link from 'next/link';
+import { getYearSummary } from '@/tools/business-year';
+import YearSummary from './year-summary';
 import MemberStatistics from './member-statistics';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getApplyUrl } from '@/utils/apply-url';
@@ -52,12 +54,14 @@ export default async function DashboardPage() {
                       item.hasLeft && !item.informedOn && !item.isDismissed,
               ).length
             : 0;
+    const summary = await getYearSummary();
     const [statistics, occasions] = may(access, 'view members')
         ? await Promise.all([getMemberStatistics(), getOccasions()])
         : [null, null];
 
     return (
         <div className="col-span-2 grid w-full gap-6 xl:grid-cols-2">
+            {summary && <YearSummary summary={summary} />}
             {unreported > 0 && (
                 <Link
                     href="/admin/weapons"

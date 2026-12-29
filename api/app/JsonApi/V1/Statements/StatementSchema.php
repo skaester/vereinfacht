@@ -8,6 +8,7 @@ use LaravelJsonApi\Eloquent\Schema;
 use LaravelJsonApi\Eloquent\Fields\ID;
 use LaravelJsonApi\Eloquent\Fields\Str;
 use LaravelJsonApi\Eloquent\Fields\Number;
+use App\JsonApi\Filters\DateRangeFilter;
 use LaravelJsonApi\Eloquent\Filters\Where;
 use LaravelJsonApi\Eloquent\Fields\DateTime;
 use LaravelJsonApi\Eloquent\Filters\WhereIn;
@@ -71,6 +72,7 @@ class StatementSchema extends Schema
         return [
             WhereIdIn::make($this),
             Where::make('financeAccountId', 'finance_account_id')->using('='),
+            DateRangeFilter::make('date'),
             WhereIn::make('statementType')->delimiter(','),
         ];
     }

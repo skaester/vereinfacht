@@ -17,6 +17,7 @@ type Data = {
     mandates?: Record<string, { last?: string } | undefined>;
     claims?: { mid: string; status: string }[];
     runs?: Run[];
+    later?: Record<string, string[]>;
 };
 
 export type DebitState = {
@@ -88,6 +89,9 @@ export async function forgetMemberships(ids: string[]) {
             if (run.activate) {
                 run.activate = run.activate.filter((id) => !gone.has(id));
             }
+        }
+        for (const [day, list] of Object.entries(data.later ?? {})) {
+            data.later![day] = list.filter((id) => !gone.has(id));
         }
         if (data.claims) {
             data.claims = data.claims.filter(

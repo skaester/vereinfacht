@@ -2,6 +2,13 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.23.0
+
+- **Geschäftsjahr in der Titelleiste:** Neben dem Vereinsnamen steht das laufende Geschäftsjahr (Kalenderjahr). Am 1. Januar springt es von selbst weiter: Buchungen, Umsätze und Spenden beginnen dann bei null, und die Mitgliedsbeiträge sind wieder offen. Gelöscht wird nichts. Frühere Jahre wählst du dort jederzeit wieder.
+- **Übersicht auf dem Dashboard:** Beiträge im Soll, bezahlt und noch offen, dazu Spenden, Einnahmen und Ausgaben des Jahres.
+- **Einzellastschrift: weglassen heißt „bleibt offen“:** Was du mit dem Stift abwählst, wird jetzt nicht eingezogen und später wieder vorgeschlagen, auch die Aufnahmegebühr. Dauerhaft verzichten kannst du beim Mitglied oder in der Sammellastschrift.
+- **Papierkorb in der Sammellastschrift:** Er nimmt jemanden für diesen Einzugstermin aus der Liste. Über der Tabelle holst du ihn wieder zurück.
+
 ## v1.22.0
 
 - **Beträge mit dem Stift ändern:** In beiden Lastschriften steht am Ende jeder Zeile ein Stift für Mitgliedsbeitrag und Aufnahmegebühr. In der Liste zeigen ein grüner Haken und ein graues Kreuz, was eingezogen wird.

@@ -1,5 +1,6 @@
 'use client';
 import { usePathname, useRouter } from '@/i18n/navigation';
+import { YEAR_EVENT } from '@/utils/business-years';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const tools = [
@@ -32,6 +33,18 @@ export default function ToolFrame({ title }: { title: string }) {
     }, [tool]);
 
     useEffect(tell, [tell]);
+
+    // The list of donations follows the year in the title bar
+    useEffect(() => {
+        const onYear = () =>
+            frame.current?.contentWindow?.postMessage(
+                { year: true },
+                window.location.origin,
+            );
+        window.addEventListener(YEAR_EVENT, onYear);
+
+        return () => window.removeEventListener(YEAR_EVENT, onYear);
+    }, []);
 
     useEffect(() => {
         const onMessage = (event: MessageEvent) => {

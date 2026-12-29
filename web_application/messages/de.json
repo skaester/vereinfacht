@@ -1152,6 +1152,20 @@
             "since": "Eintritt",
             "empty": "In diesem Jahr gibt es kein Jubiläum.",
             "print": "Liste drucken"
+        },
+        "year": {
+            "title": "Geschäftsjahr {year}",
+            "due": "Beiträge Soll",
+            "collected": "Beiträge bezahlt",
+            "open": "Beiträge noch offen",
+            "donations": "Spenden",
+            "income": "Einnahmen",
+            "expense": "Ausgaben",
+            "members": "{count, plural, one {# Mitglied} other {# Mitglieder}}",
+            "next": "nächster Einzug {date}",
+            "before": "{year}: {amount}",
+            "hint": "Bezahlt sind Beiträge aus Lastschriften und bezahlte offene Beiträge, die in vereinfacht stehen. Einnahmen und Ausgaben kommen aus den Buchungen.",
+            "hint_before": "Beiträge aus Lastschriften und offenen Beiträgen, die in vereinfacht stehen. Das Soll gibt es nur für das laufende Jahr. Einnahmen und Ausgaben kommen aus den Buchungen."
         }
     },
     "order": {
@@ -1552,5 +1566,12 @@
         "kept_help": "Diese Personen bleiben gespeichert, bis du sie wieder vorschlagen lässt.",
         "later_help": "Hier ist die Frist noch nicht abgelaufen. Spricht schon etwas dagegen, kannst du es in Ruhe erledigen.",
         "dueFrom": "Wird vorgeschlagen ab"
+    },
+    "business_year": {
+        "title": "Geschäftsjahr",
+        "current": "laufend",
+        "choose": "Geschäftsjahr {year}, anderes Jahr wählen",
+        "hint_receipts": "Angezeigt werden die Buchungen aus dem Geschäftsjahr {year}. Ein anderes Jahr wählst du oben neben dem Vereinsnamen.",
+        "hint_statements": "Angezeigt werden die Umsätze aus dem Geschäftsjahr {year}. Ein anderes Jahr wählst du oben neben dem Vereinsnamen. Die Kontostände gelten immer für heute."
     }
 }

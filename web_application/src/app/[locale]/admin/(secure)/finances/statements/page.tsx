@@ -9,6 +9,9 @@ import {
 import { deserialize, DocumentObject } from 'jsonapi-fractal';
 import { getPermissions } from '@/tools/access';
 import { may } from '@/utils/may';
+import { getBusinessYear } from '@/utils/business-year';
+import { yearRange } from '@/utils/business-years';
+import YearHint from '../../components/YearHint';
 import BankFetch from './_components/bank-fetch';
 import AccountsList from './_components/accounts-list';
 import StatementsTable from './_components/statements-table';
@@ -22,6 +25,7 @@ async function getStatementsFromApi(params: ListStatementSearchParamsType) {
             statementType: Array.isArray(params.statementType)
                 ? params.statementType[0]
                 : (params.statementType ?? undefined),
+            date: yearRange((await getBusinessYear()).year),
             ...(params.accountId ? { financeAccountId: params.accountId } : {}),
         },
         include: ['transactions.statement.financeAccount', 'financeAccount'],
@@ -64,6 +68,7 @@ export default async function Page({ searchParams }: WithSearchParams) {
                     total={meta?.page?.total}
                 />
             </div>
+            <YearHint of="statements" />
         </>
     );
 }

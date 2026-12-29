@@ -25,6 +25,7 @@ export const listStatementsSchema = z.object({
         .object({
             financeAccountId: z.string().optional(),
             statementType: z.enum(statementTypeOptions).optional(),
+            date: z.object({ from: z.string(), to: z.string() }).optional(),
         })
         .optional(),
 });
