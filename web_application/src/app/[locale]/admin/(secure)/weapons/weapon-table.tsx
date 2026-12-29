@@ -17,6 +17,8 @@ import { sortBy } from '@/utils/sort';
 import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Fragment, useState, type ReactNode } from 'react';
+import { useToast } from '@/hooks/toast/use-toast';
+import { QuickReportButton, QuickReportDialog } from './quick-report';
 import { WeaponLicenseDetails } from './weapon-license';
 
 export type WeaponRow = WeaponLicense & { subject: string; report: string };
@@ -25,10 +27,12 @@ type Key =
     | 'number'
     | 'leftOn'
     | 'permit'
-    | 'authority'
     | 'authorityEmail'
     | 'state'
     | 'informedOn';
+
+const actionCell =
+    'md:sticky md:right-0 md:z-10 md:bg-white md:shadow-[inset_1px_0_0_0_var(--color-slate-200)]';
 
 export default function WeaponTable({
     items,
@@ -44,6 +48,9 @@ export default function WeaponTable({
     const t = useTranslations('weapon');
     const [sort, setSort] = useState<{ key: Key; state: SortState }>();
     const [opened, setOpened] = useState<string | null>(null);
+    const [reported, setReported] = useState<WeaponRow | null>(null);
+    const { toast } = useToast();
+    const showsActions = rest.mayChange && !isFinished;
     const date = (iso: string | null) => (iso ? formatDate(iso, 'de') : '–');
 
     const permit = (item: WeaponLicense) =>
@@ -68,7 +75,6 @@ export default function WeaponTable({
         number: ({ number }) => number,
         leftOn: ({ leftOn }) => leftOn,
         permit,
-        authority: ({ authority }) => authority,
         authorityEmail: ({ authorityEmail }) => authorityEmail,
         state,
         informedOn: ({ informedOn }) => informedOn,
@@ -82,14 +88,6 @@ export default function WeaponTable({
         leftOn: ({ leftOn, deceased }) =>
             deceased ? `${date(leftOn)} †` : date(leftOn),
         permit,
-        authority: ({ authority }) =>
-            authority ? (
-                <span className="block max-w-56 truncate" title={authority}>
-                    {authority.split('\n')[0]}
-                </span>
-            ) : (
-                missing
-            ),
         authorityEmail: ({ authorityEmail }) => authorityEmail || missing,
         state: (item) => (
             <span
@@ -111,7 +109,6 @@ export default function WeaponTable({
         'number',
         'leftOn',
         'permit',
-        'authority',
         'authorityEmail',
         'state',
         ...(isFinished ? (['informedOn'] as const) : []),
@@ -121,113 +118,150 @@ export default function WeaponTable({
         : items;
 
     return (
-        <ScrollFrame className={tableFrame}>
-            <table className={tableStyle}>
-                <thead className={headStyle}>
-                    <tr>
-                        {keys.map((key) => {
-                            const direction =
-                                sort?.key === key ? sort.state : undefined;
-                            const label = t(`column.${key}`);
+        <>
+            <ScrollFrame className={tableFrame}>
+                <table className={tableStyle}>
+                    <thead className={headStyle}>
+                        <tr>
+                            {keys.map((key) => {
+                                const direction =
+                                    sort?.key === key ? sort.state : undefined;
+                                const label = t(`column.${key}`);
+
+                                return (
+                                    <th
+                                        key={key}
+                                        aria-sort={direction ?? 'none'}
+                                        className={`px-3 py-2 font-medium whitespace-nowrap ${key === 'name' ? `${stickyCell} ${headCell}` : ''}`}
+                                    >
+                                        <span className="inline-flex items-center gap-1">
+                                            {label}
+                                            <SortButton
+                                                id={key}
+                                                label={label}
+                                                state={direction}
+                                                onSort={() =>
+                                                    setSort({
+                                                        key,
+                                                        state: nextSort(
+                                                            direction,
+                                                        ),
+                                                    })
+                                                }
+                                            />
+                                        </span>
+                                    </th>
+                                );
+                            })}
+                            {showsActions && (
+                                <th
+                                    className={`px-3 py-2 font-medium ${actionCell} ${headCell}`}
+                                >
+                                    {t('quick.column')}
+                                </th>
+                            )}
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                        {rows.map((item) => {
+                            const isOpen = opened === item.id;
+                            const toggle = () =>
+                                setOpened(isOpen ? null : item.id);
 
                             return (
-                                <th
-                                    key={key}
-                                    aria-sort={direction ?? 'none'}
-                                    className={`px-3 py-2 font-medium whitespace-nowrap ${key === 'name' ? `${stickyCell} ${headCell}` : ''}`}
-                                >
-                                    <span className="inline-flex items-center gap-1">
-                                        {label}
-                                        <SortButton
-                                            id={key}
-                                            label={label}
-                                            state={direction}
-                                            onSort={() =>
-                                                setSort({
-                                                    key,
-                                                    state: nextSort(direction),
-                                                })
-                                            }
-                                        />
-                                    </span>
-                                </th>
+                                <Fragment key={item.id}>
+                                    <tr
+                                        className="group/row cursor-pointer hover:bg-slate-50"
+                                        data-cy="weapon-license"
+                                        onClick={toggle}
+                                    >
+                                        <td
+                                            className={`px-3 py-2.5 ${stickyCell} md:group-hover/row:bg-slate-50`}
+                                        >
+                                            <button
+                                                type="button"
+                                                className="flex cursor-pointer items-center gap-2 text-left font-medium whitespace-nowrap"
+                                                aria-expanded={isOpen}
+                                                title={t('open_row', {
+                                                    name: item.name,
+                                                })}
+                                                onClick={(event) => {
+                                                    event.stopPropagation();
+                                                    toggle();
+                                                }}
+                                            >
+                                                <ChevronRight
+                                                    className={`h-4 w-4 shrink-0 transition-transform ${isOpen ? 'rotate-90' : ''}`}
+                                                />
+                                                <span>
+                                                    {item.name}
+                                                    {!item.memberId && (
+                                                        <span className="text-textSecondary block text-xs font-normal">
+                                                            {t('former')}
+                                                        </span>
+                                                    )}
+                                                </span>
+                                            </button>
+                                        </td>
+                                        {keys.slice(1).map((key) => (
+                                            <td
+                                                key={key}
+                                                className="px-3 py-2.5 whitespace-nowrap"
+                                            >
+                                                {content[
+                                                    key as Exclude<Key, 'name'>
+                                                ](item)}
+                                            </td>
+                                        ))}
+                                        {showsActions && (
+                                            <td
+                                                className={`px-3 py-2.5 ${actionCell} md:group-hover/row:bg-slate-50`}
+                                            >
+                                                <QuickReportButton
+                                                    item={item}
+                                                    mailReady={rest.mailReady}
+                                                    onOpen={() =>
+                                                        setReported(item)
+                                                    }
+                                                />
+                                            </td>
+                                        )}
+                                    </tr>
+                                    {isOpen && (
+                                        <tr data-cy="weapon-details">
+                                            <td
+                                                colSpan={
+                                                    keys.length +
+                                                    Number(showsActions)
+                                                }
+                                                className="bg-slate-50 p-0"
+                                            >
+                                                <div className="p-4 md:sticky md:left-0 md:w-[min(100%,46rem)] md:px-9">
+                                                    <WeaponLicenseDetails
+                                                        // Shows the saved state after a report or a new template
+                                                        key={`${item.informedOn}-${item.isDismissed}-${item.report}-${item.subject}`}
+                                                        item={item}
+                                                        {...rest}
+                                                    />
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </Fragment>
                             );
                         })}
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                    {rows.map((item) => {
-                        const isOpen = opened === item.id;
-                        const toggle = () => setOpened(isOpen ? null : item.id);
-
-                        return (
-                            <Fragment key={item.id}>
-                                <tr
-                                    className="group/row cursor-pointer hover:bg-slate-50"
-                                    data-cy="weapon-license"
-                                    onClick={toggle}
-                                >
-                                    <td
-                                        className={`px-3 py-2.5 ${stickyCell} md:group-hover/row:bg-slate-50`}
-                                    >
-                                        <button
-                                            type="button"
-                                            className="flex cursor-pointer items-center gap-2 text-left font-medium whitespace-nowrap"
-                                            aria-expanded={isOpen}
-                                            title={t('open_row', {
-                                                name: item.name,
-                                            })}
-                                            onClick={(event) => {
-                                                event.stopPropagation();
-                                                toggle();
-                                            }}
-                                        >
-                                            <ChevronRight
-                                                className={`h-4 w-4 shrink-0 transition-transform ${isOpen ? 'rotate-90' : ''}`}
-                                            />
-                                            <span>
-                                                {item.name}
-                                                {!item.memberId && (
-                                                    <span className="text-textSecondary block text-xs font-normal">
-                                                        {t('former')}
-                                                    </span>
-                                                )}
-                                            </span>
-                                        </button>
-                                    </td>
-                                    {keys.slice(1).map((key) => (
-                                        <td
-                                            key={key}
-                                            className="px-3 py-2.5 whitespace-nowrap"
-                                        >
-                                            {content[
-                                                key as Exclude<Key, 'name'>
-                                            ](item)}
-                                        </td>
-                                    ))}
-                                </tr>
-                                {isOpen && (
-                                    <tr data-cy="weapon-details">
-                                        <td
-                                            colSpan={keys.length}
-                                            className="bg-slate-50 p-0"
-                                        >
-                                            <div className="p-4 md:sticky md:left-0 md:w-[min(100%,46rem)] md:px-9">
-                                                <WeaponLicenseDetails
-                                                    // Shows the saved state after a report or a new template
-                                                    key={`${item.informedOn}-${item.isDismissed}-${item.report}-${item.subject}`}
-                                                    item={item}
-                                                    {...rest}
-                                                />
-                                            </div>
-                                        </td>
-                                    </tr>
-                                )}
-                            </Fragment>
-                        );
-                    })}
-                </tbody>
-            </table>
-        </ScrollFrame>
+                    </tbody>
+                </table>
+            </ScrollFrame>
+            {reported && (
+                <QuickReportDialog
+                    item={reported}
+                    onClose={() => setReported(null)}
+                    onSent={(description) =>
+                        toast({ variant: 'success', description })
+                    }
+                />
+            )}
+        </>
     );
 }

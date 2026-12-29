@@ -88,6 +88,16 @@ class MemberRecordTest extends TestCase
         $this->assertSame(2, \App\Models\WeaponLicense::where('club_id', $this->club->id)->count());
     }
 
+    public function test_supervisors_are_kept_with_their_dates(): void
+    {
+        $id = $this->store(['isRangeSupervisor' => true, 'supervisorIssuedAt' => '2024-03-01', 'supervisorValidUntil' => '2029-03-01'])->assertOk()->json('id');
+        $this->assertSame([true, '2024-03-01', '2029-03-01'], [$this->member($id)->is_range_supervisor, $this->member($id)->supervisor_issued_at->format('Y-m-d'), $this->member($id)->supervisor_valid_until->format('Y-m-d')]);
+        $this->store(['supervisorIssuedAt' => '2024-03-01', 'supervisorValidUntil' => '2023-03-01'], "/$id")->assertUnprocessable()->assertJsonValidationErrors('supervisorValidUntil');
+        // Turned off by mistake nothing is lost
+        $this->store(['isRangeSupervisor' => false], "/$id")->assertOk();
+        $this->assertSame([false, '2024-03-01'], [$this->member($id)->is_range_supervisor, $this->member($id)->supervisor_issued_at->format('Y-m-d')]);
+    }
+
     public function test_options_tell_whether_the_club_uses_divisions(): void
     {
         $member = $this->member($this->store()->json('id'));

@@ -70,11 +70,11 @@ class WeaponLicense extends Model
 
         $list = self::where('club_id', $clubId)->with('member')->latest('updated_at')->get()->map->describe();
         // Members from the same town usually have the same authority
-        $known = $list->filter(fn ($item) => $item['city'] && ($item['authority'] || $item['authorityEmail']))->unique('city')->keyBy('city');
+        $known = $list->filter(fn ($item) => $item['city'] && $item['authorityEmail'])->unique('city')->keyBy('city');
 
         return $list->filter(fn ($item) => $item['leftOn'] && ($item['hasCard'] || $item['hunter']))
-            ->map(fn ($item) => !$item['authority'] && !$item['authorityEmail'] && ($same = $known->get($item['city']))
-                ? ['authority' => $same['authority'], 'authorityEmail' => $same['authorityEmail'], 'isSuggested' => true] + $item
+            ->map(fn ($item) => !$item['authorityEmail'] && ($same = $known->get($item['city']))
+                ? ['authorityEmail' => $same['authorityEmail'], 'isSuggested' => true] + $item
                 : $item + ['isSuggested' => false])
             ->sortBy(fn ($item) => mb_strtolower($item['name']))->values();
     }
@@ -115,7 +115,6 @@ class WeaponLicense extends Model
             // Cleared from the list, the member keeps the date of the report
             'isHidden' => (bool) $this->is_hidden,
             'isYellow' => (bool) $this->is_yellow,
-            'authority' => $this->authority,
             'authorityEmail' => $this->authority_email,
             'leftOn' => $end,
             'deceased' => $membership?->status === 'deceased',

@@ -24,7 +24,8 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import SupervisorDetails, { stateOf } from './supervisor-details';
+import { stateOf } from './state';
+import SupervisorDetails from './supervisor-details';
 
 interface Props {
     members: Supervisor[];

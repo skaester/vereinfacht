@@ -34,7 +34,7 @@ class MemberRecordController extends Controller
         'faxNumber', 'company', 'nationality', 'associationNumber', 'associationCardNumber',
     ];
 
-    private const DATES = ['birthday', 'huntingLicenseValidUntil', 'associationJoinedAt', 'stateAssociationJoinedAt'];
+    private const DATES = ['birthday', 'huntingLicenseValidUntil', 'associationJoinedAt', 'stateAssociationJoinedAt', 'supervisorIssuedAt', 'supervisorValidUntil'];
 
     private function authorizeFor(Request $request, string ...$permissions): int
     {
@@ -189,6 +189,7 @@ class MemberRecordController extends Controller
             // Asked for everybody who joins, there is no default answer
             ...$isNew ? ['hasHuntingLicense' => ['required', 'boolean'], 'hasYellowWeaponLicense' => ['required', 'boolean']] : ['hasHuntingLicense' => ['nullable', 'boolean'], 'weaponCard' => ['nullable', Rule::in(['no', 'yes', 'yellow'])]],
             'weaponAuthorityEmail' => ['nullable', 'email:rfc', 'max:255'],
+            'supervisorValidUntil' => [...$date, ...$request->input('supervisorIssuedAt') ? ['after_or_equal:supervisorIssuedAt'] : []],
             'isRangeSupervisor' => ['nullable', 'boolean'],
             'chosenAgeClass' => ['nullable', Rule::in(AgeClass::keys())],
             'hasConsentedMediaPublication' => ['nullable', 'boolean'],
@@ -211,7 +212,7 @@ class MemberRecordController extends Controller
                 'feeWaivedYear' => ['nullable', 'integer', 'min:2000', 'max:2100'],
                 'admissionFeeNote' => ['nullable', 'string', 'max:255'],
             ],
-        ], ['endedAt.required' => 'Bitte das Sterbedatum eintragen.', 'hasHuntingLicense.required' => 'Bitte Ja oder Nein auswählen.', 'hasYellowWeaponLicense.required' => 'Bitte Ja oder Nein auswählen.'], __('member.record'))->validate();
+        ], ['supervisorValidUntil.after_or_equal' => '„Gültig bis“ liegt vor dem Ausstellungsdatum.', 'endedAt.required' => 'Bitte das Sterbedatum eintragen.', 'hasHuntingLicense.required' => 'Bitte Ja oder Nein auswählen.', 'hasYellowWeaponLicense.required' => 'Bitte Ja oder Nein auswählen.'], __('member.record'))->validate();
     }
 
     private function saveMembership(Member $member, ?Membership $membership, array $data): void

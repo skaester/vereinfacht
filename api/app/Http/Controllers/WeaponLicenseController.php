@@ -35,12 +35,11 @@ class WeaponLicenseController extends ClubAreaController
         $license = $this->find($request, 'update weapons', $id);
         $data = $request->validate([
             'isDismissed' => ['sometimes', 'boolean'],
-            'authority' => ['nullable', 'string', 'max:500'],
             'authorityEmail' => ['nullable', 'email', 'max:255'],
             'informedOn' => ['nullable', 'date_format:Y-m-d', 'after:1999-12-31', 'before_or_equal:' . AgeClass::today()->toDateString()],
         ], ['authorityEmail.*' => 'Bitte eine gültige E-Mail-Adresse eintragen.', 'informedOn.*' => 'Das Datum der Meldung darf nicht in der Zukunft liegen.', '*' => 'Die Angaben sind nicht gültig.']);
         $old = $license->informed_on;
-        $license->update(['authority' => $data['authority'] ?? null, 'authority_email' => $data['authorityEmail'] ?? null, 'informed_on' => $data['informedOn'] ?? null]);
+        $license->update(['authority_email' => $data['authorityEmail'] ?? null, 'informed_on' => $data['informedOn'] ?? null]);
         if ($old?->toDateString() !== $license->informed_on?->toDateString()) {
             ChangeLog::add($license->club_id, $license->member, 'weapon_informed', $old, $license->informed_on, $license->member ? null : 'Gelöschtes Mitglied');
         }

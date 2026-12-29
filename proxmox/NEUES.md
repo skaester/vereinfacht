@@ -2,6 +2,13 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.21.0
+
+- **Austritt mit einem Klick melden:** Unter **Waffenbehörde** steht am Ende jeder Zeile ein Briefumschlag. Ist er blau, sind alle Angaben da. Nach einer Sicherheitsabfrage geht die E-Mail raus, und das Datum der Meldung wird eingetragen. Ist er grau, zeigt die Maus darüber, was fehlt.
+- **Waffenbehörde nur noch per E-Mail:** Name und Anschrift der Behörde, die Spalte „Zuständige Behörde“ und der Brief entfallen.
+- **Sachkunde Standaufsicht:** Sie steht jetzt unter „Weitere Angaben“ mit einem Symbol wie beim Jagdschein, daneben die Bescheinigung. Ändern lässt sie sich nur unter **Bearbeiten**.
+- **Seite des Mitglieds ohne Lücken:** „Dokumente“ steht direkt unter „Schützenverband“.
+
 ## v1.20.0
 
 - **Alle auf einmal auswählen:** Oben in der Auswahlspalte steht jetzt ein Kästchen für alle angezeigten Zeilen, bei Lastschrift, Serienbriefen, Serien-E-Mails, Geburtstagen, offenen Beiträgen, Spenden und Import. Die Knöpfe „Alle anhaken“ und „Alle abhaken“ entfallen. Wurde bei jemandem schon eingezogen, fragt die Lastschrift vorher nach.

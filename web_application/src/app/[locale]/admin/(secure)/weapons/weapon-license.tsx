@@ -3,6 +3,7 @@
 import { saveWeaponLicense } from '@/actions/club-areas';
 import DateInput from '@/app/components/Input/DateInput';
 import ClearReports from './clear-reports';
+import { sendReport } from './send-report';
 import MessageBox from '@/app/components/MessageBox';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -32,7 +33,6 @@ export function WeaponLicenseDetails({
     const [subject, setSubject] = useState(item.subject);
     const [files, setFiles] = useState<File[]>([]);
     const fileInput = useRef<HTMLInputElement>(null);
-    const [authority, setAuthority] = useState(item.authority ?? '');
     const [email, setEmail] = useState(item.authorityEmail ?? '');
     const [text, setText] = useState(item.report);
     const [isWriting, setIsWriting] = useState(false);
@@ -41,7 +41,6 @@ export function WeaponLicenseDetails({
     const [isSaved, setIsSaved] = useState(false);
     const [isBusy, start] = useTransition();
     const values = (isDismissed = item.isDismissed) => ({
-        authority: authority.trim() || null,
         authorityEmail: email.trim() || null,
         informedOn: informedOn || null,
         isDismissed,
@@ -51,7 +50,8 @@ export function WeaponLicenseDetails({
         setIsSaved(false);
         start(async () => {
             const result = await action();
-            if ('error' in result) setError(String(result.error));
+            if ('error' in result && result.error)
+                setError(String(result.error));
             else setIsSaved(true);
         });
     };
@@ -60,21 +60,12 @@ export function WeaponLicenseDetails({
         if (files.reduce((sum, { size }) => sum + size, 0) > MAX_FILES) {
             return { error: t('files_too_big') };
         }
-        const body = new FormData();
-        body.append('email', email.trim());
-        body.append('subject', subject);
-        body.append('text', text);
-        files.forEach((file) => body.append('files', file, file.name));
-        const response = await fetch(`/api/weapons/${item.id}/mail`, {
-            method: 'POST',
-            headers: { 'X-Requested-With': 'vereinfacht' },
-            body,
-        }).catch(() => null);
-        if (!response?.ok) {
-            const data = await response?.json().catch(() => null);
-
-            return { error: data?.error || t('mail_failed') };
-        }
+        const result = await sendReport(
+            item.id,
+            { email: email.trim(), subject, text, files },
+            t('mail_failed'),
+        );
+        if (result.error) return result;
         router.refresh();
 
         return {};
@@ -91,17 +82,6 @@ export function WeaponLicenseDetails({
             {item.isSuggested && (
                 <p className="text-textSecondary text-sm">{t('suggested')}</p>
             )}
-            <label className="text-sm">
-                <span className="mb-1 block font-medium">{t('authority')}</span>
-                <textarea
-                    className="w-full max-w-lg rounded-lg border border-slate-500 bg-white px-3 py-2 text-base"
-                    rows={4}
-                    maxLength={500}
-                    readOnly={!mayChange}
-                    value={authority}
-                    onChange={(event) => setAuthority(event.target.value)}
-                />
-            </label>
             <label className="text-sm">
                 <span className="mb-1 block font-medium">
                     {t('authority_email')}
@@ -147,17 +127,6 @@ export function WeaponLicenseDetails({
                     >
                         {t('save')}
                     </button>
-                )}
-                {item.leftOn && (
-                    <a
-                        className={button}
-                        href={`/api/print/weapons/${item.id}`}
-                        target="_blank"
-                        rel="noopener"
-                        data-cy="weapon-letter"
-                    >
-                        {t('letter')}
-                    </a>
                 )}
                 {item.leftOn && mayChange && (
                     <button

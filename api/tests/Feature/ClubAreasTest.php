@@ -54,7 +54,7 @@ class ClubAreasTest extends TestCase
         $this->actingAs($this->user(['weapons' => 'view']));
         $this->getJson('/api/v1/weapon-licenses')->assertOk();
         WeaponLicense::setCard($this->member, 'yes');
-        $this->postJson('/api/v1/weapon-licenses/' . WeaponLicense::sole()->id, ['authority' => 'X'])->assertForbidden();
+        $this->postJson('/api/v1/weapon-licenses/' . WeaponLicense::sole()->id, ['authorityEmail' => 'x@behoerde.test'])->assertForbidden();
     }
 
     public function test_a_departure_has_to_be_reported_even_after_the_member_was_deleted(): void
@@ -73,9 +73,9 @@ class ClubAreasTest extends TestCase
         $membership->update(['ended_at' => now()->subDays(3)]);
         $this->getJson("/api/v1/weapon-licenses/$id")->assertJson(['hasLeft' => true, 'informedOn' => null]);
 
-        $this->postJson("/api/v1/weapon-licenses/$id", ['authority' => "Kreispolizei\nMusterstadt", 'informedOn' => now()->toDateString()])->assertOk()->assertJson(['informedOn' => now()->toDateString()]);
+        $this->postJson("/api/v1/weapon-licenses/$id", ['authorityEmail' => 'amt@behoerde.test', 'informedOn' => now()->toDateString()])->assertOk()->assertJson(['informedOn' => now()->toDateString()]);
         $membership->fresh()->update(['status' => 'active', 'ended_at' => null]);
-        $this->getJson("/api/v1/weapon-licenses/$id")->assertJson(['hasLeft' => false, 'informedOn' => null, 'authority' => "Kreispolizei\nMusterstadt"]);
+        $this->getJson("/api/v1/weapon-licenses/$id")->assertJson(['hasLeft' => false, 'informedOn' => null, 'authorityEmail' => 'amt@behoerde.test']);
 
         $name = $this->member->full_name;
         $this->member->fresh()->delete();

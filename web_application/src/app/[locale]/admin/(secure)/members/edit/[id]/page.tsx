@@ -2,6 +2,7 @@ import { listWeaponLicenses } from '@/actions/club-areas';
 import { getCurrentClub } from '@/actions/clubs/getCurrent';
 import { getMember } from '@/actions/members/get';
 import { getRecordOptions, saveRecord } from '@/actions/members/record';
+import { getSupervisor } from '@/actions/supervisors';
 import { getPermissions } from '@/tools/access';
 import { readMandates } from '@/tools/mandates';
 import { EditPageParams } from '@/types/params';
@@ -16,7 +17,7 @@ interface Props {
 
 export default async function Page({ params }: Props) {
     const { id } = await params;
-    const [member, club, options, access] = await Promise.all([
+    const [member, club, options, access, supervisor] = await Promise.all([
         getMember({
             id,
             include: [
@@ -31,6 +32,7 @@ export default async function Page({ params }: Props) {
         getCurrentClub(),
         getRecordOptions(),
         getPermissions(),
+        getSupervisor(id),
     ]);
 
     if (!member) {
@@ -84,6 +86,7 @@ export default async function Page({ params }: Props) {
                     : undefined
             }
             mandate={mandate}
+            supervisor={'error' in supervisor ? undefined : supervisor}
             today={today()}
             club={{
                 hasConsentedMediaPublicationDefaultValue:

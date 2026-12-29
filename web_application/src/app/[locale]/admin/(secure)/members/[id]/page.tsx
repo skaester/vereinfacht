@@ -15,10 +15,10 @@ import { may } from '@/utils/may';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Fragment, ReactNode } from 'react';
+import { ReactNode } from 'react';
 import EditButton from '../../components/EditButton';
 import DetailField from '../../components/Fields/DetailField';
-import SupervisorDetails from '../../supervisors/supervisor-details';
+import SupervisorFacts from '../../supervisors/supervisor-facts';
 import DepartureBadge from '../../weapons/departure-badge';
 import MemberDocuments from '../_components/member-documents';
 import NumberChange from '../_components/number-change';
@@ -28,6 +28,8 @@ interface Props {
 }
 
 const card = 'shadow-card flex min-w-0 flex-col gap-3 rounded-3xl bg-white p-6';
+
+const column = 'contents min-w-0 flex-col gap-6 @4xl:flex';
 
 interface Field {
     name: string;
@@ -88,8 +90,9 @@ export default async function MemberShowPage({ params }: Props) {
             <div className="flex-1">{content}</div>
         </li>
     );
-    const section = (title: string, content: ReactNode) => (
-        <section className={card}>
+    // On small screens the columns dissolve and the order counts
+    const section = (title: string, content: ReactNode, order: string) => (
+        <section className={`${card} ${order}`}>
             <Text preset="headline" tag="h2">
                 {title}
             </Text>
@@ -132,6 +135,43 @@ export default async function MemberShowPage({ params }: Props) {
               })
             : null;
 
+    const extras = (name: 'more' | 'association') =>
+        section(
+            t(`member.${name}`),
+            <>
+                {list([
+                    ...(name === 'more' && weaponCard !== null
+                        ? [
+                              {
+                                  name: 'weaponCard',
+                                  label: t('weapon.card'),
+                                  value: t(
+                                      `weapon.card_options.${weaponCard === undefined ? 'no' : weaponCard ? 'yellow' : 'yes'}`,
+                                  ),
+                              },
+                              {
+                                  name: 'weaponAuthorityEmail',
+                                  label: t('weapon.authority_email'),
+                                  value: authorityEmail,
+                              },
+                          ]
+                        : []),
+                    ...memberExtraFields[name]
+                        .filter((field) => field.name !== 'isRangeSupervisor')
+                        .map((field) => ({
+                            name: field.name,
+                            label: t(field.label),
+                            type: 'type' in field ? field.type : undefined,
+                            value: values[field.name],
+                        })),
+                ])}
+                {name === 'more' && supervisor && !('error' in supervisor) && (
+                    <SupervisorFacts member={supervisor} row={row} />
+                )}
+            </>,
+            name === 'more' ? 'order-3' : 'order-4',
+        );
+
     return (
         <div className="@container col-span-2 flex max-w-[100rem] flex-col gap-6">
             <EditButton href={`/admin/members/edit/${id}`} />
@@ -140,364 +180,327 @@ export default async function MemberShowPage({ params }: Props) {
                     <DepartureBadge informedOn={license.informedOn} />
                 </Link>
             )}
-            <div className="grid items-start gap-6 @4xl:grid-cols-2">
-                {section(
-                    t('member.person'),
-                    <>
-                        {row(
-                            t('member.member_number.label'),
-                            <div className="flex flex-wrap items-center gap-4">
-                                <Text data-cy="member-number">
-                                    {values.memberNumber ?? '–'}
-                                </Text>
-                                {values.memberNumber &&
-                                    may(access, 'update members') && (
-                                        <NumberChange
-                                            id={id}
-                                            current={values.memberNumber}
-                                        />
-                                    )}
-                            </div>,
-                        )}
-                        {list([
-                            {
-                                name: 'title',
-                                label: t('member.title_field.label'),
-                                value: values.title,
-                            },
-                            {
-                                name: 'name',
-                                label: t('member.name.label'),
-                                value: values.fullName,
-                            },
-                            {
-                                name: 'gender',
-                                label: t('general.gender.label'),
-                                value: member.gender
-                                    ? t(
-                                          `general.gender.options.${member.gender}`,
-                                      )
-                                    : null,
-                            },
-                            {
-                                name: 'birthday',
-                                label: t('member.birthday.label'),
-                                type: 'date',
-                                value: values.birthday,
-                            },
-                            {
-                                name: 'age',
-                                label: t('member.age.label'),
-                                value: values.age,
-                            },
-                            {
-                                name: 'ageClass',
-                                label: t('member.age_class.label'),
-                                value: values.startsUp
-                                    ? `${values.ageClass} · ${t('member.age_class.starts_up')} (${t('member.age_class.by_birth', { name: values.ageClassByBirth })})`
-                                    : values.ageClass,
-                                help: t('member.age_class.help'),
-                            },
-                            {
-                                name: 'email',
-                                label: t('general.email'),
-                                value: values.email,
-                            },
-                            ...(
-                                [
-                                    'phoneNumber',
-                                    'address',
-                                    'zipCode',
-                                    'city',
-                                    'country',
-                                ] as const
-                            ).map((name) => ({
-                                name,
-                                label: t(
-                                    `member.${name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)}.label` as 'member.city.label',
-                                ),
-                                value: values[name],
-                            })),
-                        ])}
-                    </>,
-                )}
-                {membership &&
-                    section(
-                        seesMembership
-                            ? t('member.contract')
-                            : t('membership.title.one'),
+            <div className="flex flex-col gap-6 @4xl:grid @4xl:grid-cols-2 @4xl:items-start">
+                <div className={column}>
+                    {section(
+                        t('member.person'),
                         <>
                             {row(
-                                t('membership.status.label'),
-                                <MembershipStatusBadge
-                                    status={membership.status}
-                                />,
+                                t('member.member_number.label'),
+                                <div className="flex flex-wrap items-center gap-4">
+                                    <Text data-cy="member-number">
+                                        {values.memberNumber ?? '–'}
+                                    </Text>
+                                    {values.memberNumber &&
+                                        may(access, 'update members') && (
+                                            <NumberChange
+                                                id={id}
+                                                current={values.memberNumber}
+                                            />
+                                        )}
+                                </div>,
                             )}
                             {list([
                                 {
-                                    name: 'membershipType',
-                                    label: t('membership_type.title.one'),
-                                    value: membership.membershipType?.title,
+                                    name: 'title',
+                                    label: t('member.title_field.label'),
+                                    value: values.title,
                                 },
                                 {
-                                    name: 'startedAt',
-                                    label: t('membership.started_at.label'),
+                                    name: 'name',
+                                    label: t('member.name.label'),
+                                    value: values.fullName,
+                                },
+                                {
+                                    name: 'gender',
+                                    label: t('general.gender.label'),
+                                    value: member.gender
+                                        ? t(
+                                              `general.gender.options.${member.gender}`,
+                                          )
+                                        : null,
+                                },
+                                {
+                                    name: 'birthday',
+                                    label: t('member.birthday.label'),
                                     type: 'date',
-                                    value: membership.startedAt,
+                                    value: values.birthday,
                                 },
                                 {
-                                    name: 'endedAt',
-                                    label:
-                                        membership.status === 'deceased'
-                                            ? t('membership.ended_at.deceased')
-                                            : t('membership.ended_at.label'),
-                                    type: 'date',
-                                    value: membership.endedAt,
+                                    name: 'age',
+                                    label: t('member.age.label'),
+                                    value: values.age,
                                 },
                                 {
-                                    name: 'membershipYears',
-                                    label: t('member.membership_years.label'),
-                                    value:
-                                        typeof years === 'number'
-                                            ? t(
-                                                  'member.membership_years.value',
-                                                  {
-                                                      count: years,
-                                                  },
-                                              )
-                                            : null,
+                                    name: 'ageClass',
+                                    label: t('member.age_class.label'),
+                                    value: values.startsUp
+                                        ? `${values.ageClass} · ${t('member.age_class.starts_up')} (${t('member.age_class.by_birth', { name: values.ageClassByBirth })})`
+                                        : values.ageClass,
+                                    help: t('member.age_class.help'),
                                 },
+                                {
+                                    name: 'email',
+                                    label: t('general.email'),
+                                    value: values.email,
+                                },
+                                ...(
+                                    [
+                                        'phoneNumber',
+                                        'address',
+                                        'zipCode',
+                                        'city',
+                                        'country',
+                                    ] as const
+                                ).map((name) => ({
+                                    name,
+                                    label: t(
+                                        `member.${name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)}.label` as 'member.city.label',
+                                    ),
+                                    value: values[name],
+                                })),
                             ])}
-                            {seesMembership && (
-                                <>
-                                    {row(
-                                        t('membership.monthly_fee.label'),
-                                        <FeeCell
-                                            fee={membership.fee}
-                                            months={membership.feeMonths}
-                                        />,
-                                    )}
-                                    {membership.feeWaivedYear >=
-                                        Number(today().slice(0, 4)) &&
-                                        row(
-                                            t('membership.fee_waiver.label'),
-                                            <Text data-cy="fee-waived">
-                                                {t(
-                                                    'membership.fee_waiver.year',
-                                                    {
-                                                        year: String(
-                                                            membership.feeWaivedYear,
-                                                        ),
-                                                    },
-                                                )}
-                                            </Text>,
-                                        )}
-                                    {list([
-                                        {
-                                            name: 'paymentPeriod',
-                                            label: t(
-                                                'payment_period.title.one',
-                                            ),
-                                            value: membership.paymentPeriod
-                                                ?.title,
-                                        },
-                                        {
-                                            name: 'bankAccountHolder',
-                                            label: t(
-                                                'membership.bank_account_holder.label',
-                                            ),
-                                            value: membership.bankAccountHolder,
-                                        },
-                                        {
-                                            name: 'bankIban',
-                                            label: t(
-                                                'membership.bank_iban.label',
-                                            ),
-                                            value: membership.bankIban,
-                                        },
-                                        ...(mandate
-                                            ? [
-                                                  {
-                                                      name: 'mandateReference',
-                                                      label: t(
-                                                          'membership.mandate.reference',
-                                                      ),
-                                                      value: mandate.ref,
-                                                  },
-                                                  {
-                                                      name: 'mandateSignedAt',
-                                                      label: t(
-                                                          'membership.mandate.signed_at',
-                                                      ),
-                                                      type: 'date',
-                                                      value:
-                                                          mandate.signed ||
-                                                          null,
-                                                      help: t(
-                                                          'membership.mandate.help',
-                                                      ),
-                                                  },
-                                              ]
-                                            : []),
-                                        ...(membership.mandateText
-                                            ? [
-                                                  {
-                                                      name: 'mandateText',
-                                                      label: t(
-                                                          'membership.mandate.online',
-                                                      ),
-                                                      value: `${new Date(
-                                                          membership.mandateAcceptedAt,
-                                                      ).toLocaleString(
-                                                          'de-DE',
-                                                          {
-                                                              timeZone:
-                                                                  'Europe/Berlin',
-                                                              dateStyle:
-                                                                  'medium',
-                                                              timeStyle:
-                                                                  'short',
-                                                          },
-                                                      )} Uhr (${membership.mandateReference}): ${membership.mandateText}`,
-                                                  },
-                                              ]
-                                            : []),
-                                        {
-                                            name: 'admissionFeeState',
-                                            label: t(
-                                                'membership.admission_fee.label',
-                                            ),
-                                            value:
-                                                t(
-                                                    `membership.admission_fee.${membership.admissionFeeState || 'done'}` as 'membership.admission_fee.done',
-                                                ) +
-                                                (membership.admissionFeeNote
-                                                    ? ` (${membership.admissionFeeNote})`
-                                                    : ''),
-                                        },
-                                        {
-                                            name: 'notes',
-                                            label: t('membership.notes.label'),
-                                            value: membership.notes,
-                                        },
-                                    ])}
-                                    {isShared &&
-                                        row(
-                                            t('membership.owner.label'),
-                                            <Link
-                                                className="underline"
-                                                href={`/admin/memberships/${membership.id}`}
-                                            >
-                                                {membership.owner?.fullName ??
-                                                    '–'}
-                                            </Link>,
-                                        )}
-                                </>
-                            )}
                         </>,
+                        'order-1',
                     )}
-                {(['more', 'association'] as const).map((name) => (
-                    <Fragment key={name}>
-                        {section(
-                            t(`member.${name}`),
-                            list([
-                                ...(name === 'more' && weaponCard !== null
+                    {extras('more')}
+                </div>
+                <div className={column}>
+                    {membership &&
+                        section(
+                            seesMembership
+                                ? t('member.contract')
+                                : t('membership.title.one'),
+                            <>
+                                {row(
+                                    t('membership.status.label'),
+                                    <MembershipStatusBadge
+                                        status={membership.status}
+                                    />,
+                                )}
+                                {list([
+                                    {
+                                        name: 'membershipType',
+                                        label: t('membership_type.title.one'),
+                                        value: membership.membershipType?.title,
+                                    },
+                                    {
+                                        name: 'startedAt',
+                                        label: t('membership.started_at.label'),
+                                        type: 'date',
+                                        value: membership.startedAt,
+                                    },
+                                    {
+                                        name: 'endedAt',
+                                        label:
+                                            membership.status === 'deceased'
+                                                ? t(
+                                                      'membership.ended_at.deceased',
+                                                  )
+                                                : t(
+                                                      'membership.ended_at.label',
+                                                  ),
+                                        type: 'date',
+                                        value: membership.endedAt,
+                                    },
+                                    {
+                                        name: 'membershipYears',
+                                        label: t(
+                                            'member.membership_years.label',
+                                        ),
+                                        value:
+                                            typeof years === 'number'
+                                                ? t(
+                                                      'member.membership_years.value',
+                                                      {
+                                                          count: years,
+                                                      },
+                                                  )
+                                                : null,
+                                    },
+                                ])}
+                                {seesMembership && (
+                                    <>
+                                        {row(
+                                            t('membership.monthly_fee.label'),
+                                            <FeeCell
+                                                fee={membership.fee}
+                                                months={membership.feeMonths}
+                                            />,
+                                        )}
+                                        {membership.feeWaivedYear >=
+                                            Number(today().slice(0, 4)) &&
+                                            row(
+                                                t(
+                                                    'membership.fee_waiver.label',
+                                                ),
+                                                <Text data-cy="fee-waived">
+                                                    {t(
+                                                        'membership.fee_waiver.year',
+                                                        {
+                                                            year: String(
+                                                                membership.feeWaivedYear,
+                                                            ),
+                                                        },
+                                                    )}
+                                                </Text>,
+                                            )}
+                                        {list([
+                                            {
+                                                name: 'paymentPeriod',
+                                                label: t(
+                                                    'payment_period.title.one',
+                                                ),
+                                                value: membership.paymentPeriod
+                                                    ?.title,
+                                            },
+                                            {
+                                                name: 'bankAccountHolder',
+                                                label: t(
+                                                    'membership.bank_account_holder.label',
+                                                ),
+                                                value: membership.bankAccountHolder,
+                                            },
+                                            {
+                                                name: 'bankIban',
+                                                label: t(
+                                                    'membership.bank_iban.label',
+                                                ),
+                                                value: membership.bankIban,
+                                            },
+                                            ...(mandate
+                                                ? [
+                                                      {
+                                                          name: 'mandateReference',
+                                                          label: t(
+                                                              'membership.mandate.reference',
+                                                          ),
+                                                          value: mandate.ref,
+                                                      },
+                                                      {
+                                                          name: 'mandateSignedAt',
+                                                          label: t(
+                                                              'membership.mandate.signed_at',
+                                                          ),
+                                                          type: 'date',
+                                                          value:
+                                                              mandate.signed ||
+                                                              null,
+                                                          help: t(
+                                                              'membership.mandate.help',
+                                                          ),
+                                                      },
+                                                  ]
+                                                : []),
+                                            ...(membership.mandateText
+                                                ? [
+                                                      {
+                                                          name: 'mandateText',
+                                                          label: t(
+                                                              'membership.mandate.online',
+                                                          ),
+                                                          value: `${new Date(
+                                                              membership.mandateAcceptedAt,
+                                                          ).toLocaleString(
+                                                              'de-DE',
+                                                              {
+                                                                  timeZone:
+                                                                      'Europe/Berlin',
+                                                                  dateStyle:
+                                                                      'medium',
+                                                                  timeStyle:
+                                                                      'short',
+                                                              },
+                                                          )} Uhr (${membership.mandateReference}): ${membership.mandateText}`,
+                                                      },
+                                                  ]
+                                                : []),
+                                            {
+                                                name: 'admissionFeeState',
+                                                label: t(
+                                                    'membership.admission_fee.label',
+                                                ),
+                                                value:
+                                                    t(
+                                                        `membership.admission_fee.${membership.admissionFeeState || 'done'}` as 'membership.admission_fee.done',
+                                                    ) +
+                                                    (membership.admissionFeeNote
+                                                        ? ` (${membership.admissionFeeNote})`
+                                                        : ''),
+                                            },
+                                            {
+                                                name: 'notes',
+                                                label: t(
+                                                    'membership.notes.label',
+                                                ),
+                                                value: membership.notes,
+                                            },
+                                        ])}
+                                        {isShared &&
+                                            row(
+                                                t('membership.owner.label'),
+                                                <Link
+                                                    className="underline"
+                                                    href={`/admin/memberships/${membership.id}`}
+                                                >
+                                                    {membership.owner
+                                                        ?.fullName ?? '–'}
+                                                </Link>,
+                                            )}
+                                    </>
+                                )}
+                            </>,
+                            'order-2',
+                        )}
+                    {extras('association')}
+                    {documents && !('error' in documents) && (
+                        <section className={`${card} order-5`}>
+                            <Text preset="headline" tag="h2">
+                                {t('document.title')}
+                            </Text>
+                            <MemberDocuments
+                                member={String(id)}
+                                initial={documents.documents}
+                                mayChange={may(access, 'update members')}
+                            />
+                        </section>
+                    )}
+                    {section(
+                        t('member.other'),
+                        <>
+                            {divisions.length > 0 &&
+                                row(
+                                    t('division.title.other'),
+                                    <Text>
+                                        {divisions
+                                            .map(({ title }) => title)
+                                            .join(', ')}
+                                    </Text>,
+                                )}
+                            {list([
+                                {
+                                    name: 'hasConsentedMediaPublication',
+                                    label: t(
+                                        'member.has_consented_media_publication.label',
+                                    ),
+                                    type: 'boolean',
+                                    value: values.hasConsentedMediaPublication,
+                                },
+                                ...(files.length
                                     ? [
                                           {
-                                              name: 'weaponCard',
-                                              label: t('weapon.card'),
-                                              value: t(
-                                                  `weapon.card_options.${weaponCard === undefined ? 'no' : weaponCard ? 'yellow' : 'yes'}`,
-                                              ),
-                                          },
-                                          {
-                                              name: 'weaponAuthorityEmail',
-                                              label: t(
-                                                  'weapon.authority_email',
-                                              ),
-                                              value: authorityEmail,
+                                              name: 'media',
+                                              label: t('media.title.one'),
+                                              type: 'media',
+                                              value: files,
                                           },
                                       ]
                                     : []),
-                                ...memberExtraFields[name]
-                                    .filter(
-                                        (field) =>
-                                            field.name !== 'isRangeSupervisor',
-                                    )
-                                    .map((field) => ({
-                                        name: field.name,
-                                        label: t(field.label),
-                                        type:
-                                            'type' in field
-                                                ? field.type
-                                                : undefined,
-                                        value: values[field.name],
-                                    })),
-                            ]),
-                        )}
-                    </Fragment>
-                ))}
-                {supervisor && !('error' in supervisor) && (
-                    <section className={card}>
-                        <Text preset="headline" tag="h2">
-                            {t('supervisor.short')}
-                        </Text>
-                        <SupervisorDetails
-                            initial={supervisor}
-                            mayChange={
-                                may(access, 'update members') ||
-                                may(access, 'update supervisors')
-                            }
-                            showsSwitch
-                        />
-                    </section>
-                )}
-                {documents && !('error' in documents) && (
-                    <section className={card}>
-                        <Text preset="headline" tag="h2">
-                            {t('document.title')}
-                        </Text>
-                        <MemberDocuments
-                            member={String(id)}
-                            initial={documents.documents}
-                            mayChange={may(access, 'update members')}
-                        />
-                    </section>
-                )}
-                {section(
-                    t('member.other'),
-                    <>
-                        {divisions.length > 0 &&
-                            row(
-                                t('division.title.other'),
-                                <Text>
-                                    {divisions
-                                        .map(({ title }) => title)
-                                        .join(', ')}
-                                </Text>,
-                            )}
-                        {list([
-                            {
-                                name: 'hasConsentedMediaPublication',
-                                label: t(
-                                    'member.has_consented_media_publication.label',
-                                ),
-                                type: 'boolean',
-                                value: values.hasConsentedMediaPublication,
-                            },
-                            ...(files.length
-                                ? [
-                                      {
-                                          name: 'media',
-                                          label: t('media.title.one'),
-                                          type: 'media',
-                                          value: files,
-                                      },
-                                  ]
-                                : []),
-                        ])}
-                    </>,
-                )}
+                            ])}
+                        </>,
+                        'order-6',
+                    )}
+                </div>
             </div>
             {may(access, 'view changeLog') && (
                 <nav>

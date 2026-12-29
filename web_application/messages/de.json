@@ -1268,7 +1268,11 @@
         "filter_expired": "Abgelaufen",
         "unlimited": "unbefristet",
         "expired_on": "abgelaufen am {date}",
-        "ending_on": "{date} (läuft bald ab)"
+        "ending_on": "{date} (läuft bald ab)",
+        "proof": "Bescheinigung",
+        "at_once": "Hochladen und Löschen gelten sofort, auch ohne „Speichern“.",
+        "later": "Die Bescheinigung lädst du nach dem Speichern unter „Bearbeiten“ hoch.",
+        "valid_until": "Gültig bis"
     },
     "weapon": {
         "title": "Waffenbehörde",
@@ -1278,9 +1282,7 @@
         "left": "Ausgetreten am {date}",
         "deceased": "Verstorben am {date}",
         "former": "Gelöschtes Mitglied",
-        "authority": "Name und Anschrift der Waffenbehörde",
         "informed_on": "Der Behörde gemeldet am",
-        "letter": "Brief an die Behörde",
         "save": "Speichern",
         "saved": "Gespeichert.",
         "to_member": "Zum Mitglied",
@@ -1288,7 +1290,7 @@
         "mail": "Per E-Mail melden",
         "mail_text": "Text",
         "mail_send": "E-Mail jetzt senden",
-        "mail_help": "Der Verein bekommt eine Kopie als Nachweis. Das Datum der Meldung wird eingetragen. Eine E-Mail ist nicht so geschützt wie ein Brief: Frag die Behörde, ob sie Meldungen so annimmt.",
+        "mail_help": "Der Verein bekommt eine Kopie als Nachweis. Das Datum der Meldung wird eingetragen. E-Mails sind unterwegs nicht immer geschützt: Frag die Behörde, ob sie Meldungen so annimmt.",
         "mail_not_ready": "Der E-Mail-Versand ist noch nicht eingerichtet. Das geht im Admin-Panel unter Vereine → Bearbeiten.",
         "mail_confirm": "Austritt von {name} jetzt an {email} melden?",
         "mail_confirm_again": "Der Austritt von {name} ist schon als gemeldet eingetragen. Trotzdem noch einmal an {email} senden?",
@@ -1299,7 +1301,7 @@
         "has_yellow": "gelbe WBK",
         "has_hunter": "Jagdschein",
         "hunter_help": "Nur Jagdschein: Die Meldepflicht nach § 15 Absatz 5 Waffengesetz gilt für Sportschützen mit Waffenbesitzkarte. Kläre einmal mit der Behörde, ob sie auch diese Austritte wissen möchte. Sonst wähle „Keine Meldung nötig“.",
-        "suggested": "Behörde von einem anderen Mitglied aus demselben Ort übernommen. Bitte kurz prüfen.",
+        "suggested": "E-Mail-Adresse von einem anderen Mitglied aus demselben Ort übernommen. Bitte kurz prüfen.",
         "dismiss": "Keine Meldung nötig",
         "dismissed": "Keine Meldung nötig",
         "reopen": "Doch melden",
@@ -1328,14 +1330,13 @@
             "number": "Nr.",
             "leftOn": "Austritt",
             "permit": "Erlaubnis",
-            "authority": "Zuständige Behörde",
             "authorityEmail": "E-Mail der Behörde",
             "state": "Stand",
             "informedOn": "Gemeldet am"
         },
         "template": {
             "title": "Vorlage für die Meldung",
-            "help": "So sehen E-Mail und Brief an die Behörde aus. Vor dem Senden kannst du den Text bei jeder Person noch ändern.",
+            "help": "So sieht die E-Mail an die Behörde aus. Vor dem Senden kannst du den Text bei jeder Person noch ändern.",
             "subject": "Betreff",
             "body": "Text",
             "fields": "Platzhalter einfügen",
@@ -1347,7 +1348,7 @@
             "sender_help": "Bleibt sie leer, stehen dort Name und Anschrift des Vereins.",
             "info": "Angaben (z. B. Ansprechperson, Telefon)",
             "sign": "Schluss",
-            "logo": "Vereinslogo in E-Mail und Brief zeigen",
+            "logo": "Vereinslogo in der E-Mail zeigen",
             "no_logo": "Es ist noch kein Logo hochgeladen.",
             "choose_logo": "Bild auswählen",
             "other_logo": "Anderes Bild auswählen",
@@ -1360,7 +1361,26 @@
             "sample": "Beispiel"
         },
         "mail_failed": "Die E-Mail wurde nicht gesendet. Bitte noch einmal versuchen.",
-        "files_too_big": "Die Anhänge dürfen zusammen höchstens 8 MB groß sein."
+        "files_too_big": "Die Anhänge dürfen zusammen höchstens 8 MB groß sein.",
+        "quick": {
+            "column": "Aktionen",
+            "ready": "Austritt von {name} per E-Mail melden",
+            "missing": "Noch nicht möglich: {reasons}",
+            "reason": {
+                "left": "das Mitglied ist noch nicht ausgetreten",
+                "email": "E-Mail-Adresse der Behörde fehlt",
+                "birthday": "Geburtstag fehlt",
+                "address": "Anschrift fehlt",
+                "setup": "E-Mail-Versand ist nicht eingerichtet"
+            },
+            "title": "Austritt per E-Mail melden?",
+            "text": "Die Meldung für <b>{name}</b> geht an <b>{email}</b>. Als Meldedatum wird heute, der <b>{date}</b>, eingetragen.",
+            "help": "Der Verein bekommt eine Kopie. Text ändern oder Dateien anhängen: Zeile aufklappen und „Per E-Mail melden“ wählen.",
+            "cancel": "Abbrechen",
+            "send": "Jetzt senden",
+            "sending": "Wird gesendet …",
+            "sent": "Der Austritt von {name} wurde an {email} gemeldet."
+        }
     },
     "change_log": {
         "title": "Änderungsprotokoll",

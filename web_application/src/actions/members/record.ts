@@ -176,6 +176,8 @@ const memberTexts = [
     'chosenAgeClass',
     'weaponCard',
     'weaponAuthorityEmail',
+    'supervisorIssuedAt',
+    'supervisorValidUntil',
     'phoneNumber',
     'address',
     'zipCode',

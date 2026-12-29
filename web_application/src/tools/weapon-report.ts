@@ -156,7 +156,6 @@ export const SAMPLE: WeaponLicense = {
     hasCard: true,
     isDismissed: false,
     isHidden: false,
-    authority: null,
     authorityEmail: null,
     leftOn: '2026-12-31',
     deceased: false,

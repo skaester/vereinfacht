@@ -22,7 +22,6 @@ export type WeaponLicense = {
     isHidden: boolean;
     /** The authority is the one of another member from the same town. */
     isSuggested?: boolean;
-    authority: string | null;
     authorityEmail: string | null;
     leftOn: string | null;
     deceased: boolean;
@@ -81,7 +80,7 @@ export async function saveWeaponLicense(
     id: string,
     values: Pick<
         WeaponLicense,
-        'authority' | 'authorityEmail' | 'informedOn' | 'isDismissed'
+        'authorityEmail' | 'informedOn' | 'isDismissed'
     >,
 ) {
     return request<WeaponLicense>(
