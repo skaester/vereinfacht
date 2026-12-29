@@ -139,7 +139,7 @@
         "country": {
             "label": "Land"
         },
-        "edit_hint": "Nur bestimmte Angaben zu deinem Verein können eigenständig geändert werden. Für alle weiteren, nimm bitte Kontakt mit uns auf.",
+        "edit_hint": "Alles Weitere änderst du im Admin-Panel unter Vereine, zum Beispiel den E-Mail-Versand.",
         "email": {
             "help": "An diese E-Mail-Adresse werden die ausgefüllten Antragsformulare verschickt",
             "label": "E-Mail"
@@ -203,6 +203,12 @@
             "failed": "Das Hochladen hat nicht geklappt. Bitte versuche es noch einmal.",
             "remove": "Entfernen",
             "unreadable": "Diese Datei ist kein lesbares Bild."
+        },
+        "section": {
+            "club": "Verein",
+            "look": "Aussehen",
+            "accounting": "Buchhaltung",
+            "application": "Online-Antrag"
         }
     },
     "contact": {

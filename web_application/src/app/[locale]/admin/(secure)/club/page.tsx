@@ -5,6 +5,7 @@ import { Club } from '@/types/models';
 import { LocalizedPageParams } from '@/types/params';
 import { auth } from '@/utils/auth';
 import { redirect } from 'next/navigation';
+import Text from '@/app/components/Text/Text';
 import EditButton from '../components/EditButton';
 import DetailField from '../components/Fields/DetailField';
 import { TextLink } from '@/app/components/TextLink';
@@ -146,20 +147,82 @@ export default async function ClubPage({ params }: Props) {
         },
     ];
 
+    const columns = [
+        [
+            {
+                title: t('club.section.club'),
+                names: [
+                    'title',
+                    'extendedTitle',
+                    'address',
+                    'email',
+                    'websiteUrl',
+                ],
+            },
+            {
+                title: t('club.section.look'),
+                names: ['primaryColor', 'logoUrl'],
+            },
+            {
+                title: t('club.section.accounting'),
+                names: ['taxAccountChart', 'taxAccountChartSource'],
+            },
+        ],
+        [
+            {
+                title: t('club.section.application'),
+                names: [
+                    'applyTitle',
+                    'applyUrl',
+                    'privacyStatementUrl',
+                    'contributionStatementUrl',
+                    'constitutionUrl',
+                    'membershipStartCycleType',
+                    'allowVoluntaryContribution',
+                    'hasConsentedMediaPublicationIsRequired',
+                    'hasConsentedMediaPublicationDefaultValue',
+                ],
+            },
+        ],
+    ];
+
     return (
-        <div className="col-span-2 container flex flex-col gap-6">
+        <div className="@container col-span-2 flex w-full min-w-0 flex-col gap-6">
             <EditButton href="/admin/club/edit" />
-            <ul className="flex flex-col gap-2">
-                {fields.map((field, index) => (
-                    <DetailField<Club>
-                        key={index}
-                        {...field}
-                        resourceName="clubs"
-                        id={field.attribute}
-                        value={field.value ?? club[field.attribute]}
-                    />
+            <div className="flex flex-col gap-6 @4xl:grid @4xl:grid-cols-2 @4xl:items-start">
+                {columns.map((column, index) => (
+                    <div key={index} className="flex min-w-0 flex-col gap-6">
+                        {column.map(({ title, names }) => (
+                            <section
+                                key={title}
+                                className="shadow-card flex min-w-0 flex-col gap-3 rounded-3xl bg-white p-6"
+                            >
+                                <Text preset="headline" tag="h2">
+                                    {title}
+                                </Text>
+                                <ul className="flex flex-col divide-y divide-slate-100 wrap-anywhere [&>li]:rounded-none [&>li]:px-0">
+                                    {fields
+                                        .filter(({ attribute }) =>
+                                            names.includes(String(attribute)),
+                                        )
+                                        .map((field) => (
+                                            <DetailField<Club>
+                                                key={String(field.attribute)}
+                                                {...field}
+                                                resourceName="clubs"
+                                                id={field.attribute}
+                                                value={
+                                                    field.value ??
+                                                    club[field.attribute]
+                                                }
+                                            />
+                                        ))}
+                                </ul>
+                            </section>
+                        ))}
+                    </div>
                 ))}
-            </ul>
+            </div>
         </div>
     );
 }

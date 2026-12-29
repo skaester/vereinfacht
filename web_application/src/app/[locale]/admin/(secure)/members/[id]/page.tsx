@@ -173,7 +173,7 @@ export default async function MemberShowPage({ params }: Props) {
         );
 
     return (
-        <div className="@container col-span-2 flex max-w-[100rem] flex-col gap-6">
+        <div className="@container col-span-2 flex flex-col gap-6">
             <EditButton href={`/admin/members/edit/${id}`} />
             {license?.hasLeft && !license.isDismissed && (
                 <Link href="/admin/weapons" className="w-fit">

@@ -46,7 +46,7 @@ export default async function Page() {
     const card = 'shadow-card min-w-0 rounded-3xl bg-white p-6';
 
     return (
-        <div className="col-span-2 flex max-w-7xl min-w-0 flex-col gap-6">
+        <div className="col-span-2 flex min-w-0 flex-col gap-6">
             {mayChange && (
                 <ReportTemplateCard
                     initial={template}

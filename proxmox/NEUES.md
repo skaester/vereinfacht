@@ -2,6 +2,11 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.21.1
+
+- **Volle Breite auf allen Seiten:** Auch Waffenbehörde, Mitglieder aufräumen, Altersklassen, einzelne Einträge und alle Formulare nutzen jetzt den ganzen Bildschirm.
+- **Verein übersichtlicher:** Die Angaben stehen in vier Karten nebeneinander: Verein, Aussehen, Buchhaltung und Online-Antrag.
+
 ## v1.21.0
 
 - **Austritt mit einem Klick melden:** Unter **Waffenbehörde** steht am Ende jeder Zeile ein Briefumschlag. Ist er blau, sind alle Angaben da. Nach einer Sicherheitsabfrage geht die E-Mail raus, und das Datum der Meldung wird eingetragen. Ist er grau, zeigt die Maus darüber, was fehlt.

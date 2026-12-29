@@ -57,7 +57,7 @@ export default async function UserShowPage({ params }: Props) {
     ];
 
     return (
-        <div className="col-span-2 container flex flex-col gap-12">
+        <div className="col-span-2 flex w-full min-w-0 flex-col gap-12">
             <EditButton href={`/admin/users/edit/${id}`} />
             <ul className="flex flex-col gap-2">
                 {fields.map((field, index) => (

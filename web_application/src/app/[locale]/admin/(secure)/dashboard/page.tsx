@@ -57,7 +57,7 @@ export default async function DashboardPage() {
         : [null, null];
 
     return (
-        <div className="col-span-2 grid w-full max-w-[100rem] gap-6 xl:grid-cols-2">
+        <div className="col-span-2 grid w-full gap-6 xl:grid-cols-2">
             {unreported > 0 && (
                 <Link
                     href="/admin/weapons"

@@ -40,7 +40,7 @@ export default function ActionForm({
                 const data = new FormData(event.currentTarget);
                 startTransition(() => action(data));
             }}
-            className="col-span-2 container mt-4 flex h-full flex-col gap-8"
+            className="col-span-2 mt-4 flex h-full w-full min-w-0 flex-col gap-8"
         >
             <FormStateHandler
                 state={state}

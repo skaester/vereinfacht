@@ -39,7 +39,7 @@ export default function DetailField<T>({
     const translationKey = camelCaseToSnakeCase(attribute.toString());
     let helpText = help;
 
-    if (!helpText) {
+    if (help === undefined) {
         const translationHelpKey = `${translationNamespace}.${translationKey}.help`;
         if (t.has(translationHelpKey)) {
             helpText = t(translationHelpKey);

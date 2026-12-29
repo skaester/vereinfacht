@@ -143,7 +143,7 @@ export default async function MembershipShowPage({ params }: Props) {
     ];
 
     return (
-        <div className="col-span-2 container flex flex-col gap-6">
+        <div className="col-span-2 flex w-full min-w-0 flex-col gap-6">
             <EditButton href={`/admin/memberships/edit/${id}`} />
             <ul className="flex flex-col gap-2">
                 {fields.map((field, index) => {

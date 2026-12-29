@@ -49,7 +49,7 @@ export default function AgeClassSettings({
     };
 
     return (
-        <section className="shadow-card col-span-2 max-w-4xl rounded-3xl bg-white p-6">
+        <section className="shadow-card col-span-2 rounded-3xl bg-white p-6">
             <Text preset="headline" tag="h2">
                 {t('title', { year: String(year) })}
             </Text>
