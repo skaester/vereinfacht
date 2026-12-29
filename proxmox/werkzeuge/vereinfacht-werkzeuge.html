@@ -57,10 +57,10 @@ textarea{font:inherit;color:inherit;font-weight:400;width:100%;padding:8px;borde
 .fix{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0}.fix label{font-weight:400}.fix select{padding:5px 6px;min-width:170px}#iFix{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:12px 14px;margin-top:12px}
 #ibanTake{text-align:left}#ibanTake button{text-align:left}
 button.link,button.link:not(:disabled):hover{border:0;background:none;box-shadow:none;color:var(--main);padding:0;font-weight:400;font-size:.87rem;text-decoration:underline}
-table.mand :is(th,td):is(:nth-child(1),:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7)){display:none}
+table.mand :is(th,td):is(:nth-child(1),:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(10)){display:none}
 .inline{display:flex;gap:8px;align-items:center;font-weight:400}
 #mRows td{padding:6px 8px}.scroll{overflow-x:auto;margin-top:12px}.scroll table{min-width:760px}.scroll.long table{min-width:1200px}
-#viewSepa .long td:last-child{min-width:260px}[data-mode=one] .all,[data-mode=all] .one{display:none!important}.row+p,.row+div>p:first-child{margin-top:12px}
+#viewSepa .long td:nth-child(9){min-width:210px}#viewSepa td.iban{white-space:normal;min-width:140px}#viewSepa .act{position:sticky;right:0;width:92px;min-width:92px;background:var(--card);box-shadow:inset 1px 0 0 var(--line);z-index:1;white-space:nowrap}#viewSepa th.act{z-index:3}.icon,.icon:not(:disabled):hover{border:0;background:none;box-shadow:none;padding:4px;line-height:0;color:var(--main)}.icon+.icon{margin-left:4px}.icon.del{color:var(--bad)}.icon svg{width:20px;height:20px}.item{display:flex;gap:8px;align-items:center;white-space:nowrap;margin-top:4px;font-size:.92em}.item.no{color:var(--soft)}.tick{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#00d13b;color:#fff}.no .tick{background:var(--line);color:var(--soft)}.new{display:inline-block;background:var(--sel);color:var(--main);border-radius:99px;padding:1px 9px;font-size:.8rem;margin-top:3px}dialog{color:var(--ink);background:var(--card);border:0;border-radius:16px;padding:24px;width:560px;max-width:calc(100vw - 32px);box-shadow:0 20px 50px #0004}dialog::backdrop{background:rgb(9 9 11/50%)}dialog h2{margin:0}dialog .part{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}dialog .part input.sum{width:110px;text-align:right}dialog .part>label{font-weight:400}dialog .wide{grid-column:1/-1}dialog .hint:empty{display:none}dialog .end{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0;font-weight:600}dialog .row{justify-content:flex-end}[data-mode=one] .all,[data-mode=all] .one{display:none!important}.row+p,.row+div>p:first-child{margin-top:12px}
 :is(#clubBox,.fold) summary{list-style-position:outside;margin-left:18px;font-size:1rem}:is(#clubBox,.fold)[open] summary{margin-bottom:12px}:is(#clubBox,.fold) summary .soft{font-weight:400;margin-left:8px}
 th:has(>label.inline){width:1%}th label.inline{font-size:inherit;font-weight:inherit;display:inline-flex;cursor:pointer}.chosen{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:4px}.chosen span{font-weight:400;overflow-wrap:anywhere}
 .found{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;max-width:560px}.found li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 12px}.found li+li{border-top:1px solid var(--line)}
@@ -137,30 +137,32 @@ ul{margin:6px 0;padding-left:20px}
 <section class="one" id="newBox"><h2>4. Neue Anträge</h2>
 <p class="soft">Diese Personen haben die Mitgliedschaft beantragt. Hake an, wer aufgenommen ist: Am Tag des Einzugs wird der Mitgliedschaftsstatus automatisch „Aktiv“.</p>
 <p class="soft" id="newNo" role="status" hidden></p>
-<div class="scroll long"><table><thead><tr><th><label class="inline"><input type="checkbox" id="allNew" aria-label="Alle angezeigten auswählen">Einziehen</label></th><th>Mitglied</th><th>Mitgliedschaft</th><th>Kontoinhaber</th><th>IBAN</th><th>Turnus</th><th>Betrag €</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th></tr></thead><tbody id="newRows"></tbody></table></div></section>
+<div class="scroll long"><table><thead><tr><th><label class="inline"><input type="checkbox" id="allNew" aria-label="Alle angezeigten auswählen">Einziehen</label></th><th>Mitglied</th><th>Mitgliedschaft</th><th>Kontoinhaber</th><th>IBAN</th><th>Betrag</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th><th class="act">Aktionen</th></tr></thead><tbody id="newRows"></tbody></table></div></section>
 
 <section><h2 class="all">4. Mandate und Beträge prüfen</h2><h2 class="one" id="hOne">4. Mitglieder auswählen</h2>
 <p id="freshHint" class="all srv" hidden></p>
 <div class="one"><label style="max-width:560px">Mitglied suchen und hinzufügen<input type="search" id="oneSearch" placeholder="Name oder Mitgliedsnummer" autocomplete="off"></label><ul id="oneFound" class="found" hidden></ul>
 <div class="row"><button id="bNew" disabled>Neue Mitglieder hinzufügen</button><button id="bEmpty" hidden>Liste leeren</button></div>
-<p class="soft">„Neue Mitglieder“ sind im laufenden Jahr eingetreten, und bei ihnen wurde noch nie eingezogen. Wer schon bar oder per Überweisung bezahlt hat, den entfernst du wieder. Der Turnus zählt hier nicht.</p></div>
+<p class="soft">„Neue Mitglieder“ sind in den letzten 12 Monaten eingetreten, und bei ihnen wurde noch nie eingezogen. Wer schon bar oder per Überweisung bezahlt hat, den entfernst du mit dem Papierkorb wieder. Der Turnus zählt hier nicht.</p></div>
 <p class="soft">Referenz und Unterschriftsdatum müssen genau so auf dem unterschriebenen SEPA-Mandat stehen. Ohne beides wird nicht eingezogen.</p>
 <div class="row all">
  <button id="bTpl" disabled>Mandatsliste für Excel speichern</button>
  <button id="bImp" disabled>Ausgefüllte Mandatsliste einlesen</button><input type="file" id="fMand" accept=".csv" hidden>
  <label style="display:flex;gap:8px;align-items:center;font-weight:400">Anzeigen<select id="view" style="width:auto"><option value="due">Alle, die dran sind</option><option value="sel">Nur ausgewählte</option><option value="mand" id="vMand">Mandat unvollständig</option><option value="err">Nur mit fehlenden Angaben</option><option value="free" id="vFree">Vom Einzug befreit</option><option value="all">Alle Mitgliedschaften</option></select></label>
 </div>
-<p class="soft srv">Unter dem Betrag schaltest du ab, was nicht eingezogen werden soll. Der Mitgliedsbeitrag ist dann nur in diesem Kalenderjahr ausgesetzt, auf die Aufnahmegebühr wird dauerhaft verzichtet.</p>
+<p class="soft">Was eingezogen wird und wie viel, änderst du mit dem Stift am Ende der Zeile.</p>
 <p id="mMsg" role="status"></p>
 <div id="mdBox" hidden><b>Mandatsdaten für mehrere eintragen</b><p class="soft" style="margin:4px 0 8px">Kreuze unten in der Spalte „Mitglied“ an, wer gemeint ist. Trage nur ein, was wirklich auf den unterschriebenen Mandaten steht. Beides geht auch unter „Mitglieder“ mit „Bearbeiten“ für mehrere. Einzeln geht es am schnellsten in der Spalte „Unterschrieben am“: Mit Enter springst du zum nächsten fehlenden Datum.</p>
 <div class="grid"><label>Unterschrieben am<input type="date" id="mdDay"></label><label>Mandatsreferenz<input id="mdRef" maxlength="35" placeholder="leer lassen: nicht ändern"><span class="hint soft">{nr} steht für die Mitgliedsnummer, zum Beispiel MITGLIED-{nr}</span></label></div>
 <div class="row"><button id="mdRefs">Fehlende Referenzen vergeben</button><label class="inline"><input type="checkbox" id="mdAll">Alle angezeigten ankreuzen</label><button class="main" id="mdGo" disabled>Eintragen</button></div></div>
 <p id="oneNone" class="one"><b>Noch niemand hinzugefügt.</b></p>
 <p class="soft" id="rowsNo" role="status" hidden></p>
-<div class="scroll long" id="rowsBox"><table><thead><tr><th><label class="inline"><input type="checkbox" id="allRows" aria-label="Alle angezeigten auswählen">Einziehen</label></th><th>Mitglied</th><th>Mitgliedschaft</th><th>Kontoinhaber</th><th>IBAN</th><th>Turnus</th><th>Betrag €</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<div class="scroll long" id="rowsBox"><table><thead><tr><th><label class="inline"><input type="checkbox" id="allRows" aria-label="Alle angezeigten auswählen">Einziehen</label></th><th>Mitglied</th><th>Mitgliedschaft</th><th>Kontoinhaber</th><th>IBAN</th><th>Betrag</th><th>Mandatsreferenz</th><th>Unterschrieben am</th><th>Prüfung</th><th class="act">Aktionen</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 
 <section><h2 id="hMake">5. Erstellen</h2>
 <p class="total" id="total" role="status">Noch nichts ausgewählt</p>
+<div class="all" style="margin:10px 0"><label class="inline" style="flex-wrap:wrap">Höchstens<input type="number" id="perFile" min="1" max="99999" step="1" placeholder="alle" style="width:90px">Lastschriften pro Datei</label><p class="hint soft">Wie viele erlaubt sind, sagt dir deine Bank. Leer lassen für eine einzige Datei. vereinfacht merkt sich die Zahl.</p></div>
+<div id="partBox" hidden><div class="wrap"><table style="min-width:560px"><thead><tr><th>Datei</th><th>Mitglieder</th><th>Lastschriften</th><th>Summe</th><th></th></tr></thead><tbody id="partRows"></tbody></table></div></div>
 <div id="open"></div>
 <p id="bankInfo" class="soft srv"></p>
 <div class="row">
@@ -176,7 +178,7 @@ ul{margin:6px 0;padding-left:20px}
 </section>
 
 <section id="runBox" hidden><h2>Bisherige Einzüge</h2>
-<div class="wrap"><table style="min-width:560px"><thead><tr><th>Einzug zum</th><th>Erstellt am</th><th>Art</th><th>Lastschriften</th><th>Summe</th><th>Bank</th></tr></thead><tbody id="runRows"></tbody></table></div>
+<div class="wrap"><table style="min-width:560px"><thead><tr><th>Einzug zum</th><th>Erstellt am</th><th>Art</th><th>Lastschriften</th><th>Summe</th><th>Bank</th><th></th></tr></thead><tbody id="runRows"></tbody></table></div>
 <div class="row"><button id="bRuns" hidden></button></div></section>
 
 <section class="srv all" id="oldBox"><h2>Alte Mandatsdaten löschen</h2>
@@ -380,6 +382,7 @@ ul{margin:6px 0;padding-left:20px}
 <div id="mGoneBox"><h3>Ausgetreten oder verstorben, aber in MitCOM noch gemeldet</h3><div class="scroll"><table><thead><tr><th>Name</th><th>Geboren</th><th>Verbandsnummer</th><th>Stand in vereinfacht</th></tr></thead><tbody id="mGone"></tbody></table></div></div>
 </div></section>
 </div>
+<dialog id="amounts" aria-labelledby="amTitle"></dialog>
 </main>
 <div id="print"></div>
 <script>
@@ -388,7 +391,7 @@ const $ = id => document.getElementById(id);
 let data = { version: 1, club: { name: '', iban: '', id: '' }, purpose: 'Mitgliedsbeitrag {jahr} {name}', mandates: {}, runs: [], templates: [], claims: [], txDone: [], donations: [],
   tax: { issuer: '', kind: 'frei', office: '', number: '', date: '', period: '', purpose: '', place: '', fee: 'yes' },
   letter: { sender: '', place: '', info: '', sign: 'Mit freundlichen Grüßen\n\n\n', logo: '', subject: '', body: '', salute: 'formal', mode: 'auto', kind: 'text', lower: '30', mailLogo: '', noLogo: '' } };
-let rows = [], periods = [], dirty = false, busy = false;
+let rows = [], periods = [], dirty = false, busy = false, sendingAll = false;
 const SERVER = document.documentElement.hasAttribute('data-server');
 let dataReady = !SERVER; // vorher ist noch nicht bekannt, was fehlt
 
@@ -546,7 +549,7 @@ function loadMemberships(text) {
   if (missing.length) throw Error(head.includes('First Name') ? 'Das ist der Export der Mitglieder. Bitte unter „Mitgliedschaften“ exportieren.' : 'Das ist kein Export der Mitgliedschaften (es fehlt: ' + missing.join(', ') + ').');
   const kept = new Map(rows.map(r => [r.id, r]));
   rows = list.map(r => ({ id: r['ID'], owner: r['Owner Member ID'], name: r['Owner Name'], holder: r['Bank Account Holder'], iban: clean(r['Bank IBAN']), period: r['Payment Period'] || '(kein Turnus)', status: r['Status'].toLowerCase(),
-    start: fromExport(r['Started At']), end: fromExport(r['Ended At']), one: kept.get(r['ID'])?.one || false, pickOne: kept.get(r['ID'])?.pickOne ?? null, other: null, fee: parseFloat(r['Monthly Fee']) * 100, adm: Math.round(parseFloat(r['Admission Fee'] || 0) * 100) || 0, admState: r['Admission Fee State'] || 'done', admNote: r['Admission Fee Note'] || '', feeOff: +r['Fee Waived Year'] || 0, pick: null, amount: null, raw: r }));
+    start: fromExport(r['Started At']), end: fromExport(r['Ended At']), one: kept.get(r['ID'])?.one || false, pickOne: kept.get(r['ID'])?.pickOne ?? null, sets: kept.get(r['ID'])?.sets || { all: {}, one: {} }, fee: parseFloat(r['Monthly Fee']) * 100, adm: Math.round(parseFloat(r['Admission Fee'] || 0) * 100) || 0, admState: r['Admission Fee State'] || 'done', admNote: r['Admission Fee Note'] || '', feeOff: +r['Fee Waived Year'] || 0, pick: null, raw: r }));
   periods = [...new Set(rows.map(r => r.period))].map(title => ({ title, months: monthsOf(title), first: rows.find(r => r.period === title).raw['Payment Period First Date'] || '', on: null, count: rows.filter(r => r.period === title).length }));
   periods.sort((a, b) => a.months - b.months);
   if (SERVER) adoptMandates(); suggestDue(); drawPeriods(); drawRows(); refresh();
@@ -567,7 +570,6 @@ const dues = { all: '', one: '' }, mode = () => single ? 'one' : 'all';
 function setDue(which, day) { dues[which] = day; if (which === mode()) $('due').value = day; }
 function setSingle(on) {
   if (on === single) return; dues[mode()] = $('due').value; single = on; $('due').value = dues[mode()];
-  for (const r of rows) [r.amount, r.other] = [r.other, r.amount];
   $('viewSepa').dataset.mode = mode(); $('done').textContent = ''; say('mMsg', '', ''); refresh();
 }
 function suggestDue() {
@@ -582,33 +584,106 @@ function periodOn(p) {
 }
 // Aufnahmegebühr: einmal mit dem ersten Beitrag, außer sie wurde erlassen, steht schon als offen da oder war Teil eines Einzugs
 const ADM = 'Aufnahmegebühr', isApplied = r => SERVER && r.status === 'applied';
-const admOf = r => SERVER && r.admState === 'open' && r.adm > 0 && !data.runs.some(x => x.admission?.[r.id]) && !data.claims.some(c => c.mid === r.id && c.from === 'admission' && c.status === 'open') ? r.adm : 0;
-const splitText = c => [(c.base || !c.adm) && euro(c.base) + ' € Beitrag', c.adm && euro(c.adm) + ' € ' + ADM].filter(Boolean).join(' + ');
+// Wann zuletzt der Beitrag eingezogen wurde. Ein individueller Betrag allein zählt nicht als Beitrag
+const feeLast = r => { const m = data.mandates[r.id]; return m?.lastFee ?? m?.last ?? ''; };
+const inRun = r => data.runs.some(x => x.admission?.[r.id]), admClaim = r => data.claims.some(c => c.mid === r.id && c.from === 'admission' && c.status === 'open');
+// Neu ist, wer beantragt hat oder in den letzten 12 Monaten eingetreten ist und noch nie einen Beitrag gezahlt hat
+const isNew = r => !feeLast(r) && !inRun(r) && (isApplied(r) || (r.status === 'active' && !!r.start && r.start > addMonths(today(), -12)));
+const admOf = r => SERVER && r.admState === 'open' && r.adm > 0 && !inRun(r) && !admClaim(r) ? r.adm : 0;
+// Die Aufnahmegebühr betrifft nur neue Mitglieder und verschwindet mit der ersten Lastschrift
+function admLine(r) {
+  if (!SERVER || !(r.adm > 0) || inRun(r) || ['inactive', 'deceased'].includes(r.status)) return null;
+  if (admOf(r)) return { on: true, can: true };
+  if (admClaim(r) && r.admState === 'open') return { text: 'steht unter „Offene Beiträge“' };
+  if (!isNew(r)) return null;
+  return { waived: { can: true, text: 'verzichtet' }, done: { can: true, text: 'gilt als bezahlt' }, exempt: { text: 'entfällt (Eintritt unter 21)' } }[r.admState] || null;
+}
+// Mit dem Stift geänderte Beträge, getrennt für Sammel- und Einzellastschrift
+const setOf = r => r.sets[mode()], onlyNow = () => single || !SERVER;
+const feeOn = (r, d) => (onlyNow() ? setOf(r).feeOn : null) ?? !feeOff(r, d);
+const splitText = c => [(c.base || !(c.adm || c.extra)) && euro(c.base) + ' € Beitrag', c.adm && euro(c.adm) + ' € ' + ADM, c.extra && euro(c.extra) + ' € ' + c.why].filter(Boolean).join(' + ');
 // Der Mitgliedsbeitrag lässt sich für ein Kalenderjahr aussetzen, danach wird er wieder vorgeschlagen
-const yearOf = d => +(d || today()).slice(0, 4), feeOff = (r, d) => SERVER && r.feeOff === yearOf(d), feeDue = (r, d) => feeOff(r, d) ? 0 : feeFor(r, periods.find(p => p.title === r.period).months), freed = (r, d) => feeOff(r, d) || (SERVER && r.adm > 0 && r.admState === 'waived');
+const yearOf = d => +(d || today()).slice(0, 4), feeOff = (r, d) => SERVER && r.feeOff === yearOf(d), feeDue = (r, d) => feeOff(r, d) ? 0 : feeFor(r, periods.find(p => p.title === r.period).months), freed = (r, d) => feeOff(r, d) || (SERVER && r.adm > 0 && r.admState === 'waived' && isNew(r));
 // Aufnahmegebühr, Beitrag und Freischaltung im Mitgliederstamm festhalten
 async function tellShips(items) {
   if (!items.length) return;
-  await api('memberships', 'POST', { items });
-  for (const i of items) { const r = rows.find(r => r.id === String(i.id)); if (!r) continue; if (i.admission && r.admState !== 'done') Object.assign(r, { admState: i.admission, admNote: i.note || '' }); if ('fee_waived_year' in i) r.feeOff = i.fee_waived_year || 0; if (i.activate && r.status === 'applied') r.status = 'active'; }
+  const states = (await api('memberships', 'POST', { items }))?.admission || {};
+  for (const i of items) { const r = rows.find(r => r.id === String(i.id)); if (!r) continue; if (i.admission) Object.assign(r, { admState: states[r.id] || r.admState, admNote: i.note || '' }); if ('fee_waived_year' in i) r.feeOff = i.fee_waived_year || 0; if (i.activate && r.status === 'applied') r.status = 'active'; }
   drawRows();
 }
-// Zwei Schalter: was bei diesem Mitglied eingezogen wird
+// Zwei Schalter bei neuen Anträgen ohne Mandat (Offene Beiträge)
 function feeBox(r, day) {
   if (!SERVER || ['inactive', 'deceased'].includes(r.status)) return '';
   const year = yearOf(day), off = feeOff(r, day), waived = r.admState === 'waived', full = feeFor(r, periods.find(p => p.title === r.period).months), claims = from => data.claims.filter(c => c.status === 'open' && c.mid === r.id && c.from === from && (from !== 'fee' || yearOf(c.due) === year));
-  const save = async (e, item, from) => {
-    e.target.disabled = true; const open = from ? claims(from) : [];
-    try { await tellShips([{ id: +r.id, ...item }]); if (open.length && confirm('Bei ' + r.name + ' steht dafür noch ' + euro(open.reduce((a, c) => a + total(c), 0)) + ' € unter „Offene Beiträge“. Auch dort erlassen?')) { for (const c of open) Object.assign(c, { status: 'waived', closed: today() }); touch(); } } catch (x) { alert('Nicht gespeichert: ' + x.message); }
-    drawRows(); refresh();
-  };
+  const save = async (e, item, from) => { e.target.disabled = true; await keep(r, item, from ? claims(from) : []); };
   const row = (on, text, name, onchange) => el('label', { className: 'inline' }, el('input', { type: 'checkbox', checked: on, ariaLabel: name + ' einziehen: ' + r.name, onchange }), text);
   return el('div', { className: 'adm' },
-    ...(full > 0 ? [row(!off, off ? 'Mitgliedsbeitrag: ' + year + ' befreit' : 'Mitgliedsbeitrag ' + euro(r.amount ?? full) + '\u00a0€', 'Mitgliedsbeitrag', e => save(e, { fee_waived_year: e.target.checked ? null : year }, !e.target.checked && 'fee'))] : []),
+    ...(full > 0 ? [row(!off, off ? 'Mitgliedsbeitrag: ' + year + ' befreit' : 'Mitgliedsbeitrag ' + euro(full) + '\u00a0€', 'Mitgliedsbeitrag', e => save(e, { fee_waived_year: e.target.checked ? null : year }, !e.target.checked && 'fee'))] : []),
     ...(r.adm > 0 && ['open', 'waived'].includes(r.admState) ? [row(!waived, waived ? ADM + ': verzichtet' : ADM + ' ' + euro(r.adm) + '\u00a0€', ADM, e => save(e, { admission: e.target.checked ? 'open' : 'waived', note: '' }, !e.target.checked && 'admission'))] : []),
     ...(waived ? [el('input', { value: r.admNote, maxLength: 255, placeholder: 'Grund (freiwillig)', ariaLabel: 'Grund für den Verzicht ' + r.name, onchange: e => save(e, { admission: 'waived', note: e.target.value.trim() }) })] : []),
     ...(r.adm > 0 && r.admState === 'exempt' ? [el('span', { className: 'soft' }, ADM + ' entfällt (Eintritt unter 21)')] : []),
-    ...(isApplied(r) && !feeDue(r, day) && !admOf(r) ? [act('Ohne Einzug aufnehmen', async e => { if (!confirm(r.name + ' ohne Zahlung aufnehmen? Der Mitgliedschaftsstatus wird sofort „Aktiv“.')) return; e.target.disabled = true; try { await tellShips([{ id: +r.id, activate: true }]); await pull1(); } catch (x) { alert('Nicht gespeichert: ' + x.message); drawRows(); refresh(); } })] : []));
+    ...(isApplied(r) && !feeDue(r, day) && !admOf(r) ? [joinFree(r)] : []));
+}
+const joinFree = r => act('Ohne Einzug aufnehmen', async e => { if (!confirm(r.name + ' ohne Zahlung aufnehmen? Der Mitgliedschaftsstatus wird sofort „Aktiv“.')) return; e.target.disabled = true; try { await tellShips([{ id: +r.id, activate: true }]); await pull1(); } catch (x) { alert('Nicht gespeichert: ' + x.message); drawRows(); refresh(); } });
+// Befreiung oder Verzicht beim Mitglied speichern, auf Wunsch auch schon eingetragene offene Beträge erlassen
+async function keep(r, item, open) {
+  let ok = true;
+  try { await tellShips([{ id: +r.id, ...item }]); if (open.length && confirm('Bei ' + r.name + ' steht dafür noch ' + euro(open.reduce((a, c) => a + total(c), 0)) + ' € unter „Offene Beiträge“. Auch dort erlassen?')) { for (const c of open) Object.assign(c, { status: 'waived', closed: today() }); touch(); } } catch (x) { ok = false; alert('Nicht gespeichert: ' + x.message); }
+  drawRows(); refresh(); return ok;
+}
+const PEN = '<svg width="20" height="20" fill="none"><path fill="currentColor" d="M.917 16.667V5a2.417 2.417 0 0 1 2.417-2.417h5.833a.75.75 0 0 1 0 1.5H3.334A.92.92 0 0 0 2.417 5v11.667a.917.917 0 0 0 .917.916H15a.92.92 0 0 0 .917-.916v-5.834a.75.75 0 0 1 1.5 0v5.834A2.416 2.416 0 0 1 15 19.083H3.334a2.417 2.417 0 0 1-2.417-2.416M17.684 3.333a1.018 1.018 0 0 0-1.737-.72l-7.77 7.77-.48 1.919 1.919-.48 7.77-7.769c.191-.19.298-.45.298-.72m1.5 0c0 .668-.265 1.308-.737 1.78L10.53 13.03a.75.75 0 0 1-.348.198l-3.334.833a.75.75 0 0 1-.909-.91l.833-3.332.031-.097a.8.8 0 0 1 .166-.252l7.917-7.917a2.518 2.518 0 0 1 4.298 1.78"></path></svg>', BIN = '<svg width="20" height="20" fill="none"><path fill="currentColor" d="M15.083 5.75H4.917v8.584c0 .712 0 1.202.031 1.58.03.37.086.57.16.714.167.329.435.596.764.764.144.074.343.13.714.16.38.03.869.032 1.581.032h3.666c.712 0 1.202-.002 1.581-.033.37-.03.57-.085.714-.159a1.75 1.75 0 0 0 .765-.764c.073-.144.128-.343.159-.713.03-.38.031-.87.031-1.581zm-7.5 8V9.584a.75.75 0 0 1 1.5 0v4.166a.75.75 0 0 1-1.5 0m3.334 0V9.584a.75.75 0 0 1 1.5 0v4.166a.75.75 0 0 1-1.5 0M9.333 2.417c-.479 0-.793 0-1.033.02-.232.02-.328.051-.383.08a.9.9 0 0 0-.4.4c-.028.056-.062.152-.08.382-.019.226-.02.518-.02.95h5.166c0-.432-.001-.724-.02-.95-.018-.23-.052-.326-.08-.381a.9.9 0 0 0-.4-.402c-.055-.028-.151-.06-.383-.079-.24-.02-.554-.02-1.033-.02zm7.25 11.917c0 .687.001 1.248-.036 1.703-.038.463-.119.882-.317 1.272a3.25 3.25 0 0 1-1.421 1.42c-.391.2-.81.28-1.273.318-.454.037-1.015.037-1.703.037H8.167c-.688 0-1.249 0-1.703-.037-.463-.038-.882-.119-1.273-.318a3.25 3.25 0 0 1-1.42-1.42c-.2-.39-.28-.81-.318-1.272-.037-.455-.036-1.016-.036-1.703V5.75H2.5a.75.75 0 1 1 0-1.5h3.417c0-.419 0-.777.024-1.073.027-.324.085-.64.239-.941A2.4 2.4 0 0 1 7.236 1.18c.302-.153.617-.211.942-.238.315-.026.7-.025 1.155-.025h1.334c.454 0 .84 0 1.155.025.325.027.64.085.942.238.454.232.825.601 1.056 1.056.154.302.212.617.239.941.024.296.024.654.024 1.073H17.5a.75.75 0 0 1 0 1.5h-.917z"></path></svg>';
+const TICK = '<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 8 4 4 8-8"/></svg>', CROSS = '<svg viewBox="0 0 10 10" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m1.5 1.5 7 7M8.5 1.5l-7 7"/></svg>';
+function itemLine(on, text) { const t = el('span', { className: 'tick', title: on ? 'wird eingezogen' : 'wird nicht eingezogen' }); t.innerHTML = on ? TICK : CROSS; t.setAttribute('role', 'img'); t.setAttribute('aria-label', t.title); return el('div', { className: on ? 'item' : 'item no' }, t, el('span', {}, text)); }
+const icon = (svg, cls, title, name, onclick) => { const b = el('button', { type: 'button', className: 'icon ' + cls, title, ariaLabel: name, onclick }); b.innerHTML = svg; return b; };
+// Unter der Summe steht, woraus sie besteht. Nur Anzeige, geändert wird mit dem Stift
+function amountCell(r, c) {
+  const day = $('due').value, off = !feeOn(r, day), a = admLine(r), full = feeFor(r, c.p.months), nothing = isApplied(r) && !c.cents;
+  return [el('b', {}, c.cents > 0 ? euro(c.cents) + '\u00a0€' : '–'),
+    ...(full > 0 || c.base || !SERVER ? [itemLine(!off, off ? 'Mitgliedsbeitrag' + (feeOff(r, day) ? ': ' + yearOf(day) + ' befreit' : ': dieses Mal nicht') : 'Mitgliedsbeitrag ' + euro(c.base) + '\u00a0€')] : []),
+    ...(a ? [itemLine(a.on, a.on ? ADM + ' ' + euro(c.adm) + '\u00a0€' : ADM + ': ' + a.text)] : []),
+    ...(c.extra ? [itemLine(true, c.why + ' ' + euro(c.extra) + '\u00a0€')] : []),
+    ...(nothing && SERVER ? [joinFree(r)] : [])];
+}
+// Der Stift: Beitrag, Aufnahmegebühr und in der Einzellastschrift ein eigener Betrag
+function editAmounts(r) {
+  const box = $('amounts'), day = $('due').value, year = yearOf(day), set = setOf(r), p = periods.find(x => x.title === r.period), full = feeFor(r, p.months), a = admLine(r), away = ['inactive', 'deceased'].includes(r.status);
+  const money = (v, name) => el('input', { className: 'sum', inputMode: 'decimal', value: v > 0 ? euro(v) : '', ariaLabel: name + ' in Euro', oninput: draw });
+  const tick = (on, name) => el('input', { type: 'checkbox', checked: on, ariaLabel: name + ' einziehen', onchange: draw });
+  const fee = full > 0 || !SERVER ? { on: tick(feeOn(r, day), 'Mitgliedsbeitrag'), sum: money(set.fee ?? full, 'Mitgliedsbeitrag'), hint: el('p', { className: 'wide hint' }) } : null;
+  const adm = a?.can ? { on: tick(!!a.on, ADM), sum: money(set.adm ?? r.adm, ADM), hint: el('p', { className: 'wide hint' }), why: el('input', { value: r.admNote || '', maxLength: 255, placeholder: 'Grund (freiwillig)', ariaLabel: 'Grund für den Verzicht' }) } : null;
+  const extra = single && !away ? { on: tick(!!set.extra, 'Individuellen Betrag'), sum: money(set.extra || 0, 'Individueller Betrag'), hint: el('p', { className: 'wide hint soft' }), why: el('input', { value: set.why || '', maxLength: 60, oninput: draw }) } : null;
+  const sum = el('span'), bad = el('p', { className: 'err', role: 'alert' }), ok = el('button', { type: 'button', className: 'main', onclick: save }, 'Übernehmen');
+  const cents = x => x?.on.checked ? parseCents(x.sum.value) : 0, title = p.months === 12 ? 'Jahresbeitrag ' + year : 'Beitrag für ' + p.months + (p.months === 1 ? ' Monat' : ' Monate');
+  const part = (x, name, note, ...more) => x && el('div', { className: 'part' }, el('label', { className: 'inline' }, x.on, el('span', {}, name, el('br'), el('small', { className: 'soft' }, note))), el('span', { style: 'white-space:nowrap' }, x.sum, ' €'), ...more, x.hint);
+  const whyBox = extra && el('label', { className: 'wide' }, 'Wofür? *', extra.why), noteBox = adm && el('label', { className: 'wide' }, 'Grund für den Verzicht', adm.why);
+  function draw() {
+    for (const x of [fee, adm, extra]) if (x) x.sum.disabled = !x.on.checked;
+    if (fee) { const off = !fee.on.checked; fee.hint.className = 'wide hint ' + (off ? 'warn' : 'soft'); fee.hint.textContent = !off ? '' : onlyNow() ? feeOff(r, day) ? 'Für ' + year + ' vom Beitrag befreit.' : 'Nur bei diesem Einzug nicht. Der Beitrag gilt nicht als erlassen.' : 'Für ' + year + ' vom Beitrag befreit, ' + (year + 1) + ' wird er wieder vorgeschlagen.'; }
+    if (adm) { const off = !adm.on.checked, asIs = off && r.admState === 'done'; noteBox.hidden = !off || asIs; adm.hint.className = 'wide hint ' + (off && !asIs ? 'warn' : 'soft'); adm.hint.textContent = asIs ? 'Gilt als bezahlt, weil das Mitglied importiert wurde. Setze den Haken nur, wenn sie noch fällig ist.' : off ? 'Der Verzicht gilt dauerhaft. Nach der ersten Lastschrift wird nicht mehr danach gefragt.' : ''; }
+    if (extra) { whyBox.hidden = !extra.on.checked; extra.hint.textContent = extra.on.checked && extra.why.value.trim() ? 'Auf dem Kontoauszug: ' + purposeFor({ r, m: data.mandates[r.id] || {}, c: { base: cents(fee), adm: cents(adm), extra: 1, why: extra.why.value.trim() } }) : ''; }
+    const all = cents(fee) + cents(adm) + cents(extra); sum.textContent = isNaN(all) ? '–' : euro(all) + ' €'; bad.textContent = '';
+  }
+  async function save() {
+    for (const [x, name] of [[fee, 'Mitgliedsbeitrag'], [adm, ADM], [extra, 'Individueller Betrag']]) if (x?.on.checked && !(cents(x) > 0)) { bad.textContent = name + ': Bitte einen Betrag eintragen, zum Beispiel 25,00.'; return x.sum.focus(); }
+    if (extra?.on.checked && !sepa(extra.why.value, 60)) { bad.textContent = 'Bitte eintragen, wofür der Betrag ist. Der Text steht auf dem Kontoauszug.'; return extra.why.focus(); }
+    const next = {}, item = {}, open = from => data.claims.filter(c => c.status === 'open' && c.mid === r.id && c.from === from && (from !== 'fee' || yearOf(c.due) === year)); let claims = [];
+    if (fee) { if (fee.on.checked && cents(fee) !== full) next.fee = cents(fee); if (onlyNow()) { if (fee.on.checked === feeOff(r, day)) next.feeOn = fee.on.checked; } else if (fee.on.checked === feeOff(r, day)) { item.fee_waived_year = fee.on.checked ? null : year; if (!fee.on.checked) claims = open('fee'); } }
+    if (adm) {
+      if (adm.on.checked && cents(adm) !== r.adm) next.adm = cents(adm); const note = adm.why.value.trim();
+      if (adm.on.checked && !a.on) Object.assign(item, { admission: 'open', note: '' }); else if (!adm.on.checked && (a.on || (r.admState === 'waived' && note !== (r.admNote || '')))) { Object.assign(item, { admission: 'waived', note }); if (a.on) claims.push(...open('admission')); }
+    }
+    if (extra?.on.checked) Object.assign(next, { extra: cents(extra), why: extra.why.value.trim() });
+    r.sets[mode()] = next; ok.disabled = true;
+    if (Object.keys(item).length && !await keep(r, item, claims)) { ok.disabled = false; return; }
+    if (item.admission === 'open' && r.admState === 'exempt') alert('Beim Eintritt war ' + r.name + ' unter 21. Deshalb fällt keine Aufnahmegebühr an.');
+    box.close(); refresh();
+  }
+  box.replaceChildren(...[el('h2', { id: 'amTitle' }, 'Beträge für ' + r.name), el('p', { className: 'soft', style: 'margin:4px 0 14px' }, single ? 'Gilt nur für diese Einzellastschrift zum ' + de(day) + '.' : 'Sammellastschrift zum ' + de(day)),
+    part(fee, 'Mitgliedsbeitrag', title), part(adm, ADM, 'einmalig mit dem ersten Beitrag', noteBox), part(extra, 'Individueller Betrag', 'zum Beispiel Umlage, Material oder Startgeld', whyBox),
+    !fee && !adm && !extra && el('p', {}, 'Hier gibt es nichts zu ändern.'), el('div', { className: 'end' }, 'Wird eingezogen', sum), !single && el('p', { className: 'hint soft' }, 'Einen eigenen Betrag, zum Beispiel eine Umlage, ziehst du über die Einzellastschrift ein.'), bad,
+    el('div', { className: 'row' }, el('button', { type: 'button', onclick: () => box.close() }, 'Abbrechen'), ok)].filter(Boolean));
+  box.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('input:not([type=checkbox])')) { e.preventDefault(); save(); } };
+  draw(); box.showModal(); if (single && extra && set.extra) extra.sum.focus();
 }
 // Dieselbe IBAN unter verschiedenen Kontoinhabern: meist ein Tippfehler, bei Familien aber auch gewollt
 let twins = new Map();
@@ -618,12 +693,10 @@ function findTwins() {
   for (const r of rows) if (r.iban && r.holder && !['inactive', 'deceased'].includes(r.status) && !(r.end && r.end < today())) by.set(r.iban, [...(by.get(r.iban) || []), r]);
   for (const list of by.values()) for (const r of list) { const other = list.filter(o => holderKey(o) !== holderKey(r)); if (other.length) twins.set(r.id, other.slice(0, 3).map(o => o.name + ' (' + o.holder + ')').join(', ')); }
 }
-// Neue Mitglieder: im laufenden Jahr eingetreten und noch nie eingezogen
-const isNewcomer = r => !isApplied(r) && r.status === 'active' && !!r.start && [yearOf(today()), yearOf($('due').value)].includes(yearOf(r.start)) && !data.mandates[r.id]?.last;
-const addable = () => rows.filter(r => isNewcomer(r) && !r.one);
+const addable = () => rows.filter(r => isNew(r) && !isApplied(r) && !r.one);
 const addOne = list => { for (const r of list) Object.assign(r, { one: true, pickOne: null }); refresh(); };
 $('bNew').onclick = () => addOne(addable());
-$('bEmpty').onclick = () => { for (const r of rows) Object.assign(r, { one: false, pickOne: null }); refresh(); };
+$('bEmpty').onclick = () => { for (const r of rows) Object.assign(r, { one: false, pickOne: null, sets: { ...r.sets, one: {} } }); refresh(); };
 $('oneSearch').oninput = drawHits;
 $('oneSearch').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('oneFound').querySelector('button')?.click(); } };
 function drawHits() {
@@ -635,7 +708,7 @@ function drawHits() {
 // Ergebnis: skip = nicht dran, err = Angaben fehlen, warn = bitte ansehen
 function check(r, dupRefs) {
   const p = periods.find(x => x.title === r.period), due = $('due').value, m = data.mandates[r.id] || {}, err = [], warn = [];
-  const off = feeOff(r, due), base = off ? 0 : r.amount ?? feeFor(r, p.months), adm = admOf(r), cents = base + adm, fresh = isApplied(r), only = single && !fresh;
+  const set = setOf(r), off = !feeOn(r, due), base = off ? 0 : set.fee ?? feeFor(r, p.months), adm = admOf(r) && (set.adm ?? r.adm), extra = (single && set.extra) || 0, why = extra ? set.why : '', cents = base + adm + extra, fresh = isApplied(r), only = single && !fresh;
   let skip = '';
   if (only && !r.one) skip = 'Nicht hinzugefügt';
   else if (fresh && !single) skip = 'Antrag: siehe Einzellastschrift';
@@ -643,28 +716,29 @@ function check(r, dupRefs) {
   else if (!fresh && r.status !== 'active' && !(r.status === 'cancelled' && r.end)) skip = { applied: 'Antrag noch offen', cancelled: 'Gekündigt', inactive: 'Inaktiv, kein Beitrag', deceased: 'Verstorben' }[r.status] || 'Nicht aktiv';
   else if (r.start && r.start > due) skip = 'Beginnt erst am ' + de(r.start);
   else if (r.end && r.end < due) skip = 'Beendet am ' + de(r.end);
-  else if (off && !adm) skip = yearOf(due) + ' vom Beitrag befreit';
+  else if (off && !cents) skip = !single ? yearOf(due) + ' vom Beitrag befreit' : 'Nichts ausgewählt: Beträge mit dem Stift festlegen';
   else if (SERVER && r.fee === 0 && !cents) skip = 'Beitragsfrei (0 €)';
   if (!(p.months >= 1)) err.push('Monate für diesen Turnus angeben');
   if (!r.holder || !sepa(r.holder, 70)) err.push('Kontoinhaber fehlt');
   const ie = ibanError(r.iban); if (ie) err.push(ie);
   if (!(cents > 0) || !(base >= 0)) err.push('Betrag fehlt oder ist 0');
-  if (single && p.months < 12 && !dueOn(p, due)) warn.push('Außerhalb des Turnus (' + r.period + '): Betrag prüfen');
+  if (single && base && p.months < 12 && !dueOn(p, due)) warn.push('Außerhalb des Turnus (' + r.period + '): Betrag prüfen');
   if (!m.ref) err.push('Mandatsreferenz fehlt');
   else if (m.ref.length > 35 || sepa(m.ref, 99) !== m.ref) err.push('Mandatsreferenz enthält unerlaubte Zeichen oder ist länger als 35');
   else if (dupRefs.has(m.ref.toUpperCase())) err.push('Mandatsreferenz doppelt vergeben');
   if (!m.signed) err.push('Unterschriftsdatum fehlt'); else if (m.signed > today()) err.push('Unterschrift liegt in der Zukunft');
   let dup = false;
-  if (m.last && due && m.last > addDays(addMonths(due, -(p.months || 1)), 10)) { dup = true; warn.push('Schon eingezogen zum ' + de(m.last)); }
+  const lastFee = feeLast(r); if (base && lastFee && due && lastFee > addDays(addMonths(due, -(p.months || 1)), 10)) { dup = true; warn.push('Beitrag schon eingezogen zum ' + de(lastFee)); }
+  const same = extra && [...data.runs].reverse().find(x => x.extra?.[r.id]?.cents === extra && x.extra[r.id].why === why && x.due > addMonths(today(), -2)); if (same) { dup = true; warn.push('„' + why + '“ schon eingezogen zum ' + de(same.due)); }
   const used = [m.last || '', m.signed || ''].sort()[1]; if (due && used && used < addMonths(due, -36)) warn.push('Mandat seit über 36 Monaten ungenutzt: vermutlich verfallen, neu unterschreiben lassen');
   if (SERVER && r.feeOff === yearOf(due) - 1) warn.push(r.feeOff + ' vom Beitrag befreit, jetzt wieder dran');
-  if (off) warn.push(yearOf(due) + ' vom Beitrag befreit: nur ' + ADM);
+  if (off && feeOff(r, due)) warn.push(yearOf(due) + ' vom Beitrag befreit: nur ' + [adm && ADM, extra && why].filter(Boolean).join(' und '));
   if (r.end && due && r.end < addMonths(due, p.months)) warn.push('Endet am ' + de(r.end));
   const twin = twins.get(r.id); if (twin) warn.push('Gleiche IBAN wie ' + twin + ', aber anderer Kontoinhaber: bitte prüfen');
   if (m.lastIban && m.lastIban !== r.iban) warn.push('Neue IBAN, wird der Bank als Kontowechsel gemeldet');
   const debt = data.claims.filter(x => x.status === 'open' && x.mid === r.id).reduce((a, x) => a + x.cents + x.fee, 0);
   if (debt) warn.push('Noch offen: ' + euro(debt) + ' €');
-  return { p, base, adm, cents, skip, err, warn, dup, sel: !skip && !err.length && ((single ? r.pickOne : r.pick) ?? (!dup && !fresh)) };
+  return { p, base, adm, extra, why, cents, skip, err, warn, dup, sel: !skip && !err.length && ((single ? r.pickOne : r.pick) ?? (!dup && !fresh)) };
 }
 
 /* ---------- Anzeige ---------- */
@@ -672,7 +746,7 @@ function el(tag, props, ...kids) { const e = document.createElement(tag); if (ta
 function drawPeriods() {
   $('periods').replaceChildren(...periods.map(p => {
     p.box = el('input', { type: 'checkbox', onchange: e => { p.on = e.target.checked; refresh(); } });
-    const num = el('input', { type: 'number', min: 1, max: 60, value: p.months || '', ariaLabel: 'Monate für ' + p.title, onchange: e => { p.months = Math.max(0, Math.floor(+e.target.value || 0)); rows.filter(r => r.period === p.title).forEach(r => r.amount = null); refresh(); } });
+    const num = el('input', { type: 'number', min: 1, max: 60, value: p.months || '', ariaLabel: 'Monate für ' + p.title, onchange: e => { p.months = Math.max(0, Math.floor(+e.target.value || 0)); rows.filter(r => r.period === p.title).forEach(r => { delete r.sets.all.fee; delete r.sets.one.fee; }); refresh(); } });
     return el('div', { className: 'period' }, el('label', {}, p.box, p.title + ' (' + p.count + ')'), num, (p.months === 1 ? 'Monat' : 'Monate') + ' Beitrag' + (p.first ? ', nächster Termin: ' + de(nextOn(p, today())) : ''));
   }));
 }
@@ -681,14 +755,15 @@ function drawRows() {
     const m = data.mandates[r.id] || {}, set = (k, v) => { mandate(r.id)[k] = v; dirty = true; refresh(); };
     r.ui = {
       pick: el('input', { type: 'checkbox', ariaLabel: r.name + ' einziehen', onchange: e => { r[single ? 'pickOne' : 'pick'] = e.target.checked; refresh(); } }),
-      amount: el('input', { className: 'amount', inputMode: 'decimal', ariaLabel: 'Betrag ' + r.name, onchange: e => { const c = parseCents(e.target.value); r.amount = isNaN(c) ? 0 : c; refresh(); } }),
       ref: el('input', { value: m.ref || '', maxLength: 35, ariaLabel: 'Mandatsreferenz ' + r.name, onchange: e => set('ref', e.target.value.trim()) }),
       signed: el('input', { type: 'date', value: m.signed || '', ariaLabel: 'Unterschrieben am ' + r.name, onchange: e => set('signed', e.target.value), onkeydown: e => { if (e.key === 'Enter') nextMissing(e); } }),
       mark: el('input', { type: 'checkbox', checked: !!r.mark, ariaLabel: r.name + ' für die Mandatsdaten ankreuzen', onchange: e => { r.mark = e.target.checked; drawMand(); } }),
       note: el('td', {}),
     };
     const u = r.ui;
-    return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, u.markBox = el('label', { className: 'inline', hidden: true }, u.mark, 'ankreuzen'), r.name + ' (Nr. ' + numberOf(r) + ')', ...(isApplied(r) ? [] : [el('div', { className: 'one' }, el('button', { type: 'button', className: 'link', ariaLabel: r.name + ' aus der Liste entfernen', onclick: () => { Object.assign(r, { one: false, pickOne: null }); refresh(); } }, 'Entfernen'))])), el('td', {}, typeOf(r) || '–'), el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), el('td', {}, r.period), el('td', {}, u.amount, u.sum = el('div', { className: 'soft' }), u.fees = el('div')), el('td', {}, u.ref), el('td', {}, u.signed), u.note);
+    const type = el('td', {}, typeOf(r) || '–', el('div', { className: 'soft' }, r.period)); type.dataset.sort = typeOf(r) || '';
+    return u.tr = el('tr', {}, el('td', {}, u.pick), el('td', {}, u.markBox = el('label', { className: 'inline', hidden: true }, u.mark, 'ankreuzen'), r.name + ' (Nr. ' + numberOf(r) + ')', u.fresh = el('div', {}, el('span', { className: 'new' }, 'neu'))), type, el('td', {}, r.holder), el('td', { className: 'iban' }, r.iban.replace(/(.{4})(?=.)/g, '$1 ')), u.sum = el('td'), el('td', {}, u.ref), el('td', {}, u.signed), u.note,
+      el('td', { className: 'act' }, icon(PEN, '', 'Beträge bearbeiten', 'Beträge für ' + r.name + ' bearbeiten', () => editAmounts(r)), ...(isApplied(r) ? [] : [el('span', { className: 'one' }, icon(BIN, 'del', 'Aus dieser Liste entfernen', r.name + ' aus der Liste entfernen', () => { Object.assign(r, { one: false, pickOne: null }); r.sets.one = {}; refresh(); }))])));
   });
   $('rows').replaceChildren(...table.filter((_, i) => !isApplied(rows[i]))); $('newRows').replaceChildren(...table.filter((_, i) => isApplied(rows[i])));
 }
@@ -745,14 +820,13 @@ function refresh() {
   for (const r of rows) {
     const c = check(r, dup), u = r.ui; r.dup = c.dup;
     u.pick.checked = c.sel; u.pick.disabled = !!c.skip || c.err.length > 0;
-    if (document.activeElement !== u.amount) u.amount.value = isNaN(c.base) ? '' : euro(c.base); u.sum.textContent = c.adm ? SERVER && c.base ? 'Zusammen ' + euro(c.cents) + ' €' : splitText(c) : '';
-    if (!u.fees.contains(document.activeElement) || document.activeElement.type !== 'text') u.fees.replaceChildren(feeBox(r, $('due').value)); u.amount.disabled = SERVER && feeOff(r, $('due').value);
+    u.sum.replaceChildren(...amountCell(r, c)); u.fresh.hidden = !isNew(r);
     u.tr.className = c.skip ? 'off' : '';
     const line = (cls, t) => el('div', { className: cls }, t);
     u.note.replaceChildren(...(c.skip ? [line('', c.skip)] : [...c.err.map(t => line('err', t)), ...c.warn.map(t => line('warn', t)), ...(!c.err.length && !c.warn.length ? [line('good', 'In Ordnung')] : []), ...(isOnline(r) ? [line('soft', 'Mandat online erteilt')] : [])]));
     u.tr.hidden = single ? !isApplied(r) && !r.one : isApplied(r) ? true : view === 'free' ? !freed(r, $('due').value) : view === 'due' ? !!c.skip : view === 'sel' ? !c.sel : view === 'mand' ? !lacksMandate(r) : view === 'err' ? !!c.skip || !c.err.length : false;
     u.markBox.hidden = single || view !== 'mand' || !lacksMandate(r); if (lacksMandate(r)) open++;
-    u.tr.cells[6].dataset.sort = c.cents > 0 ? euro(c.cents) : '';
+    u.sum.dataset.sort = c.cents > 0 ? euro(c.cents) : '';
     if (c.sel) { current.push({ r, c, m: data.mandates[r.id] }); sum += c.cents; }
     if (!c.skip && c.err.length && !isApplied(r)) missing++;
   }
@@ -765,21 +839,43 @@ function refresh() {
   drawRuns();
   $('total').textContent = current.length ? current.length + (current.length === 1 ? ' Lastschrift, ' : ' Lastschriften, ') + euro(sum) + ' €' : 'Noch nichts ausgewählt';
   $('open').replaceChildren(...[bad.length && el('p', { className: 'err' }, 'Noch offen: ' + bad.join(', ')), missing && el('p', { className: 'warn' }, single ? 'Bei ' + missing + (missing === 1 ? ' Mitglied' : ' Mitgliedern') + ' fehlen Angaben, deshalb wird dort nicht eingezogen.' : missing + ' Mitgliedschaft(en) wären dran, werden wegen fehlender Angaben aber nicht eingezogen.')].filter(Boolean));
+  drawParts();
   $('bXml').disabled = $('bNote').disabled = $('bAnnounce').disabled = $('bAnnounceMail').disabled = !current.length || bad.length > 0;
-  if (busy || blocked) $('bXml').disabled = true;
+  if (busy || blocked || sendingAll) $('bXml').disabled = true;
   drawBank();
   $('bTpl').disabled = $('bImp').disabled = !rows.length;
   drawOld();
-  const last = data.runs.at(-1); $('bUndo').hidden = !last || last.bank?.status === 'laeuft'; $('bUndo').disabled = busy;
-  if (last) $('bUndo').textContent = 'Einzug zum ' + de(last.due) + ' (' + euro(last.sum) + ' €) zurücknehmen';
+  const group = lastGroup(), last = group[0]; $('bUndo').hidden = !last || !group.every(canUndo); $('bUndo').disabled = busy || sendingAll;
+  if (last) $('bUndo').textContent = 'Einzug zum ' + de(last.due) + ' (' + (group.length > 1 ? group.length + ' Dateien, ' : '') + euro(group.reduce((a, x) => a + x.sum, 0)) + ' €) zurücknehmen';
   for (const [body, note] of [['rows', 'rowsNo'], ['newRows', 'newNo']]) { const n = rows.filter(r => r.ui.tr.parentNode === $(body) && !r.ui.tr.hidden && r.ui.pick.disabled).length; $(note).hidden = !n || $(body).parentNode.classList.contains('mand'); $(note).textContent = n + (n === 1 ? ' Mitglied lässt' : ' Mitglieder lassen') + ' sich nicht auswählen. Den Grund siehst du unter „Prüfung“.'; }
   drawExtra(); drawLetters();
 }
+// Zusammen erstellte Dateien gehören zu einem Einzug
+const lastGroup = () => { const last = data.runs.at(-1); return !last ? [] : last.group ? data.runs.filter(x => x.group === last.group) : [last]; };
+// Nur solange danach bei niemandem daraus erneut eingezogen wurde, sonst stimmten die Daten der Mandate nicht mehr
+const canUndo = run => run.bank?.status !== 'laeuft' && !data.runs.slice(data.runs.indexOf(run) + 1).some(x => Object.keys(run.items || {}).some(id => x.items?.[id] !== undefined));
+const lastName = r => { const m = members.find(m => m.id === r.owner); return m ? m.last + ', ' + m.first : r.name; };
+// Auf mehrere Dateien aufteilen, nach Nachnamen geordnet
+function chunks() {
+  const n = data.perFile; if (!(n > 0) || current.length <= n) return current.length ? [current] : [];
+  const list = current.map(i => [lastName(i.r), i]).sort((a, b) => a[0].localeCompare(b[0], 'de')).map(x => x[1]), out = [];
+  for (let i = 0; i < list.length; i += n) out.push(list.slice(i, i + n)); return out;
+}
+let made = []; // gerade erstellte Dateien, solange die Seite offen ist
+function drawParts() {
+  const parts = chunks(); if (document.activeElement !== $('perFile')) $('perFile').value = data.perFile || '';
+  made = made.filter(f => data.runs.includes(f.run)); const show = made.length > 1 || (made.length && made[0].run.part) ? made : [];
+  $('partBox').hidden = !show.length && parts.length < 2;
+  $('partRows').replaceChildren(...(show.length ? show.map(f => el('tr', {}, ...[f.run.part[0] + ' von ' + f.run.part[1], f.who, Object.keys(f.run.items).length, euro(f.run.sum) + ' €'].map(t => el('td', {}, String(t))), el('td', {}, el('button', { type: 'button', className: f.saved ? '' : 'main', onclick: () => { f.saved = true; download(f.name, f.xml, 'application/xml'); drawParts(); } }, f.saved ? 'Noch einmal herunterladen' : 'Herunterladen'))))
+    : parts.map((p, i) => el('tr', {}, ...[(i + 1) + ' von ' + parts.length, whoIn(p), p.length, euro(sumOf(p)) + ' €', ''].map(t => el('td', {}, String(t)))))));
+  $('bXml').textContent = parts.length > 1 ? parts.length + ' SEPA-Dateien erstellen' : 'SEPA-Datei erstellen';
+}
+const sumOf = list => list.reduce((a, i) => a + i.c.cents, 0), whoIn = list => list.length > 1 ? lastName(list[0].r) + ' bis ' + lastName(list.at(-1).r) : lastName(list[0].r);
 let allRuns = false;
 function drawRuns() {
   const list = [...data.runs].reverse(), LONG = 5; $('runBox').hidden = !list.length; $('bRuns').hidden = list.length <= LONG;
   $('bRuns').textContent = allRuns ? 'Nur die letzten ' + LONG + ' anzeigen' : 'Alle ' + list.length + ' anzeigen';
-  $('runRows').replaceChildren(...(allRuns ? list : list.slice(0, LONG)).map(x => el('tr', {}, ...[de(x.due), de(x.created), x.kind === 'one' ? 'Einzellastschrift' : 'Sammellastschrift', Object.keys(x.items || {}).length, euro(x.sum) + ' €', x.bank ? { laeuft: 'wird gesendet', gesendet: 'gesendet', unklar: 'nicht bestätigt' }[x.bank.status] || 'nicht bestätigt' : 'SEPA-Datei'].map(t => el('td', {}, String(t))))));
+  $('runRows').replaceChildren(...(allRuns ? list : list.slice(0, LONG)).map(x => el('tr', {}, ...[de(x.due), de(x.created), (x.kind === 'one' ? 'Einzellastschrift' : 'Sammellastschrift') + (x.part ? ', Datei ' + x.part[0] + ' von ' + x.part[1] : ''), Object.keys(x.items || {}).length, euro(x.sum) + ' €', x.bank ? { laeuft: 'wird gesendet', gesendet: 'gesendet', unklar: 'nicht bestätigt' }[x.bank.status] || 'nicht bestätigt' : 'SEPA-Datei'].map(t => el('td', {}, String(t))), el('td', {}, x.created > addMonths(today(), -2) && canUndo(x) && !busy && !sendingAll ? act('Zurücknehmen', () => undo([x])) : ''))));
 }
 $('bRuns').onclick = () => { allRuns = !allRuns; drawRuns(); };
 // Vollständige Vereinsdaten brauchen keinen Platz
@@ -789,7 +885,11 @@ function showData() { foldClub(); $('cName').value = data.club.name; $('cIban').
 /* ---------- SEPA-Datei (pain.008.001.08, Basislastschrift CORE) ---------- */
 function purposeFor(x) {
   const d = $('due').value, v = { jahr: d.slice(0, 4), monat: d.slice(5, 7) + '/' + d.slice(0, 4), name: x.r.name, nr: numberOf(x.r), mandat: x.m.ref };
-  return sepa(data.purpose.replace(/\{(\w+)\}/g, (a, k) => v[k] ?? a), 140);
+  const text = sepa(data.purpose.replace(/\{(\w+)\}/g, (a, k) => v[k] ?? a), 140), more = [x.c.adm && ADM, x.c.extra && x.c.why].filter(Boolean);
+  if (!more.length) return text;
+  // Ohne Beitrag steht vorn, wofür das Geld ist. Mit Beitrag bleibt vom eigenen Text immer Platz für den Zusatz
+  if (!x.c.base) return sepa(more.join(' und ') + ', ' + x.r.name + ', Nr. ' + numberOf(x.r), 140);
+  const tail = ' + ' + sepa(more.join(' + '), 100); return text.slice(0, 140 - tail.length).trim() + tail;
 }
 function buildXml(list, stamp) {
   const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), amt = c => (c / 100).toFixed(2);
@@ -841,6 +941,7 @@ function applyData(d) {
   if (l.mode !== 'letter') l.mode = 'auto';
   if (l.kind !== 'word') l.kind = 'text';
   d.letter = l;
+  d.perFile = Number.isInteger(d.perFile) && d.perFile > 0 ? d.perFile : '';
   for (const k of ['claims', 'txDone', 'donations']) if (!Array.isArray(d[k])) d[k] = [];
   const t = { issuer: '', kind: 'frei', office: '', number: '', date: '', period: '', purpose: '', place: '', fee: 'yes' }; for (const k in t) if (typeof d.tax?.[k] === 'string') t[k] = d.tax[k]; d.tax = t;
   d.templates = (Array.isArray(d.templates) ? d.templates : []).filter(t => ['name', 'subject', 'body'].every(k => typeof t?.[k] === 'string'));
@@ -890,42 +991,56 @@ $('mdGo').onclick = () => {
 };
 $('bImp').onclick = () => $('fMand').click();
 $('bTpl').onclick = () => download('mandatsliste.csv', toCsv([['Nr', 'Mitglied', 'Kontoinhaber', 'Mandatsreferenz', 'Unterschrieben am'], ...rows.map(r => { const m = data.mandates[r.id] || {}; return [r.id, r.name, r.holder, m.ref, de(m.signed)]; })]), 'text/csv');
-$('bNote').onclick = () => download('ankuendigung-' + $('due').value + '.csv', toCsv([['Nr', 'Mitglied', 'Kontoinhaber', 'IBAN (Ende)', 'Betrag', 'Einzugsdatum', 'Mandatsreferenz', 'Gläubiger-ID', 'Verwendungszweck'], ...current.map(i => [i.r.id, i.r.name, i.r.holder, i.r.iban.slice(-4), euro(i.c.cents) + ' EUR' + (i.c.adm ? ' (' + splitText(i.c) + ')' : ''), de($('due').value), i.m.ref, clean(data.club.id), purposeFor(i)])]), 'text/csv');
+$('bNote').onclick = () => download('ankuendigung-' + $('due').value + '.csv', toCsv([['Nr', 'Mitglied', 'Kontoinhaber', 'IBAN (Ende)', 'Betrag', 'Einzugsdatum', 'Mandatsreferenz', 'Gläubiger-ID', 'Verwendungszweck'], ...current.map(i => [i.r.id, i.r.name, i.r.holder, i.r.iban.slice(-4), euro(i.c.cents) + ' EUR' + (i.c.adm || i.c.extra ? ' (' + splitText(i.c) + ')' : ''), de($('due').value), i.m.ref, clean(data.club.id), purposeFor(i)])]), 'text/csv');
 $('bSave').onclick = saveData;
 // Hält den Einzug fest, bevor irgendetwas das Haus verlässt
-async function book(list, due, sum, bank) {
-  const run = { due, sum, kind: mode(), created: today(), before: {}, items: {}, ...(bank && { bank }) };
-  for (const { r, m, c } of list) { run.items[r.id] = c.cents; run.before[r.id] = { last: m.last, lastIban: m.lastIban }; m.last = due; m.lastIban = r.iban; r.pick = r.pickOne = r.amount = r.other = null; r.one = false; if (c.adm) (run.admission ??= {})[r.id] = c.adm; if (isApplied(r)) (run.activate ??= []).push(r.id); }
-  data.runs.push(run); dirty = true;
-  if (!SERVER) return run;
+async function book(parts, due, bank) {
+  const group = parts.length > 1 ? uuid() : '', runs = parts.map((list, i) => {
+    const run = { due, sum: sumOf(list), kind: mode(), created: today(), before: {}, items: {}, ...(group && { group, part: [i + 1, parts.length] }), ...(bank && { bank }) };
+    for (const { r, m, c } of list) {
+      run.items[r.id] = c.cents; run.before[r.id] = { last: m.last, lastIban: m.lastIban, lastFee: m.lastFee ?? null };
+      // Ohne Beitrag bleibt offen, dass er noch einzuziehen ist
+      if (c.base) delete m.lastFee; else m.lastFee = m.lastFee ?? m.last ?? '';
+      m.last = due; m.lastIban = r.iban; r.pick = r.pickOne = null; r.sets[mode()] = {}; r.one = false;
+      if (c.adm) (run.admission ??= {})[r.id] = c.adm; if (c.extra) (run.extra ??= {})[r.id] = { cents: c.extra, why: c.why }; if (isApplied(r)) (run.activate ??= []).push(r.id);
+    }
+    data.runs.push(run); return run;
+  });
+  dirty = true;
+  if (!SERVER) return runs;
   // Erst auf dem Server festhalten, dann ausgeben: sonst ginge der Schutz vor Doppeleinzug verloren
   busy = true; refresh();
   let ok = await flush(), why = '';
-  if (ok) try { await tellShips(shipItems(run, true)); } catch (e) { ok = false; why = e.message; }
+  if (ok) try { await tellShips(runs.flatMap(run => shipItems(run, true))); } catch (e) { ok = false; why = e.message; }
   busy = false;
-  if (ok) return run;
-  await unbook(run); refresh(); markDirty();
+  if (ok) return runs;
+  await unbook(runs); refresh(); markDirty();
   $('done').className = 'err'; $('done').textContent = 'Nichts erstellt, weil der Einzug nicht gespeichert werden konnte. ' + (blocked || why);
   return null;
 }
 const shipItems = (run, on) => [...new Set([...Object.keys(run.admission || {}), ...(run.activate || [])])].map(id => ({ id: +id, ...(run.admission?.[id] && { admission: on ? 'collected' : 'open' }), ...(run.activate?.includes(id) && { activate_on: on ? run.due : null }) }));
-async function unbook(run) {
-  for (const id in run.before) Object.assign(mandate(id), run.before[id]);
-  data.runs.splice(data.runs.indexOf(run), 1); dirty = true;
-  if (SERVER) try { await tellShips(shipItems(run, false)); } catch (e) { alert('Aufnahmegebühr und Status der neuen Mitglieder konnten nicht zurückgesetzt werden (' + e.message + '). Bitte bei den Mitgliedern prüfen.'); }
+async function unbook(runs) {
+  for (const run of [...runs].reverse()) {
+    for (const id in run.before) { const m = Object.assign(mandate(id), run.before[id]); if (m.lastFee == null) delete m.lastFee; }
+    data.runs.splice(data.runs.indexOf(run), 1);
+  }
+  dirty = true;
+  if (SERVER) try { await tellShips(runs.flatMap(run => shipItems(run, false))); } catch (e) { alert('Aufnahmegebühr und Status der neuen Mitglieder konnten nicht zurückgesetzt werden (' + e.message + '). Bitte bei den Mitgliedern prüfen.'); }
 }
 $('bXml').onclick = async () => {
   refresh(); if ($('bXml').disabled) return;
-  const due = $('due').value, list = current, sum = list.reduce((a, i) => a + i.c.cents, 0);
-  if (!confirm(list.length + ' Lastschriften über zusammen ' + euro(sum) + ' € zum ' + de(due) + ' erstellen?')) return;
+  const due = $('due').value, parts = chunks(), count = current.length, sum = sumOf(current), many = parts.length > 1;
+  if (!confirm(count + (count === 1 ? ' Lastschrift' : ' Lastschriften') + ' über zusammen ' + euro(sum) + ' € zum ' + de(due) + (many ? ' in ' + parts.length + ' Dateien' : '') + ' erstellen?')) return;
   const n = new Date(), stamp = iso(n).replace(/-/g, '') + pad(n.getHours()) + pad(n.getMinutes()) + pad(n.getSeconds());
-  const xml = buildXml(list, stamp);
-  if (!await book(list, due, sum)) return;
-  download('sepa-lastschrift-' + due + '.xml', xml, 'application/xml');
+  // Jede Datei braucht eine eigene Kennung, sonst hält die Bank sie für doppelt
+  const files = parts.map((p, i) => ({ xml: buildXml(p, many ? stamp + '-' + (i + 1) : stamp), who: whoIn(p), name: 'sepa-lastschrift-' + due + (many ? '-datei-' + (i + 1) + '-von-' + parts.length : '') + '.xml' }));
+  const runs = await book(parts, due); if (!runs) return;
+  made = many ? files.map((f, i) => ({ ...f, run: runs[i] })) : [];
+  if (!many) download(files[0].name, files[0].xml, 'application/xml');
   if (!SERVER) setTimeout(saveData, 400);
   refresh();
   $('done').className = 'good';
-  $('done').textContent = 'Fertig: ' + list.length + ' Lastschriften, ' + euro(sum) + ' €. Lade die XML-Datei im Online-Banking hoch und vergleiche dort Anzahl und Summe.' + (SERVER ? '' : ' Bewahre sepa-daten.json gut auf, du brauchst sie beim nächsten Einzug.');
+  $('done').textContent = 'Fertig: ' + count + (count === 1 ? ' Lastschrift, ' : ' Lastschriften, ') + euro(sum) + ' €. ' + (many ? 'Lade oben alle ' + parts.length + ' Dateien herunter, bevor du diese Seite verlässt. Reiche jede einzeln im Online-Banking ein und vergleiche dort Anzahl und Summe. Lehnt die Bank eine Datei ab, nimmst du nur diese unter „Bisherige Einzüge“ zurück.' : 'Lade die XML-Datei im Online-Banking hoch und vergleiche dort Anzahl und Summe.') + (SERVER ? '' : ' Bewahre sepa-daten.json gut auf, du brauchst sie beim nächsten Einzug.');
 };
 /* ---------- Alte Mandatsdaten löschen ---------- */
 // Nur mit der vollständigen Liste vom Server: Bei einem gefilterten Export sähen aktive Mitglieder wie gelöscht aus
@@ -961,18 +1076,21 @@ $('bOld').onclick = async () => {
   const list = oldChosen(), early = list.filter(o => !o.free).length;
   if (!confirm(list.length + (list.length === 1 ? ' Mandat' : ' Mandate') + ' endgültig löschen? Das lässt sich nicht rückgängig machen.' + (early ? '\n\nAchtung: Bei ' + early + ' davon läuft die Aufbewahrungsfrist von 14 Monaten noch. Ohne Nachweis kann ein Mitglied die Lastschrift zurückholen.' : ''))) return;
   // Auch aus den früheren Einzügen entfernen, sonst käme das Mandat beim Zurücknehmen wieder
-  for (const { id } of list) { delete data.mandates[id]; for (const run of data.runs) { delete run.before?.[id]; delete run.items?.[id]; delete run.admission?.[id]; if (run.activate) run.activate = run.activate.filter(x => x !== id); } }
+  for (const { id } of list) { delete data.mandates[id]; for (const run of data.runs) { delete run.before?.[id]; delete run.items?.[id]; delete run.admission?.[id]; delete run.extra?.[id]; if (run.activate) run.activate = run.activate.filter(x => x !== id); } }
   oldPick = {}; dirty = true; busy = true; refresh();
   const ok = await flush();
   busy = false; refresh();
   $('oldMsg').className = ok ? 'good' : 'err';
   $('oldMsg').textContent = ok ? list.length + (list.length === 1 ? ' Mandat' : ' Mandate') + ' gelöscht.' : 'Nicht gelöscht, weil nicht gespeichert werden konnte. Bitte die Seite neu laden.';
 };
-$('bUndo').onclick = async () => {
-  const run = data.runs.at(-1);
-  if (!confirm('Einzug zum ' + de(run.due) + ' zurücknehmen? Nur sinnvoll, wenn ' + (run.bank ? 'der Einzug im Online-Banking NICHT zu sehen ist' : 'du die Datei NICHT bei der Bank eingereicht hast') + '.')) return;
-  await unbook(run); refresh(); markDirty(); $('done').className = 'warn'; $('done').textContent = run.bank ? 'Zurückgenommen.' : 'Zurückgenommen. Lösche die alte XML-Datei' + (SERVER ? '.' : ' und speichere die Datendatei.');
-};
+$('bUndo').onclick = () => undo(lastGroup());
+async function undo(runs) {
+  const [run] = runs, name = runs.length > 1 ? 'Einzug zum ' + de(run.due) + ' mit allen ' + runs.length + ' Dateien' : run.part ? 'Datei ' + run.part[0] + ' von ' + run.part[1] + ' zum ' + de(run.due) + ' (' + euro(run.sum) + ' €)' : 'Einzug zum ' + de(run.due);
+  if (!confirm(name + ' zurücknehmen? Nur sinnvoll, wenn ' + (run.bank ? 'der Einzug im Online-Banking NICHT zu sehen ist' : runs.length > 1 ? 'du KEINE der Dateien bei der Bank eingereicht hast' : 'du die Datei NICHT bei der Bank eingereicht hast oder die Bank sie abgelehnt hat') + '.')) return;
+  await unbook(runs); refresh(); markDirty(); $('done').className = 'warn'; $('done').textContent = run.bank ? 'Zurückgenommen.' : 'Zurückgenommen. Lösche die alte' + (runs.length > 1 ? 'n XML-Dateien' : ' XML-Datei') + (SERVER ? '.' : ' und speichere die Datendatei.');
+}
+$('perFile').oninput = e => { const n = Math.floor(+e.target.value); data.perFile = n > 0 ? Math.min(n, 99999) : ''; dirty = true; refresh(); };
+$('perFile').onchange = e => { e.target.value = data.perFile || ''; };
 for (const [id, k] of [['cName', 'name'], ['cIban', 'iban'], ['cId', 'id'], ['cPrefix', 'mandatePrefix']]) $(id).oninput = e => { data.club[k] = e.target.value; dirty = true; refresh(); };
 $('cOnline').onchange = e => { data.club.onlineMandate = e.target.checked; dirty = true; refresh(); };
 $('purpose').oninput = e => { data.purpose = e.target.value; dirty = true; };
@@ -985,7 +1103,7 @@ const LOGO = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;
 const BUILTIN = [
   { name: 'Freier Brief', subject: '', body: '' },
   { name: 'Einladung zur Mitgliederversammlung', subject: 'Einladung zur Mitgliederversammlung', body: 'hiermit laden wir herzlich zu unserer Mitgliederversammlung ein:\n\n**Datum:** \n**Uhrzeit:** \n**Ort:** \n\n**Tagesordnung**\n- Begrüßung und Feststellung der Beschlussfähigkeit\n- Bericht des Vorstands\n- Kassenbericht und Bericht der Kassenprüfung\n- Entlastung des Vorstands\n- Wahlen\n- Anträge\n- Verschiedenes\n\nWir freuen uns auf eine rege Teilnahme.' },
-  { name: 'Ankündigung der Lastschrift', subject: 'Ankündigung: Einzug des Mitgliedsbeitrags', body: 'wir ziehen den Mitgliedsbeitrag per SEPA-Lastschrift ein:\n\n**Betrag:** {betrag}\n**Datum:** {einzugsdatum}\n**Konto:** {kontoinhaber}, IBAN endet auf {iban_ende}\n**Mandatsreferenz:** {mandat}\n**Gläubiger-ID:** {gläubiger_id}\n\nWir bitten darum, zu diesem Termin für ausreichende Deckung des Kontos zu sorgen und uns eine geänderte Bankverbindung rechtzeitig mitzuteilen.' },
+  { name: 'Ankündigung der Lastschrift', subject: 'Ankündigung: Einzug per Lastschrift', body: 'wir ziehen folgenden Betrag per SEPA-Lastschrift ein:\n\n**Auf dem Kontoauszug:** {verwendungszweck}\n**Betrag:** {betrag}\n**Datum:** {einzugsdatum}\n**Konto:** {kontoinhaber}, IBAN endet auf {iban_ende}\n**Mandatsreferenz:** {mandat}\n**Gläubiger-ID:** {gläubiger_id}\n\nWir bitten darum, zu diesem Termin für ausreichende Deckung des Kontos zu sorgen und uns eine geänderte Bankverbindung rechtzeitig mitzuteilen.' },
   ...(SERVER ? [
     { name: 'Zahlungserinnerung', subject: 'Zahlungserinnerung: {grund}', body: 'sicher ist es nur untergegangen: Bei uns ist noch ein Betrag offen.\n\n**Wofür:** {grund}\n**Offener Betrag:** {offen}\n\nWir bitten um Überweisung bis zum {frist} auf unser Konto:\n\n**Empfänger:** {verein}\n**IBAN:** {vereins_iban}\n**Verwendungszweck:** {nachname}, {grund}\n\nHat sich die Zahlung mit diesem Schreiben überschnitten, ist die Erinnerung natürlich erledigt.' },
     { name: 'Rücklastschrift', subject: 'Lastschrift nicht eingelöst', body: 'wir konnten den Beitrag nicht einziehen, die Bank hat die Lastschrift zurückgegeben.\n\n**Wofür:** {grund}\n**Offener Betrag:** {offen}\n**Davon Kosten der Bank:** {bankkosten}\n\nWir bitten um Überweisung bis zum {frist} auf unser Konto:\n\n**Empfänger:** {verein}\n**IBAN:** {vereins_iban}\n**Verwendungszweck:** {nachname}, {grund}\n\nFalls sich die Bankverbindung geändert hat, bitten wir um eine kurze Mitteilung.' },
@@ -994,7 +1112,7 @@ const BUILTIN = [
   ] : []),
 ];
 const FIELDS = { vorname: p => p.first, nachname: p => p.last, mitgliedsnummer: p => p.number || p.id, titel: p => p.title, mitgliedschaft: p => p.type, geburtstag: p => de(p.birthday), email: p => p.email, telefon: p => p.phone, mobil: p => p.mobile, funktionen: p => p.functions, alter: p => p.age, altersklasse: p => p.klass, mitgliedsjahre: p => p.years, verbandsnummer: p => p.federal };
-const SEPA_FIELDS = { betrag: x => euro(x.c.cents) + ' €' + (x.c.adm ? ' (' + splitText(x.c) + ')' : ''), einzugsdatum: () => de($('due').value), kontoinhaber: x => x.r.holder, iban_ende: x => x.r.iban.slice(-4), mandat: x => x.m.ref, gläubiger_id: () => clean(data.club.id) };
+const SEPA_FIELDS = { betrag: x => euro(x.c.cents) + ' €' + (x.c.adm || x.c.extra ? ' (' + splitText(x.c) + ')' : ''), verwendungszweck: x => purposeFor(x), einzugsdatum: () => de($('due').value), kontoinhaber: x => x.r.holder, iban_ende: x => x.r.iban.slice(-4), mandat: x => x.m.ref, gläubiger_id: () => clean(data.club.id) };
 // Felder je Empfängerliste; ä und ae, Groß- und Kleinschreibung spielen keine Rolle
 const MORE = { claims: ['offen', 'grund', 'faellig', 'bankkosten', 'frist', 'vereins_iban', 'verein'], jubilee: ['alter', 'jahre', 'eintritt', 'jubilaeumstag', 'verein'] };
 const EXTRA = { anrede: p => salutation(p), anschrift: p => address(p), strasse: p => p.street, plz: p => p.zip, ort: p => p.city, land: p => p.country, heute: () => de($('lDate').value) };
@@ -2234,13 +2352,13 @@ async function pull(what, hint, load, label) {
 const pull1 = () => pull('memberships', 'hCsv', loadMemberships, 'Mitgliedschaften'), pull2 = () => pull('members', 'hMem', loadMembers, 'Mitglieder');
 /* ---------- An die Bank senden (Hibiscus) ---------- */
 var bank = null, bankTimer = 0, tanShown = 0, sendingNow = false;
-const missing = {};
+const settled = new WeakSet(), missing = {};
 const bankAccount = () => bank?.accounts?.find(a => clean(a.iban) === clean(data.club.iban));
 function drawBank() {
   if (!SERVER || !bank?.active) return;
   const moved = current.filter(x => x.m.lastIban && x.m.lastIban !== x.r.iban).length, acc = bankAccount(), sending = data.runs.some(r => r.bank?.status === 'laeuft');
   $('bBank').hidden = false; $('bXml').className = '';
-  $('bBank').disabled = $('bXml').disabled || !acc || moved > 0 || sending;
+  $('bBank').disabled = $('bXml').disabled || !acc || moved > 0 || sending || sendingAll;
   $('bankInfo').className = 'srv ' + (moved || !acc ? 'warn' : 'soft');
   $('bankInfo').textContent = !bank.accounts ? 'Hibiscus ist gerade nicht erreichbar. Die SEPA-Datei kannst du trotzdem erstellen.'
     : !bank.accounts.length ? 'Es ist noch kein Bankzugang eingerichtet.'
@@ -2284,27 +2402,39 @@ async function pollBank() {
 async function finishBank(run, j) {
   const d = $('done'); run.bank.status = j.status; dirty = true;
   if (j.status === 'gesendet') { d.className = 'good'; d.textContent = 'Die Bank hat ' + j.count + ' Lastschriften über ' + euro(j.sum) + ' € zum ' + de(j.due) + ' angenommen. Vergleiche Anzahl und Summe im Online-Banking.'; }
-  else if (j.status === 'fehler') { await unbook(run); d.className = 'err'; d.textContent = 'Nichts gesendet: ' + j.message; }
+  else if (j.status === 'fehler') { await unbook([run]); d.className = 'err'; d.textContent = 'Nichts gesendet: ' + j.message; }
   else { d.className = 'err'; d.textContent = 'Die Bank hat den Einzug nicht bestätigt. Sieh im Online-Banking nach: Steht er dort, ist alles in Ordnung. Steht er dort nicht, klicke auf „Einzug zurücknehmen“ und versuche es erneut.' + (j.message ? ' Meldung: ' + j.message : ''); }
-  refresh(); markDirty();
+  settled.add(run); refresh(); markDirty();
 }
 $('bBank').onclick = async () => {
   refresh(); if ($('bBank').disabled) return;
-  const due = $('due').value, list = current, sum = list.reduce((a, i) => a + i.c.cents, 0), account = bankAccount();
-  if (!confirm(list.length + ' Lastschriften über zusammen ' + euro(sum) + ' € zum ' + de(due) + ' an die Bank senden?')) return;
+  const due = $('due').value, parts = chunks().map(p => ({ ids: p.map(i => i.r.id), sum: sumOf(p) })), n = parts.length, count = current.length;
+  if (!confirm(count + (count === 1 ? ' Lastschrift' : ' Lastschriften') + ' über zusammen ' + euro(sumOf(current)) + ' € zum ' + de(due) + ' an die Bank senden?' + (n > 1 ? '\n\nDas sind ' + n + ' Aufträge nacheinander. Jeden gibst du einzeln frei.' : ''))) return;
+  sendingAll = true; let sent = 0;
+  // Der nächste Auftrag wird erst festgehalten und gesendet, wenn die Bank den vorigen angenommen hat
+  try { for (; sent < n; sent++) if (!await sendPart(parts[sent], due, n > 1 ? 'Auftrag ' + (sent + 1) + ' von ' + n + ': ' : '')) break; } finally { sendingAll = false; refresh(); }
+  if (n < 2) return;
+  if (sent === n) { $('done').className = 'good'; $('done').textContent = 'Die Bank hat alle ' + n + ' Aufträge angenommen. Vergleiche Anzahl und Summe im Online-Banking.'; }
+  else $('done').textContent = 'Auftrag ' + (sent + 1) + ' von ' + n + ' hat nicht geklappt. ' + $('done').textContent.replace(/([^.!?])$/, '$1.') + (sent ? ' Angenommen: ' + (sent === 1 ? 'der erste Auftrag.' : 'die ersten ' + sent + ' Aufträge.') : '') + (sent + 1 < n ? ' Die übrigen wurden nicht gesendet und sind weiter ausgewählt.' : '');
+};
+async function sendPart(part, due, label) {
+  refresh(); const list = current.filter(i => part.ids.includes(i.r.id)), account = bankAccount();
+  if (!account || $('due').value !== due || list.length !== part.ids.length || sumOf(list) !== part.sum) { $('done').className = 'err'; $('done').textContent = 'Die Auswahl hat sich inzwischen geändert, deshalb wurde nichts mehr gesendet.'; return false; }
   const order = { id: uuid(), account: account.id, due, creditorId: clean(data.club.id), items: list.map(i => ({ iban: i.r.iban, name: sepa(i.r.holder, 70), cents: i.c.cents, purpose: purposeFor(i), mandate: i.m.ref, signed: i.m.signed })) };
-  const run = await book(list, due, sum, { id: order.id, status: 'laeuft' });
-  if (!run) return;
-  $('done').className = 'soft'; $('done').textContent = 'Wird an die Bank übertragen. Halte dein Gerät für die Freigabe bereit und lass diese Seite offen.'; refresh();
+  const run = (await book([list], due, { id: order.id, status: 'laeuft' }))?.[0];
+  if (!run) return false;
+  $('done').className = 'soft'; $('done').textContent = label + 'Wird an die Bank übertragen. Halte dein Gerät für die Freigabe bereit und lass diese Seite offen.'; refresh();
   sendingNow = true;
   try {
     const r = await fetch('/api/tools/bank', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order }) });
     // Klare Absage vor dem Versand: Einzug wieder freigeben. Bei allem anderen entscheidet das Protokoll des Servers
-    if ([400, 403, 409, 415, 422, 503].includes(r.status)) finishBank(run, { status: 'fehler', message: (await r.json()).message || 'keine Berechtigung' });
+    if ([400, 403, 409, 415, 422, 503].includes(r.status)) await finishBank(run, { status: 'fehler', message: (await r.json()).message || 'keine Berechtigung' });
   } catch { /* Verbindung abgebrochen: pollBank klärt den Stand */ }
   sendingNow = false;
   pollBank();
-};
+  while (!settled.has(run)) await new Promise(done => setTimeout(done, 400));
+  return run.bank.status === 'gesendet';
+}
 // crypto.randomUUID gibt es nur über HTTPS
 const uuid = () => { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + x.toString(16).padStart(2, '0')).join(''); };
 const ALL = ['viewSepa', 'viewLetter', ...Object.values(VIEWS)];

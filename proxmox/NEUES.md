@@ -2,6 +2,14 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.22.0
+
+- **Beträge mit dem Stift ändern:** In beiden Lastschriften steht am Ende jeder Zeile ein Stift für Mitgliedsbeitrag und Aufnahmegebühr. In der Liste zeigen ein grüner Haken und ein graues Kreuz, was eingezogen wird.
+- **Individuelle Beträge:** In der Einzellastschrift ziehst du auch eine Umlage, Material oder Startgeld ein, mit eigenem Text auf dem Kontoauszug. Der Papierkorb nimmt jemanden wieder aus der Liste.
+- **Abwählen gilt in der Einzellastschrift nur einmal:** Nimmst du dort den Mitgliedsbeitrag heraus, bleibt er für das Jahr offen. In der Sammellastschrift befreist du wie bisher für das ganze Kalenderjahr.
+- **Aufnahmegebühr nur bei neuen Mitgliedern:** Sie steht bis zur ersten Lastschrift dabei und wird danach nicht mehr erwähnt. Ein Verzicht gilt dauerhaft.
+- **Mehrere SEPA-Dateien:** Du legst fest, wie viele Lastschriften höchstens in eine Datei dürfen. Jede Datei lässt sich einzeln zurücknehmen. Beim Senden an die Bank werden daraus mehrere Aufträge nacheinander.
+
 ## v1.21.1
 
 - **Volle Breite auf allen Seiten:** Auch Waffenbehörde, Mitglieder aufräumen, Altersklassen, einzelne Einträge und alle Formulare nutzen jetzt den ganzen Bildschirm.

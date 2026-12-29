@@ -10,6 +10,7 @@ use App\Models\Receipt;
 use App\Models\Statement;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Support\AgeClass;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -122,13 +123,17 @@ class ToolsController extends Controller
             'items.*.fee_waived_year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
         ]);
 
-        DB::transaction(function () use ($input) {
+        $states = [];
+        DB::transaction(function () use ($input, &$states) {
             $items = collect($input['items'])->keyBy('id');
             Membership::withoutGlobalScopes()->where('club_id', getPermissionsTeamId())->whereIn('id', $items->keys())->get()
-                ->each(function (Membership $membership) use ($items) {
+                ->each(function (Membership $membership) use ($items, &$states) {
                     $item = $items[$membership->id];
-                    // "done" stands for members from before this was recorded
-                    if (isset($item['admission']) && $membership->admission_fee_state !== 'done') {
+                    // "done" stands for members from before this was recorded. Whoever was
+                    // imported although they have just joined may still have to pay
+                    $isDue = $membership->admission_fee_state !== 'done'
+                        || (($item['admission'] ?? '') === 'open' && $membership->started_at?->gt(AgeClass::today()->subYear()->subDay()));
+                    if (isset($item['admission']) && $isDue) {
                         $membership->admission_fee_state = $item['admission'];
                         $membership->admission_fee_note = $item['note'] ?? null;
                     }
@@ -143,11 +148,12 @@ class ToolsController extends Controller
                         $membership->fee_waived_year = $item['fee_waived_year'];
                     }
                     $membership->save();
+                    $states[$membership->id] = $membership->admission_fee_status;
                 });
         });
         Membership::followDates((int) getPermissionsTeamId());
 
-        return response()->json(['ok' => true]);
+        return response()->json(['ok' => true, 'admission' => (object) $states]);
     }
 
     /** Names of the divisions per member, they are missing in the export of vereinfacht. */

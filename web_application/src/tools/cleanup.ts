@@ -9,6 +9,7 @@ type Run = {
     before?: Record<string, unknown>;
     items?: Record<string, unknown>;
     admission?: Record<string, unknown>;
+    extra?: Record<string, unknown>;
     activate?: string[];
     bank?: { status?: string };
 };
@@ -80,6 +81,7 @@ export async function forgetMemberships(ids: string[]) {
                 delete run.before?.[id];
                 delete run.items?.[id];
                 delete run.admission?.[id];
+                delete run.extra?.[id];
             }
         }
         for (const run of data.runs ?? []) {

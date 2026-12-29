@@ -235,6 +235,29 @@ class MemberRecordTest extends TestCase
         $this->actingAs($this->club)->postJson('/api/v1/member-records', $this->data())->assertForbidden();
     }
 
+    public function test_recently_imported_members_may_still_pay_the_admission_fee(): void
+    {
+        $id = $this->store()->json('id');
+        $membership = $this->member($id)->membership_id;
+        $user = $this->user();
+        $send = fn (string $state) => $this->actingAs($user)->postJson('/api/v1/tools/memberships', ['items' => [['id' => $membership, 'admission' => $state]]])->assertOk()->json("admission.$membership");
+        $import = fn (string $start) => DB::table('memberships')->update(['admission_fee_state' => 'done', 'started_at' => $start]);
+        $today = AgeClass::today();
+
+        $import($today->copy()->subYears(3)->toDateString());
+        $this->assertSame('done', $send('open'));
+
+        $import($today->copy()->subMonths(2)->toDateString());
+        $this->assertSame('done', $send('collected'));
+        $this->assertSame('open', $send('open'));
+        $this->assertSame('collected', $send('collected'));
+
+        // Juniors never pay it
+        $import($today->copy()->subMonths(2)->toDateString());
+        DB::table('members')->where('id', $id)->update(['birthday' => $today->copy()->subYears(15)->toDateString()]);
+        $this->assertSame('exempt', $send('open'));
+    }
+
     public function test_blank_rich_texts_count_as_empty(): void
     {
         $this->club->replaceTranslations('apply_title', ['de' => '<p></p>'])->save();
