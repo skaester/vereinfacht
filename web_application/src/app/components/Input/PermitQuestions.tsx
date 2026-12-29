@@ -1,13 +1,16 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import TextInput from './TextInput';
 
 const PERMITS = ['hasYellowWeaponLicense', 'hasHuntingLicense'] as const;
+type Answers = Partial<Record<(typeof PERMITS)[number], boolean | null>>;
 
 interface Props {
     /** For forms with several persons. */
     prefix?: string;
-    values?: Partial<Record<(typeof PERMITS)[number], boolean | null>>;
+    values?: Answers & { weaponAuthorityEmail?: string };
     errors?: Record<string, string[] | undefined>;
 }
 
@@ -18,6 +21,8 @@ export default function PermitQuestions({
     errors = {},
 }: Props) {
     const t = useTranslations('application.permits');
+    const [answers, setAnswers] = useState<Answers>(values);
+    const [email, setEmail] = useState(values.weaponAuthorityEmail ?? '');
 
     return (
         <>
@@ -36,6 +41,12 @@ export default function PermitQuestions({
                                     name={`${prefix}${name}`}
                                     value={String(answer)}
                                     defaultChecked={values[name] === answer}
+                                    onChange={() =>
+                                        setAnswers((current) => ({
+                                            ...current,
+                                            [name]: answer,
+                                        }))
+                                    }
                                     required
                                 />
                                 {t(answer ? 'yes' : 'no')}
@@ -49,6 +60,25 @@ export default function PermitQuestions({
                     )}
                 </fieldset>
             ))}
+            {PERMITS.some((name) => answers[name]) && (
+                <div>
+                    <TextInput
+                        id={`${prefix}weaponAuthorityEmail`}
+                        name={`${prefix}weaponAuthorityEmail`}
+                        type="email"
+                        label={t('authority_email')}
+                        help={t('authority_help')}
+                        maxLength={255}
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                    />
+                    {errors.weaponAuthorityEmail && (
+                        <p className="mt-1 text-sm text-red-600">
+                            {errors.weaponAuthorityEmail.join(' ')}
+                        </p>
+                    )}
+                </div>
+            )}
         </>
     );
 }

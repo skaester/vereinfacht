@@ -87,7 +87,7 @@ class MemberCleanupController extends ClubAreaController
             'due' => $list->filter(fn ($item) => $item['isDue'] && !$item['isKept'])->values(),
             'kept' => $list->filter(fn ($item) => $item['isKept'])->values(),
             'undated' => $list->filter(fn ($item) => !$item['dueFrom'] && !$item['isKept'])->values(),
-            'later' => ['count' => $later->count(), 'from' => $later->min('dueFrom')],
+            'later' => $later->sortBy('dueFrom')->values(),
         ];
     }
 

@@ -78,6 +78,11 @@ export default async function Page({ params }: Props) {
                 may(access, 'update memberships')
             }
             weaponCard={weaponCard}
+            authorityEmail={
+                weapons && !('error' in weapons)
+                    ? weapons.emails[id]
+                    : undefined
+            }
             mandate={mandate}
             today={today()}
             club={{

@@ -104,6 +104,7 @@ class PublicMembershipApplicationRequest extends FormRequest
             // Always asked, there is no default answer
             'members.*.hasYellowWeaponLicense' => ['required', 'boolean'],
             'members.*.hasHuntingLicense' => ['required', 'boolean'],
+            'members.*.weaponAuthorityEmail' => ['nullable', 'email', 'max:255'],
             'members.*.divisions' => ['nullable', 'array'],
             'members.*.divisions.*.id' => ['required', Rule::in($divisionIds)],
         ];

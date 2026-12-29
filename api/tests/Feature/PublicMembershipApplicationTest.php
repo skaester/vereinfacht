@@ -121,11 +121,15 @@ class PublicMembershipApplicationTest extends TestCase
         $send($payload)->assertUnprocessable()->assertJsonValidationErrors(['members.0.hasYellowWeaponLicense', 'members.1.hasHuntingLicense']);
 
         $payload['members'][0]['hasYellowWeaponLicense'] = true;
+        $payload['members'][0]['weaponAuthorityEmail'] = 'keine';
         $payload['members'][1]['hasHuntingLicense'] = true;
+        $send($payload)->assertJsonValidationErrors(['members.0.weaponAuthorityEmail']);
+        $payload['members'][0]['weaponAuthorityEmail'] = 'amt@behoerde.test';
         $send($payload)->assertCreated();
         [$jane, $john] = Member::withoutGlobalScopes()->where('club_id', $club->id)->orderBy('id')->get()->all();
         $this->assertSame([false, true], [$jane->has_hunting_license, $john->has_hunting_license]);
         $license = \App\Models\WeaponLicense::where('club_id', $club->id)->sole();
+        $this->assertSame('amt@behoerde.test', $license->authority_email);
         $this->assertSame([$jane->id, true, false], [$license->member_id, $license->is_yellow, $license->describe()['hasLeft']]);
 
         // The list can be sorted by both, by the weapon card only with the right to see it

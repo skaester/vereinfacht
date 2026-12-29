@@ -74,7 +74,7 @@ class MemberCleanupTest extends TestCase
 
         $this->assertSame(['Anna', 'Bert'], $this->names('due'));
         $this->assertSame(['Emil'], $this->names('undated'));
-        $this->getJson('/api/v1/member-cleanup')->assertJsonPath('years', 3)->assertJsonPath('later', ['count' => 1, 'from' => '2028-01-01']);
+        $this->getJson('/api/v1/member-cleanup')->assertJsonPath('years', 3)->assertJsonCount(1, 'later')->assertJsonPath('later.0.name', 'Carl Muster')->assertJsonPath('later.0.dueFrom', '2028-01-01');
 
         foreach ([0, 100, 'x', 2.5, null] as $wrong) {
             $this->postJson('/api/v1/member-cleanup/years', ['years' => $wrong])->assertUnprocessable();

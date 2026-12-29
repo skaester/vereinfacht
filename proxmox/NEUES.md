@@ -2,6 +2,18 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.20.0
+
+- **Alle auf einmal auswählen:** Oben in der Auswahlspalte steht jetzt ein Kästchen für alle angezeigten Zeilen, bei Lastschrift, Serienbriefen, Serien-E-Mails, Geburtstagen, offenen Beiträgen, Spenden und Import. Die Knöpfe „Alle anhaken“ und „Alle abhaken“ entfallen. Wurde bei jemandem schon eingezogen, fragt die Lastschrift vorher nach.
+- **Mehrere Mitglieder löschen:** Unter Mitglieder ankreuzen und auf **Löschen** klicken. Die Sicherheitsabfrage zeigt alle Namen und warnt, wenn etwas dagegen spricht.
+- **Seite des Mitglieds:** Auf breiten Bildschirmen stehen die Blöcke nebeneinander, auch beim Bearbeiten.
+- **Sachkunde Standaufsicht:** So heißt „Ist Aufsicht“ jetzt. Die Bescheinigung steht beim Mitglied direkt daneben. Unter Aufsichten gibt es eine Tabelle mit Suche, Sortierung und Filtern.
+- **Waffenbehörde als Tabelle:** Ein Klick auf eine Zeile öffnet die Einzelheiten. Darüber legst du fest, wie E-Mail und Brief aussehen. Anhänge sind möglich.
+- **E-Mail-Adresse der Waffenbehörde:** Der Online-Antrag fragt freiwillig danach, wenn jemand eine gelbe WBK oder einen Jagdschein hat. Sie steht beim Mitglied und in der Tabelle der Waffenbehörde.
+- **Geburtstage & Jubiläen** sind aufgebaut wie die Lastschrift.
+- **Mitglieder aufräumen** zeigt auch, wer als Nächstes folgt.
+- **Briefe und E-Mails:** Absenderzeile und Logo werden aus den Vereinsdaten vorgeschlagen, solange dort nichts eingetragen ist.
+
 ## v1.19.0
 
 - **Mitglieder aufräumen:** Unter Werkzeuge steht, wer schon lange ausgetreten oder verstorben ist und gelöscht werden kann. Vorgeschlagen wird drei Jahre nach Ende des Austrittsjahres, die Frist änderst du dort. Gelöscht wird nur, wen du ankreuzt und bestätigst. Offene Beiträge, ein Einzug in den letzten 14 Monaten und eine fehlende Meldung an die Waffenbehörde sperren das Löschen.

@@ -9,6 +9,7 @@ use App\Models\Member;
 use App\Models\Membership;
 use App\Models\MembershipType;
 use App\Models\PaymentPeriod;
+use App\Models\WeaponLicense;
 use App\Support\Iban;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -45,6 +46,7 @@ class ToolsImportController extends Controller
         $clubId = (int) getPermissionsTeamId();
 
         $members = Member::withoutGlobalScopes()->where('club_id', $clubId)->with(['membership.membershipType'])->get();
+        $authorities = WeaponLicense::where('club_id', $clubId)->whereNotNull('member_id')->pluck('authority_email', 'member_id');
 
         return response()->json([
             'types' => MembershipType::withoutGlobalScopes()->where('club_id', $clubId)->orderBy('sort_order')->get()
@@ -56,6 +58,7 @@ class ToolsImportController extends Controller
                 'id' => $member->id,
                 ...$member->only(['member_number', 'first_name', 'last_name', 'gender', 'email', 'functions', 'status', 'has_hunting_license', 'is_range_supervisor', ...self::TEXTS]),
                 ...collect(self::DATES)->mapWithKeys(fn ($name) => [$name => $member->$name?->format('Y-m-d')]),
+                'authority_email' => (string) $authorities->get($member->id),
                 'membership' => $member->membership ? [
                     'id' => $member->membership->id,
                     'owner' => $member->membership->owner_member_id === $member->id,
@@ -114,6 +117,7 @@ class ToolsImportController extends Controller
             'member.email' => ['nullable', 'email:rfc', 'max:255'],
             'member.has_hunting_license' => ['sometimes', 'boolean'],
             'member.is_range_supervisor' => ['sometimes', 'boolean'],
+            'member.authority_email' => ['nullable', 'email:rfc', 'max:255'],
             'member.functions' => ['nullable', 'string', 'max:2000'],
             ...array_fill_keys(array_map(fn ($name) => "member.$name", self::TEXTS), ['nullable', 'string', 'max:255']),
             ...array_fill_keys(array_map(fn ($name) => "member.$name", self::DATES), ['nullable', 'date_format:Y-m-d', 'after:1899-12-31']),
@@ -143,7 +147,10 @@ class ToolsImportController extends Controller
         } else {
             unset($data['member_number']);
         }
-        $member->fill($data)->save();
+        $member->fill(Arr::except($data, 'authority_email'))->save();
+        if (Arr::has($data, 'authority_email')) {
+            WeaponLicense::setAuthorityEmail($member, $data['authority_email']);
+        }
 
         if (!empty($row['membership'])) {
             $this->storeMembership($clubId, $member, $row['membership']);

@@ -97,6 +97,7 @@ class MemberResource extends Resource
                     // Asked for everybody who joins, there is no default answer
                     Radio::make('has_yellow_weapon_license')->label(__('member.has_yellow_weapon_license'))->boolean(__('member.yes'), __('member.no'))->inline()->required()->dehydrated(false)->visibleOn('create'),
                     Radio::make('has_hunting_license')->label(__('member.has_hunting_license'))->boolean(__('member.yes'), __('member.no'))->inline()->required(),
+                    TextInput::make('weapon_authority_email')->label(__('member.weapon_authority_email'))->email()->maxLength(255)->dehydrated(false)->visibleOn('create'),
                     DatePicker::make('hunting_license_valid_until')->label(__('member.hunting_license_valid_until')),
                     Toggle::make('is_range_supervisor')->label(__('member.is_range_supervisor')),
                 ]),

@@ -31,6 +31,7 @@ export interface FormMember extends Omit<
     /** Must be answered, so it is null at first. */
     hasYellowWeaponLicense: boolean | null;
     hasHuntingLicense: boolean | null;
+    weaponAuthorityEmail: string;
 }
 export interface Application {
     steps: ApplicationSteps;
@@ -69,6 +70,7 @@ export function getInitialMemberData(hasConsentedMediaPublication: boolean) {
         divisions: [],
         hasYellowWeaponLicense: null,
         hasHuntingLicense: null,
+        weaponAuthorityEmail: '',
         hasConsentedMediaPublication,
     };
 }

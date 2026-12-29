@@ -151,6 +151,11 @@ class MemberRecordController extends Controller
                 WeaponLicense::setCard($member, $data['weaponCard']);
             }
 
+            // Whoever adds a member is asked for it, later it belongs to the weapon permits
+            if (Arr::has($data, 'weaponAuthorityEmail') && ($member->wasRecentlyCreated || $request->user()->can('update weapons'))) {
+                WeaponLicense::setAuthorityEmail($member, $data['weaponAuthorityEmail']);
+            }
+
             if ($withMembership) {
                 $this->saveMembership($member, $membership, $data);
             }
@@ -183,6 +188,7 @@ class MemberRecordController extends Controller
             ...array_fill_keys(self::DATES, $date),
             // Asked for everybody who joins, there is no default answer
             ...$isNew ? ['hasHuntingLicense' => ['required', 'boolean'], 'hasYellowWeaponLicense' => ['required', 'boolean']] : ['hasHuntingLicense' => ['nullable', 'boolean'], 'weaponCard' => ['nullable', Rule::in(['no', 'yes', 'yellow'])]],
+            'weaponAuthorityEmail' => ['nullable', 'email:rfc', 'max:255'],
             'isRangeSupervisor' => ['nullable', 'boolean'],
             'chosenAgeClass' => ['nullable', Rule::in(AgeClass::keys())],
             'hasConsentedMediaPublication' => ['nullable', 'boolean'],

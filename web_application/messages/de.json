@@ -101,7 +101,10 @@
             "yes": "Ja",
             "no": "Nein",
             "help": "Der Verein braucht diese Angaben für Schießnachweise und seine Meldepflichten.",
-            "summary": "Gelbe WBK: {card, select, true {ja} other {nein}} · Jagdschein: {hunter, select, true {ja} other {nein}}"
+            "summary": "Gelbe WBK: {card, select, true {ja} other {nein}} · Jagdschein: {hunter, select, true {ja} other {nein}}",
+            "authority_email": "E-Mail-Adresse deiner Waffenbehörde (freiwillig)",
+            "authority_help": "Falls du sie kennst. Sie steht meist auf der Internetseite deines Kreises oder deiner Stadt.",
+            "authority_short": "Waffenbehörde"
         }
     },
     "auth": {
@@ -1189,7 +1192,32 @@
         "mandate_signed": "{count, plural, =0 {Kein Unterschriftsdatum wird neu eingetragen.} one {1 Unterschriftsdatum wird neu eingetragen.} other {# Unterschriftsdaten werden neu eingetragen.}}",
         "mandate_replace": "{count, plural, one {Bei 1 Person steht schon ein anderes Datum. Auch dort ersetzen} other {Bei # Personen steht schon ein anderes Datum. Auch dort ersetzen}}",
         "mandate_hint": "Trage nur ein Datum ein, das wirklich auf den unterschriebenen Mandaten steht. Ausgetretene und Verstorbene werden bei den Mandatsdaten übersprungen.",
-        "mandate_done": "Mandatsreferenzen vergeben: {references}. Unterschriftsdaten eingetragen: {signed}."
+        "mandate_done": "Mandatsreferenzen vergeben: {references}. Unterschriftsdaten eingetragen: {signed}.",
+        "delete": {
+            "open": "Löschen",
+            "checking": "Wird geprüft …",
+            "title": "{count, plural, =0 {Niemand gefunden} one {1 Mitglied endgültig löschen?} other {# Mitglieder endgültig löschen?}}",
+            "description": "Gelöscht werden auch Vertrag, Bankverbindung, Mandat und Dokumente. Zurück bekommst du sie nur über eine Sicherung.",
+            "short": {
+                "active": "noch aktiv",
+                "claim": "Beitrag offen",
+                "debit": "Einzug in den letzten 14 Monaten",
+                "weapon": "nicht an die Waffenbehörde gemeldet"
+            },
+            "warning": {
+                "active": "{count, plural, one {1 Person ist} other {# Personen sind}} noch Mitglied im Verein.",
+                "claim": "{count, plural, one {1 Person hat} other {# Personen haben}} einen offenen Beitrag. Er verschwindet aus „Offene Beiträge“.",
+                "debit": "{count, plural, one {Bei 1 Person} other {Bei # Personen}} wurde in den letzten 14 Monaten eingezogen. Das Mandat ist danach nicht mehr nachweisbar, falls jemand der Abbuchung widerspricht.",
+                "weapon": "{count, plural, one {Bei 1 Person} other {Bei # Personen}} ist der Austritt noch nicht an die Waffenbehörde gemeldet. Die Meldung bleibt unter „Waffenbehörde“ stehen."
+            },
+            "anyway": "Trotzdem löschen",
+            "confirm": "Endgültig löschen",
+            "busy": "Wird gelöscht …",
+            "cancel": "Abbrechen",
+            "close": "Schließen",
+            "done": "{count, plural, =0 {Niemand wurde gelöscht} one {1 Mitglied wurde gelöscht} other {# Mitglieder wurden gelöscht}}",
+            "failed": "Das hat nicht geklappt. Bitte noch einmal versuchen."
+        }
     },
     "age_classes": {
         "title": "Altersklassen (Flinte), Sportjahr {year}",
@@ -1206,13 +1234,10 @@
     "supervisor": {
         "title": "Aufsichten",
         "short": "Aufsicht",
-        "is": "Ist Aufsicht",
+        "is": "Sachkunde Standaufsicht",
         "filter": "Nur Aufsichten",
-        "count": "{count, plural, =0 {Noch keine Aufsichten} one {1 Aufsicht} other {# Aufsichten}}",
-        "add": "Eine neue Aufsicht trägst du beim Mitglied ein, im Abschnitt „Aufsicht“.",
+        "add": "Eine neue Aufsicht trägst du beim Mitglied ein.",
         "to_members": "Zu den Mitgliedern",
-        "to_member": "Zum Mitglied",
-        "number": "Nr. {number}",
         "issuedAt": "Ausgestellt am",
         "validUntil": "Gültig bis (falls befristet)",
         "no_files": "Bescheinigung fehlt",
@@ -1229,13 +1254,21 @@
             "ending": "Läuft bald ab",
             "expired": "Abgelaufen"
         },
-        "sort": {
+        "search": "Name oder Nummer suchen",
+        "edit_title": "{name}",
+        "close": "Schließen",
+        "column": {
             "name": "Name",
-            "number": "Mitgliedsnummer",
+            "number": "Nr.",
             "issuedAt": "Ausgestellt am",
             "validUntil": "Gültig bis",
-            "files": "Bescheinigung fehlt zuerst"
-        }
+            "files": "Bescheinigung"
+        },
+        "filter_missing": "Bescheinigung fehlt",
+        "filter_expired": "Abgelaufen",
+        "unlimited": "unbefristet",
+        "expired_on": "abgelaufen am {date}",
+        "ending_on": "{date} (läuft bald ab)"
     },
     "weapon": {
         "title": "Waffenbehörde",
@@ -1244,8 +1277,6 @@
         "done": "Erledigt",
         "left": "Ausgetreten am {date}",
         "deceased": "Verstorben am {date}",
-        "leaving": "Tritt aus am {date}",
-        "informed": "Gemeldet am {date}",
         "former": "Gelöschtes Mitglied",
         "authority": "Name und Anschrift der Waffenbehörde",
         "informed_on": "Der Behörde gemeldet am",
@@ -1255,7 +1286,7 @@
         "to_member": "Zum Mitglied",
         "authority_email": "E-Mail-Adresse der Waffenbehörde",
         "mail": "Per E-Mail melden",
-        "mail_text": "Text der E-Mail",
+        "mail_text": "Text",
         "mail_send": "E-Mail jetzt senden",
         "mail_help": "Der Verein bekommt eine Kopie als Nachweis. Das Datum der Meldung wird eingetragen. Eine E-Mail ist nicht so geschützt wie ein Brief: Frag die Behörde, ob sie Meldungen so annimmt.",
         "mail_not_ready": "Der E-Mail-Versand ist noch nicht eingerichtet. Das geht im Admin-Panel unter Vereine → Bearbeiten.",
@@ -1282,15 +1313,54 @@
         "clear_one": "Aus der Liste löschen",
         "clear_confirm": "{count, plural, one {Diese erledigte Meldung aus der Liste löschen?} other {Alle # erledigten Meldungen aus der Liste löschen?}} Bei Mitgliedern bleibt das Datum der Meldung auf ihrer Seite stehen.",
         "clear_former": "{count, plural, one {Achtung: 1 Eintrag gehört zu einem gelöschten Mitglied. Dessen Meldedatum ist danach endgültig weg.} other {Achtung: # Einträge gehören zu gelöschten Mitgliedern. Deren Meldedaten sind danach endgültig weg.}}",
-        "sort": {
-            "none": "Übliche Reihenfolge",
+        "mail_subject": "Betreff",
+        "to_report": "zu melden",
+        "leaves": "tritt noch aus",
+        "reported": "gemeldet",
+        "none": "noch nicht eingetragen",
+        "open_row": "Details zu {name}",
+        "files": "Anhänge",
+        "choose_files": "Dateien auswählen",
+        "no_files": "Keine Datei ausgewählt",
+        "remove_file": "{name} entfernen",
+        "column": {
             "name": "Name",
-            "number": "Mitgliedsnummer",
+            "number": "Nr.",
             "leftOn": "Austritt",
-            "informedOn": "Gemeldet am",
-            "authority": "Behörde",
-            "city": "Ort"
-        }
+            "permit": "Erlaubnis",
+            "authority": "Zuständige Behörde",
+            "authorityEmail": "E-Mail der Behörde",
+            "state": "Stand",
+            "informedOn": "Gemeldet am"
+        },
+        "template": {
+            "title": "Vorlage für die Meldung",
+            "help": "So sehen E-Mail und Brief an die Behörde aus. Vor dem Senden kannst du den Text bei jeder Person noch ändern.",
+            "subject": "Betreff",
+            "body": "Text",
+            "fields": "Platzhalter einfügen",
+            "unknown": "Unbekannte Platzhalter: {fields}",
+            "shared": "Absender und Schluss",
+            "shared_help": "Diese Angaben gelten auch für Serien-E-Mails und Serienbriefe.",
+            "shared_locked": "Diese Angaben gelten auch für Serien-E-Mails und Serienbriefe. Ändern kann sie nur, wer die Werkzeuge nutzen darf.",
+            "sender": "Absenderzeile",
+            "sender_help": "Bleibt sie leer, stehen dort Name und Anschrift des Vereins.",
+            "info": "Angaben (z. B. Ansprechperson, Telefon)",
+            "sign": "Schluss",
+            "logo": "Vereinslogo in E-Mail und Brief zeigen",
+            "no_logo": "Es ist noch kein Logo hochgeladen.",
+            "choose_logo": "Bild auswählen",
+            "other_logo": "Anderes Bild auswählen",
+            "logo_failed": "Das Bild konnte nicht gelesen werden oder ist zu groß.",
+            "save": "Vorlage speichern",
+            "saved": "Gespeichert.",
+            "reset": "Standardtext einsetzen",
+            "preview": "Vorschau",
+            "preview_for": "Vorschau für",
+            "sample": "Beispiel"
+        },
+        "mail_failed": "Die E-Mail wurde nicht gesendet. Bitte noch einmal versuchen.",
+        "files_too_big": "Die Anhänge dürfen zusammen höchstens 8 MB groß sein."
     },
     "change_log": {
         "title": "Änderungsprotokoll",
@@ -1326,7 +1396,7 @@
             "work_phone_number": "Telefon (geschäftlich)",
             "member_number": "Mitgliedsnummer",
             "has_hunting_license": "Jagdschein",
-            "is_range_supervisor": "Aufsicht",
+            "is_range_supervisor": "Sachkunde Standaufsicht",
             "supervisor_issued_at": "Aufsicht: ausgestellt am",
             "supervisor_valid_until": "Aufsicht: gültig bis",
             "association_number": "Verbandsnummer",
@@ -1359,7 +1429,8 @@
             "work_charges": "Ersatzbeträge für Arbeitsstunden",
             "log_cleared": "Protokoll geleert",
             "keep_data": "Nicht zum Löschen vorschlagen",
-            "cleanup_years": "Löschen vorschlagen nach (Jahren)"
+            "cleanup_years": "Löschen vorschlagen nach (Jahren)",
+            "weapon_authority_email": "E-Mail-Adresse der Waffenbehörde"
         },
         "clear": "Protokoll leeren",
         "clear_confirm": "Wirklich alle Einträge des Änderungsprotokolls endgültig löschen? Die Daten der Mitglieder bleiben unverändert. Dass du das Protokoll geleert hast, bleibt als Eintrag stehen."
@@ -1418,7 +1489,7 @@
         "saved": "Gespeichert.",
         "due": "{count, plural, =0 {Niemand kann gelöscht werden} one {1 Person kann gelöscht werden} other {# Personen können gelöscht werden}}",
         "due_help": "Gelöscht wird nur, wen du ankreuzt und danach noch einmal bestätigst. Von selbst löscht vereinfacht niemanden.",
-        "later": "{count, plural, one {Eine weitere Person folgt} other {# weitere Personen folgen}}, frühestens ab dem {date}.",
+        "later": "{count, plural, one {1 Person folgt später} other {# Personen folgen später}}",
         "select_all": "Alle ohne Hinderungsgrund ankreuzen",
         "select": "{name} ankreuzen",
         "name": "Name",
@@ -1452,6 +1523,8 @@
         "undated_help": "Hier kann vereinfacht die Frist nicht berechnen. Trage das Austritts- oder Sterbedatum beim Mitglied nach.",
         "add_date": "Datum nachtragen",
         "kept": "Nicht vorgeschlagen",
-        "kept_help": "Diese Personen bleiben gespeichert, bis du sie wieder vorschlagen lässt."
+        "kept_help": "Diese Personen bleiben gespeichert, bis du sie wieder vorschlagen lässt.",
+        "later_help": "Hier ist die Frist noch nicht abgelaufen. Spricht schon etwas dagegen, kannst du es in Ruhe erledigen.",
+        "dueFrom": "Wird vorgeschlagen ab"
     }
 }

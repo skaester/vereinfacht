@@ -19,7 +19,7 @@ export const memberExtraFields = {
         },
         {
             name: 'isRangeSupervisor',
-            label: 'supervisor.short',
+            label: 'supervisor.is',
             type: 'boolean',
         },
     ],

@@ -1,29 +1,16 @@
 import { listWeaponLicenses, type WeaponLicense } from '@/actions/club-areas';
 import MessageBox from '@/app/components/MessageBox';
-import SortParamSelect from '@/app/components/Table/SortParamSelect';
 import Text from '@/app/components/Text/Text';
 import { getPermissions } from '@/tools/access';
+import { readReportTemplate } from '@/tools/report-template';
+import { composeReport } from '@/tools/weapon-report';
 import { may } from '@/utils/may';
-import { sortBy } from '@/utils/sort';
 import { getTranslations } from 'next-intl/server';
 import ClearReports from './clear-reports';
-import { WeaponLicenseItem } from './weapon-license';
+import ReportTemplateCard from './report-template';
+import WeaponTable from './weapon-table';
 
-const orders: Record<string, (item: WeaponLicense) => unknown> = {
-    name: ({ name }) => name,
-    number: ({ number }) => number,
-    leftOn: ({ leftOn }) => leftOn,
-    informedOn: ({ informedOn }) => informedOn,
-    authority: ({ authority }) => authority,
-    city: ({ city }) => city,
-};
-
-export default async function Page({
-    searchParams,
-}: {
-    searchParams: Promise<{ sort?: string }>;
-}) {
-    const { sort = '' } = await searchParams;
+export default async function Page() {
     const t = await getTranslations('weapon');
     const [result, access] = await Promise.all([
         listWeaponLicenses(),
@@ -34,6 +21,8 @@ export default async function Page({
         return <MessageBox preset="error" message={result.error} />;
     }
 
+    const { club, mailReady } = result;
+    const template = await readReportTemplate(club.logoUrl);
     const mayChange = may(access, 'update weapons');
     const departures = result.departures.filter((item) => !item.isHidden);
     const isDone = (item: WeaponLicense) =>
@@ -41,48 +30,44 @@ export default async function Page({
     const open = departures.filter((item) => item.hasLeft && !isDone(item));
     const planned = departures.filter((item) => !item.hasLeft && !isDone(item));
     const done = departures.filter(isDone);
-    const list = (items: WeaponLicense[]) => (
-        <div className="mt-3 divide-y divide-slate-200 border-t border-slate-200">
-            {(orders[sort] ? sortBy(items, orders[sort]) : items).map(
-                (item) => (
-                    <WeaponLicenseItem
-                        // Shows the saved state after a report or a dismissal
-                        key={`${item.id}-${item.informedOn}-${item.isDismissed}`}
-                        item={item}
-                        mayChange={mayChange}
-                        mailReady={result.mailReady}
-                        seesMembers={may(access, 'view members')}
-                    />
-                ),
-            )}
-        </div>
+    const table = (items: WeaponLicense[], isFinished = false) => (
+        <WeaponTable
+            items={items.map((item) => {
+                const { subject, text } = composeReport(item, template, club);
+
+                return { ...item, subject, report: text };
+            })}
+            isFinished={isFinished}
+            mayChange={mayChange}
+            mailReady={mailReady}
+            seesMembers={may(access, 'view members')}
+        />
     );
-    const card = 'shadow-card rounded-3xl bg-white p-6';
+    const card = 'shadow-card min-w-0 rounded-3xl bg-white p-6';
 
     return (
-        <div className="col-span-2 flex max-w-4xl flex-col gap-6">
-            {departures.length > 1 && (
-                <SortParamSelect
-                    value={orders[sort] ? sort : ''}
-                    options={['', ...Object.keys(orders)].map((key) => [
-                        key,
-                        t(`sort.${key || 'none'}` as 'sort.none'),
-                    ])}
+        <div className="col-span-2 flex max-w-7xl min-w-0 flex-col gap-6">
+            {mayChange && (
+                <ReportTemplateCard
+                    initial={template}
+                    club={club}
+                    mayShare={may(access, 'view tools')}
+                    members={[...open, ...planned, ...done]}
                 />
             )}
             <section className={card} data-cy="weapons-open">
                 <Text preset="headline" tag="h2">
                     {t('open', { count: open.length })}
                 </Text>
-                <Text className="mt-2">{t('open_help')}</Text>
-                {open.length > 0 && list(open)}
+                <Text className="mt-2 max-w-4xl">{t('open_help')}</Text>
+                {open.length > 0 && table(open)}
             </section>
             {planned.length > 0 && (
                 <section className={card} data-cy="weapons-planned">
                     <Text preset="headline" tag="h2">
                         {t('planned')}
                     </Text>
-                    {list(planned)}
+                    {table(planned)}
                 </section>
             )}
             {done.length > 0 && (
@@ -93,7 +78,7 @@ export default async function Page({
                         </Text>
                         {mayChange && <ClearReports items={done} />}
                     </div>
-                    {list(done)}
+                    {table(done, true)}
                 </section>
             )}
         </div>

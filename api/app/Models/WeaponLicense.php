@@ -42,6 +42,19 @@ class WeaponLicense extends Model
         ChangeLog::add($member->club_id, $member, 'weapon_license', $text[$old], $text[$card]);
     }
 
+    /** The address of the authority in charge. Members without an entry only get one if there is something to keep. */
+    public static function setAuthorityEmail(Member $member, ?string $email): void
+    {
+        $email = trim((string) $email) ?: null;
+        $license = self::firstOrNew(['member_id' => $member->id], ['club_id' => $member->club_id, 'has_card' => false]);
+        $old = $license->authority_email;
+        if ($old === $email) {
+            return;
+        }
+        $license->fill(['authority_email' => $email])->save();
+        ChangeLog::add($member->club_id, $member, 'weapon_authority_email', $old, $email);
+    }
+
     public function card(): string
     {
         return $this->has_card ? ($this->is_yellow ? 'yellow' : 'yes') : 'no';
@@ -66,24 +79,6 @@ class WeaponLicense extends Model
             ->sortBy(fn ($item) => mb_strtolower($item['name']))->values();
     }
 
-    /** What the person has, as part of a sentence. */
-    public static function permits(array $item): string
-    {
-        return implode(' und ', array_filter([$item['hasCard'] ? 'eine Waffenbesitzkarte' : null, $item['hunter'] ? 'einen Jagdschein' : null]));
-    }
-
-    /** The duty to report only exists for sport shooters with a weapon card. */
-    public static function reason(array $item): string
-    {
-        return 'Nach unserer Kenntnis besitzt die genannte Person ' . self::permits($item) . '. '
-            . ($item['hasCard'] ? 'Wir teilen Ihnen das Ausscheiden nach § 15 Absatz 5 des Waffengesetzes mit.' : 'Wir informieren Sie hiermit über das Ausscheiden.');
-    }
-
-    public static function subject(array $item): string
-    {
-        return 'Ausscheiden eines Mitglieds mit ' . ($item['hasCard'] ? 'Waffenbesitzkarte' : 'Jagdschein');
-    }
-
     /** What a letter needs to name the person. */
     public static function person(Member $member): array
     {
@@ -102,25 +97,6 @@ class WeaponLicense extends Model
         return in_array($membership?->status, ['cancelled', 'deceased'], true)
             ? ($membership->ended_at?->format('Y-m-d') ?? AgeClass::today()->toDateString())
             : null;
-    }
-
-    /** The report as an email. The user can still change it. */
-    public static function report(array $item, Club $club): string
-    {
-        $day = fn (?string $iso) => $iso ? date('d.m.Y', strtotime($iso)) : '–';
-        $sentence = match (true) {
-            $item['deceased'] => "das folgende Mitglied unseres Vereins ist am {$day($item['leftOn'])} verstorben:",
-            $item['hasLeft'] => "das folgende Mitglied ist am {$day($item['leftOn'])} aus unserem Verein ausgeschieden:",
-            default => "das folgende Mitglied scheidet am {$day($item['leftOn'])} aus unserem Verein aus:",
-        };
-        $person = array_filter([$item['name'], $item['birthday'] ? "geboren am {$day($item['birthday'])}" : null, $item['address'], $item['city']]);
-        $sender = array_filter([$club->extended_title ?: $club->title, $club->address, trim("{$club->zip_code} {$club->city}")]);
-
-        return implode("\n\n", [
-            'Sehr geehrte Damen und Herren,', $sentence, implode("\n", $person),
-            self::reason($item),
-            "Mit freundlichen Grüßen\n" . implode("\n", $sender),
-        ]);
     }
 
     public function describe(): array

@@ -90,9 +90,8 @@ class ClubAreasTest extends TestCase
         WeaponLicense::setCard($this->member, 'yes');
         Membership::withoutGlobalScopes()->find($this->member->membership_id)->update(['status' => 'cancelled', 'ended_at' => now()->subDay()]);
         $id = WeaponLicense::sole()->id;
-        $mail = ['email' => 'waffen@behoerde.test', 'text' => $this->getJson('/api/v1/weapon-licenses')->json('departures.0.report')];
-        $this->assertStringContainsString($this->member->last_name, $mail['text']);
-        $this->assertStringContainsString('01.05.1980', $mail['text']);
+        $mail = ['email' => 'waffen@behoerde.test', 'subject' => 'Austritt', 'text' => "Ausgetreten ist <b>\n{$this->member->full_name}"];
+        $this->postJson("/api/v1/weapon-licenses/$id/mail", ['subject' => "A\nBcc: x@y.test"] + $mail)->assertUnprocessable();
 
         config(['mail.default' => 'log']);
         $this->postJson("/api/v1/weapon-licenses/$id/mail", $mail)->assertUnprocessable();
@@ -105,6 +104,7 @@ class ClubAreasTest extends TestCase
         $sent = app('mail.manager')->mailer('probe')->getSymfonyTransport()->messages();
         $this->assertCount(1, $sent);
         $this->assertStringContainsString($this->member->last_name, $sent[0]->getOriginalMessage()->getTextBody());
+        $this->assertStringContainsString('&lt;b&gt;', $sent[0]->getOriginalMessage()->getHtmlBody());
         $this->assertSame('waffen@behoerde.test', $sent[0]->getOriginalMessage()->getTo()[0]->getAddress());
         $this->getJson('/api/v1/change-log')->assertJsonPath('entries.0.field', 'weapon_mail');
 
@@ -152,12 +152,8 @@ class ClubAreasTest extends TestCase
         $this->member->update(['has_hunting_license' => true, 'zip_code' => '12345', 'city' => 'Musterstadt']);
         $item = $list()->sole();
         $this->assertSame([true, false, true, false], [$item['hunter'], $item['hasCard'], $item['hasLeft'], $item['isDismissed']]);
-        $this->assertStringContainsString('einen Jagdschein', $item['report']);
-        // The duty of the law is only about weapon cards
-        $this->assertStringNotContainsString('§ 15', $item['report']);
         WeaponLicense::setCard($this->member, 'yellow');
-        $this->assertStringContainsString('eine Waffenbesitzkarte und einen Jagdschein', $list()->sole()['report']);
-        $this->assertStringContainsString('§ 15', $list()->sole()['report']);
+        $this->assertTrue($list()->sole()['hasCard']);
 
         $this->postJson("/api/v1/weapon-licenses/{$item['id']}", ['authorityEmail' => 'waffen@behoerde.test', 'isDismissed' => true])->assertOk()->assertJson(['isDismissed' => true]);
         $membership->fresh()->update(['status' => 'active', 'ended_at' => null]);
@@ -169,6 +165,46 @@ class ClubAreasTest extends TestCase
         $other->delete();
         $item = $list()->sole();
         $this->assertSame([$name, true, null, 'waffen@behoerde.test', true], [$item['name'], $item['hunter'], $item['memberId'], $item['authorityEmail'], $item['isSuggested']]);
+    }
+
+    public function test_a_report_can_have_a_logo_and_files(): void
+    {
+        $this->membership(['status' => 'cancelled', 'ended_at' => now()->subDays(3)]);
+        $this->actingAs($this->user(['weapons' => 'edit']));
+        WeaponLicense::setCard($this->member, 'yes');
+        $id = WeaponLicense::sole()->id;
+        config(['mail.default' => 'probe', 'mail.mailers.probe' => ['transport' => 'array']]);
+        $send = fn (string $name) => $this->post("/api/v1/weapon-licenses/$id/mail", [
+            'email' => 'waffen@behoerde.test', 'subject' => 'Austritt', 'text' => 'Hallo', 'logo' => 'data:image/png;base64,iVBORw0KGgo=',
+            'files' => [\Illuminate\Http\UploadedFile::fake()->create($name, 5)],
+        ], ['Accept' => 'application/json']);
+        $send('boese.exe')->assertUnprocessable();
+        $send('Austritt.pdf')->assertOk();
+        $message = app('mail.manager')->mailer('probe')->getSymfonyTransport()->messages()[0]->getOriginalMessage();
+        $this->assertContains('Austritt.pdf', array_map(fn ($part) => $part->getFilename(), $message->getAttachments()));
+        $this->assertStringContainsString('cid:', $message->getHtmlBody());
+    }
+
+    public function test_the_address_of_the_authority_is_kept_once(): void
+    {
+        $this->membership();
+        $this->actingAs($this->user(['weapons' => 'edit', 'members' => 'edit']));
+        $url = "/api/v1/member-records/{$this->member->id}";
+        $body = ['firstName' => 'A', 'lastName' => 'B', 'weaponAuthorityEmail' => 'amt@behoerde.test'];
+        $this->postJson($url, ['weaponAuthorityEmail' => 'keine'] + $body)->assertUnprocessable();
+        $this->postJson($url, $body)->assertOk();
+        $this->getJson('/api/v1/weapon-licenses')->assertJsonPath("emails.{$this->member->id}", 'amt@behoerde.test')->assertJsonCount(0, 'departures');
+        $this->assertDatabaseHas('change_logs', ['field' => 'weapon_authority_email', 'new' => 'amt@behoerde.test']);
+
+        // Somebody without the right for weapons changes nothing
+        $this->actingAs($this->user(['members' => 'edit']));
+        $this->postJson($url, ['weaponAuthorityEmail' => null] + $body)->assertOk();
+        $this->assertSame('amt@behoerde.test', WeaponLicense::sole()->authority_email);
+        $bulk = ['area' => 'members', 'ids' => [$this->member->id], 'confirm' => true, 'changes' => ['weaponAuthorityEmail' => 'neu@behoerde.test']];
+        $this->postJson('/api/v1/member-records/bulk', $bulk)->assertForbidden();
+        $this->actingAs($this->user(['weapons' => 'edit', 'members' => 'edit']));
+        $this->postJson('/api/v1/member-records/bulk', $bulk)->assertOk();
+        $this->assertSame('neu@behoerde.test', WeaponLicense::sole()->authority_email);
     }
 
     public function test_rejected_applications_need_no_report(): void

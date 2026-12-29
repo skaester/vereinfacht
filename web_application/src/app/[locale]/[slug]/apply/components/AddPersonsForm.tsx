@@ -205,6 +205,14 @@ function fillMemberFromFormData(
             continue;
         }
 
+        // Only shown to those with a permit
+        if (key === 'weaponAuthorityEmail') {
+            newMember[key] = String(
+                formData.get(`members.${index}.${key}`) ?? '',
+            ).trim();
+            continue;
+        }
+
         if (formData.has(`members.${index}.${key}`)) {
             newMember[key] =
                 (formData.get(`members.${index}.${key}`) as any) || '';

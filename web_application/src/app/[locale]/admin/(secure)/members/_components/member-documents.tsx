@@ -72,7 +72,7 @@ export default function MemberDocuments({
                 {documents.map((item) => (
                     <li
                         key={item.id}
-                        className="flex items-center gap-3 rounded-lg bg-white px-3 py-2"
+                        className="flex items-center gap-3 py-2"
                         data-cy="member-document"
                     >
                         <FileTextIcon className="text-textSecondary h-5 w-5 shrink-0" />
@@ -106,9 +106,7 @@ export default function MemberDocuments({
                     </li>
                 ))}
                 {!documents.length && (
-                    <li className="text-textSecondary px-3 text-sm">
-                        {t('none')}
-                    </li>
+                    <li className="text-textSecondary text-sm">{t('none')}</li>
                 )}
             </ul>
             {mayChange && (

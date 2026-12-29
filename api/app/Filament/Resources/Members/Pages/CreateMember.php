@@ -22,5 +22,8 @@ class CreateMember extends CreateRecord
         if ($this->data['has_yellow_weapon_license'] ?? false) {
             WeaponLicense::addYellow($this->record);
         }
+        if (filled($this->data['weapon_authority_email'] ?? null)) {
+            WeaponLicense::setAuthorityEmail($this->record, $this->data['weapon_authority_email']);
+        }
     }
 }

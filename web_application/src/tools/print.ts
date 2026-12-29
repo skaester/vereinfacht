@@ -28,7 +28,7 @@ thead { display: table-header-group } tr { break-inside: avoid }
                 'Cache-Control': 'no-store',
                 'Referrer-Policy': 'no-referrer',
                 'Content-Security-Policy':
-                    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
+                    "default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
             },
         },
     );

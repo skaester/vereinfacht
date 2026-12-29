@@ -214,6 +214,8 @@ export default function SummaryForm({ club, mandate }: SummaryFormProps) {
                                             member.hasHuntingLicense,
                                         ),
                                     })}
+                                    {member.weaponAuthorityEmail &&
+                                        ` · ${t('application.permits.authority_short')}: ${member.weaponAuthorityEmail}`}
                                 </p>
                             ))}
                             <TextAreaInput

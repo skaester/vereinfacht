@@ -1,5 +1,7 @@
 import { getWeaponLetter } from '@/actions/club-areas';
 import { day, escapeHtml as e, printPage } from '@/tools/print';
+import { readReportTemplate } from '@/tools/report-template';
+import { composeReport, isFilled } from '@/tools/weapon-report';
 import { today } from '@/utils/dates';
 
 export const dynamic = 'force-dynamic';
@@ -12,32 +14,24 @@ export async function GET(
 
     if ('error' in item) return printPage('Fehler', `<p>${e(item.error)}</p>`);
 
-    const { club } = item;
-    const sentence = item.deceased
-        ? `das folgende Mitglied unseres Vereins ist am ${day(item.leftOn)} verstorben:`
-        : item.hasLeft
-          ? `das folgende Mitglied ist am ${day(item.leftOn)} aus unserem Verein ausgeschieden:`
-          : `das folgende Mitglied scheidet am ${day(item.leftOn)} aus unserem Verein aus:`;
+    const template = await readReportTemplate(item.club.logoUrl);
+    const report = composeReport(item, template, item.club);
+    const lines = (text: string) => e(text).replaceAll('\n', '<br>');
 
     return printPage(
         `Meldung ${item.name}`,
         `<div contenteditable="true" spellcheck="false">
-<div class="sender">${[club.name, club.address, club.city].filter(Boolean).map(e).join(' · ')}</div>
+${template.showsLogo && template.logo ? `<img src="${e(template.logo)}" alt="" style="float:right;max-height:25mm;max-width:60mm">` : ''}
+<div class="sender">${e(report.sender)}</div>
 <div class="to">${e(item.authority) || 'Name und Anschrift der Waffenbehörde'}</div>
-<p class="right">${e([club.place, day(today())].filter(Boolean).join(', '))}</p>
-<h1>${e(item.subject)}</h1>
-<p>Sehr geehrte Damen und Herren,</p>
-<p>${sentence}</p>
-<p><strong>${e(item.name)}</strong>${item.birthday ? `<br>geboren am ${day(item.birthday)}` : ''}${[
-            item.address,
-            item.city,
-        ]
-            .filter(Boolean)
-            .map((line) => `<br>${e(line)}`)
-            .join('')}</p>
-<p>${e(item.reason)}</p>
-${club.email ? `<p>Für Rückfragen erreichen Sie uns unter ${e(club.email)}.</p>` : ''}
-<p>Mit freundlichen Grüßen</p><p style="margin-top:18mm">${e(club.name)}</p></div>`,
+${report.info ? `<p class="right">${lines(report.info)}</p>` : ''}
+<p class="right">${e([item.club.place, day(today())].filter(isFilled).join(', '))}</p>
+<h1>${e(report.subject)}</h1>
+${report.body
+    .split(/\n{2,}/)
+    .map((part) => `<p>${lines(part)}</p>`)
+    .join('')}
+<p style="white-space:pre-line">${e(report.sign)}</p>${report.sign.includes('\n') ? '' : `<p style="margin-top:18mm">${e(item.club.name)}</p>`}</div>`,
         'Zum Ändern einfach in den Text klicken. Änderungen gelten nur für diesen Ausdruck.',
     );
 }

@@ -127,6 +127,10 @@ class ExportMemberResource extends ExportResourceCsv
                 'header' => 'Hunting License Valid Until',
                 'callback' => fn ($member) => $member->hunting_license_valid_until?->format('Y-m-d'),
             ],
+            'weapon_authority_email' => [
+                'header' => 'Weapon Authority Email',
+                'callback' => fn ($member) => \App\Models\WeaponLicense::where('member_id', $member->id)->value('authority_email'),
+            ],
             'range_supervisor' => [
                 'header' => 'Range Supervisor',
                 'callback' => fn ($member) => $member->is_range_supervisor ? 'ja' : 'nein',

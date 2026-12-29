@@ -13,7 +13,7 @@ import Text from '@/app/components/Text/Text';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState, useTransition, type ReactNode } from 'react';
-import FormerTable, { germanDate } from './former-table';
+import FormerTable from './former-table';
 
 const card = 'shadow-card rounded-3xl bg-white p-6';
 const linkButton =
@@ -142,7 +142,7 @@ export default function CleanupLists({
     );
 
     return (
-        <div className="col-span-2 flex max-w-5xl flex-col gap-6">
+        <div className="col-span-2 flex max-w-6xl flex-col gap-6">
             <section className={card}>
                 <Text preset="headline" tag="h2">
                     {t('period')}
@@ -231,15 +231,22 @@ export default function CleanupLists({
                         </button>
                     </>
                 )}
-                {later.count > 0 && later.from && (
-                    <Text preset="body-sm" className="mt-4">
-                        {t('later', {
-                            count: later.count,
-                            date: germanDate(later.from),
-                        })}
-                    </Text>
-                )}
             </section>
+
+            {later.length > 0 && (
+                <section className={card} data-cy="cleanup-later">
+                    <Text preset="headline" tag="h2">
+                        {t('later', { count: later.length })}
+                    </Text>
+                    <Text className="mt-2">{t('later_help')}</Text>
+                    <FormerTable
+                        items={later}
+                        links={links}
+                        keys={['name', 'number', 'left', 'dueFrom', 'state']}
+                        action={(item) => keepButton(item, true)}
+                    />
+                </section>
+            )}
 
             {undated.length > 0 && (
                 <section className={card} data-cy="cleanup-undated">

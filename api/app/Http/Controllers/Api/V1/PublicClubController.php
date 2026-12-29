@@ -101,6 +101,9 @@ class PublicClubController extends Controller
                 if ($memberData['hasYellowWeaponLicense']) {
                     WeaponLicense::addYellow($member);
                 }
+                if (($memberData['hasYellowWeaponLicense'] || $memberData['hasHuntingLicense']) && filled($memberData['weaponAuthorityEmail'] ?? null)) {
+                    WeaponLicense::setAuthorityEmail($member, $memberData['weaponAuthorityEmail']);
+                }
 
                 $member->divisions()->sync(collect($memberData['divisions'] ?? [])->pluck('id')->all());
 

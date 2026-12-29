@@ -39,23 +39,27 @@ class MemberBulkController extends Controller
         'feeWaivedYear' => 'fee_waived_year',
     ];
 
+    private const SELECTION = [
+        'ids' => ['required_without:filter', 'array', 'max:20000'],
+        'ids.*' => ['integer'],
+        'filter' => ['array'],
+        'filter.query' => ['nullable', 'string', 'max:200'],
+        'filter.notes' => ['nullable', 'boolean'],
+        'filter.startsUp' => ['nullable', 'boolean'],
+        'filter.supervisor' => ['nullable', 'boolean'],
+        'filter.status' => ['nullable', 'array'],
+        'filter.status.*' => ['string'],
+        'filter.paymentPeriod' => ['nullable', 'array'],
+        'filter.paymentPeriod.*' => ['string'],
+    ];
+
     public function __invoke(Request $request)
     {
         $clubId = (int) getPermissionsTeamId();
         $user = $request->user();
         $input = $request->validate([
             'area' => ['required', Rule::in(['members', 'memberships'])],
-            'ids' => ['required_without:filter', 'array', 'max:20000'],
-            'ids.*' => ['integer'],
-            'filter' => ['array'],
-            'filter.query' => ['nullable', 'string', 'max:200'],
-            'filter.notes' => ['nullable', 'boolean'],
-            'filter.startsUp' => ['nullable', 'boolean'],
-            'filter.supervisor' => ['nullable', 'boolean'],
-            'filter.status' => ['nullable', 'array'],
-            'filter.status.*' => ['string'],
-            'filter.paymentPeriod' => ['nullable', 'array'],
-            'filter.paymentPeriod.*' => ['string'],
+            ...self::SELECTION,
             'changes' => ['present', 'array'],
             // The web application stores the mandates, it only needs to know whose they are
             'mandates' => ['boolean'],
@@ -69,7 +73,7 @@ class MemberBulkController extends Controller
         $changes = $withMandates && !$input['changes'] ? [] : $this->check($clubId, $input['changes'], $isMembers);
         abort_if(Arr::hasAny($changes, ['waiveAdmissionFee', ...array_keys(self::MEMBERSHIP)]) && !$user->can('update memberships'), 403);
 
-        abort_if(Arr::has($changes, 'weaponCard') && !$user->can('update weapons'), 403);
+        abort_if(Arr::hasAny($changes, ['weaponCard', 'weaponAuthorityEmail']) && !$user->can('update weapons'), 403);
 
         $query = $this->select($clubId, $isMembers, $input);
         $memberships = $withMandates ? ['memberships' => $this->memberships($query, $isMembers)] : [];
@@ -105,6 +109,54 @@ class MemberBulkController extends Controller
         return response()->json(['count' => $saved + count($failed), 'saved' => $saved, 'failed' => $failed, ...$memberships]);
     }
 
+    /**
+     * Without "confirm" tells who would be deleted and what speaks against it.
+     * With it, only the given members are deleted, not whoever a filter finds by then.
+     */
+    public function destroy(Request $request)
+    {
+        $clubId = (int) getPermissionsTeamId();
+        abort_unless($clubId && $request->user()->can('view members') && $request->user()->can('delete members'), 403);
+        $isConfirmed = $request->boolean('confirm');
+        $input = $request->validate($isConfirmed ? ['ids' => ['required', 'array', 'max:500'], 'ids.*' => ['integer']] : self::SELECTION);
+        $members = $this->select($clubId, true, $input)->with(['membership' => fn ($query) => $query->withoutGlobalScopes()])->get();
+
+        if (!$isConfirmed) {
+            $licenses = WeaponLicense::where('club_id', $clubId)->whereNotNull('member_id')->get()->keyBy('member_id');
+
+            return response()->json(['members' => $members->map(function (Member $member) use ($licenses) {
+                $license = $licenses->get($member->id);
+                $status = $member->membership?->status;
+
+                return [
+                    'id' => (string) $member->id,
+                    'membershipId' => $member->membership ? (string) $member->membership_id : null,
+                    'name' => $member->full_name,
+                    'isActive' => $status === 'active' || $status === 'inactive' || (!$status && $member->status === 'active'),
+                    // An application never was a membership, nobody has to be told
+                    'mustReport' => $status !== 'applied' && ($license?->has_card || $member->has_hunting_license) && !($license?->informed_on || $license?->is_dismissed),
+                ];
+            })->values()]);
+        }
+
+        $deleted = [];
+        $failed = [];
+        foreach ($members as $member) {
+            [$id, $name, $membershipId] = [(string) $member->id, $member->full_name, $member->membership_id];
+            try {
+                DB::transaction(fn () => $member->delete());
+                // Shared ones stay with the others
+                $isGone = $membershipId && !Membership::withoutGlobalScopes()->whereKey($membershipId)->exists();
+                $deleted[] = ['id' => $id, 'membershipId' => $isGone ? (string) $membershipId : null];
+            } catch (\Throwable $error) {
+                report($error);
+                $failed[] = $name;
+            }
+        }
+
+        return response()->json(['deleted' => $deleted, 'failed' => $failed]);
+    }
+
     /** Those who can have a mandate: everybody still in the club, once per membership. */
     private function memberships($query, bool $isMembers): array
     {
@@ -134,6 +186,7 @@ class MemberBulkController extends Controller
                 'functions' => ['nullable', 'string', 'max:2000'],
                 'hasHuntingLicense' => ['sometimes', 'required', 'boolean'],
                 'weaponCard' => ['sometimes', 'required', Rule::in(['no', 'yes', 'yellow'])],
+                'weaponAuthorityEmail' => ['nullable', 'email:rfc', 'max:255'],
                 'isRangeSupervisor' => ['sometimes', 'required', 'boolean'],
                 'associationJoinedAt' => ['nullable', ...$date],
                 'stateAssociationJoinedAt' => ['nullable', ...$date],
@@ -191,6 +244,9 @@ class MemberBulkController extends Controller
 
         if (Arr::has($changes, 'weaponCard')) {
             WeaponLicense::setCard($member, $changes['weaponCard']);
+        }
+        if (Arr::has($changes, 'weaponAuthorityEmail')) {
+            WeaponLicense::setAuthorityEmail($member, $changes['weaponAuthorityEmail']);
         }
         if ($rest = Arr::only($changes, ['membershipType', 'membershipStatus'])) {
             $membership = $member->membership_id ? Membership::withoutGlobalScopes()->where('club_id', $clubId)->find($member->membership_id) : null;

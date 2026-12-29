@@ -2,6 +2,7 @@
 
 import type { FormActionState } from '@/types/form-actions';
 import { getPermissions } from '@/tools/access';
+import { forgetMemberships, readDebitStates } from '@/tools/cleanup';
 import {
     applyBulk,
     applyMandate,
@@ -174,6 +175,7 @@ const memberTexts = [
     'birthday',
     'chosenAgeClass',
     'weaponCard',
+    'weaponAuthorityEmail',
     'phoneNumber',
     'address',
     'zipCode',
@@ -409,6 +411,85 @@ export async function changeRecords(
     if (confirm) revalidatePath('/', 'layout');
 
     return answer;
+}
+
+export type DeletionCheck = {
+    members: {
+        id: string;
+        name: string;
+        warnings: ('active' | 'claim' | 'debit' | 'weapon')[];
+    }[];
+};
+
+const problem = (status: number, data: any) =>
+    (status === 422 &&
+        (Object.values(data?.errors ?? {}) as string[][]).flat().join(' ')) ||
+    failure(status);
+
+/** Whom it would delete, and what speaks against it. */
+export async function checkDeletion(
+    target: Pick<BulkOrder, 'ids' | 'filter'>,
+): Promise<DeletionCheck | { error: string }> {
+    const { status, data } = await request('/bulk-delete', target);
+    if (status !== 200) return { error: problem(status, data) };
+
+    const stateOf = await readDebitStates();
+    const members = data.members as {
+        id: string;
+        membershipId: string | null;
+        name: string;
+        isActive: boolean;
+        mustReport: boolean;
+    }[];
+
+    return {
+        members: members.map(
+            ({ id, name, membershipId, isActive, mustReport }) => {
+                const { hasClaim, until } = stateOf(membershipId);
+
+                return {
+                    id,
+                    name,
+                    warnings: [
+                        ...(isActive ? ['active' as const] : []),
+                        ...(hasClaim ? ['claim' as const] : []),
+                        ...(until ? ['debit' as const] : []),
+                        ...(mustReport ? ['weapon' as const] : []),
+                    ],
+                };
+            },
+        ),
+    };
+}
+
+/** Deletes exactly these members, with their mandates and debits. */
+export async function deleteMembers(ids: string[]) {
+    const gone: string[] = [];
+    const failed: string[] = [];
+    let count = 0;
+    let error = '';
+    for (let start = 0; start < ids.length && !error; start += 100) {
+        const { status, data } = await request('/bulk-delete', {
+            ids: ids.slice(start, start + 100).map(Number),
+            confirm: true,
+        });
+        if (status !== 200) {
+            error = problem(status, data);
+            break;
+        }
+        const deleted = data.deleted as { membershipId: string | null }[];
+        count += deleted.length;
+        gone.push(...deleted.flatMap(({ membershipId }) => membershipId ?? []));
+        failed.push(...data.failed);
+    }
+    if (failed.length) error = `Nicht gelöscht: ${failed.join(', ')}.`;
+    if (gone.length && !(await forgetMemberships(gone).catch(() => false))) {
+        error =
+            `${error} Die Mandatsdaten konnten nicht entfernt werden. Lösche sie in der Sammellastschrift unter „Alte Mandatsdaten löschen“.`.trim();
+    }
+    revalidatePath('/', 'layout');
+
+    return { count, error };
 }
 
 /** Saves the order of the membership types on the current page. */

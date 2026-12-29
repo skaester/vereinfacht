@@ -8,7 +8,7 @@
     // Die Seite hat nur einen Balken. Der Kopf langer Tabellen bleibt beim Scrollen trotzdem oben stehen
     + '.moves thead th{background:var(--card);position:relative;z-index:2;transform:translateY(var(--down,0))}'
     + 'html{scrollbar-gutter:stable}input[type=checkbox]{appearance:none;flex:none;width:16px!important;height:16px!important;min-width:0!important;padding:0!important;border:0;border-radius:4px;background:var(--card) center/100% no-repeat;box-shadow:inset 0 0 0 1px var(--box),0 1px 2px rgb(0 0 0/8%);cursor:pointer}'
-    + 'input[type=checkbox]:checked{background-color:var(--fill);box-shadow:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 16\' fill=\'%23fff\'%3E%3Cpath d=\'M12.2 4.8a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4 0l-2-2a1 1 0 0 1 1.4-1.4l1.3 1.3 4.3-4.3a1 1 0 0 1 1.4 0Z\'/%3E%3C/svg%3E")}input[type=checkbox]:disabled{opacity:.5;cursor:not-allowed}'
+    + 'input[type=checkbox]:checked{background-color:var(--fill);box-shadow:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 16\' fill=\'%23fff\'%3E%3Cpath d=\'M12.2 4.8a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4 0l-2-2a1 1 0 0 1 1.4-1.4l1.3 1.3 4.3-4.3a1 1 0 0 1 1.4 0Z\'/%3E%3C/svg%3E")}input[type=checkbox]:indeterminate{background-color:var(--fill);box-shadow:none;background-image:linear-gradient(#fff,#fff);background-size:8px 2px}input[type=checkbox]:disabled{opacity:.5;cursor:not-allowed}'
     + ':root{--box:rgb(9 9 11/45%)}@media screen{html.dark{--box:rgb(255 255 255/45%)}}';
   document.head.append(style);
   for (const box of document.querySelectorAll('.wrap,.scroll')) {
@@ -22,5 +22,18 @@
     addEventListener('scroll', stick, { passive: true });
     const watch = new ResizeObserver(() => { measure(); stick(); }); watch.observe(box); watch.observe(table);
     box.addEventListener('scroll', () => { bar.scrollLeft = box.scrollLeft; }); bar.addEventListener('scroll', () => { box.scrollLeft = bar.scrollLeft; });
+  }
+})();
+// Der Knopf des Browsers für Dateien ist je nach Gerät englisch, deshalb ein eigener
+(() => {
+  for (const input of document.querySelectorAll('input[type=file]:not([hidden])')) {
+    if (getComputedStyle(input).display === 'none') continue;
+    const many = input.multiple, button = document.createElement('button'), name = document.createElement('span'), row = document.createElement('span');
+    button.type = 'button'; button.textContent = many ? 'Dateien auswählen' : 'Datei auswählen'; row.className = 'chosen'; row.append(button, name);
+    button.setAttribute('aria-label', button.textContent + ': ' + (input.closest('label')?.firstChild?.textContent || '').trim());
+    button.onclick = e => { e.preventDefault(); input.click(); };
+    // Mehrere Dateien und Vorlagen haben ihre eigene Anzeige
+    input.addEventListener('change', () => { if (!many && input.files.length) name.textContent = input.files[0].name; }, true);
+    input.hidden = true; input.before(row);
   }
 })();

@@ -10,6 +10,8 @@ type Entry = {
     number: number | null;
     leftOn: string | null;
     isDeceased: boolean;
+    /** The day from which on the person is suggested. */
+    dueFrom: string | null;
     blocks: ('weapon' | 'shared')[];
 };
 export type FormerMember = Omit<Entry, 'blocks'> & {
@@ -23,7 +25,8 @@ type Overview<T> = {
     due: T[];
     kept: T[];
     undated: T[];
-    later: { count: number; from: string | null };
+    /** Those who follow, the next one first. */
+    later: T[];
 };
 export type Cleanup = Overview<FormerMember>;
 
@@ -53,6 +56,7 @@ async function complete(
         due: result.due.map(add),
         kept: result.kept.map(add),
         undated: result.undated.map(add),
+        later: result.later.map(add),
     };
 }
 

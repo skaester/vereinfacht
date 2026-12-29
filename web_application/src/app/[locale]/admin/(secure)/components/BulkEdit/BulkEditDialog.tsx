@@ -134,11 +134,16 @@ export default function BulkEditDialog({ area, count, target, onDone }: Props) {
                                     }),
                                 ),
                             },
+                            {
+                                name: 'weaponAuthorityEmail',
+                                label: t('weapon.authority_email'),
+                                type: 'text' as const,
+                            },
                         ]
                       : []),
                   {
                       name: 'isRangeSupervisor',
-                      label: t('supervisor.short'),
+                      label: t('supervisor.is'),
                       type: 'boolean',
                       required: true,
                       options: yesNo,

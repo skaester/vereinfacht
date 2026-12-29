@@ -1,8 +1,7 @@
 'use server';
 
 import { requestClubApi as request } from '@/tools/club-api';
-
-type ClubAddress = { name: string; address: string | null; city: string };
+import type { ReportingClub } from '@/tools/weapon-report';
 
 export type WeaponLicense = {
     id: string;
@@ -25,18 +24,12 @@ export type WeaponLicense = {
     isSuggested?: boolean;
     authority: string | null;
     authorityEmail: string | null;
-    /** Text of the email to the authority, only after a departure. */
-    report?: string | null;
     leftOn: string | null;
     deceased: boolean;
     hasLeft: boolean;
     informedOn: string | null;
 };
-export type WeaponLetter = WeaponLicense & {
-    subject: string;
-    reason: string;
-    club: ClubAddress & { email: string | null; place: string | null };
-};
+export type WeaponLetter = WeaponLicense & { club: ReportingClub };
 export type MemberDocument = {
     id: string;
     name: string;
@@ -73,6 +66,9 @@ export async function listWeaponLicenses() {
         departures: WeaponLicense[];
         /** Members with a weapon card and whether it is the yellow one. */
         cards: Record<string, boolean>;
+        /** The address of the authority in charge by member. */
+        emails: Record<string, string>;
+        club: ReportingClub;
         mailReady: boolean;
     }>('weapon-licenses');
 }
@@ -90,17 +86,6 @@ export async function saveWeaponLicense(
 ) {
     return request<WeaponLicense>(
         `weapon-licenses/${Number(id)}`,
-        'POST',
-        values,
-    );
-}
-
-export async function mailWeaponLicense(
-    id: string,
-    values: { email: string; text: string },
-) {
-    return request<WeaponLicense>(
-        `weapon-licenses/${Number(id)}/mail`,
         'POST',
         values,
     );

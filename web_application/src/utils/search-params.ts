@@ -174,6 +174,33 @@ export const listMemberSearchParams = {
     media: parseAsBoolean.withOptions({ shallow: false }),
 };
 
+export const supervisorSortingOptions = [
+    'name',
+    '-name',
+    'number',
+    '-number',
+    'issuedAt',
+    '-issuedAt',
+    'validUntil',
+    '-validUntil',
+    'files',
+    '-files',
+] as const;
+
+export const listSupervisorSearchParams = {
+    query: querySearchParamParser,
+    page: paginationSearchParamParser,
+    sort: parseAsArrayOf(
+        parseAsStringLiteral(supervisorSortingOptions),
+    ).withOptions({ shallow: false }),
+    missing: parseAsBoolean.withDefault(false).withOptions({ shallow: false }),
+    expired: parseAsBoolean.withDefault(false).withOptions({ shallow: false }),
+};
+
+export const loadListSupervisorsSearchParams = createLoader(
+    listSupervisorSearchParams,
+);
+
 export const loadListSearchParams = createLoader({
     page: paginationSearchParamParser,
 });

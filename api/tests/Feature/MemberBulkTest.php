@@ -152,4 +152,33 @@ class MemberBulkTest extends TestCase
         $this->assertSame([(string) $a->membership_id], $ids("filter[paymentPeriod]={$this->period->id}"));
         $this->assertCount(2, $ids("filter[paymentPeriod]=none,{$this->period->id}"));
     }
+
+    public function test_several_members_are_deleted_after_a_warning(): void
+    {
+        [$a, $b, $c] = [$this->add('Anna'), $this->add('Bert', ['status' => 'cancelled', 'ended_at' => '2024-01-01']), $this->add('Cora')];
+        $b->update(['has_hunting_license' => true]);
+        $partner = new Member(['club_id' => $this->club->id, 'first_name' => 'Dora', 'last_name' => 'Muster', 'status' => 'active']);
+        $partner->membership()->associate($a->membership_id)->save();
+        $foreign = $this->add('Fremd', [], Club::factory()->create());
+        $url = '/api/v1/member-records/bulk-delete';
+
+        $reader = User::factory()->create();
+        setPermissionsTeamId($this->club);
+        Role::create(['name' => 'leser', 'guard_name' => 'web'])->givePermissionTo(['view clubs', 'view members', 'update members']);
+        $this->actingAs($reader->assignRole('leser'))->postJson($url, ['ids' => [$a->id]])->assertForbidden();
+
+        $this->actingAs($this->user());
+        $list = $this->postJson($url, ['ids' => [$b->id, $partner->id, $foreign->id]])->assertOk()->json('members');
+        $this->assertSame([['Bert Muster', false, true], ['Dora Muster', true, false]], array_map(fn ($item) => [$item['name'], $item['isActive'], $item['mustReport']], $list));
+        $this->assertCount(4, $this->postJson($url, ['filter' => ['query' => 'Muster']])->json('members'));
+        // A filter alone never deletes
+        $this->postJson($url, ['filter' => ['query' => 'Muster'], 'confirm' => true])->assertUnprocessable();
+
+        $result = $this->postJson($url, ['ids' => [$b->id, $partner->id, $foreign->id], 'confirm' => true])->assertOk()->json();
+        $this->assertSame([[(string) $b->id, (string) $b->membership_id], [(string) $partner->id, null]], array_map(array_values(...), $result['deleted']));
+        $this->assertSame([], $result['failed']);
+        $this->assertEqualsCanonicalizing([$a->id, $c->id, $foreign->id], Member::withoutGlobalScopes()->pluck('id')->all());
+        // Still has to be reported
+        $this->assertSame('Bert Muster', \App\Models\WeaponLicense::sole()->former['name']);
+    }
 }

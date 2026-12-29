@@ -1,7 +1,13 @@
 'use client';
 
 import type { FormerMember } from '@/actions/cleanup';
-import ScrollFrame, { stickyCell } from '@/app/components/Table/ScrollFrame';
+import ScrollFrame, {
+    headCell,
+    headStyle,
+    stickyCell,
+    tableFrame,
+    tableStyle,
+} from '@/app/components/Table/ScrollFrame';
 import SortButton, {
     nextSort,
     type SortState,
@@ -17,6 +23,7 @@ const columns = {
     name: ({ name }: FormerMember) => name,
     number: ({ number }: FormerMember) => number,
     left: ({ leftOn }: FormerMember) => leftOn,
+    dueFrom: ({ dueFrom }: FormerMember) => dueFrom,
     state: ({ blocks }: FormerMember) => blocks.length,
 };
 type Key = keyof typeof columns;
@@ -96,13 +103,14 @@ export default function FormerTable({
                 : isDeceased
                   ? t('deceased', { date: germanDate(leftOn) })
                   : germanDate(leftOn),
+        dueFrom: ({ dueFrom }) => (dueFrom ? germanDate(dueFrom) : '–'),
         state: reasons,
     };
 
     return (
-        <ScrollFrame className="mt-4">
-            <table className="text-textPrimary w-full border-collapse text-base">
-                <thead className="text-textSecondary border-b border-slate-300 text-left text-sm">
+        <ScrollFrame className={tableFrame}>
+            <table className={tableStyle}>
+                <thead className={headStyle}>
                     <tr>
                         {selection && (
                             <th className="w-10 px-3 py-2">
@@ -134,7 +142,7 @@ export default function FormerTable({
                                 <th
                                     key={key}
                                     aria-sort={state ?? 'none'}
-                                    className={`px-3 py-2 font-medium whitespace-nowrap ${key === 'name' ? stickyCell : ''}`}
+                                    className={`px-3 py-2 font-medium whitespace-nowrap ${key === 'name' ? `${stickyCell} ${headCell}` : ''}`}
                                 >
                                     <span className="inline-flex items-center gap-1">
                                         {t(key)}

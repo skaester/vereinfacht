@@ -10,6 +10,7 @@ use App\Support\MailSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\HtmlString;
 
 /** Departures the weapon authority has to know about. */
 class WeaponLicenseController extends ClubAreaController
@@ -17,13 +18,15 @@ class WeaponLicenseController extends ClubAreaController
     public function index(Request $request)
     {
         $clubId = $this->clubFor($request, 'view weapons');
-        $club = Club::withoutGlobalScopes()->find($clubId);
+        $licenses = WeaponLicense::where('club_id', $clubId)->whereNotNull('member_id');
 
         return response()->json([
             'mailReady' => ToolsMailController::ready(),
-            'departures' => WeaponLicense::departures($clubId)->map(fn ($item) => $item + ['report' => WeaponLicense::report($item, $club)]),
+            'departures' => WeaponLicense::departures($clubId),
             // Whoever has a card, and whether it is the yellow one
-            'cards' => (object) WeaponLicense::where('club_id', $clubId)->where('has_card', true)->whereNotNull('member_id')->pluck('is_yellow', 'member_id')->all(),
+            'cards' => (object) (clone $licenses)->where('has_card', true)->pluck('is_yellow', 'member_id')->all(),
+            'emails' => (object) (clone $licenses)->whereNotNull('authority_email')->pluck('authority_email', 'member_id')->all(),
+            'club' => $this->club($clubId),
         ]);
     }
 
@@ -56,8 +59,18 @@ class WeaponLicenseController extends ClubAreaController
         $license = $this->find($request, 'update weapons', $id);
         $data = $request->validate([
             'email' => ['required', 'email', 'max:255'],
-            'text' => ['required', 'string', 'max:5000'],
-        ], ['email.*' => 'Bitte die E-Mail-Adresse der Waffenbehörde eintragen.', 'text.*' => 'Der Text fehlt oder ist zu lang.']);
+            'subject' => ['required', 'string', 'max:300', 'not_regex:/[\r\n]/'],
+            'text' => ['required', 'string', 'max:10000'],
+            'logo' => ['nullable', 'string', 'max:1500000', 'regex:#^data:image/(png|jpeg);base64,[A-Za-z0-9+/=]+$#D'],
+            'files' => ['array', 'max:10'],
+            'files.*' => ['file', 'max:8192', 'extensions:pdf,doc,docx,odt,xls,xlsx,ods,png,jpg,jpeg,txt'],
+        ], [
+            'email.*' => 'Bitte die E-Mail-Adresse der Waffenbehörde eintragen.',
+            'subject.*' => 'Der Betreff fehlt oder ist zu lang.',
+            'text.*' => 'Der Text fehlt oder ist zu lang.',
+            'files.*' => 'Als Anhang gehen PDF, Word, Excel, Text und Bilder bis 8 MB, höchstens 10 Dateien.',
+            'files.*.*' => 'Als Anhang gehen PDF, Word, Excel, Text und Bilder bis 8 MB, höchstens 10 Dateien.',
+        ]);
         $fail = fn (string $message) => response()->json(['errors' => ['mail' => [$message]]], 422);
 
         $item = $license->describe();
@@ -66,6 +79,10 @@ class WeaponLicenseController extends ClubAreaController
         }
         if (!ToolsMailController::ready()) {
             return $fail('Der E-Mail-Versand ist noch nicht eingerichtet.');
+        }
+        $files = $request->file('files', []);
+        if (array_sum(array_map(fn ($file) => $file->getSize(), $files)) > 8_400_000) {
+            return $fail('Die Anhänge sind zusammen größer als 8 MB.');
         }
         // A second click must not send it twice
         $lock = "weapon-mail:{$license->id}";
@@ -76,10 +93,20 @@ class WeaponLicenseController extends ClubAreaController
         $club = Club::withoutGlobalScopes()->find($license->club_id);
         config(['mail.mailers.smtp.timeout' => 15]);
         try {
-            Mail::raw($data['text'], function ($mail) use ($data, $club, $item) {
-                $mail->to($data['email'])->subject(WeaponLicense::subject($item))->from(config('mail.from.address'), $club->title);
+            $html = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"></head><body style="font:16px/1.5 Arial,Helvetica,sans-serif;color:#1b2733;max-width:640px">'
+                . (($data['logo'] ?? '') ? '<p><img src="cid:vereinslogo" alt="" style="max-height:90px;max-width:300px"></p>' : '')
+                . '<p>' . nl2br(e($data['text']), false) . '</p></body></html>';
+            Mail::send(['html' => new HtmlString($html), 'raw' => $data['text']], [], function ($mail) use ($data, $club, $files) {
+                $mail->to($data['email'])->subject($data['subject'])->from(config('mail.from.address'), $club->title);
                 if (filter_var($club->email, FILTER_VALIDATE_EMAIL)) {
                     $mail->replyTo($club->email, $club->title)->bcc($club->email);
+                }
+                if ($data['logo'] ?? '') {
+                    [$type, $logo] = explode(';base64,', substr($data['logo'], 5), 2);
+                    $mail->embedData(base64_decode($logo), 'vereinslogo', $type);
+                }
+                foreach ($files as $file) {
+                    $mail->attach($file->getRealPath(), ['as' => $file->getClientOriginalName(), 'mime' => $file->getMimeType()]);
                 }
             });
         } catch (\Throwable $error) {
@@ -97,14 +124,16 @@ class WeaponLicenseController extends ClubAreaController
     public function show(Request $request, int $id)
     {
         $license = $this->find($request, 'view weapons', $id);
-        $club = Club::withoutGlobalScopes()->find($license->club_id);
 
-        return response()->json([
-            ...$item = $license->describe(),
-            'subject' => WeaponLicense::subject($item),
-            'reason' => WeaponLicense::reason($item),
-            'club' => ['name' => $club->extended_title ?: $club->title, 'address' => $club->address, 'city' => trim("{$club->zip_code} {$club->city}"), 'email' => $club->email, 'place' => $club->city],
-        ]);
+        return response()->json([...$license->describe(), 'club' => $this->club($license->club_id)]);
+    }
+
+    /** The sender of a report. */
+    private function club(int $id): array
+    {
+        $club = Club::withoutGlobalScopes()->find($id);
+
+        return ['name' => $club->extended_title ?: $club->title, 'address' => $club->address, 'city' => trim("{$club->zip_code} {$club->city}"), 'email' => $club->email, 'place' => $club->city, 'logoUrl' => $club->logo_url];
     }
 
     /**

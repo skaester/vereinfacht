@@ -155,6 +155,7 @@ Route::middleware(['auth:sanctum'])
         Route::get('member-records/statistics', [\App\Http\Controllers\MemberRecordController::class, 'statistics']);
         Route::get('member-records/occasions', [\App\Http\Controllers\MemberRecordController::class, 'occasions']);
         Route::post('member-records/bulk', \App\Http\Controllers\MemberBulkController::class);
+        Route::post('member-records/bulk-delete', [\App\Http\Controllers\MemberBulkController::class, 'destroy']);
         Route::post('member-records/type-order', \App\Http\Controllers\MembershipTypeOrderController::class);
         Route::get('member-records/age-classes', [\App\Http\Controllers\AgeClassController::class, 'show']);
         Route::post('member-records/age-classes', [\App\Http\Controllers\AgeClassController::class, 'update']);

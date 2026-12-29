@@ -7,6 +7,7 @@ import { may } from '@/utils/may';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useAccess } from '../AccessProvider';
+import BulkDeleteDialog from './BulkDeleteDialog';
 import BulkEditDialog from './BulkEditDialog';
 
 interface Props<TRow> {
@@ -39,7 +40,10 @@ export function useBulkEdit<TRow extends { id?: string | number }>({
     const filterKey = JSON.stringify(filter);
     const isAll = allOf === filterKey && total > 0;
 
-    if (!isEnabled || !may(access, `update ${area}`)) return {};
+    const mayEdit = may(access, `update ${area}`);
+    const mayDelete = area === 'members' && may(access, 'delete members');
+
+    if (!isEnabled || !(mayEdit || mayDelete)) return {};
 
     const count = isAll ? total : ids.size;
     const isPageSelected =
@@ -74,12 +78,20 @@ export function useBulkEdit<TRow extends { id?: string | number }>({
                 >
                     {t('selected', { count })}
                 </span>
-                <BulkEditDialog
-                    area={area}
-                    count={count}
-                    target={isAll ? { filter } : { ids: Array.from(ids) }}
-                    onDone={clear}
-                />
+                {mayEdit && (
+                    <BulkEditDialog
+                        area={area}
+                        count={count}
+                        target={isAll ? { filter } : { ids: Array.from(ids) }}
+                        onDone={clear}
+                    />
+                )}
+                {mayDelete && (
+                    <BulkDeleteDialog
+                        target={isAll ? { filter } : { ids: Array.from(ids) }}
+                        onDone={clear}
+                    />
+                )}
                 {!isAll && isPageSelected && total > rows.length && (
                     <Button
                         type="button"
