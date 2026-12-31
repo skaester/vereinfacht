@@ -2,6 +2,10 @@
 
 Der Text erscheint auf der Update-Seite. Die neueste Version steht oben.
 
+## v1.23.1
+
+- **Wichtiges Sicherheitsupdate:** 37 Bausteine des Servers sind auf dem neuesten Stand. Es schließt mehrere bekannte Lücken, darunter eine kritische im Admin-Panel. Bitte bald installieren, vor allem wenn vereinfacht aus dem Internet erreichbar ist. An der Bedienung ändert sich nichts.
+
 ## v1.23.0
 
 - **Geschäftsjahr in der Titelleiste:** Neben dem Vereinsnamen steht das laufende Geschäftsjahr (Kalenderjahr). Am 1. Januar springt es von selbst weiter: Buchungen, Umsätze und Spenden beginnen dann bei null, und die Mitgliedsbeiträge sind wieder offen. Gelöscht wird nichts. Frühere Jahre wählst du dort jederzeit wieder.
